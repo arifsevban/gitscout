@@ -113,7 +113,7 @@ export function AddPlayerForm({
                 {/* Dar ekranda yer açmak için önek gizlenir; placeholder ne yazılacağını söyler. */}
                 <span
                   aria-hidden
-                  className="hidden font-mono text-base text-muted-foreground sm:inline md:text-[15px]"
+                  className="hidden font-mono text-base text-muted-foreground sm:inline"
                 >
                   github.com/
                 </span>
@@ -124,7 +124,7 @@ export function AddPlayerForm({
                   autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="h-full rounded-none border-0 bg-transparent px-0 font-mono text-base shadow-none focus-visible:ring-0 md:text-[15px] dark:bg-transparent"
+                  className="h-full rounded-none border-0 bg-transparent px-0 font-mono text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
                   aria-invalid={fieldState.invalid}
                   aria-describedby={fieldState.invalid ? `${field.name}-error` : undefined}
                 />
@@ -171,7 +171,12 @@ export function AddPlayerForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex w-full max-w-2xl flex-col gap-2">
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      // Compact sits in a box that already sets the width.
+      className={cn("flex w-full flex-col gap-2", !compact && "max-w-2xl")}
+    >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
         <Controller
           name="username"

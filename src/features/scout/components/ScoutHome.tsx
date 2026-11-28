@@ -15,6 +15,7 @@ import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RecentlyAdded } from "@/features/scout/components/RecentlyAdded"
 import { TopViewSwitch } from "@/features/scout/components/TopViewSwitch"
 import type { TopView } from "@/features/scout/components/TopViewSwitch"
+import { number } from "@/features/scout/helpers/player-text"
 import { useHome } from "@/features/scout/hooks/use-home"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -84,8 +85,8 @@ export function ScoutHome() {
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               {view === "tr"
-                ? m.home_full_table_tr({ count: poolSize })
-                : m.home_full_table({ count: poolSize })}
+                ? m.home_full_table_tr({ count: number(poolSize) })
+                : m.home_full_table({ count: number(poolSize) })}
               <ArrowRight aria-hidden />
             </Link>
           ) : null}

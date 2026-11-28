@@ -15,10 +15,8 @@ export function ScoutNote({ archetype, stats }: ScoutNoteProps) {
   if (strengths.length === 0 && growth.length === 0) return null
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 text-sm">
-      <p className="shrink-0 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-        {m.archetype_note()}
-      </p>
+    <div className="flex min-w-0 flex-col gap-3 text-sm">
+      <h2 className="shrink-0 text-sm font-medium">{m.archetype_note()}</h2>
       <ul className="flex flex-col gap-1.5">
         {strengths.map((text) => (
           <li key={text} className="flex items-start gap-2">

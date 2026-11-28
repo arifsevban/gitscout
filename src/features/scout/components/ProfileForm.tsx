@@ -201,7 +201,7 @@ export function ProfileForm({
       // Dar ekranda alt boşluğu yapışık çubuk verir; form da verirse butonların altı üstünden geniş kalır.
       className="surface flex flex-col gap-6 p-4 max-md:pb-0"
     >
-      <h2 id="profile-heading" className="text-sm font-semibold">
+      <h2 id="profile-heading" className="text-sm font-medium">
         {m.settings_profile_title()}
       </h2>
 

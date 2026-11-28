@@ -30,7 +30,7 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
   return (
     <section aria-labelledby="dream-team-heading" className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="dream-team-heading" className="text-lg font-semibold">
+        <h2 id="dream-team-heading" className="text-xl font-semibold">
           {m.dream_team_title()}
         </h2>
         {players.length > 0 ? (

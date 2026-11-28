@@ -212,7 +212,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
         <SimilarPlayers login={player.login} players={player.similar} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
         <ShareTextSection id={SHARE_TEXTS_ID} player={player} />
-        <GetYourCard />
+        <GetYourCard className="max-w-3xl" />
       </div>
     </main>
   )

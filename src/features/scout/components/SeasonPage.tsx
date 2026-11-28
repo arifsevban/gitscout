@@ -10,6 +10,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
+import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
@@ -167,7 +168,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         {m.season_back()}
       </Link>
 
-      <div inert={ceremony === "on"} className="grid gap-8 md:grid-cols-[20rem_1fr] md:items-start">
+      <div inert={ceremony === "on"} className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
         <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
           <SeasonCardPanel
             player={data.card}
@@ -195,25 +196,30 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
-          <header className="flex flex-col gap-1">
-            <p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              {m.season_eyebrow()}
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight text-balance md:text-4xl">
-              {player.name} · {m.season_heading({ year: season.year })}
-            </h1>
-            {top === null ? null : (
-              <p className="mt-1 text-sm">
-                <span className="font-semibold">
-                  {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
-                </span>{" "}
-                <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+          <PageHeader
+            eyebrow={m.season_eyebrow()}
+            title={
+              <>
+                {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+              </>
+            }
+          >
+            <div className="flex flex-col gap-1 text-sm">
+              {top === null ? null : (
+                <p>
+                  <span className="font-semibold">
+                    {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
+                  </span>{" "}
+                  <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+                </p>
+              )}
+              <p className="text-muted-foreground">
+                {data.final
+                  ? m.season_final()
+                  : m.season_through({ date: dayMonth(season.through) })}
               </p>
-            )}
-            <p className="text-sm text-muted-foreground">
-              {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
-            </p>
-          </header>
+            </div>
+          </PageHeader>
 
           <SeasonStats season={season} />
           <FormChart season={season} />
@@ -314,7 +320,7 @@ function FormChart({ season }: { season: Season }) {
       {max > 0 ? (
         <div
           role="img"
-          aria-label={m.season_form_label({ weeks: season.weeks.length, max })}
+          aria-label={m.season_form_label({ weeks: season.weeks.length, max: number(max) })}
           className="flex h-28 items-end gap-px sm:gap-0.5"
         >
           {season.weeks.map((week) => (
@@ -338,7 +344,7 @@ function FormChart({ season }: { season: Season }) {
             return (
               <span key={week.start} className="relative h-3.5 flex-1">
                 {starts ? (
-                  <span className="absolute start-0 font-mono text-[10px] whitespace-nowrap text-muted-foreground capitalize">
+                  <span className="absolute start-0 font-mono text-[11px] whitespace-nowrap text-muted-foreground capitalize">
                     {shortMonth(week.start)}
                   </span>
                 ) : null}
@@ -495,7 +501,7 @@ function CareerChart({
               </span>
               <span
                 className={cn(
-                  "font-mono text-[10px] whitespace-nowrap tabular-nums",
+                  "font-mono text-[11px] whitespace-nowrap tabular-nums",
                   current ? "font-semibold text-foreground" : "text-muted-foreground"
                 )}
               >
@@ -594,7 +600,7 @@ function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
       <Link
         to="/{-$lang}/vs/$left/$right"
         params={{ lang, left: player.login, right: rival.login }}
-        className={buttonVariants({ className: "w-fit" })}
+        className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}
       >
         <Swords aria-hidden />
         {m.season_rival_duel()}

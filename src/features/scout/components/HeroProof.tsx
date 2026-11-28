@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
+import { number } from "@/features/scout/helpers/player-text"
 import * as m from "@/paraglide/messages.js"
 
 const PHONE_FLAGS = 3
@@ -53,16 +54,19 @@ export function HeroProof({ countries, total, lastDayCount }: HeroProofProps) {
           className="size-1.5 shrink-0 rounded-full bg-success ring-3 ring-success/20"
         />
         <span>
-          {m.home_proof_total({ count: total })}
+          {m.home_proof_total({ count: number(total) })}
           {countries.total > 0 ? (
             <span className="whitespace-nowrap">
               {" "}
-              · {m.home_proof_countries({ count: countries.total })}
+              · {m.home_proof_countries({ count: number(countries.total) })}
             </span>
           ) : null}
           {/* Phones drop the daily count to keep one line; the "Recently added" heading repeats it. */}
           {lastDayCount > 0 ? (
-            <span className="hidden sm:inline"> · {m.home_proof_day({ count: lastDayCount })}</span>
+            <span className="hidden sm:inline">
+              {" "}
+              · {m.home_proof_day({ count: number(lastDayCount) })}
+            </span>
           ) : null}
         </span>
       </p>

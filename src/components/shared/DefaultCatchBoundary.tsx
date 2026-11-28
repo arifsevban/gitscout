@@ -17,8 +17,10 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
 
   return (
     <div className="mx-auto flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{m.error_title()}</h1>
-      <p className="max-w-md font-mono text-sm text-balance text-muted-foreground">
+      <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        {m.error_title()}
+      </h1>
+      <p className="max-w-md font-mono text-balance text-muted-foreground">
         {m.error_description()}
       </p>
       <div className="flex gap-3">

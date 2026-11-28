@@ -76,8 +76,8 @@ export function PlayerDetailSkeleton() {
             </div>
 
             <Block className="lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-3 w-24" />
+              <div className="flex flex-col gap-3">
+                <Skeleton className="h-4 w-24" />
                 <Skeleton className="h-4 w-64 max-w-full" />
                 <Skeleton className="h-4 w-52 max-w-full" />
               </div>

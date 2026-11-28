@@ -1,7 +1,7 @@
 import { Fragment } from "react"
 
 import { REFRESH } from "@/features/scout/constants/scoring.constants"
-import { rarityLabel } from "@/features/scout/helpers/player-text"
+import { number, rarityLabel } from "@/features/scout/helpers/player-text"
 import { RARITIES } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -21,8 +21,8 @@ export function LeaderboardLead({ total, rarityCounts }: LeaderboardLeadProps) {
   let index = 0
 
   return (
-    <p className="max-w-prose font-mono text-sm text-pretty text-muted-foreground">
-      {m.leaderboard_lead_intro({ total })}
+    <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+      {m.leaderboard_lead_intro({ total: number(total) })}
       <br />
       {parts.map((part) => {
         if (part.type === "literal") return <Fragment key={`lit-${index}`}>{part.value}</Fragment>
@@ -35,7 +35,7 @@ export function LeaderboardLead({ total, rarityCounts }: LeaderboardLeadProps) {
               data-rarity={item.rarity}
               className="scout-card me-1 inline-block size-2.5 rounded-[3px] align-[-0.05em] shadow-none"
             />
-            <span className="font-mono">{item.count}</span> {rarityLabel(item.rarity)}
+            <span className="font-mono">{number(item.count)}</span> {rarityLabel(item.rarity)}
           </span>
         )
       })}{" "}

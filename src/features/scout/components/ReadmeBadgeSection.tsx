@@ -41,7 +41,7 @@ export function ReadmeBadgeSection({ player }: ReadmeBadgeSectionProps) {
   return (
     <section aria-labelledby="readme-heading" className="surface flex flex-col gap-4 p-4">
       <div className="flex flex-col gap-1">
-        <h2 id="readme-heading" className="text-sm font-semibold">
+        <h2 id="readme-heading" className="text-sm font-medium">
           {m.readme_badge()}
         </h2>
         <p className="text-xs text-balance text-muted-foreground">{m.readme_badge_hint()}</p>

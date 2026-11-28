@@ -1,4 +1,3 @@
-import { Card, CardContent } from "@/components/ui/card"
 import { RadarSvg } from "@/features/scout/components/RadarSvg"
 import type { RadarGeometry } from "@/features/scout/components/RadarSvg"
 import { RADAR_ORDER } from "@/features/scout/constants/scoring.constants"
@@ -24,8 +23,8 @@ export function StatRadar({ stats }: StatRadarProps) {
   const labels = RADAR_ORDER.map((key) => statLabel(key))
 
   return (
-    <Card className="h-full justify-center py-4">
-      <CardContent className="px-0" aria-label={m.radar_label()} role="img">
+    <div className="surface flex h-full flex-col justify-center py-4">
+      <div aria-label={m.radar_label()} role="img">
         <RadarSvg
           labels={labels}
           series={[
@@ -43,8 +42,8 @@ export function StatRadar({ stats }: StatRadarProps) {
             return key ? <StatTooltip stat={stats[key]} /> : null
           }}
         />
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 

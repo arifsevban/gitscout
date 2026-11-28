@@ -1,4 +1,5 @@
 import { MiniPlayerCard } from "@/features/scout/components/MiniPlayerCard"
+import { number } from "@/features/scout/helpers/player-text"
 import { formatRelative } from "@/features/scout/helpers/relative-time"
 import type { RecentEntry } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -26,7 +27,7 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
           {m.recent_title()}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">
-          {m.recent_last_day({ count: lastDayCount })}
+          {m.recent_last_day({ count: number(lastDayCount) })}
         </p>
       </div>
       {/* Dar ekranda şerit kendi içinde kayar; geniş ekranda sekiz kart tek satıra sığar. */}
@@ -37,9 +38,7 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
             className="flex w-28 shrink-0 snap-start flex-col gap-1.5 lg:w-auto"
           >
             <MiniPlayerCard player={player} />
-            <span className="text-center text-[11px] text-muted-foreground">
-              {timeAgo(addedAt)}
-            </span>
+            <span className="text-center text-xs text-muted-foreground">{timeAgo(addedAt)}</span>
           </li>
         ))}
       </ul>

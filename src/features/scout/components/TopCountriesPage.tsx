@@ -9,6 +9,7 @@ import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
+import { number } from "@/features/scout/helpers/player-text"
 import { useTopCountries } from "@/features/scout/hooks/use-top-countries"
 import * as m from "@/paraglide/messages.js"
 
@@ -43,7 +44,7 @@ export function TopCountriesPage() {
                   <Flag aria-hidden className={cn(FLAG_CLASS, "h-4")} />
                   <span className="text-lg font-semibold">{countryName(country)}</span>
                   <span className="ms-auto text-sm text-muted-foreground">
-                    {m.top_count({ count: total })}
+                    {m.top_count({ count: number(total) })}
                   </span>
                 </span>
                 <span className="flex items-center gap-3">

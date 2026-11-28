@@ -1,5 +1,6 @@
 import { cn } from "cn"
 
+import { Badge } from "@/components/ui/badge"
 import { SEASON_TIMELINE } from "@/features/scout/constants/season.constants"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -44,7 +45,7 @@ export function SeasonTimeline({ now }: SeasonTimelineProps) {
 
   return (
     <section aria-labelledby="season-timeline-heading" className="flex flex-col gap-4">
-      <h2 id="season-timeline-heading" className="text-lg font-semibold">
+      <h2 id="season-timeline-heading" className="text-xl font-semibold">
         {m.season_timeline_title()}
       </h2>
       <ol className="grid gap-3 sm:grid-cols-3">
@@ -56,11 +57,7 @@ export function SeasonTimeline({ now }: SeasonTimelineProps) {
           >
             <span className="flex items-center justify-between gap-2">
               <span className="font-semibold">{step.title()}</span>
-              {index === current ? (
-                <span className="shrink-0 rounded-full bg-chart-home px-2 py-0.5 text-[10px] font-semibold text-white">
-                  {m.season_timeline_now()}
-                </span>
-              ) : null}
+              {index === current ? <Badge>{m.season_timeline_now()}</Badge> : null}
             </span>
             <span className="text-sm text-muted-foreground">
               {step.date ? (

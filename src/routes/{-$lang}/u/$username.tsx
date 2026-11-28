@@ -67,11 +67,11 @@ function PlayerNotFound() {
         <LostCard name={`@${username}`} subtitle={m.lost_card_player_subtitle()} />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
-        <p className="font-mono text-sm font-semibold tracking-widest text-muted-foreground">404</p>
-        <h1 className="text-3xl font-bold tracking-tight text-balance break-words md:text-4xl">
+        <p className="font-mono text-xs font-semibold tracking-widest text-muted-foreground">404</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance break-words sm:text-4xl">
           {m.player_not_found_title({ username })}
         </h1>
-        <p className="max-w-lg font-mono text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-lg font-mono text-pretty text-muted-foreground">
           {m.player_not_found_description()}
         </p>
         <div className="mt-2 w-full max-w-xl">

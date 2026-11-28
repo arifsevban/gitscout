@@ -81,14 +81,14 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
       aria-labelledby="team-cards-heading"
       className="flex scroll-mt-6 flex-col gap-10 border-t pt-10"
     >
-      <div className="flex max-w-3xl flex-col gap-3">
-        <h2 id="team-cards-heading" className="text-2xl font-semibold tracking-tight">
+      <div className="flex max-w-3xl flex-col gap-1">
+        <h2 id="team-cards-heading" className="text-xl font-semibold">
           {m.special_teams_title()}
         </h2>
-        <p className="text-pretty text-muted-foreground">{m.special_teams_lead()}</p>
+        <p className="text-sm text-pretty text-muted-foreground">{m.special_teams_lead()}</p>
       </div>
 
-      <div className="grid items-start gap-10 md:grid-cols-[20rem_1fr]">
+      <div className="grid items-start gap-10 md:grid-cols-[20rem_1fr] xl:grid-cols-[19rem_1fr]">
         <div className="flex flex-col items-center gap-6">
           {/* Takım değişince kart yeniden kurulur: armalar süzülerek gelir. */}
           <SampleCardWithActions key={team} player={sample} occasion={team} title={title} />
@@ -136,7 +136,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
             results.length > 0 ? (
               // Sonuçlar da ülke kutusu boyutunda: armalar aramada büyüyüp küçülmez.
               <div className="grid gap-3 sm:grid-cols-[repeat(2,max-content)]">
-                <div className="rounded-xl border bg-card p-3">
+                <div className="surface p-3">
                   <TeamGrid teams={results} selected={team} onPick={pick} />
                 </div>
               </div>
@@ -157,7 +157,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
                   <section
                     key={item}
                     aria-labelledby={`team-country-${item}`}
-                    className="flex flex-col gap-2.5 rounded-xl border bg-card p-3"
+                    className="surface flex flex-col gap-2.5 p-3"
                   >
                     <h3
                       id={`team-country-${item}`}

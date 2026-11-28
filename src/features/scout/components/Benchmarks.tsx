@@ -22,7 +22,7 @@ export function Benchmarks({ benchmarks, total }: BenchmarksProps) {
     <section className="surface flex flex-col gap-3 p-4" aria-labelledby="compare-heading">
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
         <h2 id="compare-heading" className="text-sm font-medium">
-          {m.compare_title({ count: total - 1 })}
+          {m.compare_title({ count: number(total - 1) })}
         </h2>
         <p className="text-xs text-balance text-muted-foreground">{m.compare_caption()}</p>
       </div>
@@ -47,8 +47,11 @@ function BenchmarkRow({ item }: { item: Benchmark }) {
   // İki satır: etiket + değer, çubuk + yüzde. Geniş ekranda liste iki kolona bölünür, böylece sağ yarı da dolar.
   return (
     <li className="grid grid-cols-[1fr_3rem] items-center gap-x-3 gap-y-1.5 text-sm">
-      <span className="text-muted-foreground">{LABELS[item.key]()}</span>
-      <span className="text-end font-mono font-semibold tabular-nums">{number(item.value)}</span>
+      {/* Spans both columns: a six-digit value is wider than the percentage column below it. */}
+      <span className="col-span-2 flex items-baseline justify-between gap-3">
+        <span className="text-muted-foreground">{LABELS[item.key]()}</span>
+        <span className="font-mono font-semibold tabular-nums">{number(item.value)}</span>
+      </span>
       {/* Görünen kısım çubuk ve yüzde; cümlenin tamamı ekran okuyucu için. */}
       <span aria-hidden className="h-1.5 rounded-full bg-muted">
         {pct === null ? null : (

@@ -57,15 +57,17 @@ export function SeasonLanding() {
 
       <section className="grid items-center gap-12 md:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-5">
-          <p className="inline-flex items-center gap-2 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase">
             <Snowflake aria-hidden className="size-4" />
             {/* The brand uppercases as English: in Turkish its "i" would turn into "İ". */}
             <span lang="en">Gitscout</span> {m.season_landing_eyebrow()}
           </p>
-          <h1 className="text-4xl font-bold tracking-tight text-balance md:text-6xl">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             {m.season_landing_title()}
           </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">{m.season_landing_lead()}</p>
+          <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
+            {m.season_landing_lead()}
+          </p>
           <div className="flex flex-wrap items-center gap-3">
             {ownCard ? (
               <Link
@@ -140,10 +142,10 @@ function SeasonLookup() {
       className="surface flex flex-col gap-4 p-5 md:flex-row md:items-end md:justify-between"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="season-lookup-heading" className="font-semibold">
+        <h2 id="season-lookup-heading" className="text-lg font-semibold">
           {m.season_lookup_title()}
         </h2>
-        <p className="text-sm text-muted-foreground">{m.season_lookup_text()}</p>
+        <p className="text-sm text-pretty text-muted-foreground">{m.season_lookup_text()}</p>
       </div>
       <form
         onSubmit={submit}

@@ -25,7 +25,7 @@ export function SeasonShareSection(props: SeasonShareInput) {
   return (
     <section
       aria-labelledby="season-share-heading"
-      className="surface mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-5"
+      className="surface mx-auto flex w-full max-w-3xl flex-col gap-4 p-5"
     >
       <div className="flex flex-col gap-1">
         <h2 id="season-share-heading" className="text-lg font-semibold">

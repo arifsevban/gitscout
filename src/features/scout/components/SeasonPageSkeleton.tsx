@@ -55,10 +55,13 @@ export function SeasonPageSkeleton() {
       <div aria-hidden className="flex flex-col gap-6">
         <Skeleton className="h-7 w-32" />
 
-        <div className="grid gap-8 md:grid-cols-[20rem_1fr] md:items-start">
+        <div className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
           <aside className="flex flex-col items-center gap-4">
             <Skeleton className="h-120 w-80 max-w-full rounded-[28px]" />
-            <Skeleton className="h-9 w-28" />
+            <div className="grid w-full max-w-80 grid-cols-2 gap-2">
+              <Skeleton className="h-8" />
+              <Skeleton className="h-8" />
+            </div>
           </aside>
 
           <div className="flex min-w-0 flex-col gap-6">
@@ -112,7 +115,7 @@ export function SeasonPageSkeleton() {
                   <Skeleton className="h-4 w-32" />
                 </div>
               </div>
-              <Skeleton className="h-9 w-28" />
+              <Skeleton className="h-8 w-28" />
             </Block>
           </div>
         </div>

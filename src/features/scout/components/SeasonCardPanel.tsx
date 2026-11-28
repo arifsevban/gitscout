@@ -73,7 +73,7 @@ export function SeasonCardPanel({
             <DropdownMenuTrigger
               ref={menuRef}
               disabled={busy}
-              className={buttonVariants({ variant: "outline", className: "w-full" })}
+              className={buttonVariants({ size: "sm", className: "w-full" })}
             >
               <Download aria-hidden />
               {busy ? m.download_preparing() : m.season_download()}
@@ -92,7 +92,7 @@ export function SeasonCardPanel({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" className="w-full" onClick={onReopen}>
+          <Button variant="outline" size="sm" className="w-full" onClick={onReopen}>
             <RotateCcw aria-hidden />
             {m.season_ceremony_reopen()}
           </Button>

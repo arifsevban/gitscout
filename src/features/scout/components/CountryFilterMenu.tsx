@@ -15,6 +15,7 @@ import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-fl
 import { UNKNOWN_COUNTRY } from "@/features/scout/constants/player-country.constants"
 import { parseCountry } from "@/features/scout/helpers/filter-params"
 import { countryName, sortCountryCounts } from "@/features/scout/helpers/player-country"
+import { number } from "@/features/scout/helpers/player-text"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -96,7 +97,7 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
 function Count({ value }: { value: number }) {
   return (
     <span className="ms-auto ps-3 font-mono text-xs text-muted-foreground tabular-nums">
-      {value}
+      {number(value)}
     </span>
   )
 }

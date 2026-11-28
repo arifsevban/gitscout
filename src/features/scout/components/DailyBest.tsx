@@ -28,10 +28,10 @@ export function DailyBest({ slots }: DailyBestProps) {
   if (!hasPlayers(slots.world)) return null
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="daily-best-heading">
+    <section className="flex flex-col gap-4" aria-labelledby="daily-best-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 id="daily-best-heading" className="text-lg font-semibold">
+          <h2 id="daily-best-heading" className="text-xl font-semibold">
             {m.daily_best_title()}
           </h2>
           {canSwitch ? <TopViewSwitch view={view} label={m.daily_best_switch_label()} /> : null}
@@ -42,7 +42,7 @@ export function DailyBest({ slots }: DailyBestProps) {
       <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {slots[view].map(({ position, player }) => (
           <li key={position} className="flex w-28 shrink-0 snap-start flex-col gap-1.5 lg:w-auto">
-            <span className="text-center text-[11px] font-medium text-muted-foreground">
+            <span className="text-center text-xs font-medium text-muted-foreground">
               {position}
             </span>
             {player ? (
@@ -57,7 +57,7 @@ export function DailyBest({ slots }: DailyBestProps) {
               >
                 <Plus aria-hidden className="size-5" />
                 <span className="text-xs font-semibold">{m.daily_best_empty()}</span>
-                <span className="text-[11px]">{m.daily_best_empty_cta()}</span>
+                <span className="text-xs">{m.daily_best_empty_cta()}</span>
               </Link>
             )}
           </li>

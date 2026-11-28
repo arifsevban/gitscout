@@ -20,7 +20,7 @@ export function BadgeList({ badges }: BadgeListProps) {
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby="badges-heading">
-      <h2 id="badges-heading" className="text-lg font-semibold">
+      <h2 id="badges-heading" className="text-xl font-semibold">
         {m.badges_heading()}
       </h2>
       {badges.length === 0 ? (

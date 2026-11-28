@@ -32,7 +32,7 @@ export function AccountButton() {
     return (
       <Link to="/{-$lang}/login" params={{ lang }} className={linkClass}>
         <LogIn aria-hidden className="size-4" />
-        <span className="max-sm:sr-only">{m.account_login()}</span>
+        <span className="max-md:sr-only">{m.account_login()}</span>
       </Link>
     )
   }

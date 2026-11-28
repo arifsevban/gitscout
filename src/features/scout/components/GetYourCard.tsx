@@ -1,20 +1,26 @@
 import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import * as m from "@/paraglide/messages.js"
 
+type GetYourCardProps = {
+  /** Sizes the box to the sections around it. */
+  className?: string
+}
+
 /**
  * Paylaşılan kart ya da kapışma linkiyle gelen ziyaretçiye kendi kartını çıkarma çağrısı.
  * Altında, listede olmak istemeyenler için Hakkında sayfasındaki kaldırma maddesine giden bağlantı var.
  */
-export function GetYourCard() {
+export function GetYourCard({ className }: GetYourCardProps) {
   return (
     <div className="flex flex-col items-center gap-3">
       <section
         aria-labelledby="get-your-card-heading"
-        className="surface mx-auto flex w-full max-w-xl flex-col gap-3 px-5 py-5"
+        className={cn("surface mx-auto flex w-full max-w-xl flex-col gap-3 p-5", className)}
       >
         <div className="flex flex-col gap-1">
           <h2 id="get-your-card-heading" className="text-lg font-semibold">

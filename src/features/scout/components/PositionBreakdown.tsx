@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
-import { percent } from "@/features/scout/helpers/player-text"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import { POSITION_SLUGS } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -42,7 +42,7 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
           </Link>
         </h2>
         <p className="text-xs text-balance text-muted-foreground">
-          {m.repo_count({ count: breakdown.repoCount })}
+          {m.repo_count({ count: number(breakdown.repoCount) })}
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
                 {/* Dar ekranda yalnızca yüzde görünür; repo sayısı ekran okuyucuda kalır. */}
                 <span className="max-sm:sr-only">
                   {" · "}
-                  {m.repo_count({ count: language.repos })}
+                  {m.repo_count({ count: number(language.repos) })}
                 </span>
               </span>
             </li>

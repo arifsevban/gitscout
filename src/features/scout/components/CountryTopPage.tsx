@@ -40,14 +40,14 @@ export function CountryTopPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-2 pb-20 outline-none sm:px-6"
     >
       <Link
         to="/{-$lang}/top"
         params={{ lang }}
-        className="inline-flex items-center gap-1.5 self-start rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className={buttonVariants({ variant: "ghost", size: "sm", className: "-ms-2 w-fit ps-2" })}
       >
-        <ArrowLeft aria-hidden className="size-4" />
+        <ArrowLeft aria-hidden />
         {m.top_back()}
       </Link>
       <div className="flex flex-col gap-10">
@@ -139,7 +139,7 @@ function UnlockedCountry({ data, name }: { data: CountryTop; name: string }) {
               >
                 <span
                   className={cn(
-                    "text-center font-mono text-[11px] font-bold tabular-nums",
+                    "text-center font-mono text-xs font-bold tabular-nums",
                     mine ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
@@ -165,7 +165,7 @@ function UnlockedCountry({ data, name }: { data: CountryTop; name: string }) {
         search={{ country: serializeCountry(data.country) }}
         className={buttonVariants({ variant: "outline", className: "self-center" })}
       >
-        {m.top_country_full_table({ country: name, count: data.total })}
+        {m.top_country_full_table({ country: name, count: number(data.total) })}
         <ArrowRight aria-hidden />
       </Link>
     </>
@@ -180,7 +180,9 @@ function LockedCountry({ data }: { data: CountryTop }) {
   return (
     <>
       <section className="surface flex max-w-2xl flex-col gap-4 p-5">
-        <p className="text-pretty">{m.top_locked_lead({ min: data.min, count: data.total })}</p>
+        <p className="text-pretty">
+          {m.top_locked_lead({ min: number(data.min), count: number(data.total) })}
+        </p>
         <CountryProgressBar total={data.total} min={data.min} />
         <p className="text-sm font-medium">{m.top_missing({ missing, country: name })}</p>
         <div className="flex flex-wrap gap-2">
@@ -196,8 +198,8 @@ function LockedCountry({ data }: { data: CountryTop }) {
       </section>
 
       {data.players.length > 0 ? (
-        <section className="flex flex-col gap-3" aria-labelledby="members-heading">
-          <h2 id="members-heading" className="text-lg font-semibold">
+        <section className="flex flex-col gap-4" aria-labelledby="members-heading">
+          <h2 id="members-heading" className="text-xl font-semibold">
             {m.top_locked_members()}
           </h2>
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">

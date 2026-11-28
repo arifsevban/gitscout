@@ -13,13 +13,13 @@ export function SpecialCardsSkeleton() {
       id="main-content"
       tabIndex={-1}
       aria-busy="true"
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <p role="status" className="sr-only">
         {m.page_loading()}
       </p>
 
-      <div aria-hidden className="mx-auto flex w-full max-w-5xl flex-col gap-3">
+      <div aria-hidden className="flex flex-col gap-3">
         <Skeleton className="h-9 w-56 sm:h-10" />
         <div className="flex max-w-3xl flex-col gap-3">
           <Skeleton className="h-4 w-full" />
@@ -33,9 +33,9 @@ export function SpecialCardsSkeleton() {
         className="grid justify-items-center gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
       >
         {Array.from({ length: OCCASION_COUNT }, (_item, index) => (
-          <li key={index} className="flex w-full max-w-80 flex-col items-center gap-6">
+          <li key={index} className="flex w-full max-w-80 flex-col items-center gap-6 xl:max-w-76">
             <div className="flex flex-col items-center gap-4">
-              <Skeleton className="h-120 w-80 max-w-full rounded-[28px]" />
+              <Skeleton className="h-120 w-80 max-w-full rounded-[28px] xl:h-114" />
               <div className="flex gap-2">
                 <Skeleton className="h-8 w-20" />
                 <Skeleton className="h-8 w-24" />

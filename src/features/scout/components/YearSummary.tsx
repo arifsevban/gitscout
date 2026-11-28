@@ -24,10 +24,7 @@ export function YearSummary({ year }: YearSummaryProps) {
       className="flex flex-col gap-3 border-t pt-4 lg:shrink-0 lg:self-stretch lg:border-s lg:border-t-0 lg:ps-8 lg:pt-0"
       aria-labelledby="year-heading"
     >
-      <h2
-        id="year-heading"
-        className="text-xs font-medium tracking-widest text-muted-foreground uppercase"
-      >
+      <h2 id="year-heading" className="text-sm font-medium">
         {m.year_title()}
       </h2>
       <dl className="grid grid-cols-3 gap-x-6">
@@ -52,7 +49,7 @@ function WeeklyBars({ totals }: { totals: number[] }) {
   return (
     <div
       role="img"
-      aria-label={m.year_weekly_label({ weeks: totals.length, max })}
+      aria-label={m.year_weekly_label({ weeks: totals.length, max: number(max) })}
       className="mt-auto flex h-10 items-end gap-px"
     >
       {totals.map((total, week) => (

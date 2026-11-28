@@ -58,10 +58,17 @@ export function SampleCardWithActions({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div data-rarity={occasion === "birthday" ? "icon" : player.rarity} className="relative">
+      <div
+        data-rarity={occasion === "birthday" ? "icon" : player.rarity}
+        className="relative xl:h-114 xl:w-76"
+      >
         <div aria-hidden className="scout-card-glow pointer-events-none absolute -inset-8" />
-        <div className="card-lift relative">
-          <SampleCard player={player} occasion={occasion} cardRef={cardRef} />
+        {/* Wide screens fit three cards in the page. The scale sits outside the card: downloads capture the
+            card node itself, so the image keeps its full size. */}
+        <div className="xl:w-80 xl:origin-top-left xl:scale-95">
+          <div className="card-lift relative">
+            <SampleCard player={player} occasion={occasion} cardRef={cardRef} />
+          </div>
         </div>
       </div>
       <div className="flex gap-2">

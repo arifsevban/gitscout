@@ -112,19 +112,16 @@ export function SpecialCardsPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {/* Üç sütunlu kart ızgarası 5xl'a sığmadığı için sayfa geniş; başlık yine logoyla aynı hizada. */}
-      <div className="mx-auto w-full max-w-5xl">
-        <PageHeader title={m.special_cards_title()} className="max-w-3xl">
-          <p className="font-mono text-pretty text-muted-foreground">{m.special_cards_lead()}</p>
-          {sample ? (
-            <p className="text-sm text-balance text-muted-foreground">
-              {own ? m.special_cards_sample_own() : m.special_cards_sample({ name: sample.name })}
-            </p>
-          ) : null}
-        </PageHeader>
-      </div>
+      <PageHeader title={m.special_cards_title()} className="max-w-3xl">
+        <p className="font-mono text-pretty text-muted-foreground">{m.special_cards_lead()}</p>
+        {sample ? (
+          <p className="text-sm text-balance text-muted-foreground">
+            {own ? m.special_cards_sample_own() : m.special_cards_sample({ name: sample.name })}
+          </p>
+        ) : null}
+      </PageHeader>
 
       <ul className={GRID_CLASS}>
         {occasionInfos(settingsLink).map((info) => (
@@ -138,6 +135,7 @@ export function SpecialCardsPage() {
   )
 }
 
+// Three 304px cards (see `SampleCardWithActions`) and two 32px gaps fill the 976px page exactly.
 const GRID_CLASS = "grid justify-items-center gap-x-8 gap-y-14 md:grid-cols-2 xl:grid-cols-3"
 
 type OccasionItemProps = {
@@ -150,7 +148,7 @@ function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionI
   const { icon: Icon, card } = CARD_OCCASIONS[occasion]
   const title = card()
   return (
-    <li className="flex w-full max-w-80 flex-col items-center gap-6">
+    <li className="flex w-full max-w-80 flex-col items-center gap-6 xl:max-w-76">
       {sample ? <SampleCardWithActions player={sample} occasion={occasion} title={title} /> : null}
       <div className="flex w-full flex-col gap-3">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">

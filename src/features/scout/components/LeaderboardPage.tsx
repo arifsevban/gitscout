@@ -11,6 +11,7 @@ import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkel
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityFilterChips } from "@/features/scout/components/RarityFilterChips"
+import { number } from "@/features/scout/helpers/player-text"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import { useLeaderboardSlice } from "@/features/scout/hooks/use-leaderboard-slice"
 import { LEADERBOARD_PAGE_SIZE } from "@/features/scout/schemas/leaderboard-search.schema"
@@ -91,8 +92,11 @@ export function LeaderboardPage() {
             <RarityFilterChips counts={facets.rarityCounts} />
             <span className="text-sm text-muted-foreground">
               {slice.matched === facets.total
-                ? m.players_count({ count: slice.matched })
-                : m.players_count_filtered({ shown: slice.matched, total: facets.total })}
+                ? m.players_count({ count: number(slice.matched) })
+                : m.players_count_filtered({
+                    shown: number(slice.matched),
+                    total: number(facets.total)
+                  })}
             </span>
           </div>
         </div>
@@ -122,7 +126,10 @@ export function LeaderboardPage() {
                 {m.leaderboard_show_more({ count: Math.min(remaining, LEADERBOARD_PAGE_SIZE) })}
               </Button>
               <p className="text-xs text-balance text-muted-foreground">
-                {m.leaderboard_shown({ shown: slice.players.length, total: slice.matched })}
+                {m.leaderboard_shown({
+                  shown: number(slice.players.length),
+                  total: number(slice.matched)
+                })}
               </p>
             </div>
           ) : null}

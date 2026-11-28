@@ -52,7 +52,7 @@ export function ShareTextSection({ id, player }: { id?: string; player: PlayerDe
     <section
       id={id}
       aria-labelledby="share-text-heading"
-      className="surface mx-auto flex w-full max-w-3xl scroll-mt-20 flex-col gap-4 px-5 py-5"
+      className="surface mx-auto flex w-full max-w-3xl scroll-mt-20 flex-col gap-4 p-5"
     >
       <div className="flex flex-col gap-1">
         <h2 id="share-text-heading" className="text-lg font-semibold">

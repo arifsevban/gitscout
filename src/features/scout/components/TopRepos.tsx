@@ -49,7 +49,7 @@ export function TopRepos({ repos }: TopReposProps) {
                       {name}
                     </span>
                     {repo.isOrg ? (
-                      <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                      <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
                         {m.repo_contrib()}
                       </span>
                     ) : null}

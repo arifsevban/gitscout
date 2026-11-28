@@ -187,10 +187,10 @@ export function SignInPanel({
     <div className="relative flex flex-col gap-8 md:block">
       <div className="order-2 flex flex-col gap-6 md:max-w-sm lg:max-w-md xl:max-w-lg">
         <div className="flex flex-col gap-3">
-          <Heading className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          <Heading className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
             {title}
           </Heading>
-          <p className="font-mono text-sm text-pretty text-muted-foreground">{lead}</p>
+          <p className="font-mono text-pretty text-muted-foreground">{lead}</p>
         </div>
 
         {showError ? (
