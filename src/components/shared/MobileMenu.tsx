@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { IdCard, Info, Languages, LogIn, LogOut, Menu, Settings, Star } from "lucide-react"
+import { Languages, LogIn, Menu, Sparkles, Star } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -9,8 +9,9 @@ import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { useLogout, useViewer } from "@/hooks/use-viewer"
+import { useViewer } from "@/hooks/use-viewer"
 
+import { AccountMenuItems } from "@/components/shared/AccountMenuItems"
 import { GithubMark } from "@/components/shared/GithubMark"
 import {
   DropdownMenu,
@@ -23,15 +24,14 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
 /**
- * Dar ekranda başlığın ikincil öğeleri: Hakkında, dil, GitHub ve hesap tek menüde toplanır;
- * ana linkler başlıkta görünür kalır. Giriş yapılmışsa tetik avatardır.
+ * Secondary header items on narrow screens: special cards, language, GitHub and account share one
+ * menu; the main links stay visible in the header. The trigger is the avatar when signed in.
  */
 export function MobileMenu() {
   const lang = getLangParam()
   const next = getLocale() === "tr" ? "en" : "tr"
   const { data: viewer } = useViewer()
   const { data: stars } = useQuery(repoStarsQueryOptions())
-  const logout = useLogout()
 
   return (
     <DropdownMenu>
@@ -52,9 +52,9 @@ export function MobileMenu() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-48">
-        <DropdownMenuItem render={<Link to="/{-$lang}/about" params={{ lang }} />}>
-          <Info aria-hidden />
-          {m.nav_about()}
+        <DropdownMenuItem render={<Link to="/{-$lang}/special-cards" params={{ lang }} />}>
+          <Sparkles aria-hidden />
+          {m.nav_special_cards()}
         </DropdownMenuItem>
         <DropdownMenuItem lang={next} onClick={() => void setLocale(next)}>
           <Languages aria-hidden />
@@ -82,26 +82,7 @@ export function MobileMenu() {
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {viewer ? (
-          <>
-            <DropdownMenuItem
-              render={<Link to="/{-$lang}/u/$username" params={{ lang, username: viewer.login }} />}
-            >
-              <IdCard aria-hidden />
-              {m.account_my_card()}
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link to="/{-$lang}/settings" params={{ lang }} />}>
-              <Settings aria-hidden />
-              {m.account_settings()}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              variant="destructive"
-              disabled={logout.isPending}
-              onClick={() => logout.mutate()}
-            >
-              <LogOut aria-hidden />
-              {m.account_logout()}
-            </DropdownMenuItem>
-          </>
+          <AccountMenuItems login={viewer.login} />
         ) : (
           <DropdownMenuItem render={<Link to="/{-$lang}/login" params={{ lang }} />}>
             <LogIn aria-hidden />

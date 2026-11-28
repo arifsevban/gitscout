@@ -1,21 +1,21 @@
 import { Link } from "@tanstack/react-router"
-import { IdCard, LogIn, LogOut, Settings } from "lucide-react"
+import { LogIn } from "lucide-react"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { useLogout, useViewer } from "@/hooks/use-viewer"
+import { useViewer } from "@/hooks/use-viewer"
 
+import { AccountMenuItems } from "@/components/shared/AccountMenuItems"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import * as m from "@/paraglide/messages.js"
 
 const linkClass =
-  "inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground"
+  "inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground"
 
 /**
  * Başlıktaki giriş düğmesi. Giriş isteğe bağlı: girişsiz kişi bilgilendirme sayfasına gider.
@@ -24,7 +24,6 @@ const linkClass =
 export function AccountButton() {
   const lang = getLangParam()
   const { data: viewer, isPending } = useViewer()
-  const logout = useLogout()
 
   if (isPending) return <span aria-hidden className="size-6" />
 
@@ -52,24 +51,7 @@ export function AccountButton() {
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-40">
-        <DropdownMenuItem
-          render={<Link to="/{-$lang}/u/$username" params={{ lang, username: viewer.login }} />}
-        >
-          <IdCard aria-hidden />
-          {m.account_my_card()}
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/{-$lang}/settings" params={{ lang }} />}>
-          <Settings aria-hidden />
-          {m.account_settings()}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          variant="destructive"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          <LogOut aria-hidden />
-          {m.account_logout()}
-        </DropdownMenuItem>
+        <AccountMenuItems login={viewer.login} />
       </DropdownMenuContent>
     </DropdownMenu>
   )

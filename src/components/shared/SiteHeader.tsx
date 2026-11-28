@@ -10,7 +10,7 @@ import { MobileMenu } from "@/components/shared/MobileMenu"
 import * as m from "@/paraglide/messages.js"
 
 const navLinkClass =
-  "inline-flex min-h-6 items-center rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground site-nav-link"
+  "inline-flex min-h-6 items-center rounded-sm font-mono whitespace-nowrap text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground site-nav-link"
 
 export function SiteHeader() {
   const lang = getLangParam()
@@ -36,20 +36,20 @@ export function SiteHeader() {
           <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
             {m.nav_duel()}
           </Link>
-          {/* Dar ekranda ana linkler görünür kalır; ikincil öğeler tek menüde toplanır. */}
+          {/* Below md the main links stay visible; secondary items move into one menu. */}
           <Link
-            to="/{-$lang}/about"
+            to="/{-$lang}/special-cards"
             params={{ lang }}
-            className={cn(navLinkClass, "max-sm:hidden")}
+            className={cn(navLinkClass, "max-md:hidden")}
           >
-            {m.nav_about()}
+            {m.nav_special_cards()}
           </Link>
-          <div className="flex items-center gap-5 max-sm:hidden">
+          <div className="flex items-center gap-5 max-md:hidden">
             <LanguageSwitcher />
             <GithubStarButton />
             <AccountButton />
           </div>
-          <div className="sm:hidden">
+          <div className="md:hidden">
             <MobileMenu />
           </div>
         </nav>

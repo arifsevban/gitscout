@@ -33,31 +33,70 @@ export function SiteFooter() {
             </Link>
             <p className="max-w-xs text-pretty">{m.footer_tagline()}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
-              {m.footer_top()}
-            </Link>
-            {/* Kept here until the season is announced; it then moves back to the header. */}
-            <Link to="/{-$lang}/season" params={{ lang }} className={navLinkClass}>
-              {m.nav_season()}
-            </Link>
-            <Link to="/{-$lang}/special-cards" params={{ lang }} className={navLinkClass}>
-              {m.nav_special_cards()}
-            </Link>
-            <Link to="/{-$lang}/about" params={{ lang }} className={navLinkClass}>
-              {m.nav_about()}
-            </Link>
-            <a
-              href={siteConfig.links.github}
-              target="_blank"
-              rel="noreferrer"
-              className={linkClass}
-            >
-              GitHub
-              <span className="sr-only"> {m.new_tab()}</span>
-            </a>
-            <BuyMeACoffeeButton size="sm" />
-          </div>
+          <nav
+            aria-label={m.footer_nav_label()}
+            className="grid grid-cols-[1fr_auto] gap-x-4 sm:gap-x-16"
+          >
+            <div className="flex flex-col gap-3">
+              <p id="footer-explore" className="font-medium text-foreground">
+                {m.footer_explore()}
+              </p>
+              <ul aria-labelledby="footer-explore" className="flex flex-col items-start gap-2">
+                <li>
+                  <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
+                    {m.nav_leaderboard()}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
+                    {m.nav_duel()}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
+                    {m.footer_countries()}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/{-$lang}/special-cards" params={{ lang }} className={navLinkClass}>
+                    {m.nav_special_cards()}
+                  </Link>
+                </li>
+                {/* Kept here until the season is announced; it then moves back to the header. */}
+                <li>
+                  <Link to="/{-$lang}/season" params={{ lang }} className={navLinkClass}>
+                    {m.nav_season()}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="flex flex-col gap-3">
+              <p id="footer-project" lang="en" className="font-medium text-foreground">
+                Gitscout
+              </p>
+              <ul aria-labelledby="footer-project" className="flex flex-col items-start gap-2">
+                <li>
+                  <Link to="/{-$lang}/about" params={{ lang }} className={navLinkClass}>
+                    {m.nav_about()}
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href={siteConfig.links.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={linkClass}
+                  >
+                    GitHub
+                    <span className="sr-only"> {m.new_tab()}</span>
+                  </a>
+                </li>
+                <li className="pt-1">
+                  <BuyMeACoffeeButton size="sm" />
+                </li>
+              </ul>
+            </div>
+          </nav>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-5 text-xs">
           <p>
