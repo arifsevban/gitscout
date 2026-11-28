@@ -23,7 +23,6 @@ type PlayerComboboxProps = {
   value: ListPlayer | null
   onChange: (player: ListPlayer | null) => void
   placeholder: string
-  autoFocus?: boolean
   /** Listede olmayan geçerli bir kullanıcı adı yazılınca kartını çıkarma seçeneği gösterilir. */
   onCreate?: (username: string) => void
   isCreating?: boolean
@@ -42,7 +41,6 @@ export function PlayerCombobox({
   value,
   onChange,
   placeholder,
-  autoFocus = false,
   onCreate,
   isCreating = false,
   contentClassName,
@@ -54,7 +52,10 @@ export function PlayerCombobox({
   // yoksa `end` hizasında kutunun sağ kenarından butonlar kadar içeride kalır.
   const anchorRef = useRef<HTMLDivElement>(null)
   const typed = usernameSchema.safeParse(query)
-  const canCreate = onCreate !== undefined && typed.success
+  const typedLogin = typed.success ? typed.data.toLowerCase() : undefined
+  const isTypedExcluded =
+    onCreate !== undefined && exclude.some((login) => login.toLowerCase() === typedLogin)
+  const canCreate = onCreate !== undefined && typed.success && !isTypedExcluded
   // Once a player is picked the input shows their name; searching that would just return them again.
   const search = value && query === value.name ? "" : query
   const { data: results = [], isFetching } = usePlayerSearch(search, exclude)
@@ -64,6 +65,24 @@ export function PlayerCombobox({
     value && search === "" && !results.some((player) => player.login === value.login)
       ? [value, ...results]
       : results
+
+  const createButton = canCreate ? (
+    <button
+      type="button"
+      disabled={isCreating}
+      onClick={() => onCreate(typed.data)}
+      className="w-full rounded-sm px-2 py-1.5 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+    >
+      {isCreating ? m.add_preparing() : m.duel_add_new({ username: typed.data })}
+    </button>
+  ) : null
+  // Partial matches must not hide the way to add someone whose exact username is not listed.
+  const showCreateBelow =
+    canCreate &&
+    search !== "" &&
+    !isFetching &&
+    results.length > 0 &&
+    !results.some((player) => player.login.toLowerCase() === typedLogin)
 
   return (
     <Combobox
@@ -79,32 +98,18 @@ export function PlayerCombobox({
       // The server already filtered; matching again here would hide results while the next ones load.
       filter={null}
     >
-      {/* Ev sahibi önceden seçiliyse kullanıcı doğrudan rakibi aramaya başlar. */}
       <div ref={anchorRef}>
-        <ComboboxInput
-          id={id}
-          placeholder={placeholder}
-          showClear
-          autoFocus={autoFocus}
-          className={inputClassName}
-        />
+        <ComboboxInput id={id} placeholder={placeholder} showClear className={inputClassName} />
       </div>
       <ComboboxContent anchor={anchorRef} align={align} className={contentClassName}>
         <ComboboxEmpty>
-          {isFetching ? (
-            m.search_loading()
-          ) : canCreate ? (
-            <button
-              type="button"
-              disabled={isCreating}
-              onClick={() => onCreate(typed.data)}
-              className="w-full rounded-sm px-2 py-1.5 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
-            >
-              {isCreating ? m.add_preparing() : m.duel_add_new({ username: typed.data })}
-            </button>
-          ) : (
-            m.duel_no_match()
-          )}
+          {isFetching
+            ? m.search_loading()
+            : canCreate
+              ? createButton
+              : isTypedExcluded
+                ? m.duel_already_picked()
+                : m.duel_no_match()}
         </ComboboxEmpty>
         <ComboboxList>
           {(player: ListPlayer) => (
@@ -124,6 +129,7 @@ export function PlayerCombobox({
             </ComboboxItem>
           )}
         </ComboboxList>
+        {showCreateBelow ? <div className="border-t border-border p-1">{createButton}</div> : null}
       </ComboboxContent>
     </Combobox>
   )

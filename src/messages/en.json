@@ -343,6 +343,7 @@
   "duel_away": "Developer 2",
   "duel_placeholder": "Search",
   "duel_no_match": "No developer with that name.",
+  "duel_already_picked": "This developer is already on the other side.",
   "search_loading": "Searching…",
   "duel_missing": "Someone missing? Type their username to get their card.",
   "duel_summary": "Duel summary",

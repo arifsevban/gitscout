@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { getRouteApi, useNavigate, useRouter } from "@tanstack/react-router"
 import { Dices, Swords } from "lucide-react"
@@ -53,10 +53,38 @@ export function DuelPicker() {
   const [preselectedLogin] = useState(() => preselected?.[0]?.login)
   const [left, setLeft] = useState<ListPlayer | null>(() => preselected?.[0] ?? null)
   const [right, setRight] = useState<ListPlayer | null>(null)
+  const openTimer = useRef<number | undefined>(undefined)
   const isStarted = left !== null || right !== null
   const own = viewerPlayers?.[0]
+  // Until the challenger is swapped out, the page only waits for the visitor's own card.
+  const isChallenge = challenger !== null && left?.login === challenger.login
   const canPickOwn =
     own !== undefined && left?.login !== own.login && right?.login !== own.login && !isOpening
+
+  // Going anywhere else while the cards are being revealed cancels the jump to the duel.
+  useEffect(() => {
+    const unsubscribe = router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
+      if (openTimer.current === undefined) return
+      window.clearTimeout(openTimer.current)
+      openTimer.current = undefined
+      // The menu's own link keeps this page mounted, so it starts over instead of staying locked.
+      if (fromLocation?.pathname === toLocation.pathname) {
+        setLeft(null)
+        setRight(null)
+        setIsOpening(false)
+      }
+    })
+    return () => {
+      unsubscribe()
+      window.clearTimeout(openTimer.current)
+      openTimer.current = undefined
+    }
+  }, [router])
+
+  // Arriving with one side picked, the search moves to the other one.
+  useEffect(() => {
+    if (preselectedLogin !== undefined) focusSearch("right")
+  }, [preselectedLogin])
 
   const open = (nextLeft: ListPlayer | null, nextRight: ListPlayer | null) => {
     setLeft(nextLeft)
@@ -72,32 +100,30 @@ export function DuelPicker() {
     void router
       .preloadRoute(target)
       .catch((error: unknown) => console.error("Could not preload the duel", error))
-    window.setTimeout(
-      () =>
-        void navigate({
-          ...target,
-          viewTransition: true,
-          state: (previous) => ({ ...previous, duelTransition: true })
-        }),
-      flipDuration() + DUEL_REVEAL_HOLD_MS
-    )
+    openTimer.current = window.setTimeout(() => {
+      openTimer.current = undefined
+      void navigate({
+        ...target,
+        viewTransition: true,
+        state: (previous) => ({ ...previous, duelTransition: true })
+      })
+    }, flipDuration() + DUEL_REVEAL_HOLD_MS)
     return true
   }
 
   const choose = (side: DuelSide, player: ListPlayer | null) => {
     // A card being prepared or drawn lands on the sides as they were; a pick meanwhile would be lost.
     if (isOpening || addPlayer.isPending || randomPlayer.isPending) return
+    if (player && player.login === (side === "left" ? right : left)?.login) {
+      toast.error(m.duel_already_picked())
+      return
+    }
     const nextLeft = side === "left" ? player : left
     const nextRight = side === "right" ? player : right
     if (player) prefetchPlayer(player.login)
     if (open(nextLeft, nextRight)) return
-    // The search moves to the other side. Not on touch: the keyboard would cover the suggested rivals.
     const missing = nextLeft ? (nextRight ? null : "right") : "left"
-    if (player && missing && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      requestAnimationFrame(() =>
-        document.getElementById(INPUT_IDS[missing])?.focus({ preventScroll: true })
-      )
-    }
+    if (player && missing) focusSearch(missing)
   }
 
   /** Someone not on the list yet gets their card first, then joins the duel. */
@@ -138,7 +164,6 @@ export function DuelPicker() {
         onChange={(player) => choose(side, player)}
         onCreate={(username) => createAndChoose(side, username)}
         isCreating={addPlayer.isPending}
-        autoFocus={side === "right" && preselectedLogin !== undefined}
       />
     )
   }
@@ -155,16 +180,18 @@ export function DuelPicker() {
           {m.duel_own_card()}
         </Button>
       ) : null}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => void pickRandom()}
-        disabled={isOpening || randomPlayer.isPending || addPlayer.isPending}
-      >
-        <Dices aria-hidden />
-        {isStarted ? m.duel_random_rival() : m.duel_random()}
-      </Button>
+      {isChallenge ? null : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void pickRandom()}
+          disabled={isOpening || randomPlayer.isPending || addPlayer.isPending}
+        >
+          <Dices aria-hidden />
+          {isStarted ? m.duel_random_rival() : m.duel_random()}
+        </Button>
+      )}
     </div>
   )
 
@@ -199,7 +226,7 @@ export function DuelPicker() {
             left={left}
             right={right}
             preselectedLogin={preselectedLogin}
-            isChallenge={challenger !== null}
+            isChallenge={isChallenge}
             inputIds={INPUT_IDS}
             onPick={choose}
             action={actions()}
@@ -213,15 +240,25 @@ export function DuelPicker() {
               ? m.add_preparing()
               : isOpening
                 ? m.duel_preparing()
-                : isStarted && !challenger
-                  ? m.duel_rivals_hint()
-                  : m.duel_missing()}
+                : isChallenge
+                  ? null
+                  : isStarted
+                    ? m.duel_rivals_hint()
+                    : m.duel_missing()}
           </p>
         </div>
       </div>
 
       <DuelPresets />
     </main>
+  )
+}
+
+/** Not on touch: the keyboard would cover the suggested rivals. */
+function focusSearch(side: DuelSide) {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
+  requestAnimationFrame(() =>
+    document.getElementById(INPUT_IDS[side])?.focus({ preventScroll: true })
   )
 }
 

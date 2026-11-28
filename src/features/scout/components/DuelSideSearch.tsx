@@ -14,7 +14,6 @@ type DuelSideSearchProps = {
   onChange: (player: ListPlayer | null) => void
   onCreate: (username: string) => void
   isCreating: boolean
-  autoFocus?: boolean
 }
 
 /** One side's search box; it stays in place while the stage opens below it. */
@@ -26,8 +25,7 @@ export function DuelSideSearch({
   exclude,
   onChange,
   onCreate,
-  isCreating,
-  autoFocus
+  isCreating
 }: DuelSideSearchProps) {
   return (
     <div className="min-w-0">
@@ -49,7 +47,6 @@ export function DuelSideSearch({
           onChange={onChange}
           onCreate={onCreate}
           isCreating={isCreating}
-          autoFocus={autoFocus}
           placeholder={m.duel_placeholder()}
           // The list is anchored to the box; keep the component's `data-chips` rule from shrinking it.
           contentClassName="min-w-80 data-[chips=true]:min-w-80"
