@@ -150,7 +150,6 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           ama H1 olarak sayfada kalır (SEO ve ekran okuyucu). */}
       <PageHeader
         className="max-lg:sr-only"
-        eyebrow={m.duel_title()}
         title={
           <>
             {left.name} <span className="text-muted-foreground">vs</span> {right.name}

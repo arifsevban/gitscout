@@ -30,18 +30,15 @@ export function DuelRivals({ player, inputId, onPick }: DuelRivalsProps) {
   }
 
   return (
-    <section aria-label={m.duel_rivals()} aria-busy={isPending} className="flex flex-col gap-2">
-      <h2 aria-hidden className="truncate text-sm text-muted-foreground">
-        {m.duel_rivals()}
-      </h2>
-      <ul className="grid gap-1.5 lg:grid-cols-2 lg:gap-x-4 lg:gap-y-2">
+    <section aria-label={m.duel_rivals()} aria-busy={isPending}>
+      <ul className="grid gap-1.5 lg:grid-cols-2 lg:gap-x-4 lg:gap-y-4">
         {rivals
           ? rivals.map((rival) => (
               <li key={rival.login} className="card-lift relative min-w-0 rounded-2xl">
                 <div className="max-lg:hidden">
                   <PlayerCardMedium player={rival} />
                 </div>
-                <div aria-hidden className="surface flex h-12 items-center gap-2 px-2 lg:hidden">
+                <div aria-hidden className="surface flex h-13 items-center gap-2 px-2 lg:hidden">
                   <img
                     src={avatarSrc(rival.avatarUrl, 32)}
                     alt=""
@@ -62,7 +59,7 @@ export function DuelRivals({ player, inputId, onPick }: DuelRivalsProps) {
             ))
           : PLACEHOLDERS.map((key) => (
               <li key={key}>
-                <Skeleton className="h-12 rounded-xl lg:h-56 lg:rounded-2xl" />
+                <Skeleton className="h-13 rounded-xl lg:h-56 lg:rounded-2xl" />
               </li>
             ))}
       </ul>

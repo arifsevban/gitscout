@@ -1,5 +1,3 @@
-import { cn } from "cn"
-
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import type { DuelSide } from "@/features/scout/helpers/duel"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -19,7 +17,7 @@ type DuelSideSearchProps = {
   autoFocus?: boolean
 }
 
-/** One side's label and search box; it stays in place while the stage opens below it. */
+/** One side's search box; it stays in place while the stage opens below it. */
 export function DuelSideSearch({
   id,
   side,
@@ -31,26 +29,15 @@ export function DuelSideSearch({
   isCreating,
   autoFocus
 }: DuelSideSearchProps) {
-  const isHome = side === "left"
   return (
     <div className="min-w-0">
-      <label
-        htmlFor={id}
-        className={cn(
-          "mb-1.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase sm:text-xs",
-          isHome ? "text-chart-home" : "text-chart-away"
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn("size-1.5 rounded-full", isHome ? "bg-chart-home" : "bg-chart-away")}
-        />
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       {/* Only the box carries the transition name: it has the duel page's size, so it slides unscaled. */}
       <div
         className={
-          isHome
+          side === "left"
             ? "lg:[view-transition-name:duel-picker-left]"
             : "lg:[view-transition-name:duel-picker-right]"
         }

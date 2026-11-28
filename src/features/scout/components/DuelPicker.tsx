@@ -174,24 +174,21 @@ export function DuelPicker() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {/* A challenge link only swaps the heading: same page, the challenger already in the home corner. */}
+      {/* One line, like the duel page: searches and cards start at the same height on both. As there, phones
+          keep it for screen readers only, unless a challenge link has to say who is asking. */}
       <PageHeader
-        eyebrow={m.duel_title()}
+        className={cn(!challenger && "max-lg:sr-only")}
         title={challenger ? m.challenge_title({ name: challenger.name }) : m.duel_lead()}
         align="center"
-      >
-        <p className="max-w-xl text-sm text-balance text-muted-foreground">
-          {challenger ? m.challenge_lead() : m.duel_sublead()}
-        </p>
-      </PageHeader>
+      />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 lg:gap-3">
         <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[20rem_8rem_20rem] lg:justify-center lg:gap-4">
           {renderSearch("left")}
           <span aria-hidden className="flex justify-center max-lg:hidden">
             <Swords
               strokeWidth={1.75}
-              className={cn("size-9 text-foreground", isOpening && "animate-pulse")}
+              className={cn("size-8 text-foreground", isOpening && "animate-pulse")}
             />
           </span>
           {renderSearch("right")}
@@ -216,7 +213,9 @@ export function DuelPicker() {
               ? m.add_preparing()
               : isOpening
                 ? m.duel_preparing()
-                : m.duel_missing()}
+                : isStarted && !challenger
+                  ? m.duel_rivals_hint()
+                  : m.duel_missing()}
           </p>
         </div>
       </div>
