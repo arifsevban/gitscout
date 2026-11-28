@@ -2,9 +2,15 @@ import { useMutation } from "@tanstack/react-query"
 
 import { getRandomPlayer } from "@/features/scout/api/players.functions"
 
+type RandomPlayerInput = {
+  exclude: string[]
+  /** Draws someone close to this overall score. */
+  ovr?: number
+}
+
 /** Draws a random registered player on the server, never one of `exclude`. */
 export function useRandomPlayer() {
   return useMutation({
-    mutationFn: (exclude: string[]) => getRandomPlayer({ data: { exclude } })
+    mutationFn: (input: RandomPlayerInput) => getRandomPlayer({ data: input })
   })
 }

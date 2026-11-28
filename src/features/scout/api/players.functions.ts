@@ -58,6 +58,7 @@ import { featuredOrder } from "@/features/scout/helpers/featured-players"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { leaderboardFacets, queryLeaderboard } from "@/features/scout/helpers/leaderboard-query"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { pickRandomRival } from "@/features/scout/helpers/pick-random-rival"
 import { countPlayerCountries, playerCountry } from "@/features/scout/helpers/player-country"
 import { computeRanking } from "@/features/scout/helpers/score-player"
 import { matchesPlayer } from "@/features/scout/helpers/search-text"
@@ -429,19 +430,21 @@ export const getPlayersByLogin = createServerFn({ method: "GET" })
     return data.logins.flatMap((login) => byLogin.get(login.toLowerCase()) ?? [])
   })
 
-/** A random player for the duel picker's dice button, never one of `exclude`. */
+/** A random player for the duel picker's dice button, never one of `exclude`; close to `ovr` when given. */
 export const getRandomPlayer = createServerFn({ method: "GET" })
-  .validator(z.object({ exclude: z.array(loginSchema).max(2).default([]) }))
+  .validator(
+    z.object({ exclude: z.array(loginSchema).max(2).default([]), ovr: z.number().optional() })
+  )
   .handler(async ({ data }): Promise<ListPlayer | null> => {
     const excluded = new Set(data.exclude.map((login) => login.toLowerCase()))
     const pool = (await cachedPlayers()).filter(
       (player) => !excluded.has(player.login.toLowerCase())
     )
-    return pool[Math.floor(Math.random() * pool.length)] ?? null
+    return pickRandomRival(pool, data.ovr)
   })
 
 /** Popular duels shown under the picker. */
-const POPULAR_PRESETS = 3
+const POPULAR_PRESETS = 6
 
 /**
  * Popular duel suggestions for Türkiye and the world. Without a seed the current hour is used, so the

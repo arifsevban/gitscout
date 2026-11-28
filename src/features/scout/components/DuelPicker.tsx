@@ -5,14 +5,21 @@ import { Dices, Swords } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
+
+import { useViewer } from "@/hooks/use-viewer"
 
 import { Button } from "@/components/ui/button"
 import { DuelPresets } from "@/features/scout/components/DuelPresets"
-import { DuelSlot } from "@/features/scout/components/DuelSlot"
+import { DuelSideSearch } from "@/features/scout/components/DuelSideSearch"
+import { DuelStage } from "@/features/scout/components/DuelStage"
 import { PageHeader } from "@/features/scout/components/PageHeader"
-import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
-import { statShort } from "@/features/scout/helpers/player-text"
+import { DUEL_FLIP_MS, DUEL_REVEAL_HOLD_MS } from "@/features/scout/constants/duel-picker.constants"
+import type { DuelSide } from "@/features/scout/helpers/duel"
+import { errorText } from "@/features/scout/helpers/error-text"
+import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { usePlayersByLogin } from "@/features/scout/hooks/use-players-by-login"
 import { usePrefetchPlayer } from "@/features/scout/hooks/use-prefetch-player"
 import { useRandomPlayer } from "@/features/scout/hooks/use-random-player"
@@ -21,26 +28,35 @@ import * as m from "@/paraglide/messages.js"
 
 const routeApi = getRouteApi("/{-$lang}/vs/")
 
-const LEFT_ID = "duel-left"
-const RIGHT_ID = "duel-right"
+const INPUT_IDS = { left: "duel-left", right: "duel-right" } as const satisfies Record<
+  DuelSide,
+  string
+>
 
 /**
- * Kapışma sayfasının boş hali: kapışma sayfasının iki köşesi, ters duran iki kart ve aralarında VS ile
- * altı raundun listesi. İki taraf seçilince kapışma açılır; kartlar view transition ile yerlerine kayar,
- * maç özeti ortada belirir.
+ * The duel page before both sides are picked. It opens with two searches and popular duels, no card
+ * slots; the first pick opens the stage with that card facing close rivals, the second opens the duel.
  */
 export function DuelPicker() {
   const search = routeApi.useSearch()
   // `?left=` comes from a profile's "Duel" button; the route loader prefetches that player.
   const { data: preselected } = usePlayersByLogin(search.left ? [search.left] : [])
+  const { data: viewer } = useViewer()
+  const { data: viewerPlayers } = usePlayersByLogin(viewer ? [viewer.login] : [])
   const randomPlayer = useRandomPlayer()
+  const addPlayer = useAddPlayer()
   const challenger = search.challenge === 1 ? (preselected?.[0] ?? null) : null
   const navigate = useNavigate()
   const router = useRouter()
   const prefetchPlayer = usePrefetchPlayer()
   const [isOpening, setIsOpening] = useState(false)
+  const [preselectedLogin] = useState(() => preselected?.[0]?.login)
   const [left, setLeft] = useState<ListPlayer | null>(() => preselected?.[0] ?? null)
   const [right, setRight] = useState<ListPlayer | null>(null)
+  const isStarted = left !== null || right !== null
+  const own = viewerPlayers?.[0]
+  const canPickOwn =
+    own !== undefined && left?.login !== own.login && right?.login !== own.login && !isOpening
 
   const open = (nextLeft: ListPlayer | null, nextRight: ListPlayer | null) => {
     setLeft(nextLeft)
@@ -50,9 +66,8 @@ export function DuelPicker() {
       to: "/{-$lang}/vs/$left/$right",
       params: { lang: getLangParam(), left: nextLeft.login, right: nextRight.login }
     } as const
-    // Veri hemen yüklenmeye başlar ama geçiş onu beklemez: kart çevrilir, açılan statlar kısa bir
-    // süre okunur, sonra geçiş başlar. Sayfanın yükleyicisi aynı istekleri yeniden atmaz, yarım kalanı bekler. Yükleme hata
-    // verse de sayfa açılır ve hatayı kendisi gösterir.
+    // Loading starts right away but the jump does not wait for it: the card turns, its stats stay
+    // readable for a moment, then the page opens. A failed load opens too; that page shows the error.
     setIsOpening(true)
     void router
       .preloadRoute(target)
@@ -64,25 +79,44 @@ export function DuelPicker() {
           viewTransition: true,
           state: (previous) => ({ ...previous, duelTransition: true })
         }),
-      flipDuration() + REVEAL_HOLD_MS
+      flipDuration() + DUEL_REVEAL_HOLD_MS
     )
     return true
   }
 
-  const choose = (side: "left" | "right", player: ListPlayer | null) => {
+  const choose = (side: DuelSide, player: ListPlayer | null) => {
+    // A card being prepared or drawn lands on the sides as they were; a pick meanwhile would be lost.
+    if (isOpening || addPlayer.isPending || randomPlayer.isPending) return
     const nextLeft = side === "left" ? player : left
     const nextRight = side === "right" ? player : right
     if (player) prefetchPlayer(player.login)
     if (open(nextLeft, nextRight)) return
-    // Rakip henüz seçilmediyse arama doğrudan öbür tarafa geçer.
-    const missing = nextLeft ? (nextRight ? null : RIGHT_ID) : LEFT_ID
-    if (player && missing) requestAnimationFrame(() => document.getElementById(missing)?.focus())
+    // The search moves to the other side. Not on touch: the keyboard would cover the suggested rivals.
+    const missing = nextLeft ? (nextRight ? null : "right") : "left"
+    if (player && missing && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      requestAnimationFrame(() =>
+        document.getElementById(INPUT_IDS[missing])?.focus({ preventScroll: true })
+      )
+    }
+  }
+
+  /** Someone not on the list yet gets their card first, then joins the duel. */
+  const createAndChoose = (side: DuelSide, username: string) => {
+    addPlayer.mutate(username, {
+      onSuccess: (player) => {
+        trackEvent({ name: "card_requested", login: player.login })
+        choose(side, toListPlayer(player))
+      },
+      onError: (error) => toast.error(errorText(error))
+    })
   }
 
   /** Fills the empty sides with random players from the server; a picked side stays. */
   const pickRandom = async () => {
-    const draw = (except: ListPlayer | null) =>
-      randomPlayer.mutateAsync(except ? [except.login] : [])
+    const draw = (other: ListPlayer | null) =>
+      randomPlayer.mutateAsync(
+        other ? { exclude: [other.login], ovr: other.ovrExact } : { exclude: [] }
+      )
     try {
       const nextLeft = left ?? (await draw(right))
       const nextRight = right ?? (await draw(nextLeft))
@@ -91,6 +125,48 @@ export function DuelPicker() {
       toast.error(m.error_generic())
     }
   }
+
+  const renderSearch = (side: DuelSide) => {
+    const other = side === "left" ? right : left
+    return (
+      <DuelSideSearch
+        id={INPUT_IDS[side]}
+        side={side}
+        label={side === "left" ? m.duel_home() : m.duel_away()}
+        player={side === "left" ? left : right}
+        exclude={other ? [other.login] : []}
+        onChange={(player) => choose(side, player)}
+        onCreate={(username) => createAndChoose(side, username)}
+        isCreating={addPlayer.isPending}
+        autoFocus={side === "right" && preselectedLogin !== undefined}
+      />
+    )
+  }
+
+  const actions = (className?: string) => (
+    <div className={cn("flex flex-wrap justify-center gap-2", className)}>
+      {canPickOwn ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => choose(left ? "right" : "left", own)}
+        >
+          {m.duel_own_card()}
+        </Button>
+      ) : null}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => void pickRandom()}
+        disabled={isOpening || randomPlayer.isPending || addPlayer.isPending}
+      >
+        <Dices aria-hidden />
+        {isStarted ? m.duel_random_rival() : m.duel_random()}
+      </Button>
+    </div>
+  )
 
   return (
     <main
@@ -109,66 +185,40 @@ export function DuelPicker() {
         </p>
       </PageHeader>
 
-      <div className="relative isolate">
-        {/* Sahne: iki tarafın arkasında hafif renk. Geçişte sayfayla birlikte söner. */}
-        <div aria-hidden className="pointer-events-none absolute -inset-x-4 -inset-y-10 -z-10">
-          <div className="duel-stage-glow absolute inset-0" />
-          <div className="duel-stage-grid absolute inset-0" />
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[20rem_8rem_20rem] lg:justify-center lg:gap-4">
+          {renderSearch("left")}
+          <span aria-hidden className="flex justify-center max-lg:hidden">
+            <Swords
+              strokeWidth={1.75}
+              className={cn("size-9 text-foreground", isOpening && "animate-pulse")}
+            />
+          </span>
+          {renderSearch("right")}
         </div>
 
-        {/* Ortadaki sütun eski VS + boşluk kadar geniş: kartlar geçişten önce yine aynı yerde durur.
-            Dar ekranda orta sütun yok: kılıcın yeri kartlara ve seçicilere kalır, düzen kapışma sayfasındaki
-            iki sütunla aynıdır. */}
-        <div className="grid grid-cols-2 items-start gap-3 lg:grid-cols-[20rem_8rem_20rem] lg:justify-center lg:gap-4">
-          <DuelSlot
-            id={LEFT_ID}
-            side="left"
-            label={m.duel_home()}
-            player={left}
-            exclude={right ? [right.login] : []}
-            onChange={(player) => choose("left", player)}
+        {isStarted ? (
+          <DuelStage
+            left={left}
+            right={right}
+            preselectedLogin={preselectedLogin}
+            isChallenge={challenger !== null}
+            inputIds={INPUT_IDS}
+            onPick={choose}
+            action={actions()}
           />
-          <div className="flex flex-col items-center gap-6 self-center max-lg:hidden lg:mt-12">
-            <VsMark isOpening={isOpening} />
-            <StatLadder left={left} right={right} />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void pickRandom()}
-              disabled={isOpening || randomPlayer.isPending}
-            >
-              <Dices aria-hidden />
-              {m.duel_random()}
-            </Button>
-          </div>
-          <DuelSlot
-            id={RIGHT_ID}
-            side="right"
-            label={m.duel_away()}
-            player={right}
-            exclude={left ? [left.login] : []}
-            onChange={(player) => choose("right", player)}
-            autoFocus={left !== null}
-          />
-        </div>
-      </div>
+        ) : null}
 
-      <div className="flex flex-col items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void pickRandom()}
-          disabled={isOpening || randomPlayer.isPending}
-          className="lg:hidden"
-        >
-          <Dices aria-hidden />
-          {m.duel_random()}
-        </Button>
-        <p className="text-center text-sm text-balance text-muted-foreground" aria-live="polite">
-          {isOpening ? m.duel_preparing() : m.duel_missing()}
-        </p>
+        <div className="mt-2 flex flex-col items-center gap-3">
+          {actions(isStarted ? "lg:hidden" : undefined)}
+          <p className="text-center text-sm text-balance text-muted-foreground" aria-live="polite">
+            {addPlayer.isPending
+              ? m.add_preparing()
+              : isOpening
+                ? m.duel_preparing()
+                : m.duel_missing()}
+          </p>
+        </div>
       </div>
 
       <DuelPresets />
@@ -176,61 +226,7 @@ export function DuelPicker() {
   )
 }
 
-/** `.duel-flip-inner` geçişiyle aynı süre; azaltılmış harekette kart çevrilmediği için beklenmez. */
-const FLIP_MS = 700
-
-/** Kartlar açıldıktan sonra ortadaki stat karşılaştırması okunsun diye geçişten önce beklenen süre. */
-const REVEAL_HOLD_MS = 1000
-
+/** Reduced motion shows the card face up at once, so there is nothing to wait for. */
 function flipDuration() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : FLIP_MS
-}
-
-/** Ortadaki çapraz kılıçlar: kapışmanın işareti. Açılırken nabız gibi atar. */
-function VsMark({ isOpening }: { isOpening: boolean }) {
-  return (
-    <span aria-hidden className="flex size-20 items-center justify-center">
-      <Swords
-        strokeWidth={1.75}
-        className={cn("size-14 text-foreground", isOpening && "animate-pulse")}
-      />
-    </span>
-  )
-}
-
-/**
- * Altı raundun listesi: seçilen tarafın değerleri kendi renginde dolar, boş taraf soru işaretiyle
- * bekler. Kartlardaki statların tekrarı olduğu için ekran okuyucudan gizli.
- */
-function StatLadder({ left, right }: { left: ListPlayer | null; right: ListPlayer | null }) {
-  return (
-    <ol aria-hidden className="w-full max-lg:hidden">
-      {STAT_ORDER.map((key) => (
-        <li
-          key={key}
-          className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-dashed border-border py-1.5 font-mono text-xs last:border-b-0"
-        >
-          <span
-            className={cn(
-              "text-end font-bold tabular-nums",
-              left ? "text-chart-home" : "text-muted-foreground/50"
-            )}
-          >
-            {left ? left.stats[key].value : "?"}
-          </span>
-          <span className="text-[10px] font-semibold tracking-wider text-muted-foreground">
-            {statShort(key)}
-          </span>
-          <span
-            className={cn(
-              "font-bold tabular-nums",
-              right ? "text-chart-away" : "text-muted-foreground/50"
-            )}
-          >
-            {right ? right.stats[key].value : "?"}
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : DUEL_FLIP_MS
 }

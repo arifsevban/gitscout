@@ -22,8 +22,17 @@ const MAIN_POSITIONS: readonly Position[] = ["Frontend", "Backend", "Full Stack"
 /** Ana alanlar dışında önce bunlar denenir; kalan yer diğer alanlardan dolar. */
 const PREFERRED_OTHERS: readonly Position[] = ["Mobile", "Data"]
 
-/** Ana alanlar dışından kaç alan gösterilir; her birinden tek kapışma. */
-const OTHER_COUNT = 3
+type PresetPoolSize = {
+  /** Duels from each main position. */
+  perMain: number
+  /** How many other positions join, one duel each. */
+  otherCount: number
+}
+
+const DEFAULT_POOL: PresetPoolSize = { perMain: 2, otherCount: 3 }
+
+/** Three times the six shown, so "shuffle" brings different faces. */
+const POPULAR_POOL: PresetPoolSize = { perMain: 4, otherCount: 6 }
 
 const RARITY_ORDER: readonly Rarity[] = ["icon", "gold", "silver", "bronze"]
 
@@ -69,7 +78,7 @@ function weightedPick<T>(
 }
 
 /**
- * Kapışma sayfasındaki hazır eşleşmeler, alana göre gruplu; toplam 9 kapışma. Frontend, Backend ve
+ * Kapışma sayfasındaki hazır eşleşmeler, alana göre gruplu; varsayılan olarak toplam 9 kapışma. Frontend, Backend ve
  * Full Stack'ten ikişer, diğer alanlardan (önce Mobile ve Data) birer kapışma gelir. Önce İkon, sonra
  * Altın denenir; yetmezse yine Altın'dan başka bir çift, en son Gümüş ve Bronz. Bir kişi tek kartta yer
  * alır. Her eşleşmenin bir tarafı son günlerde profili çok görüntülenenlerden daha olası seçilir,
@@ -79,7 +88,8 @@ function weightedPick<T>(
 export function duelPresetGroups(
   players: ListPlayer[],
   seed: number,
-  profileViews: Readonly<Record<string, number>> = {}
+  profileViews: Readonly<Record<string, number>> = {},
+  { perMain, otherCount }: PresetPoolSize = DEFAULT_POOL
 ): DuelPresetGroup[] {
   const random = seededRandom(seed)
   const used = new Set<string>()
@@ -123,7 +133,7 @@ export function duelPresetGroups(
   const groups: DuelPresetGroup[] = MAIN_POSITIONS.map((position) => ({
     position,
     isMain: true,
-    presets: presetsFor(position, 2)
+    presets: presetsFor(position, perMain)
   }))
 
   // Diğer alanlar: önce Mobile ve Data, sonra en üst kart türü çifti olanlar.
@@ -142,7 +152,7 @@ export function duelPresetGroups(
     random
   ).sort((a, b) => bestRank(a) - bestRank(b))
   for (const position of [...PREFERRED_OTHERS, ...others]) {
-    if (groups.filter((group) => !group.isMain).length === OTHER_COUNT) break
+    if (groups.filter((group) => !group.isMain).length === otherCount) break
     const presets = presetsFor(position, 1)
     if (presets.length > 0) groups.push({ position, isMain: false, presets })
   }
@@ -163,7 +173,7 @@ export function popularPresets(
   const interest = (preset: DuelPreset) =>
     (profileViews[preset.left.login.toLowerCase()] ?? 0) +
     (profileViews[preset.right.login.toLowerCase()] ?? 0)
-  return duelPresetGroups(players, seed, profileViews)
+  return duelPresetGroups(players, seed, profileViews, POPULAR_POOL)
     .flatMap((group) => group.presets)
     .sort((a, b) => interest(b) - interest(a))
     .slice(0, count)

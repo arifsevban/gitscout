@@ -881,28 +881,36 @@
 }
 
 /*
- * Kapışma seçimi: iki taraf, tarafın renginde ters duran birer kartla bekler. Kart arkası oyuncu
- * kartının iskeletini taşır ama hep koyudur; açık temada da masaya kapalı konmuş bir kart gibi durur.
- * Oyuncu seçilince kart dışa doğru dönüp yüzünü gösterir.
+ * Duel picker: the stage opens below the searches with the first pick, and each picked card arrives face
+ * down in its side's color, then turns outward once. The back is always dark.
  */
 @layer components {
-  .duel-side[data-side="left"] {
-    --side: var(--chart-home);
+  .duel-stage {
+    grid-template-rows: minmax(0, 1fr);
   }
-  .duel-side[data-side="right"] {
+
+  .duel-flip {
+    perspective: 1400px;
+  }
+
+  .duel-flip[data-side="left"] {
+    --side: var(--chart-home);
+    --duel-turn: -180deg;
+  }
+
+  .duel-flip[data-side="right"] {
     --side: var(--chart-away);
+    --duel-turn: 180deg;
   }
 
   .duel-card-back {
+    transform: rotateY(var(--duel-turn));
     background-image: linear-gradient(
       150deg,
       color-mix(in oklab, var(--side) 70%, white),
       var(--side) 38%,
       color-mix(in oklab, var(--side) 55%, black)
     );
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, white 25%, transparent),
-      0 24px 48px -16px color-mix(in oklab, var(--side) 45%, transparent);
   }
 
   .duel-card-back-inner {
@@ -914,151 +922,59 @@
         transparent 62%
       ),
       linear-gradient(170deg, #161b22, #0b0e13);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--side) 35%, transparent);
   }
 
-  /* Oyuncu kartındaki katkı ızgarasının aynısı, tarafın renginde. */
-  .duel-card-back-texture {
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--side) 35%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: 12px 12px;
-    mask-image: linear-gradient(180deg, black, transparent 75%);
-  }
-
-  .duel-side-text {
-    color: color-mix(in oklab, var(--side) 75%, white);
-  }
-
-  .duel-side-chip {
-    color: color-mix(in oklab, var(--side) 70%, white);
-    background-color: color-mix(in oklab, var(--side) 18%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--side) 45%, transparent);
-  }
-
-  .duel-avatar-slot {
-    border: 2px dashed color-mix(in oklab, var(--side) 55%, transparent);
-    background-color: color-mix(in oklab, var(--side) 10%, transparent);
-  }
-
-  /* Kartın üzerinden arada bir geçen ışık; yalnızca hareket tercihi açıksa. */
-  .duel-card-back-shine {
-    background-image: linear-gradient(
-      115deg,
-      transparent 35%,
-      rgb(255 255 255 / 0.07) 48%,
-      transparent 60%
-    );
-    background-size: 250% 100%;
-    background-position: 120% 0;
-  }
-
-  .duel-flip {
-    perspective: 1400px;
-  }
-
-  .duel-flip-inner {
+  .duel-flip[data-animate="true"] .duel-flip-inner {
     transform-style: preserve-3d;
   }
 
-  .duel-face {
+  .duel-flip[data-animate="true"] .duel-face {
     backface-visibility: hidden;
   }
 
-  .duel-flip[data-side="left"] .duel-face-front,
-  .duel-flip[data-side="left"][data-flipped="true"] .duel-flip-inner {
-    transform: rotateY(-180deg);
-  }
-
-  .duel-flip[data-side="right"] .duel-face-front,
-  .duel-flip[data-side="right"][data-flipped="true"] .duel-flip-inner {
-    transform: rotateY(180deg);
-  }
-
-  /* Sahnenin zemini: iki tarafın arkasında hafif renk, ortada belli belirsiz bir ızgara. */
-  .duel-stage-glow {
-    background:
-      radial-gradient(
-          closest-side,
-          color-mix(in oklab, var(--chart-home) 16%, transparent),
-          transparent
-        )
-        left center / 50% 100% no-repeat,
-      radial-gradient(
-          closest-side,
-          color-mix(in oklab, var(--chart-away) 16%, transparent),
-          transparent
-        )
-        right center / 50% 100% no-repeat;
-  }
-
-  .duel-stage-grid {
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--foreground) 12%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: 16px 16px;
-    mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    .duel-flip-inner {
-      /* Süre DuelPicker'daki FLIP_MS ile aynı: kapışma sayfasına geçiş çevirme bitince başlar. */
-      transition: transform 700ms var(--ease-out);
+    .duel-stage[data-animate="true"] {
+      animation: duel-stage-open 300ms var(--ease-out);
     }
 
-    .duel-card-back-shine {
-      animation: duel-shine 5s ease-in-out infinite;
+    .duel-stage[data-animate="true"] > * {
+      animation: duel-stage-clip 300ms;
     }
 
-    .duel-side[data-side="right"] .duel-card-back-shine {
-      animation-delay: 2.5s;
+    /* Same duration as DUEL_FLIP_MS: the ladder and the jump to the duel page wait for the turn. */
+    .duel-flip[data-animate="true"] .duel-flip-inner {
+      animation: duel-flip 700ms var(--ease-out);
     }
 
-    /* Boş kart masada hafifçe nefes alır; iki taraf aynı anda değil. */
-    .duel-flip[data-flipped="false"] .duel-card-back {
-      animation: duel-idle 4.8s ease-in-out infinite;
+    .duel-ladder-value {
+      animation: duel-fade 200ms ease 700ms both;
     }
+  }
 
-    .duel-flip[data-side="right"][data-flipped="false"] .duel-card-back {
-      animation-delay: -2.4s;
-    }
-
-    .duel-ready-dot {
-      animation: duel-ready 1.4s ease-in-out infinite;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .duel-card-back {
-        transition: translate 300ms var(--ease-out);
-      }
-      .duel-card-back:hover {
-        translate: 0 -6px;
-      }
+  @media (prefers-reduced-motion: reduce) {
+    .duel-card-back {
+      display: none;
     }
   }
 }
 
-@keyframes duel-shine {
-  0%,
-  55% {
-    background-position: 120% 0;
-  }
-  100% {
-    background-position: -20% 0;
+@keyframes duel-stage-open {
+  from {
+    grid-template-rows: minmax(0, 0fr);
   }
 }
 
-@keyframes duel-idle {
-  50% {
-    transform: translateY(-6px) rotate(-0.4deg);
+/* Clips only while the stage opens; afterwards card shadows may spill out. */
+@keyframes duel-stage-clip {
+  from,
+  to {
+    overflow: hidden;
   }
 }
 
-@keyframes duel-ready {
-  50% {
-    opacity: 0.25;
+@keyframes duel-flip {
+  from {
+    transform: rotateY(var(--duel-turn));
   }
 }
 
