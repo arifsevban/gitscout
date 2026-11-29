@@ -14,6 +14,7 @@ import { CountryLink } from "@/features/scout/components/CountryLink"
 import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GetYourCard } from "@/features/scout/components/GetYourCard"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
+import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
@@ -140,6 +141,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             </div>
           </div>
           <PlayerRank ranking={player.ranking} position={player.position} />
+          {/* The real score: a birthday card shows 100, and during the reveal the bar would give it away. */}
+          {birthday || (revealing && !revealDone) ? null : <NextRarityProgress ovr={player.ovr} />}
           {isGithubStar(player.login) ? <GithubStarBadge login={player.login} /> : null}
           <CardActions
             player={player}
