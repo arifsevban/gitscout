@@ -86,8 +86,8 @@ const columns = helper.columns([
     id: "rank",
     header: "#",
     enableSorting: false,
-    // Veri sunucudan genel puana göre sıralı gelir; sıra numarası tablo nasıl sıralanırsa sıralansın OVR sırasıdır.
-    cell: ({ row }) => <RankCell rank={row.original.rank} />
+    // The body draws the rank itself: it depends on the row's place in the current sort.
+    cell: () => null
   }),
   helper.accessor("name", {
     id: "name",
@@ -143,8 +143,8 @@ function isSortKey(id: string): id is LeaderboardSearch["sort"] {
  */
 const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" } as const
 
-function RankCell({ rank }: { rank: number }) {
-  const medal = rank === 1 || rank === 2 || rank === 3 ? MEDALS[rank] : undefined
+function RankCell({ rank, medals }: { rank: number; medals: boolean }) {
+  const medal = medals && (rank === 1 || rank === 2 || rank === 3) ? MEDALS[rank] : undefined
   // Madalyasız sıralar da madalya genişliğinde bir kutuda ortalanır; rakamlar tek bir dikey eksende hizalanır.
   if (!medal) return <span className="inline-grid h-7 min-w-7 place-items-center">{rank}</span>
   return <RankMedal rank={rank} medal={medal} />
@@ -240,7 +240,7 @@ function PlayerCell({ player }: { player: ListPlayer }) {
 }
 
 type LeaderboardTableProps = {
-  /** Rows with their rank already set; the rank stays the OVR rank whatever column the table is sorted by. */
+  /** Rows with their rank in the current sort; the home page's client-sorted table counts its rows instead. */
   players: RankedPlayer[]
   /** Rows arrive sorted by the server; the table only shows the sort state and writes clicks to the URL. */
   manualSorting?: boolean
@@ -260,11 +260,12 @@ export function LeaderboardTable({
   const viewerLogin = viewer?.login.toLowerCase()
   // A table without the sorted column falls back to the default instead of sorting by something hidden.
   const sortHidden = isExtraColumn(search.sort) && !extraColumns.includes(search.sort)
-  const sorting: SortingState = [
-    sortHidden
-      ? { id: leaderboardSearchDefaults.sort, desc: true }
-      : { id: search.sort, desc: search.dir === "desc" }
-  ]
+  const currentSort = sortHidden
+    ? { id: leaderboardSearchDefaults.sort, desc: true }
+    : { id: search.sort, desc: search.dir === "desc" }
+  const sorting: SortingState = [currentSort]
+  // The lowest values and the alphabet don't earn medals.
+  const medals = currentSort.desc && currentSort.id !== "name" && currentSort.id !== "position"
   const columnVisibility: ColumnVisibilityState = Object.fromEntries(
     EXTRA_COLUMNS.map((column) => [column, extraColumns.includes(column)])
   )
@@ -349,7 +350,7 @@ export function LeaderboardTable({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => {
+          {table.getRowModel().rows.map((row, rowIndex) => {
             // The signed-in developer's own row stands out, same as on the country pages.
             const mine = row.original.login.toLowerCase() === viewerLogin
             return (
@@ -384,7 +385,14 @@ export function LeaderboardTable({
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >
-                      <table.FlexRender cell={cell} />
+                      {isRank ? (
+                        <RankCell
+                          rank={manualSorting ? row.original.rank : rowIndex + 1}
+                          medals={medals}
+                        />
+                      ) : (
+                        <table.FlexRender cell={cell} />
+                      )}
                     </td>
                   )
                 })}

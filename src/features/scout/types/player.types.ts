@@ -346,7 +346,7 @@ export type ListPlayer = Omit<
   "positionBreakdown" | "topRepos" | "archetype" | "stats"
 > & { stats: Record<StatKey, ListStat> }
 
-/** A list player with their rank inside the filtered pool (by OVR); search and column sorting don't change it. */
+/** A list player with their rank inside the filtered pool, in the current sort; the search doesn't change it. */
 export type RankedPlayer = ListPlayer & { rank: number }
 
 /** One page of the leaderboard, already filtered, searched, sorted and sliced on the server. */

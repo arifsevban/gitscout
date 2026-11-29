@@ -91,9 +91,19 @@ describe("queryLeaderboard", () => {
     ]
     const result = queryLeaderboard(withPrs, { ...base, sort: "prs" }, "en")
     expect(result.players).toMatchObject([
-      { login: "bob", rank: 2 },
-      { login: "ada", rank: 1 }
+      { login: "bob", rank: 1 },
+      { login: "ada", rank: 2 }
     ])
+  })
+
+  it("numbers the rows in the current sort, whatever the direction", () => {
+    const asc = queryLeaderboard(players, { ...base, sort: "act", dir: "asc" }, "en")
+    expect(asc.players.map((entry) => entry.rank)).toEqual([1, 2, 3, 4, 5])
+  })
+
+  it("keeps the rank of the current sort when searching", () => {
+    const result = queryLeaderboard(players, { ...base, sort: "act", q: "eda" }, "en")
+    expect(result.players).toMatchObject([{ login: "eda", rank: 2 }])
   })
 
   it("slices after sorting and still reports the full match count", () => {

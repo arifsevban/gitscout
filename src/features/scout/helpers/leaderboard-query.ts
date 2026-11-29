@@ -46,9 +46,9 @@ function sortValue(player: ListPlayer, sort: QueryParams["sort"]): string | numb
 }
 
 /**
- * Filters, ranks, searches, sorts and slices the leaderboard, in that order. The rank is the position inside
- * the filtered pool (sorted by OVR) and ignores search and column sorting, so a searched player keeps their
- * real rank. Ties keep the OVR order, like the table's stable sort did.
+ * Filters, sorts, ranks, searches and slices the leaderboard, in that order. The rank is the position inside
+ * the filtered pool in the current sort and ignores the search, so a searched player keeps their real rank.
+ * Ties keep the OVR order, like the table's stable sort did.
  */
 export function queryLeaderboard(
   players: readonly ListPlayer[],
@@ -61,26 +61,25 @@ export function queryLeaderboard(
   const star = parseStar(params.program)
   const verified = parseVerified(params.verified)
 
-  const ranked: RankedPlayer[] = players
-    .filter(
-      (player) =>
-        (positions.length === 0 || positions.includes(player.position)) &&
-        (rarities.length === 0 || rarities.includes(player.rarity)) &&
-        (country === undefined || playerCountryFilter(player) === country) &&
-        (!star || isGithubStar(player.login)) &&
-        (!verified || player.verified === true)
-    )
-    .map((player, index) => ({ ...player, rank: index + 1 }))
+  const pool = players.filter(
+    (player) =>
+      (positions.length === 0 || positions.includes(player.position)) &&
+      (rarities.length === 0 || rarities.includes(player.rarity)) &&
+      (country === undefined || playerCountryFilter(player) === country) &&
+      (!star || isGithubStar(player.login)) &&
+      (!verified || player.verified === true)
+  )
+
+  const direction = params.dir === "desc" ? -1 : 1
+  const ranked: RankedPlayer[] = pool
+    .map((player, index) => ({ player, index, value: sortValue(player, params.sort) }))
+    .sort((a, b) => direction * compareBasic(a.value, b.value) || a.index - b.index)
+    .map((entry, index) => ({ ...entry.player, rank: index + 1 }))
 
   const query = params.q ?? ""
   const matched = ranked.filter((player) => matchesPlayer(player, query, locale))
-  const direction = params.dir === "desc" ? -1 : 1
-  const sorted = matched
-    .map((player, index) => ({ player, index, value: sortValue(player, params.sort) }))
-    .sort((a, b) => direction * compareBasic(a.value, b.value) || a.index - b.index)
-    .map((entry) => entry.player)
 
-  return { players: sorted.slice(0, params.limit), matched: matched.length, total: players.length }
+  return { players: matched.slice(0, params.limit), matched: matched.length, total: players.length }
 }
 
 /** Filter options and summary counts, always taken from the whole list regardless of the active filters. */
