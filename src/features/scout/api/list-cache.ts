@@ -41,6 +41,8 @@ const TREND_WEEKS = 26
 
 const listDataSchema = z.object({
   players: z.array(listPlayerSchema),
+  /** When recently changed players last changed, by lowercase login. */
+  changedAt: z.record(z.string(), z.number()),
   recentLogins: z.array(z.string()),
   latest: z.array(z.object({ login: z.string(), addedAt: z.string() })),
   lastDayCount: z.number(),
@@ -72,7 +74,7 @@ const list = createSharedSnapshot<ListData>({
   loadFull: async (previous) => {
     // Son eklenenler listeden önce okunur: arada eklenen kişi şeritte olup listede eksik kalmasın.
     const latest = await getLatestAdditions(LATEST_LIMIT)
-    const players = await getListPlayers()
+    const { players, changedAt } = await getListPlayers()
     const recentLogins = await getRecentLogins()
     const lastDayCount = await countRecentPlayers(24)
     const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
@@ -80,14 +82,15 @@ const list = createSharedSnapshot<ListData>({
     // A failed read comes back empty; the last known counts are better than a column of zeros.
     const columnViews =
       Object.keys(readViews).length > 0 ? readViews : (previous?.columnViews ?? readViews)
-    return { players, recentLogins, latest, lastDayCount, profileViews, columnViews }
+    return { players, changedAt, recentLogins, latest, lastDayCount, profileViews, columnViews }
   },
   update: async (data, since) => {
     const latest = await getLatestAdditions(LATEST_LIMIT)
     const changed = await getListPlayers(since)
     return {
       ...data,
-      players: mergeListPlayers(data.players, changed),
+      players: mergeListPlayers(data.players, changed.players),
+      changedAt: { ...data.changedAt, ...changed.changedAt },
       latest,
       recentLogins: await getRecentLogins(),
       lastDayCount: await countRecentPlayers(24)
@@ -107,9 +110,9 @@ const trends = createSharedSnapshot<Record<string, number[]>>({
   update: async () => Object.fromEntries(await getWeeklyTrends(TREND_WEEKS))
 })
 
-export async function cachedList(): Promise<ListData & { at: number }> {
-  const { at, data } = await list.get()
-  return { ...data, at }
+export async function cachedList(): Promise<ListData & { at: number; fullAt: number }> {
+  const { at, fullAt, data } = await list.get()
+  return { ...data, at, fullAt }
 }
 
 /** Every player, ranked. */

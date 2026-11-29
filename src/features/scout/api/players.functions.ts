@@ -1,9 +1,10 @@
 import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
-import { getRequestIP } from "@tanstack/react-start/server"
+import { getCookie, getRequestIP } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
+import { sessionCookie } from "@/lib/session"
 import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
@@ -18,9 +19,8 @@ import { createLookupGuard } from "@/features/scout/api/lookup-guard"
 import type { LookupFailure } from "@/features/scout/api/lookup-guard"
 import {
   countRecentPlayers,
-  getDreamTeamLogins,
   getFrozenSeason,
-  getFrozenSeasonYears,
+  getProfile,
   getScoredPlayer,
   getSeasonFacts,
   insertPlayer,
@@ -29,6 +29,7 @@ import {
   updateAccountCountry,
   updateAccountProfileDetails
 } from "@/features/scout/api/player-store"
+import { cachedProfile } from "@/features/scout/api/profile-cache"
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import {
   COUNTRY_PAGE_MIN,
@@ -126,19 +127,21 @@ export const getPlayer = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<PlayerDetail> => {
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
-    const [player, dreamTeamLogins, seasons] = await Promise.all([
-      getScoredPlayer(username.data),
-      getDreamTeamLogins(username.data),
-      getFrozenSeasonYears(username.data)
-    ])
-    if (!player) throw notFound()
-    const all = await cachedPlayers()
+    const list = await cachedList()
+    // Signed-in people see their own edits at once, whichever server answers.
+    const signedIn = getCookie(sessionCookie.name) !== undefined
+    const profile = signedIn
+      ? await getProfile(username.data)
+      : await cachedProfile(username.data, list)
+    if (!profile) throw notFound()
+    const { player, dreamTeam, seasons } = profile
+    const all = list.players
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
     return {
       ...player,
       ranking: computeRanking(player, all),
       benchmarks: computeBenchmarks(player, all),
-      dreamTeam: dreamTeamLogins.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
+      dreamTeam: dreamTeam.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
       similar: similarPlayers(player, all),
       seasons
     }
@@ -670,6 +673,7 @@ export const updateBirthDate = createServerFn({ method: "POST" })
     if (!viewer.eligible) throw new Error("account:not-eligible")
     const updated = await updateAccountBirthDate(viewer.githubId, data.birthDate)
     if (!updated) throw new Error("account:birth-date-locked")
+    markListStale()
   })
 
 /**
@@ -693,4 +697,5 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
     if (result === "not-eligible") throw new Error("account:not-eligible")
     if (result === "unknown-player") throw new Error("account:dream-team-unknown-player")
     if (result === "rate-limit") throw new Error("account:rate-limit")
+    markListStale()
   })
