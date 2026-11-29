@@ -1,5 +1,6 @@
 import { ACTIVE_REPOS } from "@/features/scout/constants/scoring.constants"
 import { detectCi, detectTests } from "@/features/scout/helpers/detect-tests"
+import { socialLinks } from "@/features/scout/helpers/social-links"
 import type { ActiveRepoNode, ProfileResponse } from "@/features/scout/schemas/github.schema"
 import type {
   ActiveRepo,
@@ -194,6 +195,10 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
     bio: user.bio,
     company: user.company,
     location: user.location,
+    socialLinks: socialLinks({
+      websiteUrl: user.websiteUrl,
+      accounts: user.socialAccounts.nodes
+    }),
     followers: user.followers.totalCount,
     createdAt: user.createdAt,
     topOrg: topOrganization(user),

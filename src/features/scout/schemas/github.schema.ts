@@ -44,6 +44,8 @@ const profileResponseSchema = z.object({
       bio: z.string().nullable(),
       company: z.string().nullable(),
       location: z.string().nullable(),
+      websiteUrl: z.string().nullable(),
+      socialAccounts: z.object({ nodes: z.array(z.object({ url: z.string() })) }),
       avatarUrl: z.string(),
       createdAt: z.string(),
       followers: z.object({ totalCount: z.number() }),

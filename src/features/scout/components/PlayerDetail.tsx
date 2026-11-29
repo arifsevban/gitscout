@@ -24,6 +24,7 @@ import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
 import { ShareTextSection } from "@/features/scout/components/ShareTextSection"
 import { SimilarPlayers } from "@/features/scout/components/SimilarPlayers"
+import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
 import { StrongStatNote } from "@/features/scout/components/StrongStatNote"
 import { TopRepos } from "@/features/scout/components/TopRepos"
@@ -172,6 +173,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               </a>
               {player.verified ? <VerifiedIcon /> : null}
             </span>
+            <SocialLinks links={player.socialLinks} />
             <CountryLink player={player} />
             <span className="text-xs text-muted-foreground">
               {m.last_updated({

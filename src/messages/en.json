@@ -269,6 +269,8 @@
   "back_to_leaderboard": "Leaderboard",
   "last_updated": "Updated {date}",
   "ranking": "Overall #{overall}/{total} · {position} #{inPosition}/{positionTotal}",
+  "social_website": "Website",
+  "social_link": "{name} (opens in a new tab)",
   "github_profile": "(GitHub profile, opens in a new tab)",
   "player_heading": "{name}, {rarity} card, overall {ovr}",
   "player_loading": "Loading card",

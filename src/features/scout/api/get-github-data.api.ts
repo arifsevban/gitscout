@@ -115,6 +115,12 @@ const PROFILE_QUERY = /* GraphQL */ `
       bio
       company
       location
+      websiteUrl
+      socialAccounts(first: 10) {
+        nodes {
+          url
+        }
+      }
       avatarUrl
       createdAt
       followers {

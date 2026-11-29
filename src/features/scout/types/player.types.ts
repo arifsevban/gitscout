@@ -100,6 +100,13 @@ type LastYearTotals = {
   restricted: number
 }
 
+/** Profile links read from GitHub; a network the player doesn't list is missing. */
+export type SocialLinks = {
+  website?: string
+  x?: string
+  linkedin?: string
+}
+
 export type PlayerFacts = {
   login: string
   /** GitHub's numeric account id; missing on cards fetched before it was stored. */
@@ -126,6 +133,8 @@ export type PlayerFacts = {
   starredRepos?: StarredRepo[]
   repoCommits?: RepoCommits[]
   ownOrgPrs?: OrgPrCount[]
+  /** Missing on cards fetched before it was stored. */
+  socialLinks?: SocialLinks
 }
 
 export type StoredPlayer = {
@@ -331,6 +340,8 @@ export type ScoredPlayer = {
    * GitHub Star kartı. Yalnızca profil okumasında ve koşullar hâlâ geçerliyse eklenir.
    */
   cardFace?: Team | "github-star"
+  /** Only on profile reads of a verified owner; never stored in the score summary. */
+  socialLinks?: SocialLinks
 }
 
 /** Listelerde bir statın yalnızca kartta görünen puanı; ham puan ve parçalar detay sayfasında. */

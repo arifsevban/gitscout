@@ -20,6 +20,12 @@ export type AddPlayerInput = z.infer<typeof addPlayerSchema>
 
 const checkState = z.enum(["SUCCESS", "FAILURE", "ERROR", "PENDING", "EXPECTED"])
 
+export const socialLinksSchema = z.object({
+  website: z.string().optional(),
+  x: z.string().optional(),
+  linkedin: z.string().optional()
+})
+
 const playerFactsSchema = z.object({
   login: z.string(),
   /**
@@ -106,7 +112,8 @@ const playerFactsSchema = z.object({
   repoCommits: z
     .array(z.object({ repo: z.string(), commits: z.number(), stars: z.number() }))
     .optional(),
-  ownOrgPrs: z.array(z.object({ org: z.string(), prs: z.number() })).optional()
+  ownOrgPrs: z.array(z.object({ org: z.string(), prs: z.number() })).optional(),
+  socialLinks: socialLinksSchema.optional()
 })
 
 export const storedPlayerSchema: z.ZodType<StoredPlayer> = z.object({

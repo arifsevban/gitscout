@@ -18,6 +18,7 @@ import { isWomensDay } from "@/features/scout/helpers/special-days"
 import {
   listPlayerSchema,
   scoredPlayerSchema,
+  socialLinksSchema,
   storedPlayerSchema
 } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
@@ -190,7 +191,8 @@ export async function getScoredPlayer(login: string): Promise<ScoredPlayer | nul
         utc_offset_minutes: z.number().nullable(),
         female: z.boolean(),
         card_face: z.enum(CARD_FACES).nullable().catch(null),
-        favorite_team: z.enum(TEAMS).nullable().catch(null)
+        favorite_team: z.enum(TEAMS).nullable().catch(null),
+        social_links: socialLinksSchema.nullable()
       })
     )
     .parse(
@@ -202,6 +204,7 @@ export async function getScoredPlayer(login: string): Promise<ScoredPlayer | nul
         coalesce(a.eligible and a.gender = 'female', false) as female,
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
+        case when a.eligible then p.facts -> 'socialLinks' end as social_links,
         -- Ham veri yalnızca doğum tarihi girilmişse ve yalnızca bu alan için okunur.
         case when a.eligible and a.birth_date is not null
           then (p.facts ->> 'utcOffsetMinutes')::int end as utc_offset_minutes
@@ -226,7 +229,8 @@ export async function getScoredPlayer(login: string): Promise<ScoredPlayer | nul
     ...withAccount(player, row),
     ...(birthday ? { birthdayToday: true } : {}),
     ...(womensDay ? { womensDayToday: true } : {}),
-    ...(cardFace ? { cardFace } : {})
+    ...(cardFace ? { cardFace } : {}),
+    ...(row.social_links ? { socialLinks: row.social_links } : {})
   }
 }
 

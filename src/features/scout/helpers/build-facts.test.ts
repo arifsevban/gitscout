@@ -36,6 +36,8 @@ function makeUser(overrides: Partial<ProfileUser> = {}): ProfileUser {
     bio: "Mathematician",
     company: "@engine",
     location: "London",
+    websiteUrl: null,
+    socialAccounts: { nodes: [] },
     avatarUrl: "https://example.com/ada.png",
     createdAt: "2018-01-01T00:00:00Z",
     followers: { totalCount: 100 },
