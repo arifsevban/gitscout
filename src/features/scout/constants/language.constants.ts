@@ -1,7 +1,8 @@
 /**
  * Programming languages the leaderboard can be filtered by and that can get their own page, as GitHub names
- * them, with their URL segment. Markup, styles, notebooks and build files are left out: nearly every account
- * has them, so they say little about a developer. Segments are written out because "C", "C#" and "C++"
+ * them, with their URL segment. Only those a big share of says something about the developer: CSS is in, since
+ * at `LANGUAGE_MIN_SHARE` its list is the people known for it, while HTML, notebooks and build files mostly mark
+ * static sites and generated output. Segments are written out because "C", "C#" and "C++"
  * would otherwise all become `c`.
  */
 export const LANGUAGE_SLUGS = {
@@ -10,6 +11,7 @@ export const LANGUAGE_SLUGS = {
   Python: "python",
   "C#": "csharp",
   Java: "java",
+  CSS: "css",
   PHP: "php",
   Go: "go",
   Dart: "dart",
