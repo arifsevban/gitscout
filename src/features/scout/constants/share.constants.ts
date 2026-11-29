@@ -1,10 +1,12 @@
+import { siteConfig } from "@/config/site.config"
+
 /** Paylaşım hedefleri; URL'ler her tıklamada güncel sayfa adresiyle kurulur. */
 export const SHARE_TARGETS = [
   {
     id: "x",
     label: "X (Twitter)",
     buildUrl: (pageUrl: string, text: string) =>
-      `https://twitter.com/intent/tweet?${new URLSearchParams({ text, url: pageUrl }).toString()}`
+      `https://twitter.com/intent/tweet?${new URLSearchParams({ text, url: pageUrl, via: siteConfig.xHandle }).toString()}`
   },
   {
     id: "linkedin",

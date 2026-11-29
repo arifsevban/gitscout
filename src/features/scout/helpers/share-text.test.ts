@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { siteConfig } from "@/config/site.config"
+
 import { shareText } from "@/features/scout/helpers/share-text"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 
@@ -30,6 +32,7 @@ describe("shareText", () => {
     const text = shareText(player, "x", locale)
     expect(xLength(text)).toBeLessThanOrEqual(280)
     expect(text).toContain("87")
+    expect(text).toContain(`@${siteConfig.xHandle}`)
   })
 
   it("seçilen dilde yazar ve o dilin linkini koyar", () => {

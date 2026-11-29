@@ -91,6 +91,17 @@ export function SiteFooter() {
                     <span className="sr-only"> {m.new_tab()}</span>
                   </a>
                 </li>
+                <li>
+                  <a
+                    href={siteConfig.links.x}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={linkClass}
+                  >
+                    X (Twitter)
+                    <span className="sr-only"> {m.new_tab()}</span>
+                  </a>
+                </li>
                 <li className="pt-1">
                   <BuyMeACoffeeButton size="sm" />
                 </li>

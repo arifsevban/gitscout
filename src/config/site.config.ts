@@ -7,8 +7,10 @@ export const siteConfig: SiteConfig = {
   shortName: "Gitscout",
   url: env.VITE_APP_URL,
   ogImage: `${env.VITE_APP_URL}/og.png`,
+  xHandle: "gitscoutio",
   links: {
     github: "https://github.com/omergulcicek/gitscout",
+    x: "https://x.com/gitscoutio",
     buyMeACoffee: "https://buymeacoffee.com/omergulcicek"
   }
 }
