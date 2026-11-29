@@ -4,6 +4,7 @@ import type { LoginReturn } from "@/constants/account.constants"
 
 import { logout, startGithubLogin } from "@/lib/auth.functions"
 import { viewerKeys, viewerQueryOptions } from "@/lib/auth.queries"
+import { rememberSignedIn } from "@/helpers/signed-in-hint"
 
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -19,6 +20,8 @@ export function useStartGithubLogin(returnTo?: LoginReturn) {
     // Dönüşte aynı dilde açılsın diye sayfanın dili gönderilir.
     mutationFn: () => startGithubLogin({ data: { locale: getLocale(), returnTo } }),
     onSuccess: ({ url }) => {
+      // The page GitHub comes back to draws the avatar's place from the start. A cancelled sign-in corrects itself there.
+      rememberSignedIn(true)
       window.location.assign(url)
     }
   })
