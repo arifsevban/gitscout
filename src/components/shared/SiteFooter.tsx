@@ -54,7 +54,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
-                    {m.footer_countries()}
+                    {m.footer_top()}
                   </Link>
                 </li>
                 <li>

@@ -96,6 +96,17 @@ describe("queryLeaderboard", () => {
     ])
   })
 
+  it("filters by language", () => {
+    const coders = players.map((entry) => ({
+      ...entry,
+      languages: entry.login === "cem" || entry.login === "eda" ? ["Go", "HTML"] : ["Rust"]
+    }))
+    const go = queryLeaderboard(coders, { ...base, language: "go" }, "en")
+    expect(logins(go.players)).toEqual(["cem", "eda"])
+    expect(go.players.map((entry) => entry.rank)).toEqual([1, 2])
+    expect(queryLeaderboard(coders, { ...base, language: "html" }, "en").matched).toBe(5)
+  })
+
   it("sorts by profile views and keeps the OVR order on ties", () => {
     const viewed = players.map((entry) => ({ ...entry, views: entry.login === "eda" ? 9 : 0 }))
     const result = queryLeaderboard(viewed, { ...base, sort: "views" }, "en")

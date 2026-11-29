@@ -7,8 +7,8 @@ export const leagueKeys = {
 export const playerKeys = {
   all: ["players"] as const,
   home: () => [...playerKeys.all, "home"] as const,
-  countries: () => [...playerKeys.all, "countries"] as const,
-  country: (slug: string) => [...playerKeys.all, "country", slug.toLowerCase()] as const,
+  topHub: () => [...playerKeys.all, "top-hub"] as const,
+  top: (slug: string) => [...playerKeys.all, "top", slug.toLowerCase()] as const,
   boards: () => [...playerKeys.all, "board"] as const,
   board: (params: object) => [...playerKeys.boards(), params] as const,
   search: (params: object) => [...playerKeys.all, "search", params] as const,

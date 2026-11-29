@@ -4,23 +4,22 @@ import { toast } from "sonner"
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
-import type { CountryCode } from "@/features/scout/constants/player-country.constants"
-import { countryName } from "@/features/scout/helpers/player-country"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 type InviteButtonProps = {
-  country: CountryCode
-  /** The country page the invite links to; it shows how close the page is to opening. */
+  /** The country or language the page is about. */
+  name: string
+  /** The page the invite links to; it shows how close the page is to opening. */
   slug: string
   variant?: "default" | "outline"
 }
 
-/** Shares an invite to the country's page: the system share sheet on phones, the clipboard elsewhere. */
-export function InviteButton({ country, slug, variant = "outline" }: InviteButtonProps) {
+/** Shares an invite to a top page: the system share sheet on phones, the clipboard elsewhere. */
+export function InviteButton({ name, slug, variant = "outline" }: InviteButtonProps) {
   const invite = () => {
     const url = localizedUrl(`/top/${slug}`, getLocale())
-    const text = m.top_invite_text({ country: countryName(country) })
+    const text = m.top_invite_text({ name })
     if (typeof navigator.share === "function") {
       navigator.share({ text, url }).catch((error: unknown) => {
         // Closing the share sheet rejects too; only a real failure is worth a message.

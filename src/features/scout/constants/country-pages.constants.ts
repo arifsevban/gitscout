@@ -1,11 +1,11 @@
 /** A country gets its own top page once this many of its developers are on Gitscout. */
 export const COUNTRY_PAGE_MIN = 25
 
-/** Rows on a country page; the full table is a link away. */
-export const COUNTRY_TOP_LIMIT = 100
+/** Rows on a country's or language's page; the full table is a link away. */
+export const TOP_PAGE_LIMIT = 100
 
-/** Countries close to a page are listed from this many players, so the list isn't flooded with ones and twos. */
-export const UPCOMING_COUNTRY_MIN = 5
+/** Pages close to opening are listed from this many players, so the list isn't flooded with ones and twos. */
+export const UPCOMING_MIN = 5
 
 /** How many countries the "opening soon" list shows, closest to a page first. */
-export const UPCOMING_COUNTRY_LIMIT = 12
+export const UPCOMING_LIMIT = 12
