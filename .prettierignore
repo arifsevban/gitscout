@@ -21,6 +21,3 @@ src/paraglide
 project.inlang/*
 !project.inlang/settings.json
 .vercel
-
-# The top 100 table is rewritten by the readme-leaderboard workflow
-README.md
