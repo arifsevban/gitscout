@@ -1,5 +1,19 @@
 import { z } from "zod"
 
+/** Columns the reader can add to the leaderboard. Every value is already part of the list summary. */
+export const EXTRA_COLUMNS = [
+  "prs",
+  "reviews",
+  "issues",
+  "activeDays",
+  "stars",
+  "followers"
+] as const
+
+export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]
+
+export const MAX_EXTRA_COLUMNS = 3
+
 export const LEADERBOARD_SORT_KEYS = [
   "ovr",
   "name",
@@ -9,7 +23,8 @@ export const LEADERBOARD_SORT_KEYS = [
   "com",
   "rep",
   "con",
-  "exp"
+  "exp",
+  ...EXTRA_COLUMNS
 ] as const
 
 export const POSITIONS = [
@@ -61,6 +76,8 @@ export const leaderboardSearchSchema = z.object({
   program: z.string().optional().catch(undefined),
   /** Yalnızca onaylı hesaplar: `?verified=1`. Sayı tutulur ki router değeri tırnağa almasın. */
   verified: z.literal(1).optional().catch(undefined),
+  /** Added columns, comma separated: `?cols=prs,stars`. */
+  cols: z.string().optional().catch(undefined),
   sort: z
     .enum(LEADERBOARD_SORT_KEYS)
     .default(leaderboardSearchDefaults.sort)

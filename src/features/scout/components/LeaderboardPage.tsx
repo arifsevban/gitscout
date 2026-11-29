@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { CountryFilterMenu } from "@/features/scout/components/CountryFilterMenu"
 import { DailyBest } from "@/features/scout/components/DailyBest"
 import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
+import { LeaderboardColumnsMenu } from "@/features/scout/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/scout/components/LeaderboardFilters"
 import { LeaderboardLead } from "@/features/scout/components/LeaderboardLead"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
@@ -19,7 +20,7 @@ import * as m from "@/paraglide/messages.js"
 
 export function LeaderboardPage() {
   const { data, isPlaceholderData } = useLeaderboardSlice()
-  const { search, filters, update, setFilters } = useLeaderboardSearch()
+  const { search, filters, extraColumns, update, setFilters } = useLeaderboardSearch()
   // The route loader fills the cache before the first render, so this only shows on an unexpected miss.
   if (!data) return <LeaderboardSkeleton />
 
@@ -65,9 +66,10 @@ export function LeaderboardPage() {
                 className="h-8 ps-8"
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <CountryFilterMenu facets={facets} />
               <LeaderboardFilters facets={facets} />
+              <LeaderboardColumnsMenu />
               {hasFilters ? (
                 <Button
                   variant="link"
@@ -115,7 +117,7 @@ export function LeaderboardPage() {
             aria-busy={isPlaceholderData}
             className={isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"}
           >
-            <LeaderboardTable players={slice.players} manualSorting />
+            <LeaderboardTable players={slice.players} manualSorting extraColumns={extraColumns} />
           </div>
           {remaining > 0 ? (
             <div className="flex flex-col items-center gap-2">

@@ -1,3 +1,4 @@
+import { extraColumnValue, isExtraColumn } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
   parsePositions,
@@ -39,6 +40,7 @@ function sortValue(player: ListPlayer, sort: QueryParams["sort"]): string | numb
     case "position":
       return player.position.toLowerCase()
     default:
+      if (isExtraColumn(sort)) return extraColumnValue(player, sort)
       return player.stats[sort].value
   }
 }

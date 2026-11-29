@@ -84,6 +84,18 @@ describe("queryLeaderboard", () => {
     expect(logins(asc.players)).toEqual(["ada", "cem", "deniz", "bob", "eda"])
   })
 
+  it("sorts by an added column", () => {
+    const withPrs = [
+      player("ada", "Ada", 90, { year: { prs: 3 } as ListPlayer["year"] }),
+      player("bob", "Bob", 85, { year: { prs: 40 } as ListPlayer["year"] })
+    ]
+    const result = queryLeaderboard(withPrs, { ...base, sort: "prs" }, "en")
+    expect(result.players).toMatchObject([
+      { login: "bob", rank: 2 },
+      { login: "ada", rank: 1 }
+    ])
+  })
+
   it("slices after sorting and still reports the full match count", () => {
     const result = queryLeaderboard(players, { ...base, sort: "ovr", dir: "asc", limit: 2 }, "en")
     expect(logins(result.players)).toEqual(["eda", "deniz"])

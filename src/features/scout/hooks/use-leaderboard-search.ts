@@ -1,6 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router"
 
 import type { CountryFilter } from "@/features/scout/constants/player-country.constants"
+import { parseExtraColumns, serializeExtraColumns } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
   parsePositions,
@@ -13,8 +14,14 @@ import {
   serializeStar,
   serializeVerified
 } from "@/features/scout/helpers/filter-params"
-import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
-import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
+import {
+  leaderboardSearchDefaults,
+  leaderboardSearchSchema
+} from "@/features/scout/schemas/leaderboard-search.schema"
+import type {
+  ExtraColumn,
+  LeaderboardSearch
+} from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Position, Rarity } from "@/features/scout/types/player.types"
 
 type Filters = {
@@ -40,6 +47,8 @@ export function useLeaderboardSearch() {
     verified: parseVerified(search.verified)
   }
 
+  const extraColumns = parseExtraColumns(search)
+
   const update = (patch: Partial<LeaderboardSearch>) => {
     void navigate({
       to: ".",
@@ -59,5 +68,16 @@ export function useLeaderboardSearch() {
     })
   }
 
-  return { search, filters, update, setFilters }
+  /** Removing the sorted column also returns the table to its default sort. */
+  const toggleColumn = (column: ExtraColumn, shown: boolean) => {
+    const others = extraColumns.filter((item) => item !== column)
+    update({
+      cols: serializeExtraColumns(shown ? [...others, column] : others),
+      ...(!shown && search.sort === column
+        ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
+        : {})
+    })
+  }
+
+  return { search, filters, extraColumns, update, setFilters, toggleColumn }
 }

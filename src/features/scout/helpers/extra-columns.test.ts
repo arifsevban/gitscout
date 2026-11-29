@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  extraColumnValue,
+  parseExtraColumns,
+  serializeExtraColumns
+} from "@/features/scout/helpers/extra-columns"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+
+describe("parseExtraColumns", () => {
+  it("shows no extra column by default", () => {
+    expect(parseExtraColumns({ cols: undefined, sort: "ovr" })).toEqual([])
+  })
+
+  it("keeps the fixed order and skips unknown or repeated parts", () => {
+    expect(parseExtraColumns({ cols: "stars,nope,prs, stars,act", sort: "ovr" })).toEqual([
+      "prs",
+      "stars"
+    ])
+  })
+
+  it("stops at three columns", () => {
+    expect(parseExtraColumns({ cols: "prs,reviews,issues,stars", sort: "ovr" })).toEqual([
+      "prs",
+      "reviews",
+      "issues"
+    ])
+  })
+
+  it("always includes the sorted column, even past the limit", () => {
+    expect(parseExtraColumns({ cols: undefined, sort: "followers" })).toEqual(["followers"])
+    expect(parseExtraColumns({ cols: "prs,reviews,issues", sort: "stars" })).toEqual([
+      "prs",
+      "reviews",
+      "stars"
+    ])
+  })
+})
+
+describe("serializeExtraColumns", () => {
+  it("drops the parameter when nothing is added", () => {
+    expect(serializeExtraColumns([])).toBeUndefined()
+    expect(serializeExtraColumns(["prs", "stars"])).toBe("prs,stars")
+  })
+})
+
+describe("extraColumnValue", () => {
+  it("reads yearly counts and career totals", () => {
+    const player = {
+      year: { prs: 12, activeDays: 200 },
+      career: { stars: 340 }
+    } as ListPlayer
+    expect(extraColumnValue(player, "prs")).toBe(12)
+    expect(extraColumnValue(player, "activeDays")).toBe(200)
+    expect(extraColumnValue(player, "stars")).toBe(340)
+  })
+})

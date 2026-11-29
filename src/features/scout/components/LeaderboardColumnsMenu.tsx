@@ -1,0 +1,57 @@
+import { Columns3 } from "lucide-react"
+
+import { buttonVariants } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { extraColumnLabel } from "@/features/scout/helpers/extra-column-text"
+import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
+import {
+  EXTRA_COLUMNS,
+  MAX_EXTRA_COLUMNS
+} from "@/features/scout/schemas/leaderboard-search.schema"
+import * as m from "@/paraglide/messages.js"
+
+/** Adds up to three columns to the table; the choice lives in the URL, so a shared link keeps it. */
+export function LeaderboardColumnsMenu() {
+  const { extraColumns, toggleColumn } = useLeaderboardSearch()
+  const full = extraColumns.length >= MAX_EXTRA_COLUMNS
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Columns3 aria-hidden />
+        {m.columns_button()}
+        {extraColumns.length > 0 ? (
+          <span className="rounded-sm bg-foreground px-1.5 text-xs text-background">
+            {extraColumns.length}
+            <span className="sr-only"> {m.columns_selected()}</span>
+          </span>
+        ) : null}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-auto min-w-56 overscroll-contain">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{m.columns_limit({ max: MAX_EXTRA_COLUMNS })}</DropdownMenuLabel>
+          {EXTRA_COLUMNS.map((column) => {
+            const shown = extraColumns.includes(column)
+            return (
+              <DropdownMenuCheckboxItem
+                key={column}
+                checked={shown}
+                disabled={full && !shown}
+                onCheckedChange={(checked) => toggleColumn(column, checked)}
+              >
+                {extraColumnLabel(column)}
+              </DropdownMenuCheckboxItem>
+            )
+          })}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
