@@ -250,7 +250,6 @@
   "ranking": "Genel {overall}./{total} · {position} {inPosition}./{positionTotal}",
   "social_website": "Web sitesi",
   "social_link": "{name} (yeni sekmede açılır)",
-  "github_profile": "(GitHub profili, yeni sekmede açılır)",
   "player_heading": "{name}, {rarity} kart, genel {ovr}",
   "player_loading": "Kart yükleniyor",
   "stats_heading": "İstatistikler",

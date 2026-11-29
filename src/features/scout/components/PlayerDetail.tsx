@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, ArrowUpRight } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -28,7 +28,6 @@ import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
 import { StrongStatNote } from "@/features/scout/components/StrongStatNote"
 import { TopRepos } from "@/features/scout/components/TopRepos"
-import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { YearSummary } from "@/features/scout/components/YearSummary"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
@@ -160,20 +159,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {revealDone ? <ReadmeNudge player={player} /> : null}
           <SeasonLinks login={player.login} seasons={player.seasons} />
           <div className="flex flex-col items-center gap-1">
-            <span className="inline-flex items-center gap-1">
-              <a
-                href={`https://github.com/${player.login}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-6 items-center gap-0.5 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                @{player.login}
-                <ArrowUpRight aria-hidden className="size-4" />
-                <span className="sr-only"> {m.github_profile()}</span>
-              </a>
-              {player.verified ? <VerifiedIcon /> : null}
-            </span>
-            <SocialLinks links={player.socialLinks} />
+            <SocialLinks login={player.login} links={player.socialLinks} />
             <CountryLink player={player} />
             <span className="text-xs text-muted-foreground">
               {m.last_updated({
