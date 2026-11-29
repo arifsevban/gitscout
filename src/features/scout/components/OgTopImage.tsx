@@ -8,15 +8,15 @@ import { OgLink } from "@/features/scout/components/OgLink"
 import { RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
-import { countryName } from "@/features/scout/helpers/player-country"
-import type { CountryTop, RankedPlayer } from "@/features/scout/types/player.types"
+import { topName } from "@/features/scout/helpers/top-text"
+import type { RankedPlayer, Top } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * Link preview for a country page (1200×630), centered: the brand line, the flag and country name, then
- * the country's developers as faces, biggest at the top of the ranking and smaller further down, so
- * "top 100" reads as a crowd. The same layout serves open and locked countries. Drawn with Satori:
+ * Link preview for a top page (1200×630), centered: the brand line, the country with its flag or the
+ * language's name, then its developers as faces, biggest at the top of the ranking and smaller further down, so
+ * "top 100" reads as a crowd. The same layout serves open and locked pages. Drawn with Satori:
  * flex layout and inline styles only.
  */
 
@@ -40,19 +40,19 @@ const TIERS = [
 const LEADER_WIDTH = 243
 
 /** How many faces the preview draws. */
-export const OG_COUNTRY_FACES = TIERS.reduce((sum, tier) => sum + tier.count, 0)
+export const OG_TOP_FACES = TIERS.reduce((sum, tier) => sum + tier.count, 0)
 
 /** Avatar size to fetch for the face at `index`: the top four are drawn big, the rest small. */
-export const ogCountryAvatarSize = (index: number) => (index < TIERS[0].count ? 224 : 120)
+export const ogTopAvatarSize = (index: number) => (index < TIERS[0].count ? 224 : 120)
 
-type OgCountryImageProps = {
-  top: CountryTop
-  /** Avatars of `top.players` in order, up to `OG_COUNTRY_FACES`. */
+type OgTopImageProps = {
+  top: Top
+  /** Avatars of `top.players` in order, up to `OG_TOP_FACES`. */
   avatars: (string | null)[]
 }
 
-export function OgCountryImage({ top, avatars }: OgCountryImageProps) {
-  const name = countryName(top.country)
+export function OgTopImage({ top, avatars }: OgTopImageProps) {
+  const name = topName(top)
   const rows = splitIntoTiers(top.players)
 
   return (
@@ -76,7 +76,7 @@ export function OgCountryImage({ top, avatars }: OgCountryImageProps) {
         </Centered>
         <Centered>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <Flag country={top.country} />
+            {top.kind === "country" ? <Flag country={top.country} /> : null}
             <div style={{ display: "flex", fontSize: titleSize(name), fontWeight: 800 }}>
               {name}
             </div>
@@ -124,7 +124,7 @@ function Centered({ children }: { children: ReactNode }) {
   )
 }
 
-/** Long country names step down so they stay on one line next to the flag. */
+/** Long names step down so they stay on one line next to the flag. */
 function titleSize(name: string): number {
   if (name.length <= 24) return 44
   if (name.length <= 34) return 36

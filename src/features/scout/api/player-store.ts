@@ -7,12 +7,14 @@ import type { Team } from "@/constants/team.constants"
 
 import { getDb, getRefreshDb } from "@/lib/db"
 
+import { LANGUAGE_MIN_SHARE } from "@/features/scout/constants/language.constants"
 import { COUNTRIES, HIDDEN_COUNTRY } from "@/features/scout/constants/player-country.constants"
 import { REFRESH, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { isBirthdayToday } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { gitscoutBadges } from "@/features/scout/helpers/gitscout-badges"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { mainLanguageNames } from "@/features/scout/helpers/player-language"
 import { scorePlayer } from "@/features/scout/helpers/score-player"
 import { isWomensDay } from "@/features/scout/helpers/special-days"
 import {
@@ -143,6 +145,10 @@ export async function getListPlayers(): Promise<{ players: ListPlayer[]; pending
           || jsonb_build_object('stats', (
             select jsonb_object_agg(k, jsonb_build_object('key', k, 'value', v -> 'value'))
             from jsonb_each(p.scored -> 'stats') as s(k, v)
+          ), 'languages', jsonb_path_query_array(
+            p.scored,
+            '$.positionBreakdown.languages[*] ? (@.share >= $min).name',
+            jsonb_build_object('min', ${LANGUAGE_MIN_SHARE}::numeric)
           )) as summary,
         coalesce(a.eligible, false) as verified,
         p.country as claimed_country
@@ -157,7 +163,7 @@ export async function getListPlayers(): Promise<{ players: ListPlayer[]; pending
   const rescored = new Map(
     (await rescore(outdated.slice(0, RESCORE_PER_REQUEST))).map((player) => [
       keyOf(player.login),
-      toListPlayer(player)
+      { ...toListPlayer(player), languages: mainLanguageNames(player) }
     ])
   )
   const players = rows.map((row) => withAccount(rescored.get(keyOf(row.login)) ?? row.summary, row))

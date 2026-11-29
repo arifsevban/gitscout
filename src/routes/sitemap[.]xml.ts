@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { getSitemapPlayers } from "@/features/scout/api/player-store"
-import { getCountryPageSlugs } from "@/features/scout/api/players.functions"
+import { getTopPageSlugs } from "@/features/scout/api/players.functions"
 import { locales } from "@/paraglide/runtime.js"
 
 const PATHS = ["/", "/leaderboard", "/top", "/vs", "/season", "/special-cards", "/about"]
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           lastmod: now,
           priority: path === "/" ? "1.0" : "0.5"
         }))
-        const countries: Entry[] = (await getCountryPageSlugs()).map((slug) => ({
+        const tops: Entry[] = (await getTopPageSlugs()).map((slug) => ({
           path: `/top/${slug}`,
           lastmod: now,
           priority: "0.6"
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         }))
         const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${toUrls([...pages, ...countries, ...players]).join("\n")}
+${toUrls([...pages, ...tops, ...players]).join("\n")}
 </urlset>
 `
 

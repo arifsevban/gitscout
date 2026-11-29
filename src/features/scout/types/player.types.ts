@@ -1,5 +1,6 @@
 import type { Team } from "@/constants/team.constants"
 
+import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 
 /** Ham GitHub verisinden çıkarılmış, skorlamaya giren gerçekler. Formüller değişince bunlardan yeniden hesaplanır. */
@@ -355,7 +356,11 @@ export type ListStat = Pick<Stat, "key" | "value">
 export type ListPlayer = Omit<
   ScoredPlayer,
   "positionBreakdown" | "topRepos" | "archetype" | "stats"
-> & { stats: Record<StatKey, ListStat> }
+> & {
+  stats: Record<StatKey, ListStat>
+  /** GitHub names of the languages with a big enough share; worked out at read time, never stored. */
+  languages?: string[]
+}
 
 /** A list player with their profile views over the last 30 days; only the leaderboard fills the count. */
 export type LeaderboardPlayer = ListPlayer & { views?: number }
@@ -395,21 +400,29 @@ export type HomeData = {
   generatedAt: string
 }
 
-/** A country with its own top page, on the "top developers" hub. */
-export type CountryEntry = { country: CountryCode; slug: string; total: number; leader: ListPlayer }
+/** What a top page ranks: one country's developers or one language's. */
+export type TopSubject =
+  { kind: "country"; country: CountryCode } | { kind: "language"; language: Language }
 
-/** A country still short of its own page, with how many developers it has so far. */
-export type CountryProgress = { country: CountryCode; slug: string; total: number }
+/** A country or language with its own top page, on the "top developers" hub. */
+export type TopEntry = TopSubject & { slug: string; total: number; leader: ListPlayer }
 
-/** The hub: countries with a page, then the ones closest to getting one. */
-export type TopCountries = { unlocked: CountryEntry[]; upcoming: CountryProgress[]; min: number }
+/** A country or language still short of its own page, with how many developers it has so far. */
+export type TopProgress = TopSubject & { slug: string; total: number; min: number }
+
+/** The hub: countries and languages with a page, then the ones closest to getting one. */
+export type TopHub = {
+  countries: TopEntry[]
+  languages: TopEntry[]
+  upcoming: TopProgress[]
+  countryMin: number
+}
 
 /**
- * One country's page. Unlocked: its top 100 with counts for the intro. Locked: everyone so far and how far
+ * One top page. Unlocked: its top 100 with counts for the intro. Locked: everyone so far and how far
  * it is from the threshold.
  */
-export type CountryTop = {
-  country: CountryCode
+export type Top = TopSubject & {
   slug: string
   unlocked: boolean
   min: number
@@ -428,6 +441,7 @@ export type LeaderboardFacets = {
   hasVerified: boolean
   countries: { country: CountryCode; count: number }[]
   unknownCountry: number
+  languages: { language: Language; count: number }[]
 }
 
 export type BenchmarkKey = "commits" | "activeDays" | "longestStreak" | "stars" | "followers"

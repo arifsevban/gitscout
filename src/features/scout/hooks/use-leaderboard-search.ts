@@ -1,14 +1,17 @@
 import { useNavigate, useSearch } from "@tanstack/react-router"
 
+import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryFilter } from "@/features/scout/constants/player-country.constants"
 import { parseExtraColumns, serializeExtraColumns } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
+  parseLanguage,
   parsePositions,
   parseRarities,
   parseStar,
   parseVerified,
   serializeCountry,
+  serializeLanguage,
   serializePositions,
   serializeRarities,
   serializeStar,
@@ -28,6 +31,7 @@ type Filters = {
   positions: Position[]
   rarities: Rarity[]
   country: CountryFilter | undefined
+  language: Language | undefined
   star: boolean
   verified: boolean
 }
@@ -43,6 +47,7 @@ export function useLeaderboardSearch() {
     positions: parsePositions(search.pos),
     rarities: parseRarities(search.rarity),
     country: parseCountry(search.country),
+    language: parseLanguage(search.language),
     star: parseStar(search.program),
     verified: parseVerified(search.verified)
   }
@@ -63,6 +68,7 @@ export function useLeaderboardSearch() {
       pos: serializePositions(next.positions ?? filters.positions),
       rarity: serializeRarities(next.rarities ?? filters.rarities),
       country: serializeCountry("country" in next ? next.country : filters.country),
+      language: serializeLanguage("language" in next ? next.language : filters.language),
       program: serializeStar(next.star ?? filters.star),
       verified: serializeVerified(next.verified ?? filters.verified)
     })

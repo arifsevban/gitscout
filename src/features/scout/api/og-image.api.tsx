@@ -1,14 +1,10 @@
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findCountryTop } from "@/features/scout/api/players.functions"
-import {
-  OG_COUNTRY_FACES,
-  ogCountryAvatarSize,
-  OgCountryImage
-} from "@/features/scout/components/OgCountryImage"
+import { findTop } from "@/features/scout/api/players.functions"
 import { OgDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
+import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
 import { ogVersion } from "@/features/scout/helpers/og-version"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
@@ -128,22 +124,22 @@ export async function duelOgResponse(
 }
 
 /**
- * A country page's link preview. The address carries the country's headcount (`v`): a new developer
+ * A country's or language's link preview. The address carries its headcount (`v`): a new developer
  * changes the picture, so platforms fetch the new image.
  */
-export async function countryOgResponse(slug: string, url: URL): Promise<Response> {
-  const top = await findCountryTop(slug)
+export async function topOgResponse(slug: string, url: URL): Promise<Response> {
+  const top = await findTop(slug)
   if (!top) return notFound()
   const segments = url.pathname.split("/")
   const path = [...segments.slice(0, -1), top.slug].join("/")
   const canonical = canonicalUrl(url, { v: ogVersion(top.total) }, path)
   if (canonical) return redirectTo(canonical)
 
-  const shown = top.players.slice(0, OG_COUNTRY_FACES)
+  const shown = top.players.slice(0, OG_TOP_FACES)
   // Small faces are fetched small: sixty full-size avatars would slow the render for nothing.
   const avatars = await Promise.all(
-    shown.map((player, index) => loadAvatar(player.avatarUrl, ogCountryAvatarSize(index)))
+    shown.map((player, index) => loadAvatar(player.avatarUrl, ogTopAvatarSize(index)))
   )
-  const png = await renderOgPng(<OgCountryImage top={top} avatars={avatars} />)
+  const png = await renderOgPng(<OgTopImage top={top} avatars={avatars} />)
   return pngResponse(png)
 }

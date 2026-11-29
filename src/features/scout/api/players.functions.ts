@@ -30,11 +30,12 @@ import {
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import {
   COUNTRY_PAGE_MIN,
-  COUNTRY_TOP_LIMIT,
-  UPCOMING_COUNTRY_LIMIT,
-  UPCOMING_COUNTRY_MIN
+  TOP_PAGE_LIMIT,
+  UPCOMING_LIMIT,
+  UPCOMING_MIN
 } from "@/features/scout/constants/country-pages.constants"
 import { EXAMPLE_LOGINS } from "@/features/scout/constants/example-players.constants"
+import { LANGUAGE_PAGE_MIN, LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
 import { COUNTRIES } from "@/features/scout/constants/player-country.constants"
 import { SPECIAL_CARDS_SAMPLE_LOGIN } from "@/features/scout/constants/profile.constants"
 import {
@@ -60,6 +61,7 @@ import { leaderboardFacets, queryLeaderboard } from "@/features/scout/helpers/le
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { pickRandomRival } from "@/features/scout/helpers/pick-random-rival"
 import { countPlayerCountries, playerCountry } from "@/features/scout/helpers/player-country"
+import { languageFromSlug, playersByLanguage } from "@/features/scout/helpers/player-language"
 import { computeRanking } from "@/features/scout/helpers/score-player"
 import { matchesPlayer } from "@/features/scout/helpers/search-text"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/features/scout/helpers/season"
@@ -74,14 +76,17 @@ import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player
 import { profileDetailsSchema } from "@/features/scout/schemas/profile.schema"
 import type { AddPlayerEvent, ScoutingStage } from "@/features/scout/types/add-player.types"
 import type {
-  CountryTop,
   HomeData,
   LeaderboardFacets,
   LeaderboardSlice,
   ListPlayer,
   PlayerDetail,
   ScoredPlayer,
-  TopCountries
+  Top,
+  TopEntry,
+  TopHub,
+  TopProgress,
+  TopSubject
 } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import { locales } from "@/paraglide/runtime.js"
@@ -310,67 +315,110 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   }
 })
 
-/** Countries with their own page, then those closest to one, for the "top developers" hub. */
-export const getTopCountries = createServerFn({ method: "GET" }).handler(
-  async (): Promise<TopCountries> => {
-    const groups = [...playersByCountry(await cachedPlayers())].sort(
-      ([, a], [, b]) => b.length - a.length
-    )
-    const unlocked = groups.flatMap(([country, players]) => {
-      const [leader] = players
-      return leader && players.length >= COUNTRY_PAGE_MIN
-        ? [{ country, slug: countrySlug(country), total: players.length, leader }]
-        : []
-    })
-    const upcoming = groups
-      .filter(([, players]) => players.length < COUNTRY_PAGE_MIN)
-      .filter(([, players]) => players.length >= UPCOMING_COUNTRY_MIN)
-      .slice(0, UPCOMING_COUNTRY_LIMIT)
-      .map(([country, players]) => ({
-        country,
-        slug: countrySlug(country),
-        total: players.length
-      }))
-    return { unlocked, upcoming, min: COUNTRY_PAGE_MIN }
-  }
-)
+type TopGroup = TopSubject & { slug: string; min: number; players: ListPlayer[] }
 
-/**
- * One country's page data by its URL segment, or null for an unknown segment. Server-only so the
- * country page and its link preview image read the same cached list.
- */
-export const findCountryTop = createServerOnlyFn(
-  async (slug: string): Promise<CountryTop | null> => {
-    const country = countryFromSlug(slug)
-    if (!country) return null
-    const players = playersByCountry(await cachedPlayers()).get(country) ?? []
+const countryGroups = (players: ListPlayer[]): TopGroup[] =>
+  [...playersByCountry(players)].map(([country, group]) => ({
+    kind: "country",
+    country,
+    slug: countrySlug(country),
+    min: COUNTRY_PAGE_MIN,
+    players: group
+  }))
+
+const languageGroups = (players: ListPlayer[]): TopGroup[] =>
+  [...playersByLanguage(players)].map(([language, group]) => ({
+    kind: "language",
+    language,
+    slug: LANGUAGE_SLUGS[language],
+    min: LANGUAGE_PAGE_MIN,
+    players: group
+  }))
+
+/** Groups big enough for a page, biggest first. */
+const openGroups = (groups: TopGroup[]): TopGroup[] =>
+  groups
+    .filter((group) => group.players.length >= group.min)
+    .sort((a, b) => b.players.length - a.players.length)
+
+/** Countries and languages with their own page, then those closest to one, for the "top developers" hub. */
+export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Promise<TopHub> => {
+  const players = await cachedPlayers()
+  const countries = countryGroups(players)
+  const languages = languageGroups(players)
+  const entries = (groups: TopGroup[]): TopEntry[] =>
+    openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
+      const [leader] = group
+      return leader ? [{ ...rest, total: group.length, leader }] : []
+    })
+  const upcoming: TopProgress[] = [...countries, ...languages]
+    .filter((group) => group.players.length < group.min && group.players.length >= UPCOMING_MIN)
+    .sort((a, b) => a.min - a.players.length - (b.min - b.players.length))
+    .slice(0, UPCOMING_LIMIT)
+    .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
+  return {
+    countries: entries(countries),
+    languages: entries(languages),
+    upcoming,
+    countryMin: COUNTRY_PAGE_MIN
+  }
+})
+
+/** The country or language behind a `/top/…` segment; their segments never overlap. */
+function topGroupFromSlug(slug: string, players: ListPlayer[]): TopGroup | null {
+  const country = countryFromSlug(slug)
+  if (country) {
     return {
+      kind: "country",
       country,
       slug: countrySlug(country),
-      unlocked: players.length >= COUNTRY_PAGE_MIN,
       min: COUNTRY_PAGE_MIN,
-      ...countrySummary(players),
-      players: players
-        .slice(0, COUNTRY_TOP_LIMIT)
-        .map((player, index) => ({ ...player, rank: index + 1 }))
+      players: playersByCountry(players).get(country) ?? []
     }
   }
-)
+  const language = languageFromSlug(slug)
+  if (!language) return null
+  return {
+    kind: "language",
+    language,
+    slug: LANGUAGE_SLUGS[language],
+    min: LANGUAGE_PAGE_MIN,
+    players: playersByLanguage(players).get(language) ?? []
+  }
+}
 
-/** One country's page by its URL segment; an unknown segment is a 404. */
-export const getCountryTop = createServerFn({ method: "GET" })
+/**
+ * One top page's data by its URL segment, or null for an unknown segment. Server-only so the page and its
+ * link preview image read the same cached list.
+ */
+export const findTop = createServerOnlyFn(async (slug: string): Promise<Top | null> => {
+  const group = topGroupFromSlug(slug, await cachedPlayers())
+  if (!group) return null
+  const { players, ...rest } = group
+  return {
+    ...rest,
+    unlocked: players.length >= group.min,
+    ...countrySummary(players),
+    players: players
+      .slice(0, TOP_PAGE_LIMIT)
+      .map((player, index) => ({ ...player, rank: index + 1 }))
+  }
+})
+
+/** One country's or language's page by its URL segment; an unknown segment is a 404. */
+export const getTop = createServerFn({ method: "GET" })
   .validator(z.object({ slug: z.string().max(60) }))
-  .handler(async ({ data }): Promise<CountryTop> => {
-    const top = await findCountryTop(data.slug)
+  .handler(async ({ data }): Promise<Top> => {
+    const top = await findTop(data.slug)
     if (!top) throw notFound()
     return top
   })
 
-/** URL segments of the countries that have a page, for the sitemap. */
-export const getCountryPageSlugs = createServerOnlyFn(async (): Promise<string[]> => {
-  const groups = playersByCountry(await cachedPlayers())
-  return [...groups].flatMap(([country, players]) =>
-    players.length >= COUNTRY_PAGE_MIN ? [countrySlug(country)] : []
+/** URL segments of the countries and languages that have a page, for the sitemap. */
+export const getTopPageSlugs = createServerOnlyFn(async (): Promise<string[]> => {
+  const players = await cachedPlayers()
+  return openGroups([...countryGroups(players), ...languageGroups(players)]).map(
+    (group) => group.slug
   )
 })
 
@@ -380,6 +428,7 @@ const leaderboardSliceSchema = leaderboardSearchSchema
     pos: true,
     rarity: true,
     country: true,
+    language: true,
     program: true,
     verified: true,
     sort: true,

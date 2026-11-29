@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import {
-  getCountryTop,
   getDuelPresets,
   getHome,
   getLeaderboardSlice,
@@ -9,7 +8,8 @@ import {
   getPlayersByLogin,
   getSeason,
   getSpecialCardsSample,
-  getTopCountries,
+  getTop,
+  getTopHub,
   searchPlayers
 } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
@@ -38,25 +38,34 @@ export const homeQueryOptions = () =>
 const BOARD_STALE_MS = 5 * 60 * 1000
 
 // Short like the home page: a country page opens as soon as its 25th developer arrives.
-const COUNTRY_STALE_MS = 5 * 60 * 1000
+const TOP_STALE_MS = 5 * 60 * 1000
 
-export const topCountriesQueryOptions = () =>
+export const topHubQueryOptions = () =>
   queryOptions({
-    queryKey: playerKeys.countries(),
-    queryFn: ({ signal }) => getTopCountries({ signal }),
-    staleTime: COUNTRY_STALE_MS
+    queryKey: playerKeys.topHub(),
+    queryFn: ({ signal }) => getTopHub({ signal }),
+    staleTime: TOP_STALE_MS
   })
 
-export const countryTopQueryOptions = (slug: string) =>
+export const topQueryOptions = (slug: string) =>
   queryOptions({
-    queryKey: playerKeys.country(slug),
-    queryFn: ({ signal }) => getCountryTop({ data: { slug }, signal }),
-    staleTime: COUNTRY_STALE_MS
+    queryKey: playerKeys.top(slug),
+    queryFn: ({ signal }) => getTop({ data: { slug }, signal }),
+    staleTime: TOP_STALE_MS
   })
 
 export type LeaderboardSliceParams = Pick<
   LeaderboardSearch,
-  "q" | "pos" | "rarity" | "country" | "program" | "verified" | "sort" | "dir" | "limit"
+  | "q"
+  | "pos"
+  | "rarity"
+  | "country"
+  | "language"
+  | "program"
+  | "verified"
+  | "sort"
+  | "dir"
+  | "limit"
 > & { locale: Locale }
 
 export const leaderboardSliceQueryOptions = (params: LeaderboardSliceParams) =>

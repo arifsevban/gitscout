@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import {
   parseCountry,
+  parseLanguage,
   parsePositions,
   parseRarities,
   parseStar,
   parseVerified,
   serializeCountry,
+  serializeLanguage,
   serializePositions,
   serializeRarities,
   serializeStar,
@@ -32,6 +34,14 @@ describe("filtre parametreleri", () => {
     expect(parseCountry("xx")).toBeUndefined()
     expect(serializeCountry("TR")).toBe("tr")
     expect(serializeCountry(undefined)).toBeUndefined()
+  })
+
+  it("reads a language by its segment and skips unknown ones", () => {
+    expect(parseLanguage("TypeScript")).toBe("TypeScript")
+    expect(parseLanguage("cpp")).toBe("C++")
+    expect(parseLanguage("html")).toBeUndefined()
+    expect(serializeLanguage("C#")).toBe("csharp")
+    expect(serializeLanguage(undefined)).toBeUndefined()
   })
 
   it("GitHub Star filtresini yalnızca star değeriyle açar", () => {

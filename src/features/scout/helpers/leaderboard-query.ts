@@ -1,6 +1,7 @@
 import { extraColumnValue, isExtraColumn } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
+  parseLanguage,
   parsePositions,
   parseRarities,
   parseStar,
@@ -8,6 +9,7 @@ import {
 } from "@/features/scout/helpers/filter-params"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { countPlayerCountries, playerCountryFilter } from "@/features/scout/helpers/player-country"
+import { countPlayerLanguages, playerLanguages } from "@/features/scout/helpers/player-language"
 import { matchesPlayer } from "@/features/scout/helpers/search-text"
 import { POSITIONS } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
@@ -23,7 +25,16 @@ import type { Locale } from "@/paraglide/runtime.js"
 
 type QueryParams = Pick<
   LeaderboardSearch,
-  "q" | "pos" | "rarity" | "country" | "program" | "verified" | "sort" | "dir" | "limit"
+  | "q"
+  | "pos"
+  | "rarity"
+  | "country"
+  | "language"
+  | "program"
+  | "verified"
+  | "sort"
+  | "dir"
+  | "limit"
 >
 
 /** Mirrors TanStack Table's basic comparator so server order matches what the table used to show. */
@@ -59,6 +70,7 @@ export function queryLeaderboard(
   const positions = parsePositions(params.pos)
   const rarities = parseRarities(params.rarity)
   const country = parseCountry(params.country)
+  const language = parseLanguage(params.language)
   const star = parseStar(params.program)
   const verified = parseVerified(params.verified)
 
@@ -67,6 +79,7 @@ export function queryLeaderboard(
       (positions.length === 0 || positions.includes(player.position)) &&
       (rarities.length === 0 || rarities.includes(player.rarity)) &&
       (country === undefined || playerCountryFilter(player) === country) &&
+      (language === undefined || playerLanguages(player).includes(language)) &&
       (!star || isGithubStar(player.login)) &&
       (!verified || player.verified === true)
   )
@@ -102,6 +115,7 @@ export function leaderboardFacets(players: readonly ListPlayer[]): LeaderboardFa
     hasStars: players.some((player) => isGithubStar(player.login)),
     hasVerified: players.some((player) => player.verified === true),
     countries,
-    unknownCountry: unknown
+    unknownCountry: unknown,
+    languages: countPlayerLanguages(players)
   }
 }

@@ -1,5 +1,8 @@
+import { LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
+import type { Language } from "@/features/scout/constants/language.constants"
 import { COUNTRIES, UNKNOWN_COUNTRY } from "@/features/scout/constants/player-country.constants"
 import type { CountryFilter } from "@/features/scout/constants/player-country.constants"
+import { languageFromSlug } from "@/features/scout/helpers/player-language"
 import {
   POSITION_SLUGS,
   POSITIONS,
@@ -48,6 +51,15 @@ export function parseCountry(value: string | undefined): CountryFilter | undefin
 
 export function serializeCountry(country: CountryFilter | undefined): string | undefined {
   return country?.toLowerCase()
+}
+
+/** `typescript` → "TypeScript"; an unknown value removes the filter. */
+export function parseLanguage(value: string | undefined): Language | undefined {
+  return value === undefined ? undefined : languageFromSlug(value)
+}
+
+export function serializeLanguage(language: Language | undefined): string | undefined {
+  return language && LANGUAGE_SLUGS[language]
 }
 
 /** `?program=star` filtreyi açar; başka her değer kapalı sayılır. */

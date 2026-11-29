@@ -73,6 +73,8 @@ export const leaderboardSearchSchema = z.object({
   rarity: z.string().optional().catch(undefined),
   /** Tek ülke: `?country=tr`; ülkesi bilinmeyenler `?country=unknown`. */
   country: z.string().optional().catch(undefined),
+  /** One programming language: `?language=typescript`. */
+  language: z.string().optional().catch(undefined),
   /** Yalnızca GitHub Stars programındakiler: `?program=star`. */
   program: z.string().optional().catch(undefined),
   /** Yalnızca onaylı hesaplar: `?verified=1`. Sayı tutulur ki router değeri tırnağa almasın. */

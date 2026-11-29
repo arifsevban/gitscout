@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { CountryFilterMenu } from "@/features/scout/components/CountryFilterMenu"
 import { DailyBest } from "@/features/scout/components/DailyBest"
 import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
+import { LanguageFilterMenu } from "@/features/scout/components/LanguageFilterMenu"
 import { LeaderboardColumnsMenu } from "@/features/scout/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/scout/components/LeaderboardFilters"
 import { LeaderboardLead } from "@/features/scout/components/LeaderboardLead"
@@ -31,6 +32,7 @@ export function LeaderboardPage() {
     filters.positions.length > 0 ||
     filters.rarities.length > 0 ||
     filters.country !== undefined ||
+    filters.language !== undefined ||
     filters.star ||
     filters.verified
 
@@ -68,6 +70,7 @@ export function LeaderboardPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <CountryFilterMenu facets={facets} />
+              <LanguageFilterMenu facets={facets} />
               <LeaderboardFilters facets={facets} />
               <LeaderboardColumnsMenu />
               {hasFilters ? (
@@ -80,6 +83,7 @@ export function LeaderboardPage() {
                       positions: [],
                       rarities: [],
                       country: undefined,
+                      language: undefined,
                       star: false,
                       verified: false
                     })
