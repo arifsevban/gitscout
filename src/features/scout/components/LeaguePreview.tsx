@@ -4,15 +4,23 @@ import { cn } from "cn"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import type { Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
+import type { Locale } from "@/paraglide/runtime.js"
 
-type Sample = { name: string; ovr: number; rarity: Rarity; points: number }
+type Sample = { ovr: number; rarity: Rarity; points: number }
+
+/** Two women and two men, with names familiar in each language. */
+const NAMES = {
+  tr: ["Elif", "Can", "Naz", "Mert"],
+  en: ["Mia", "Leo", "Emma", "Jack"]
+} as const satisfies Record<Locale, readonly string[]>
 
 /** Made-up people: the leader has a bronze card, since a month's work can beat a higher rating. */
 const SAMPLES = [
-  { name: "Ada", ovr: 64, rarity: "bronze", points: 214 },
-  { name: "Leo", ovr: 91, rarity: "icon", points: 187 },
-  { name: "Mia", ovr: 83, rarity: "gold", points: 171 },
-  { name: "Can", ovr: 72, rarity: "silver", points: 122 }
+  { ovr: 64, rarity: "bronze", points: 214 },
+  { ovr: 91, rarity: "icon", points: 187 },
+  { ovr: 83, rarity: "gold", points: 171 },
+  { ovr: 72, rarity: "silver", points: 122 }
 ] as const satisfies readonly Sample[]
 
 /** The top three around the leader: second on the left, third on the right, like a podium. */
@@ -25,11 +33,18 @@ const PODIUM = [
 /** What a league looks like, for people who haven't seen one: a podium of cards over a short table. */
 export function LeaguePreview({ className }: { className?: string }) {
   const max = SAMPLES[0].points
+  const names = NAMES[getLocale()]
   return (
     <div aria-hidden className={cn("flex w-full max-w-sm flex-col items-center", className)}>
       <div className="relative flex justify-center pt-6">
         {PODIUM.map(({ index, className: pose }) => (
-          <PodiumCard key={index} sample={SAMPLES[index]} isLeader={index === 0} className={pose} />
+          <PodiumCard
+            key={index}
+            name={names[index]}
+            sample={SAMPLES[index]}
+            isLeader={index === 0}
+            className={pose}
+          />
         ))}
       </div>
       <div className="surface relative z-20 -mt-6 w-full overflow-hidden">
@@ -39,14 +54,14 @@ export function LeaguePreview({ className }: { className?: string }) {
         </div>
         <div className="flex flex-col divide-y">
           {SAMPLES.map((sample, index) => (
-            <div key={sample.name} className="flex items-center gap-3 px-4 py-2.5">
+            <div key={names[index]} className="flex items-center gap-3 px-4 py-2.5">
               <span className="w-3 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
                 {index + 1}
               </span>
-              <Initial name={sample.name} className="size-8 bg-muted text-sm" />
+              <Initial name={names[index] ?? ""} className="size-8 bg-muted text-sm" />
               <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <span className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="font-medium">{sample.name}</span>
+                  <span className="font-medium">{names[index]}</span>
                   <span className="font-mono font-semibold tabular-nums">{sample.points}</span>
                 </span>
                 <span className="h-1 overflow-hidden rounded-full bg-muted">
@@ -65,9 +80,9 @@ export function LeaguePreview({ className }: { className?: string }) {
   )
 }
 
-type PodiumCardProps = { sample: Sample; isLeader: boolean; className: string }
+type PodiumCardProps = { name: string; sample: Sample; isLeader: boolean; className: string }
 
-function PodiumCard({ sample, isLeader, className }: PodiumCardProps) {
+function PodiumCard({ name, sample, isLeader, className }: PodiumCardProps) {
   return (
     <div data-rarity={sample.rarity} className={cn("relative", className)}>
       {isLeader ? (
@@ -88,10 +103,10 @@ function PodiumCard({ sample, isLeader, className }: PodiumCardProps) {
             {sample.ovr}
           </span>
           <Initial
-            name={sample.name}
+            name={name}
             className={cn("scout-card-avatar relative text-lg", isLeader ? "size-14" : "size-12")}
           />
-          <span className="relative text-sm font-semibold">{sample.name}</span>
+          <span className="relative text-sm font-semibold">{name}</span>
         </div>
       </div>
     </div>
