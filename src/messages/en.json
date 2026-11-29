@@ -844,5 +844,8 @@
   "top_locked_title": "Top GitHub developers in {country}",
   "top_locked_lead": "This page opens once {min} developers from here join Gitscout. {count} so far.",
   "top_locked_members": "Here so far",
-  "next_rarity_left": "{points} more to reach {rarity}"
+  "next_rarity_left": "{points} more to reach {rarity}",
+  "readme_nudge_title": "Is this your card?",
+  "readme_nudge_hint": "Show it on your GitHub profile; it updates itself as your score changes.",
+  "readme_nudge_action": "Add to my profile"
 }

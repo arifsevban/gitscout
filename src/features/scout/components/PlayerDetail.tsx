@@ -18,6 +18,7 @@ import { NextRarityProgress } from "@/features/scout/components/NextRarityProgre
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
+import { ReadmeNudge } from "@/features/scout/components/ReadmeNudge"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -152,6 +153,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             isCopying={isCopying}
             shareTextsId={SHARE_TEXTS_ID}
           />
+          {revealDone ? <ReadmeNudge player={player} /> : null}
           <SeasonLinks login={player.login} seasons={player.seasons} />
           <div className="flex flex-col items-center gap-1">
             <span className="inline-flex items-center gap-1">
