@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { extraColumnLabel } from "@/features/scout/helpers/extra-column-text"
+import { isDefaultExtraColumns } from "@/features/scout/helpers/extra-columns"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import {
   EXTRA_COLUMNS,
@@ -27,7 +28,8 @@ export function LeaderboardColumnsMenu() {
       <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
         <Columns3 aria-hidden />
         {m.columns_button()}
-        {extraColumns.length > 0 ? (
+        {/* The count marks the reader's own choice, not the columns the table opens with. */}
+        {extraColumns.length > 0 && !isDefaultExtraColumns(extraColumns) ? (
           <span className="rounded-sm bg-foreground px-1.5 text-xs text-background">
             {extraColumns.length}
             <span className="sr-only"> {m.columns_selected()}</span>

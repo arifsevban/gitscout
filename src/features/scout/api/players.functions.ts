@@ -170,8 +170,8 @@ let trendCache: { at: number; trends: Map<string, number[]> } | null = null
 let trendLoading: Promise<Map<string, number[]>> | null = null
 
 /**
- * Kept apart from the list, which every page loads: only readers who turn the trend column on need this. A
- * failed read shows the last known lines, or none, instead of failing the table.
+ * Kept apart from the list, which every page loads: only the leaderboard draws the trend. A player added
+ * since has no line until the next read. A failed read shows the last known lines, or none, instead of failing the table.
  */
 async function cachedTrends(): Promise<Map<string, number[]>> {
   if (trendCache && Date.now() - trendCache.at < LIST_CACHE_MS) return trendCache.trends
@@ -441,7 +441,7 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
               ...slice,
               players: slice.players.map((player) => ({
                 ...player,
-                trend: trends.get(player.login.toLowerCase()) ?? []
+                trend: trends.get(player.login.toLowerCase())
               }))
             }
           : slice,

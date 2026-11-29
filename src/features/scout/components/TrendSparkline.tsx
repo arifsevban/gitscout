@@ -6,7 +6,7 @@ const WIDTH = 72
 const HEIGHT = 24
 
 type TrendSparklineProps = {
-  /** Weekly contributions, oldest first; missing while the rows load again with their trend. */
+  /** Weekly contributions, oldest first; missing while they load and for a player added just now. */
   weeks: readonly number[] | undefined
 }
 

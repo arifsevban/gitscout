@@ -82,7 +82,7 @@ export const leaderboardSearchSchema = z.object({
   program: z.string().optional().catch(undefined),
   /** Yalnızca onaylı hesaplar: `?verified=1`. Sayı tutulur ki router değeri tırnağa almasın. */
   verified: z.literal(1).optional().catch(undefined),
-  /** Added columns, comma separated: `?cols=prs,stars`. */
+  /** Extra columns, comma separated: `?cols=prs,stars`; `none` hides them all, missing means the default. */
   cols: z.string().optional().catch(undefined),
   sort: z
     .enum(LEADERBOARD_SORT_KEYS)

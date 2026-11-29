@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   extraColumnValue,
+  isDefaultExtraColumns,
   parseExtraColumns,
   serializeExtraColumns,
   showsTrend
@@ -9,8 +10,9 @@ import {
 import type { LeaderboardPlayer, ListPlayer } from "@/features/scout/types/player.types"
 
 describe("parseExtraColumns", () => {
-  it("shows no extra column by default", () => {
-    expect(parseExtraColumns({ cols: undefined, sort: "ovr" })).toEqual([])
+  it("shows the trend by default, and nothing when the reader turned it off", () => {
+    expect(parseExtraColumns({ cols: undefined, sort: "ovr" })).toEqual(["trend"])
+    expect(parseExtraColumns({ cols: "none", sort: "ovr" })).toEqual([])
   })
 
   it("keeps the fixed order and skips unknown or repeated parts", () => {
@@ -29,7 +31,10 @@ describe("parseExtraColumns", () => {
   })
 
   it("always includes the sorted column, even past the limit", () => {
-    expect(parseExtraColumns({ cols: undefined, sort: "followers" })).toEqual(["followers"])
+    expect(parseExtraColumns({ cols: undefined, sort: "followers" })).toEqual([
+      "followers",
+      "trend"
+    ])
     expect(parseExtraColumns({ cols: "prs,reviews,issues", sort: "stars" })).toEqual([
       "prs",
       "reviews",
@@ -42,14 +47,29 @@ describe("showsTrend", () => {
   it("is on only when the column is shown", () => {
     expect(showsTrend("stars,trend")).toBe(true)
     expect(showsTrend("stars")).toBe(false)
-    expect(showsTrend(undefined)).toBe(false)
+    expect(showsTrend("none")).toBe(false)
+    expect(showsTrend(undefined)).toBe(true)
   })
 })
 
 describe("serializeExtraColumns", () => {
-  it("drops the parameter when nothing is added", () => {
-    expect(serializeExtraColumns([])).toBeUndefined()
+  it("drops the parameter for the default and writes an empty choice out", () => {
+    expect(serializeExtraColumns(["trend"])).toBeUndefined()
+    expect(serializeExtraColumns([])).toBe("none")
     expect(serializeExtraColumns(["prs", "stars"])).toBe("prs,stars")
+  })
+
+  it("round-trips through parseExtraColumns", () => {
+    for (const columns of [[], ["trend"], ["stars"], ["prs", "trend"]] as const) {
+      const cols = serializeExtraColumns(columns)
+      expect(parseExtraColumns({ cols, sort: "ovr" })).toEqual(columns)
+    }
+  })
+
+  it("tells the default apart", () => {
+    expect(isDefaultExtraColumns(["trend"])).toBe(true)
+    expect(isDefaultExtraColumns([])).toBe(false)
+    expect(isDefaultExtraColumns(["prs", "trend"])).toBe(false)
   })
 })
 
