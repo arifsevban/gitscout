@@ -104,8 +104,8 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
         to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.birth_date_changes, a.city, a.gender,
         a.favorite_team, a.card_face,
         coalesce(
-          (select array_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),
-          '{}'
+          (select jsonb_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),
+          '[]'
         ) as dream_team
       from sessions s
       join accounts a on a.github_id = s.github_id

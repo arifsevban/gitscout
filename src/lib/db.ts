@@ -8,7 +8,8 @@ let client: postgres.Sql | null = null
  * Yalnızca sunucuda kullanılır. `gitscout_app` rolü yalnızca `gitscout` şemasında okuma ve ekleme yapabilir.
  * Transaction pooler hazır ifade (prepared statement) desteklemediği için `prepare: false`.
  * `fetch_types: false` skips a ~370 row type lookup on every new connection, which added up to tens of megabytes a
- * day. The price: array parameters and array columns aren't converted, so pass lists as `in ${sql(list)}`.
+ * day. The price: array parameters and array columns aren't converted, so pass lists as `in ${sql(list)}` and
+ * return them with `jsonb_agg`, never `array_agg`.
  * Bağlantı ilk sorguda açılır; `DATABASE_URL` olmadan test ve derleme çalışmaya devam eder.
  */
 export function getDb(): postgres.Sql {
