@@ -380,7 +380,7 @@ export function LeaderboardTable({
                         // With every extra column on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           extraColumns.length === MAX_EXTRA_COLUMNS &&
-                          "max-w-48",
+                          "max-w-52",
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >
