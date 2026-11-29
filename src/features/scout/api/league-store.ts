@@ -1,0 +1,216 @@
+import { randomInt } from "node:crypto"
+
+import { z } from "zod"
+
+import {
+  LEAGUE_CODE_ALPHABET,
+  LEAGUE_CODE_LENGTH,
+  LEAGUE_LIMITS
+} from "@/constants/league.constants"
+
+import { getDb } from "@/lib/db"
+
+import type { MyLeague } from "@/features/scout/types/league.types"
+
+/** GitHub is asked about a member at most once per hour, or sooner while there is nothing to show. */
+const REFRESH_MINUTES = 60
+const RETRY_MINUTES = 5
+
+const newCode = () =>
+  Array.from(
+    { length: LEAGUE_CODE_LENGTH },
+    () => LEAGUE_CODE_ALPHABET[randomInt(LEAGUE_CODE_ALPHABET.length)]
+  ).join("")
+
+const countSchema = z.array(z.object({ count: z.coerce.number() })).min(1)
+const first = <T>(rows: T[]): T | undefined => rows[0]
+
+/** Creates a league with its founder as the first member; `null` when they are in too many already. */
+export async function insertLeague(githubId: number, name: string): Promise<string | null> {
+  const sql = getDb()
+  return sql.begin(async (tx) => {
+    // The account's row is locked so parallel requests can't go past the limit.
+    await tx`select 1 from accounts where github_id = ${githubId} for update`
+    const mine = countSchema.parse(
+      await tx`select count(*) from league_members where github_id = ${githubId}`
+    )
+    if ((first(mine)?.count ?? 0) >= LEAGUE_LIMITS.perAccount) return null
+    const code = newCode()
+    await tx`insert into leagues (code, name, owner_id) values (${code}, ${name}, ${githubId})`
+    await tx`insert into league_members (code, github_id) values (${code}, ${githubId})`
+    return code
+  })
+}
+
+/** Adds the person to the league; joining twice changes nothing. */
+export async function insertLeagueMember(
+  githubId: number,
+  code: string
+): Promise<"ok" | "not-found" | "full" | "too-many"> {
+  const sql = getDb()
+  return sql.begin(async (tx) => {
+    await tx`select 1 from accounts where github_id = ${githubId} for update`
+    // The app can't update leagues, so it can't lock their rows; an advisory lock queues joins instead.
+    await tx`select pg_advisory_xact_lock(hashtext(${`league:${code}`}))`
+    const [league] = z.array(z.object({ members: z.coerce.number(), joined: z.boolean() })).parse(
+      await tx`
+          select
+            (select count(*) from league_members m where m.code = l.code) as members,
+            exists (
+              select 1 from league_members m where m.code = l.code and m.github_id = ${githubId}
+            ) as joined
+          from leagues l where l.code = ${code}
+        `
+    )
+    if (!league) return "not-found"
+    if (league.joined) return "ok"
+    if (league.members >= LEAGUE_LIMITS.members) return "full"
+    const mine = countSchema.parse(
+      await tx`select count(*) from league_members where github_id = ${githubId}`
+    )
+    if ((first(mine)?.count ?? 0) >= LEAGUE_LIMITS.perAccount) return "too-many"
+    await tx`insert into league_members (code, github_id) values (${code}, ${githubId})`
+    return "ok"
+  })
+}
+
+/** Takes the person out; the founder can only delete the league. */
+export async function removeLeagueMember(githubId: number, code: string): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    delete from league_members m
+    where m.code = ${code} and m.github_id = ${githubId}
+      and not exists (select 1 from leagues l where l.code = m.code and l.owner_id = m.github_id)
+    returning 1
+  `
+  return rows.length > 0
+}
+
+export async function removeLeague(githubId: number, code: string): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    delete from leagues where code = ${code} and owner_id = ${githubId} returning 1
+  `
+  return rows.length > 0
+}
+
+export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
+  const sql = getDb()
+  return z
+    .array(z.object({ code: z.string(), name: z.string(), members: z.coerce.number() }))
+    .parse(
+      await sql`
+        select l.code, l.name,
+          (select count(*) from league_members x where x.code = l.code) as members
+        from league_members m join leagues l on l.code = m.code
+        where m.github_id = ${githubId}
+        order by m.joined_at
+      `
+    )
+}
+
+export type LeagueRow = {
+  name: string
+  ownerLogin: string | null
+  members: { githubId: number; login: string; joinedAt: Date }[]
+}
+
+/** The league and its members; an account whose login passed to someone else is left out. */
+export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
+  const sql = getDb()
+  const [league] = z
+    .array(z.object({ name: z.string(), owner_login: z.string().nullable() }))
+    .parse(
+      await sql`
+        select l.name, a.login as owner_login
+        from leagues l join accounts a on a.github_id = l.owner_id
+        where l.code = ${code}
+      `
+    )
+  if (!league) return null
+  const members = z
+    .array(z.object({ github_id: z.coerce.number(), login: z.string(), joined_at: z.date() }))
+    .parse(
+      await sql`
+        select m.github_id, a.login, m.joined_at
+        from league_members m join accounts a on a.github_id = m.github_id
+        where m.code = ${code} and a.login is not null
+        order by m.joined_at
+      `
+    )
+  return {
+    name: league.name,
+    ownerLogin: league.owner_login,
+    members: members.map((row) => ({
+      githubId: row.github_id,
+      login: row.login,
+      joinedAt: row.joined_at
+    }))
+  }
+}
+
+/**
+ * Picks the members GitHub should be asked about now and marks them, so requests arriving together
+ * don't ask twice. With `finalAfter`, points fetched after that moment are final and never asked again.
+ */
+export async function claimStaleMonths(
+  githubIds: number[],
+  month: string,
+  finalAfter: Date | null
+): Promise<number[]> {
+  if (githubIds.length === 0) return []
+  const sql = getDb()
+  const rows = z.array(z.object({ github_id: z.coerce.number() })).parse(
+    await sql`
+      insert into account_months as t (github_id, month)
+      select id, ${month}::date
+      from unnest(string_to_array(${githubIds.join(",")}, ',')::bigint[]) as id
+      on conflict (github_id, month) do update set attempted_at = now()
+      where t.attempted_at < now() - make_interval(
+          mins => case when t.fetched_at is null then ${RETRY_MINUTES}::int else ${REFRESH_MINUTES}::int end
+        )
+        and (
+          ${finalAfter}::timestamptz is null
+          or t.fetched_at is null
+          or t.fetched_at < ${finalAfter}::timestamptz
+        )
+      returning t.github_id
+    `
+  )
+  return rows.map((row) => row.github_id)
+}
+
+export async function saveMonthPoints(
+  month: string,
+  points: ReadonlyMap<number, number>
+): Promise<void> {
+  if (points.size === 0) return
+  const sql = getDb()
+  const ids = [...points.keys()].join(",")
+  const values = [...points.values()].join(",")
+  await sql`
+    update account_months as t
+    set points = v.points::smallint, fetched_at = now()
+    from unnest(
+      string_to_array(${ids}, ',')::bigint[],
+      string_to_array(${values}, ',')::int[]
+    ) as v(github_id, points)
+    where t.github_id = v.github_id and t.month = ${month}::date
+  `
+}
+
+export async function getMonthPoints(
+  githubIds: number[],
+  month: string
+): Promise<Map<number, number>> {
+  if (githubIds.length === 0) return new Map()
+  const sql = getDb()
+  const rows = z.array(z.object({ github_id: z.coerce.number(), points: z.number() })).parse(
+    await sql`
+      select github_id, points from account_months
+      where month = ${month}::date and points is not null
+        and github_id = any(string_to_array(${githubIds.join(",")}, ',')::bigint[])
+    `
+  )
+  return new Map(rows.map((row) => [row.github_id, row.points]))
+}

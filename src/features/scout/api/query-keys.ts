@@ -1,3 +1,9 @@
+export const leagueKeys = {
+  all: ["leagues"] as const,
+  mine: () => [...leagueKeys.all, "mine"] as const,
+  detail: (code: string) => [...leagueKeys.all, "detail", code] as const
+}
+
 export const playerKeys = {
   all: ["players"] as const,
   home: () => [...playerKeys.all, "home"] as const,

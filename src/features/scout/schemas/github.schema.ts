@@ -164,6 +164,27 @@ export const seasonCalendarResponseSchema = z.object({
     .nullable()
 })
 
+/** One aliased user per requested login; null when GitHub no longer knows the login. */
+export const monthCalendarsResponseSchema = z.record(
+  z.string(),
+  z
+    .object({
+      databaseId: z.number(),
+      contributionsCollection: z.object({
+        contributionCalendar: z.object({
+          weeks: z.array(
+            z.object({
+              contributionDays: z.array(
+                z.object({ date: z.string(), contributionCount: z.number() })
+              )
+            })
+          )
+        })
+      })
+    })
+    .nullable()
+)
+
 export const starredPageSchema = z.object({
   user: z.object({
     repositories: z.object({

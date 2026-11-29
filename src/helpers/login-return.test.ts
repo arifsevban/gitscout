@@ -7,6 +7,19 @@ describe("loginReturnPath", () => {
     expect(loginReturnPath("season")).toBe("/season")
   })
 
+  it("resolves a league invite by its code", () => {
+    expect(loginReturnPath("league")).toBe("/league")
+    expect(loginReturnPath("league:abcdefgh23")).toBe("/league/abcdefgh23")
+  })
+
+  it("ignores a malformed league code", () => {
+    expect(loginReturnPath("league:")).toBeUndefined()
+    expect(loginReturnPath("league:../settings")).toBeUndefined()
+    expect(loginReturnPath("league:abcdefgh2")).toBeUndefined()
+    expect(loginReturnPath("league:abcdefgh23\n")).toBeUndefined()
+    expect(loginReturnPath("league://example.com")).toBeUndefined()
+  })
+
   it("ignores anything outside the fixed list", () => {
     expect(loginReturnPath(undefined)).toBeUndefined()
     expect(loginReturnPath("/season")).toBeUndefined()

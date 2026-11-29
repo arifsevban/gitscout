@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/react"
 import { seoHeadMeta } from "@/config/seo.config"
 
 import appCss from "@/styles/tailwind.css?url"
+import { hideLeagueCode } from "@/helpers/hide-league-code"
 
 import { Providers } from "@/providers/Providers"
 import { usePageViewLogging } from "@/hooks/use-page-view-logging"
@@ -84,7 +85,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       >
         {children}
         {/* Sayfa görüntülemeleri: çerezsiz, yalnızca Vercel'de yayındayken veri gönderir. */}
-        <Analytics />
+        <Analytics beforeSend={hideLeagueCode} />
         <Scripts />
       </body>
     </html>

@@ -1,0 +1,106 @@
+import { Crown, Plus, Trophy } from "lucide-react"
+
+import { useViewer } from "@/hooks/use-viewer"
+
+import { LeagueExitButton } from "@/features/scout/components/LeagueExitButton"
+import { LeagueInviteButton } from "@/features/scout/components/LeagueInviteButton"
+import { LeagueJoinBox } from "@/features/scout/components/LeagueJoinBox"
+import { LeagueRow } from "@/features/scout/components/LeagueRow"
+import { PageHeader } from "@/features/scout/components/PageHeader"
+import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
+import { useLeague } from "@/features/scout/hooks/use-league"
+import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
+
+/** A lonely league shows this many rows, the empty ones inviting people in. */
+const MIN_ROWS = 3
+
+/**
+ * One league: everyone with the link sees the table; people outside it get the invite first. Who is
+ * looking is known only in the browser, so the server's page is the same for everybody.
+ */
+export function LeaguePage({ code }: { code: string }) {
+  const { data: league } = useLeague(code)
+  const { data: viewer, isPending } = useViewer()
+  const isMember = league.members.some((member) => member.login === viewer?.login)
+  const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
+  const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
+  const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
+  const month = new Intl.DateTimeFormat(getLocale(), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(new Date(`${league.month}T00:00:00Z`))
+
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
+    >
+      {!isPending && !isMember ? <LeagueJoinBox league={league} /> : null}
+
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <PageHeader eyebrow={`${m.league_title()} · ${month}`} title={league.name}>
+          <p className="text-sm text-muted-foreground">
+            {m.league_meta({ members: league.members.length, days: league.daysLeft })}
+          </p>
+        </PageHeader>
+        {isMember ? <LeagueInviteButton code={league.code} name={league.name} /> : null}
+      </div>
+
+      <div
+        className={leader ? "grid gap-5 md:grid-cols-[1fr_15rem] md:items-start" : "flex flex-col"}
+      >
+        <ol className="surface flex flex-col divide-y overflow-hidden">
+          {league.members.map((member) => (
+            <LeagueRow
+              key={member.login}
+              member={member}
+              max={max}
+              isViewer={member.login === viewer?.login}
+            />
+          ))}
+          {Array.from({ length: emptyRows }, (_, index) => (
+            <li
+              key={`empty-${index}`}
+              aria-hidden
+              className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:px-4"
+            >
+              <span className="w-5 shrink-0" />
+              <span className="flex size-9 items-center justify-center rounded-full border border-dashed">
+                <Plus className="size-4 text-muted-foreground" />
+              </span>
+              <span className="text-sm text-muted-foreground">{m.league_empty_seat()}</span>
+            </li>
+          ))}
+        </ol>
+        {leader ? (
+          <aside className="flex flex-col items-center gap-3 max-md:hidden">
+            <p className="inline-flex items-center gap-1.5 text-sm font-medium">
+              <Crown aria-hidden className="size-4 text-github-star" />
+              {m.league_leader()}
+            </p>
+            <div className="w-55">
+              <PlayerCardMedium player={leader.player} />
+            </div>
+          </aside>
+        ) : null}
+      </div>
+
+      {league.champions.length > 0 ? (
+        <p className="inline-flex items-center gap-1.5 text-sm">
+          <Trophy aria-hidden className="size-4 shrink-0 text-github-star" />
+          {m.league_last_champion({ name: league.champions.join(", ") })}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-pretty text-muted-foreground">{m.league_rules()}</p>
+        {isMember ? (
+          <LeagueExitButton code={league.code} isOwner={league.ownerLogin === viewer?.login} />
+        ) : null}
+      </div>
+    </main>
+  )
+}

@@ -430,6 +430,20 @@ export const getPlayersByLogin = createServerFn({ method: "GET" })
     return data.logins.flatMap((login) => byLogin.get(login.toLowerCase()) ?? [])
   })
 
+/** Cached list data for the given logins, keyed by lower-case login; for other server code. */
+export const findListPlayers = createServerOnlyFn(
+  async (logins: readonly string[]): Promise<Map<string, ListPlayer>> => {
+    const wanted = new Set(logins.map((login) => login.toLowerCase()))
+    return new Map(
+      (await cachedPlayers()).flatMap((player) =>
+        wanted.has(player.login.toLowerCase())
+          ? [[player.login.toLowerCase(), player] as const]
+          : []
+      )
+    )
+  }
+)
+
 /** A random player for the duel picker's dice button, never one of `exclude`; close to `ovr` when given. */
 export const getRandomPlayer = createServerFn({ method: "GET" })
   .validator(

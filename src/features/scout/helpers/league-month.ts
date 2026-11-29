@@ -1,0 +1,52 @@
+import { LEAGUE_DAILY_CAP } from "@/constants/league.constants"
+
+const DAY_MS = 24 * 60 * 60_000
+
+/** First day of the UTC month `offset` months away, as YYYY-MM-DD. */
+export function monthStart(now: Date, offset = 0): string {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1))
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** The moment a month is over: the next month's first midnight, UTC. */
+export function monthEnd(month: string): Date {
+  const start = new Date(`${month}T00:00:00Z`)
+  return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))
+}
+
+/** Days left in the month, today included. */
+export function daysLeft(month: string, now: Date): number {
+  return Math.max(0, Math.ceil((monthEnd(month).getTime() - now.getTime()) / DAY_MS))
+}
+
+/** A month's points: each day's contributions up to the daily cap, other months' days ignored. */
+export function monthPoints(
+  days: readonly { date: string; count: number }[],
+  month: string
+): number {
+  return days
+    .filter((day) => day.date.startsWith(month.slice(0, 7)))
+    .reduce((sum, day) => sum + Math.min(day.count, LEAGUE_DAILY_CAP), 0)
+}
+
+/** Highest points first with shared ranks; members without points yet come last. */
+export function rankMembers<T extends { login: string; points: number | null }>(
+  members: readonly T[]
+): (T & { rank: number })[] {
+  const value = (member: T) => member.points ?? -1
+  return [...members]
+    .sort((a, b) => value(b) - value(a) || a.login.localeCompare(b.login))
+    .map((member) => ({
+      ...member,
+      rank: 1 + members.filter((other) => value(other) > value(member)).length
+    }))
+}
+
+/** Last month's winners: everyone with the top points, when at least two members took part. */
+export function champions<T extends { points: number | null }>(members: readonly T[]): T[] {
+  const scored = members.filter((member) => (member.points ?? 0) > 0)
+  if (members.length < 2 || scored.length === 0) return []
+  const top = Math.max(...scored.map((member) => member.points ?? 0))
+  return scored.filter((member) => member.points === top)
+}

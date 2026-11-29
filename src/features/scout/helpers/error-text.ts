@@ -6,7 +6,11 @@ const ERROR_MESSAGES = {
   "github:missing-token": m.error_github_token,
   "github:request": m.error_github_request,
   "limit:too-many-requests": m.error_too_many_requests,
-  "limit:ip-lookups": m.error_ip_lookups
+  "limit:ip-lookups": m.error_ip_lookups,
+  "account:signed-out": m.error_signed_out,
+  "league:not-found": m.error_league_not_found,
+  "league:full": m.error_league_full,
+  "league:too-many": m.error_league_too_many
 } as const satisfies Record<string, () => string>
 
 const isKnownCode = (code: string): code is keyof typeof ERROR_MESSAGES => code in ERROR_MESSAGES
