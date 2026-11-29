@@ -377,7 +377,8 @@ export function LeaderboardTable({
                         // Uzun adlar kesilir; tablo yana kaydığında isim sütunu tüm alanı yutmaz. Linkin tıklama
                         // alanı hücreye bağlı: eski WebKit `tr` üzerindeki `relative`i yok sayar, satıra bağlı alan
                         // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
-                        cell.column.id === "name" && "relative max-w-64",
+                        // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
+                        cell.column.id === "name" && "relative isolate max-w-64",
                         // With every extra column on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           extraColumns.length === MAX_EXTRA_COLUMNS &&
