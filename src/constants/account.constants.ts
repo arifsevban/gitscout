@@ -49,3 +49,13 @@ export type Gender = (typeof GENDERS)[number]
 export const CARD_FACES = ["team", "github-star"] as const
 
 export type CardFace = (typeof CARD_FACES)[number]
+
+/**
+ * Whether the last answer in this browser was "signed in", and nothing else. It only picks which account button
+ * the header draws first; the HTML is the same for everyone, so the server can't. Never used for access.
+ */
+export const SIGNED_IN_HINT = {
+  storageKey: "gs-signed-in",
+  /** On `<html>`; styles read it with `in-data-signed-in:`. */
+  attribute: "data-signed-in"
+} as const

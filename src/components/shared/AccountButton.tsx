@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router"
 import { LogIn } from "lucide-react"
+import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useSignedInHint } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { AccountMenuItems } from "@/components/shared/AccountMenuItems"
@@ -19,20 +21,32 @@ const linkClass =
 
 /**
  * Başlıktaki giriş düğmesi. Giriş isteğe bağlı: girişsiz kişi bilgilendirme sayfasına gider.
- * Giriş durumu ilk çizimden sonra gelir; o ana kadar yer tutucu görünür, başlık kaymaz.
+ * Until the viewer arrives it draws what this browser last saw, so the header doesn't move.
  */
 export function AccountButton() {
   const lang = getLangParam()
   const { data: viewer, isPending } = useViewer()
 
-  if (isPending) return <span aria-hidden className="size-6" />
+  useSignedInHint(viewer)
 
   if (!viewer) {
     return (
-      <Link to="/{-$lang}/login" params={{ lang }} className={linkClass}>
-        <LogIn aria-hidden className="size-4" />
-        <span className="max-md:sr-only">{m.account_login()}</span>
-      </Link>
+      <>
+        <Link
+          to="/{-$lang}/login"
+          params={{ lang }}
+          className={cn(linkClass, isPending && "in-data-signed-in:hidden")}
+        >
+          <LogIn aria-hidden className="size-4" />
+          <span className="max-md:sr-only">{m.account_login()}</span>
+        </Link>
+        {isPending ? (
+          <span
+            aria-hidden
+            className="hidden size-7 rounded-full bg-muted ring-1 ring-border in-data-signed-in:block"
+          />
+        ) : null}
+      </>
     )
   }
 
