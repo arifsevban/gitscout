@@ -8,6 +8,12 @@ import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
 import { GithubError } from "@/features/scout/api/get-github-data.api"
+import {
+  cachedList,
+  cachedPlayers,
+  cachedTrends,
+  markListStale
+} from "@/features/scout/api/list-cache"
 import { createLookupGuard } from "@/features/scout/api/lookup-guard"
 import type { LookupFailure } from "@/features/scout/api/lookup-guard"
 import {
@@ -15,13 +21,8 @@ import {
   getDreamTeamLogins,
   getFrozenSeason,
   getFrozenSeasonYears,
-  getLatestAdditions,
-  getListPlayers,
-  getRecentLogins,
-  getRecentProfileViews,
   getScoredPlayer,
   getSeasonFacts,
-  getWeeklyTrends,
   insertPlayer,
   takeLookup,
   updateAccountBirthDate,
@@ -92,106 +93,7 @@ import type {
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import { locales } from "@/paraglide/runtime.js"
 
-type LatestAddition = { login: string; addedAt: string }
-
 const HOUR_MS = 60 * 60_000
-/** Şeridin 8 kartı, listede karşılığı bulunmayan (silinmiş, henüz listeye girmemiş) kayıtlar düşse de dolsun diye fazladan çekilir. */
-const LATEST_LIMIT = 12
-
-/**
- * Aynı sunucu örneği bu süre içinde gelen istekleri veritabanına gitmeden karşılar. Veri haftada bir yenilenir;
- * yeni eklenen kart, ekleyen kişinin örneğinde hemen, diğer örneklerde en geç bu süre sonra listeye girer.
- */
-const LIST_CACHE_MS = 5 * 60_000
-
-/** Only the most viewed people weigh the ready-made duels. */
-const DUEL_VIEWS_LIMIT = 300
-/** Days the leaderboard's views column covers. */
-const VIEWS_COLUMN_DAYS = 30
-
-type ListSnapshot = {
-  at: number
-  players: ListPlayer[]
-  recentLogins: string[]
-  latest: LatestAddition[]
-  lastDayCount: number
-  profileViews: Record<string, number>
-  /** Everyone's views for the leaderboard column. */
-  columnViews: Record<string, number>
-}
-
-let listCache: ListSnapshot | null = null
-let listLoading: Promise<ListSnapshot> | null = null
-
-/**
- * Liste sorgusu ~400 KB taşır ve uzak bölgedeki veritabanından birkaç saniye sürebilir. Aynı anda gelen
- * istekler (SSR, istemci, yeni sekme) aynı yüklemeyi bekler; sorgular da sırayla gider. Transaction
- * pooler'da aynı bağlantıda üst üste binen sorgular takılıp sunucuyu kilitliyordu.
- */
-function loadList(): Promise<ListSnapshot> {
-  listLoading ??= (async () => {
-    // Son eklenenler listeden önce okunur: arada eklenen kişi şeritte olup listede eksik kalmasın.
-    const latest = await getLatestAdditions(LATEST_LIMIT)
-    const players = await getListPlayers()
-    const recentLogins = await getRecentLogins()
-    const lastDayCount = await countRecentPlayers(24)
-    const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
-    const readViews = await getRecentProfileViews(VIEWS_COLUMN_DAYS, null)
-    // A failed read comes back empty; the last known counts are better than a column of zeros.
-    const columnViews =
-      Object.keys(readViews).length > 0 ? readViews : (listCache?.columnViews ?? readViews)
-    listCache = {
-      at: Date.now(),
-      players,
-      recentLogins,
-      latest,
-      lastDayCount,
-      profileViews,
-      columnViews
-    }
-    return listCache
-  })().finally(() => {
-    listLoading = null
-  })
-  return listLoading
-}
-
-async function cachedList(): Promise<ListSnapshot> {
-  if (listCache && Date.now() - listCache.at < LIST_CACHE_MS) return listCache
-  return loadList()
-}
-
-/** Weeks the trend column draws: about six months. */
-const TREND_WEEKS = 26
-
-let trendCache: { at: number; trends: Map<string, number[]> } | null = null
-let trendLoading: Promise<Map<string, number[]>> | null = null
-
-/**
- * Kept apart from the list, which every page loads: only the leaderboard draws the trend. A player added
- * since has no line until the next read. A failed read shows the last known lines, or none, instead of failing the table.
- */
-async function cachedTrends(): Promise<Map<string, number[]>> {
-  if (trendCache && Date.now() - trendCache.at < LIST_CACHE_MS) return trendCache.trends
-  trendLoading ??= getWeeklyTrends(TREND_WEEKS)
-    .then((trends) => {
-      trendCache = { at: Date.now(), trends }
-      return trends
-    })
-    .catch((error: unknown) => {
-      console.error("Could not read weekly trends", error)
-      return trendCache?.trends ?? new Map<string, number[]>()
-    })
-    .finally(() => {
-      trendLoading = null
-    })
-  return trendLoading
-}
-
-async function cachedPlayers(): Promise<ListPlayer[]> {
-  return (await cachedList()).players
-}
-
 /**
  * Önbellekteki listenin ilk `limit` oyuncusu ve verinin anı; herkese açık `/api/top.json` için.
  * `createServerOnlyFn` şart: düz bir fonksiyon, rota dosyası üzerinden veritabanı istemcisini tarayıcı
@@ -483,7 +385,7 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
               ...slice,
               players: slice.players.map((player) => ({
                 ...player,
-                trend: trends.get(player.login.toLowerCase())
+                trend: trends[player.login.toLowerCase()]
               }))
             }
           : slice,
@@ -670,7 +572,7 @@ async function createPlayer(
       fetchedAt: new Date().toISOString(),
       facts
     })
-    listCache = null
+    markListStale()
     return player
   })
 }
@@ -743,7 +645,7 @@ export const updateProfileCountry = createServerFn({ method: "POST" })
       COUNTRY_UPDATE_INTERVAL_SECONDS
     )
     if (!updated) throw new Error("account:rate-limit")
-    listCache = null
+    markListStale()
   })
 
 /** GitHub 13 yaş altına hesap açtırmaz; üst sınır yazım hatalarını yakalar. */

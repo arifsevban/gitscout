@@ -120,6 +120,16 @@ function withAccount<T extends ListPlayer | ScoredPlayer>(player: T, account: Ac
   }
 }
 
+const byRank = (a: ListPlayer, b: ListPlayer) =>
+  b.ovrExact - a.ovrExact || a.login.localeCompare(b.login)
+
+/** The list with `changed` players replaced or added, back in rank order. */
+export function mergeListPlayers(players: ListPlayer[], changed: ListPlayer[]): ListPlayer[] {
+  const merged = new Map(players.map((player) => [keyOf(player.login), player]))
+  for (const player of changed) merged.set(keyOf(player.login), player)
+  return [...merged.values()].sort(byRank)
+}
+
 /** Bütün oyuncular, genel puana göre sıralı. */
 const listRowSchema = accountColumnsSchema.extend({
   login: z.string(),
@@ -131,8 +141,9 @@ const listRowSchema = accountColumnsSchema.extend({
  * Bütün oyuncular, liste ekranlarının ihtiyacı kadar veriyle, genel puana göre sıralı. Hafifletme
  * SQL'de yapılır: veritabanı uzak bölgede olduğu için taşınan her bayt istek süresine yansır.
  * Rol dağılımı, repolar, arşetip ve stat parçaları atılır; statlardan yalnızca görünen puan kalır.
+ * With `since`, only the players added, refreshed or whose account changed after it.
  */
-export async function getListPlayers(): Promise<ListPlayer[]> {
+export async function getListPlayers(since?: Date): Promise<ListPlayer[]> {
   const sql = getDb()
   const rows = z.array(listRowSchema).parse(
     await sql`
@@ -151,6 +162,11 @@ export async function getListPlayers(): Promise<ListPlayer[]> {
       from players p
       -- Linked by GitHub's account id, never the login: a login can change hands.
       left join accounts a on a.github_id = p.github_id
+      ${
+        since
+          ? sql`where p.created_at > ${since} or p.fetched_at > ${since} or a.updated_at > ${since}`
+          : sql``
+      }
       order by p.ovr desc, p.login
     `
   )
@@ -168,7 +184,7 @@ export async function getListPlayers(): Promise<ListPlayer[]> {
   )
   return rows
     .map((row) => withAccount(rescored.get(keyOf(row.login)) ?? row.summary, row))
-    .sort((a, b) => b.ovrExact - a.ovrExact || a.login.localeCompare(b.login))
+    .sort(byRank)
 }
 
 /**
