@@ -297,7 +297,7 @@
   "share_line_badges": "🏅 Badges: {badges}",
   "share_outro": "What's your card rating? Make yours and drop it in the comments.",
   "share_tags": "#GitHub #OpenSource #Gitscout",
-  "share_x_text": "I turned my GitHub profile into a player card! 🃏\n\n⭐ {ovr} overall · {role} · \"{title}\"\n🏆 Ranked #{rank} of {total} developers\n\nWhat's your card rating?\n{url}",
+  "share_x_text": "I turned my GitHub profile into a player card! 🃏\n\n⭐ {ovr} overall · {role} · \"{title}\"\n{strong}🏆 Ranked #{rank} of {total} developers\n\nWhat's your card rating?\n{url}",
   "duel_button": "Duel",
   "readme_badge": "README badge",
   "readme_badge_preview": "Gitscout badge preview for {username}",
@@ -847,5 +847,7 @@
   "next_rarity_left": "{points} more to reach {rarity}",
   "readme_nudge_title": "Is this your card?",
   "readme_nudge_hint": "Show it on your GitHub profile; it updates itself as your score changes.",
-  "readme_nudge_action": "Add to my profile"
+  "readme_nudge_action": "Add to my profile",
+  "strong_stat": "{stat} at {rarity} level",
+  "share_line_strong": "💪 {text}: {value}"
 }

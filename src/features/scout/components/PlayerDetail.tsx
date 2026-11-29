@@ -25,6 +25,7 @@ import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
 import { ShareTextSection } from "@/features/scout/components/ShareTextSection"
 import { SimilarPlayers } from "@/features/scout/components/SimilarPlayers"
 import { StatRadar } from "@/features/scout/components/StatRadar"
+import { StrongStatNote } from "@/features/scout/components/StrongStatNote"
 import { TopRepos } from "@/features/scout/components/TopRepos"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { YearSummary } from "@/features/scout/components/YearSummary"
@@ -84,6 +85,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
   // Confetti waits for the real score to land, after the flip and the count.
   const revealDone = revealing && revealOvr === cardPlayer.ovr
+  const showScoreNotes = !birthday && (!revealing || revealDone)
   // While counting, the card climbs the tiers with its number (bronze → silver → gold → icon), so its
   // colour doesn't give the score away. A birthday card keeps its own look.
   const shownCard =
@@ -141,9 +143,10 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               </div>
             </div>
           </div>
+          {/* Both use the real score: a birthday card shows 100, and during the reveal they would give it away. */}
+          {showScoreNotes ? <StrongStatNote stats={player.stats} rarity={player.rarity} /> : null}
           <PlayerRank ranking={player.ranking} position={player.position} />
-          {/* The real score: a birthday card shows 100, and during the reveal the bar would give it away. */}
-          {birthday || (revealing && !revealDone) ? null : <NextRarityProgress ovr={player.ovr} />}
+          {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
           {isGithubStar(player.login) ? <GithubStarBadge login={player.login} /> : null}
           <CardActions
             player={player}

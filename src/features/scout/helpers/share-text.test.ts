@@ -13,6 +13,11 @@ const player = {
   archetype: { rarity: "gold", strengths: ["com"], growth: [] },
   badges: [{ id: "night-owl", values: {} }],
   stats: {
+    act: { value: 40 },
+    imp: { value: 40 },
+    rep: { value: 40 },
+    con: { value: 40 },
+    exp: { value: 40 },
     com: { key: "com", value: 90, raw: 90, summary: { key: "com", followers: 4321 }, parts: [] }
   }
 } as unknown as PlayerDetail
@@ -37,6 +42,20 @@ describe("shareText", () => {
     expect(shareText(player, "linkedin", "tr")).toContain(`Scout notu: "4.321 takipçi`)
     expect(shareText(player, "linkedin", "en")).toContain(`Scout note: "4,321 followers`)
   })
+
+  it.each(["tr", "en"] as const)(
+    "adds a bronze card's strong stat, X still fits (%s)",
+    (locale) => {
+      const bronze = { ...player, rarity: "bronze" } as PlayerDetail
+      const text = shareText(bronze, "x", locale)
+      expect(text).toContain(
+        locale === "tr" ? "Topluluk İkon seviyesinde: 90" : "Community at Icon level: 90"
+      )
+      expect(xLength(text)).toBeLessThanOrEqual(280)
+      expect(shareText(bronze, "linkedin", locale)).toContain("💪")
+      expect(shareText(player, "x", locale)).not.toContain("💪")
+    }
+  )
 
   it("güçlü yanı olmayan kartta not satırını ve fazladan boşluğu atlar", () => {
     const plain = { ...player, archetype: { rarity: "bronze", strengths: [], growth: ["act"] } }

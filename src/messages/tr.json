@@ -276,7 +276,7 @@
   "share_line_badges": "🏅 Rozetler: {badges}",
   "share_outro": "Senin kartın kaç puan çıkıyor? Kartını oluştur, yorumlara bırak.",
   "share_tags": "#GitHub #AçıkKaynak #Gitscout",
-  "share_x_text": "GitHub profilimi bir oyuncu kartına çevirdim! 🃏\n\n⭐ {ovr} genel · {role} · \"{title}\"\n🏆 {total} geliştirici arasında #{rank}\n\nSenin kartın kaç puan çıkıyor?\n{url}",
+  "share_x_text": "GitHub profilimi bir oyuncu kartına çevirdim! 🃏\n\n⭐ {ovr} genel · {role} · \"{title}\"\n{strong}🏆 {total} geliştirici arasında #{rank}\n\nSenin kartın kaç puan çıkıyor?\n{url}",
   "duel_button": "Kapıştır",
   "readme_badge": "README rozeti",
   "readme_badge_preview": "{username} için Gitscout rozeti önizlemesi",
@@ -819,5 +819,7 @@
   "next_rarity_left": "{rarity} karta {points} puan kaldı",
   "readme_nudge_title": "Bu kart senin mi?",
   "readme_nudge_hint": "GitHub profilinde göster; puanın değiştikçe kart kendiliğinden güncellenir.",
-  "readme_nudge_action": "Profilime ekle"
+  "readme_nudge_action": "Profilime ekle",
+  "strong_stat": "{stat} {rarity} seviyesinde",
+  "share_line_strong": "💪 {text}: {value}"
 }

@@ -36,10 +36,10 @@ const STAT_LABELS = {
   rep: m.stat_rep,
   con: m.stat_con,
   exp: m.stat_exp
-} as const satisfies Record<StatKey, () => string>
+} as const satisfies Record<StatKey, LocalizedMessage>
 
-export function statLabel(key: StatKey): string {
-  return STAT_LABELS[key]()
+export function statLabel(key: StatKey, locale?: Locale): string {
+  return STAT_LABELS[key]({}, { locale })
 }
 
 /** Kartta ve tabloda üç harfli kısaltma: ACT / AKT gibi. */
@@ -103,6 +103,17 @@ const RARITY_LABELS = {
 
 export function rarityLabel(rarity: Rarity, locale?: Locale): string {
   return RARITY_LABELS[rarity]({}, { locale })
+}
+
+/** "Activity at Gold level": a stat that plays in a higher tier than its card. */
+export function strongStatText(
+  strong: { key: StatKey; rarity: Rarity },
+  locale: Locale = getLocale()
+): string {
+  return m.strong_stat(
+    { stat: statLabel(strong.key, locale), rarity: rarityLabel(strong.rarity, locale) },
+    { locale }
+  )
 }
 
 export function clubLabel(club: string | null, locale?: Locale): string {
