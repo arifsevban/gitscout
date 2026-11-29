@@ -214,6 +214,27 @@ describe("pickActiveRepos", () => {
 })
 
 describe("buildFacts", () => {
+  it("keeps the profile's links on the facts", () => {
+    const facts = buildFacts({
+      user: makeUser({
+        websiteUrl: "ada.dev",
+        socialAccounts: { nodes: [{ url: "https://www.linkedin.com/in/ada" }] }
+      }),
+      mergedExternalPrs: 0,
+      activeRefs: [],
+      activeNodes: {},
+      yearly: [],
+      starredRepos: [],
+      ownOrgPrs: [],
+      commitSampleSize: 10
+    })
+
+    expect(facts.socialLinks).toEqual({
+      website: "https://ada.dev/",
+      linkedin: "https://www.linkedin.com/in/ada/"
+    })
+  })
+
   it("transforms user profile, active repo nodes, commits, and top organization into PlayerFacts", () => {
     const user = makeUser({
       repositories: {
