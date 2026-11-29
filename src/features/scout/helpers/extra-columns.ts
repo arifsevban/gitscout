@@ -6,7 +6,7 @@ import type {
   ExtraColumn,
   LeaderboardSearch
 } from "@/features/scout/schemas/leaderboard-search.schema"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { LeaderboardPlayer } from "@/features/scout/types/player.types"
 
 const SEPARATOR = ","
 
@@ -14,8 +14,10 @@ export function isExtraColumn(id: string): id is ExtraColumn {
   return EXTRA_COLUMNS.some((column) => column === id)
 }
 
-export function extraColumnValue(player: ListPlayer, column: ExtraColumn): number {
+export function extraColumnValue(player: LeaderboardPlayer, column: ExtraColumn): number {
   switch (column) {
+    case "views":
+      return player.views ?? 0
     case "stars":
     case "followers":
       return player.career[column]

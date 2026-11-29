@@ -5,7 +5,7 @@ import {
   parseExtraColumns,
   serializeExtraColumns
 } from "@/features/scout/helpers/extra-columns"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { LeaderboardPlayer, ListPlayer } from "@/features/scout/types/player.types"
 
 describe("parseExtraColumns", () => {
   it("shows no extra column by default", () => {
@@ -53,5 +53,10 @@ describe("extraColumnValue", () => {
     expect(extraColumnValue(player, "prs")).toBe(12)
     expect(extraColumnValue(player, "activeDays")).toBe(200)
     expect(extraColumnValue(player, "stars")).toBe(340)
+  })
+
+  it("counts a player without views as zero", () => {
+    expect(extraColumnValue({ views: 12 } as LeaderboardPlayer, "views")).toBe(12)
+    expect(extraColumnValue({} as LeaderboardPlayer, "views")).toBe(0)
   })
 })

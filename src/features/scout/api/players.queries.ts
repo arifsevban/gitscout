@@ -34,6 +34,9 @@ export const homeQueryOptions = () =>
     staleTime: 5 * 60 * 1000
   })
 
+// As long as the server keeps its list, so profile views on an open tab don't stay a day old.
+const BOARD_STALE_MS = 5 * 60 * 1000
+
 // Short like the home page: a country page opens as soon as its 25th developer arrives.
 const COUNTRY_STALE_MS = 5 * 60 * 1000
 
@@ -60,7 +63,7 @@ export const leaderboardSliceQueryOptions = (params: LeaderboardSliceParams) =>
   queryOptions({
     queryKey: playerKeys.board(params),
     queryFn: ({ signal }) => getLeaderboardSlice({ data: params, signal }),
-    staleTime: DAY_MS
+    staleTime: BOARD_STALE_MS
   })
 
 export const playerSearchQueryOptions = (params: {

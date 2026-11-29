@@ -422,11 +422,14 @@ export async function countRecentPlayers(hours = 1): Promise<number> {
 }
 
 /**
- * Son `days` UTC gününde profil görüntülenmeleri (en çok bakılan 300 kişi), küçük harfli kullanıcı adına göre.
- * Hazır kapışmalarda kimin daha sık çıkacağını belirler. Sayaç tabloları yardımcı veridir: okunamazsa
- * hata raporlanır ve boş döner, liste ve kapışma sayfası ağırlıksız çalışmaya devam eder.
+ * Profile views over the last `days` UTC days by lowercase login, for the `limit` most viewed people (null: everyone).
+ * Weighs the ready-made duels and fills the leaderboard's views column. The counters are side data: when they
+ * can't be read the error is reported and the result is empty, so the pages keep working without them.
  */
-export async function getRecentProfileViews(days = 7): Promise<Record<string, number>> {
+export async function getRecentProfileViews(
+  days: number,
+  limit: number | null
+): Promise<Record<string, number>> {
   try {
     const sql = getDb()
     const rows = z.array(z.object({ login: z.string(), views: z.coerce.number() })).parse(
@@ -436,7 +439,7 @@ export async function getRecentProfileViews(days = 7): Promise<Record<string, nu
         where day > (now() at time zone 'utc')::date - ${days}::int
         group by login
         order by views desc
-        limit 300
+        limit ${limit}::int
       `
     )
     return Object.fromEntries(rows.map((row) => [row.login, row.views]))

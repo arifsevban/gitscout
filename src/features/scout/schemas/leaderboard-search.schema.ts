@@ -1,13 +1,14 @@
 import { z } from "zod"
 
-/** Columns the reader can add to the leaderboard. Every value is already part of the list summary. */
+/** Columns the reader can add to the leaderboard. `views` comes from the site's counters, the rest from the list summary. */
 export const EXTRA_COLUMNS = [
   "prs",
   "reviews",
   "issues",
   "activeDays",
   "stars",
-  "followers"
+  "followers",
+  "views"
 ] as const
 
 export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]

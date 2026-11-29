@@ -96,6 +96,13 @@ describe("queryLeaderboard", () => {
     ])
   })
 
+  it("sorts by profile views and keeps the OVR order on ties", () => {
+    const viewed = players.map((entry) => ({ ...entry, views: entry.login === "eda" ? 9 : 0 }))
+    const result = queryLeaderboard(viewed, { ...base, sort: "views" }, "en")
+    expect(logins(result.players)).toEqual(["eda", "ada", "bob", "cem", "deniz"])
+    expect(result.players[0]).toMatchObject({ rank: 1, views: 9 })
+  })
+
   it("numbers the rows in the current sort, whatever the direction", () => {
     const asc = queryLeaderboard(players, { ...base, sort: "act", dir: "asc" }, "en")
     expect(asc.players.map((entry) => entry.rank)).toEqual([1, 2, 3, 4, 5])

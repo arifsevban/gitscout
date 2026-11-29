@@ -13,6 +13,7 @@ import { POSITIONS } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
 import type {
   LeaderboardFacets,
+  LeaderboardPlayer,
   LeaderboardSlice,
   ListPlayer,
   RankedPlayer,
@@ -30,7 +31,7 @@ function compareBasic(a: string | number, b: string | number): number {
   return a === b ? 0 : a > b ? 1 : -1
 }
 
-function sortValue(player: ListPlayer, sort: QueryParams["sort"]): string | number {
+function sortValue(player: LeaderboardPlayer, sort: QueryParams["sort"]): string | number {
   switch (sort) {
     case "ovr":
       return player.ovrExact
@@ -51,7 +52,7 @@ function sortValue(player: ListPlayer, sort: QueryParams["sort"]): string | numb
  * Ties keep the OVR order, like the table's stable sort did.
  */
 export function queryLeaderboard(
-  players: readonly ListPlayer[],
+  players: readonly LeaderboardPlayer[],
   params: QueryParams,
   locale: Locale
 ): LeaderboardSlice {

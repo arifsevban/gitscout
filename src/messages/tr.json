@@ -83,6 +83,8 @@
   "sort_by": "Sırala: {label}",
   "col_active_days": "Aktif gün",
   "col_issues_label": "Issue (son 1 yıl)",
+  "col_views": "Görüntülenme",
+  "col_views_label": "Profil görüntülenmesi (son 30 gün)",
   "columns_button": "Sütun ekle",
   "columns_selected": "ek sütun seçili",
   "columns_limit": "En fazla {max} sütun ekleyebilirsin",

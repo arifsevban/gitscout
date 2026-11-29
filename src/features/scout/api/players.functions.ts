@@ -101,6 +101,11 @@ const LIST_CACHE_MS = 5 * 60_000
 /** Yeniden puanlanmayı bekleyen özet varken önbellek kısa tutulur ki her istek işi biraz daha ilerletsin. */
 const PENDING_LIST_CACHE_MS = 30_000
 
+/** Only the most viewed people weigh the ready-made duels. */
+const DUEL_VIEWS_LIMIT = 300
+/** Days the leaderboard's views column covers. */
+const VIEWS_COLUMN_DAYS = 30
+
 type ListSnapshot = {
   at: number
   /** Bu süre dolunca liste yeniden yüklenir. */
@@ -110,6 +115,8 @@ type ListSnapshot = {
   latest: LatestAddition[]
   lastDayCount: number
   profileViews: Record<string, number>
+  /** Everyone's views for the leaderboard column. */
+  columnViews: Record<string, number>
 }
 
 let listCache: ListSnapshot | null = null
@@ -127,9 +134,22 @@ function loadList(): Promise<ListSnapshot> {
     const { players, pending } = await getListPlayers()
     const recentLogins = await getRecentLogins()
     const lastDayCount = await countRecentPlayers(24)
-    const profileViews = await getRecentProfileViews(7)
+    const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
+    const readViews = await getRecentProfileViews(VIEWS_COLUMN_DAYS, null)
+    // A failed read comes back empty; the last known counts are better than a column of zeros.
+    const columnViews =
+      Object.keys(readViews).length > 0 ? readViews : (listCache?.columnViews ?? readViews)
     const ttl = pending > 0 ? PENDING_LIST_CACHE_MS : LIST_CACHE_MS
-    listCache = { at: Date.now(), ttl, players, recentLogins, latest, lastDayCount, profileViews }
+    listCache = {
+      at: Date.now(),
+      ttl,
+      players,
+      recentLogins,
+      latest,
+      lastDayCount,
+      profileViews,
+      columnViews
+    }
     return listCache
   })().finally(() => {
     listLoading = null
@@ -379,9 +399,13 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
       facets: LeaderboardFacets
       dailyBest: { world: DailyBestSlot[]; tr: DailyBestSlot[] }
     }> => {
-      const { players, recentLogins } = await cachedList()
+      const { players, recentLogins, columnViews } = await cachedList()
+      const viewed = players.map((player) => ({
+        ...player,
+        views: columnViews[player.login.toLowerCase()] ?? 0
+      }))
       return {
-        slice: queryLeaderboard(players, data, data.locale),
+        slice: queryLeaderboard(viewed, data, data.locale),
         facets: leaderboardFacets(players),
         dailyBest: {
           world: dailyBest(players, recentLogins),
