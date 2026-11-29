@@ -340,7 +340,7 @@ export type ScoredPlayer = {
    * GitHub Star kartı. Yalnızca profil okumasında ve koşullar hâlâ geçerliyse eklenir.
    */
   cardFace?: Team | "github-star"
-  /** Only on profile reads of a verified owner; never stored in the score summary. */
+  /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
 }
 

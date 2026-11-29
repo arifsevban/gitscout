@@ -204,7 +204,7 @@ export async function getScoredPlayer(login: string): Promise<ScoredPlayer | nul
         coalesce(a.eligible and a.gender = 'female', false) as female,
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
-        case when a.eligible then p.facts -> 'socialLinks' end as social_links,
+        p.facts -> 'socialLinks' as social_links,
         -- Ham veri yalnızca doğum tarihi girilmişse ve yalnızca bu alan için okunur.
         case when a.eligible and a.birth_date is not null
           then (p.facts ->> 'utcOffsetMinutes')::int end as utc_offset_minutes
