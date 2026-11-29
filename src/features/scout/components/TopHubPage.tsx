@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { buttonVariants } from "@/components/ui/button"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { TopIcon } from "@/features/scout/components/TopIcon"
@@ -11,13 +12,15 @@ import { LANGUAGE_MIN_SHARE } from "@/features/scout/constants/language.constant
 import { number } from "@/features/scout/helpers/player-text"
 import { topName } from "@/features/scout/helpers/top-text"
 import { useTopHub } from "@/features/scout/hooks/use-top-hub"
-import type { TopEntry } from "@/features/scout/types/player.types"
+import type { TopEntry, TopProgress } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** The "top developers" hub: countries and languages with their own page, then the ones almost there. */
+const COUNTRIES_ID = "countries"
+const LANGUAGES_ID = "languages"
+
+/** The "top developers" hub: countries, then languages, each with the pages about to open. */
 export function TopHubPage() {
   const { data } = useTopHub()
-  const lang = getLangParam()
 
   return (
     <main
@@ -29,69 +32,71 @@ export function TopHubPage() {
         <p className="max-w-2xl font-mono text-balance text-muted-foreground">{m.top_lead()}</p>
       </PageHeader>
 
+      {/* Two long lists: a link to each side, so neither is a scroll away and either can be shared. */}
+      <nav aria-label={m.top_jump_label()} className="-mt-6 flex flex-wrap gap-2">
+        <JumpLink id={COUNTRIES_ID} title={m.top_countries_title()} count={data.countries.length} />
+        <JumpLink id={LANGUAGES_ID} title={m.top_languages_title()} count={data.languages.length} />
+      </nav>
+
       <TopSection
-        id="countries-heading"
+        id={COUNTRIES_ID}
         title={m.top_countries_title()}
-        lead={m.top_countries_lead({ min: data.countryMin })}
+        lead={m.top_countries_lead()}
         entries={data.countries}
+        upcoming={data.upcomingCountries}
+        upcomingTitle={m.top_upcoming_countries_title()}
+        upcomingLead={m.top_upcoming_countries_lead({ min: data.countryMin })}
       />
       <TopSection
-        id="languages-heading"
+        id={LANGUAGES_ID}
         title={m.top_languages_title()}
         lead={m.top_languages_lead({ share: LANGUAGE_MIN_SHARE * 100 })}
         entries={data.languages}
+        upcoming={data.upcomingLanguages}
+        upcomingTitle={m.top_upcoming_languages_title()}
+        upcomingLead={m.top_upcoming_languages_lead({ min: data.languageMin })}
       />
-
-      {data.upcoming.length > 0 ? (
-        <section className="flex flex-col gap-4" aria-labelledby="upcoming-heading">
-          <div className="flex flex-col gap-1">
-            <h2 id="upcoming-heading" className="text-xl font-semibold">
-              {m.top_upcoming_title()}
-            </h2>
-            <p className="max-w-2xl text-sm text-pretty text-muted-foreground">
-              {m.top_upcoming_lead()}
-            </p>
-          </div>
-          {/* The whole card opens the page, where the invite button lives. */}
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {data.upcoming.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  to="/{-$lang}/top/$country"
-                  params={{ lang, country: entry.slug }}
-                  className="surface card-lift flex h-full flex-col gap-3 p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-4"
-                >
-                  {/* Long names wrap instead of being cut off in the two-column phone layout. */}
-                  <span className="flex min-w-0 items-start gap-2 leading-snug font-medium">
-                    <TopIcon
-                      subject={entry}
-                      flagClassName="mt-1 h-3.5"
-                      languageClassName="mt-1 size-4"
-                    />
-                    <span className="min-w-0 text-pretty">{topName(entry)}</span>
-                  </span>
-                  {/* Pinned to the bottom so bars line up when a long name wraps to two lines. */}
-                  <span className="mt-auto">
-                    <TopProgressBar total={entry.total} min={entry.min} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
     </main>
   )
 }
 
-type TopSectionProps = { id: string; title: string; lead: string; entries: TopEntry[] }
+type JumpLinkProps = { id: string; title: string; count: number }
 
-function TopSection({ id, title, lead, entries }: TopSectionProps) {
-  if (entries.length === 0) return null
+function JumpLink({ id, title, count }: JumpLinkProps) {
   return (
-    <section className="flex flex-col gap-4" aria-labelledby={id}>
+    <a href={`#${id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+      {title}
+      <span className="font-mono text-xs text-muted-foreground tabular-nums">{number(count)}</span>
+    </a>
+  )
+}
+
+type TopSectionProps = {
+  id: string
+  title: string
+  lead: string
+  entries: TopEntry[]
+  upcoming: TopProgress[]
+  upcomingTitle: string
+  upcomingLead: string
+}
+
+/** One kind of page: the open ones, then the ones a few developers away. */
+function TopSection({
+  id,
+  title,
+  lead,
+  entries,
+  upcoming,
+  upcomingTitle,
+  upcomingLead
+}: TopSectionProps) {
+  const headingId = `${id}-heading`
+  const upcomingId = `${id}-upcoming-heading`
+  return (
+    <section id={id} className="flex scroll-mt-6 flex-col gap-6" aria-labelledby={headingId}>
       <div className="flex flex-col gap-1">
-        <h2 id={id} className="text-xl font-semibold">
+        <h2 id={headingId} className="text-2xl font-semibold">
           {title}
         </h2>
         <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{lead}</p>
@@ -103,7 +108,46 @@ function TopSection({ id, title, lead, entries }: TopSectionProps) {
           </li>
         ))}
       </ul>
+
+      {upcoming.length > 0 ? (
+        <section className="mt-2 flex flex-col gap-4" aria-labelledby={upcomingId}>
+          <div className="flex flex-col gap-1">
+            <h3 id={upcomingId} className="text-lg font-semibold">
+              {upcomingTitle}
+            </h3>
+            <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{upcomingLead}</p>
+          </div>
+          {/* The whole card opens the page, where the invite button lives. */}
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {upcoming.map((entry) => (
+              <li key={entry.slug}>
+                <TopProgressCard entry={entry} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </section>
+  )
+}
+
+function TopProgressCard({ entry }: { entry: TopProgress }) {
+  return (
+    <Link
+      to="/{-$lang}/top/$country"
+      params={{ lang: getLangParam(), country: entry.slug }}
+      className="surface card-lift flex h-full flex-col gap-3 p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-4"
+    >
+      {/* Long names wrap instead of being cut off in the two-column phone layout. */}
+      <span className="flex min-w-0 items-start gap-2 leading-snug font-medium">
+        <TopIcon subject={entry} flagClassName="mt-1 h-3.5" languageClassName="mt-1 size-4" />
+        <span className="min-w-0 text-pretty">{topName(entry)}</span>
+      </span>
+      {/* Pinned to the bottom so bars line up when a long name wraps to two lines. */}
+      <span className="mt-auto">
+        <TopProgressBar total={entry.total} min={entry.min} />
+      </span>
+    </Link>
   )
 }
 

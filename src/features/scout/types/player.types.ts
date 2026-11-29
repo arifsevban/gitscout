@@ -413,12 +413,14 @@ export type TopEntry = TopSubject & { slug: string; total: number; leader: ListP
 /** A country or language still short of its own page, with how many developers it has so far. */
 export type TopProgress = TopSubject & { slug: string; total: number; min: number }
 
-/** The hub: countries and languages with a page, then the ones closest to getting one. */
+/** The hub: countries and languages with a page, each with the ones closest to getting one. */
 export type TopHub = {
   countries: TopEntry[]
   languages: TopEntry[]
-  upcoming: TopProgress[]
+  upcomingCountries: TopProgress[]
+  upcomingLanguages: TopProgress[]
   countryMin: number
+  languageMin: number
 }
 
 /**
