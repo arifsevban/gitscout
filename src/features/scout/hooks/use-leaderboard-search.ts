@@ -15,11 +15,17 @@ import {
   serializeVerified
 } from "@/features/scout/helpers/filter-params"
 import {
+  hideableColumnOf,
+  parseHiddenColumns,
+  serializeHiddenColumns
+} from "@/features/scout/helpers/hidden-columns"
+import {
   leaderboardSearchDefaults,
   leaderboardSearchSchema
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type {
   ExtraColumn,
+  HideableColumn,
   LeaderboardSearch
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Position, Rarity } from "@/features/scout/types/player.types"
@@ -48,6 +54,7 @@ export function useLeaderboardSearch() {
   }
 
   const extraColumns = parseExtraColumns(search)
+  const hiddenColumns = parseHiddenColumns(search)
 
   const update = (patch: Partial<LeaderboardSearch>) => {
     void navigate({
@@ -79,5 +86,25 @@ export function useLeaderboardSearch() {
     })
   }
 
-  return { search, filters, extraColumns, update, setFilters, toggleColumn }
+  /** Hiding the sorted column also returns the table to its default sort. */
+  const toggleHidden = (column: HideableColumn, shown: boolean) => {
+    const others = hiddenColumns.filter((item) => item !== column)
+    update({
+      hide: serializeHiddenColumns(shown ? others : [...others, column]),
+      ...(!shown && hideableColumnOf(search.sort) === column
+        ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
+        : {})
+    })
+  }
+
+  return {
+    search,
+    filters,
+    extraColumns,
+    hiddenColumns,
+    update,
+    setFilters,
+    toggleColumn,
+    toggleHidden
+  }
 }

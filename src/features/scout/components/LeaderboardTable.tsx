@@ -46,6 +46,7 @@ import {
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type {
   ExtraColumn,
+  HideableColumn,
   LeaderboardSearch
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { ListPlayer, RankedPlayer } from "@/features/scout/types/player.types"
@@ -255,14 +256,18 @@ type LeaderboardTableProps = {
   manualSorting?: boolean
   /** Columns the reader added; the home page's short table has none. */
   extraColumns?: readonly ExtraColumn[]
+  /** Default columns the reader turned off. */
+  hiddenColumns?: readonly HideableColumn[]
 }
 
 const NO_EXTRA_COLUMNS: readonly ExtraColumn[] = []
+const NO_HIDDEN_COLUMNS: readonly HideableColumn[] = []
 
 export function LeaderboardTable({
   players,
   manualSorting = false,
-  extraColumns = NO_EXTRA_COLUMNS
+  extraColumns = NO_EXTRA_COLUMNS,
+  hiddenColumns = NO_HIDDEN_COLUMNS
 }: LeaderboardTableProps) {
   const { search, update } = useLeaderboardSearch()
   const { data: viewer } = useViewer()
@@ -275,9 +280,12 @@ export function LeaderboardTable({
   const sorting: SortingState = [currentSort]
   // The lowest values and the alphabet don't earn medals.
   const medals = currentSort.desc && currentSort.id !== "name" && currentSort.id !== "position"
-  const columnVisibility: ColumnVisibilityState = Object.fromEntries(
-    EXTRA_COLUMNS.map((column) => [column, extraColumns.includes(column)])
-  )
+  const statsShown = !hiddenColumns.includes("stats")
+  const columnVisibility: ColumnVisibilityState = Object.fromEntries([
+    ["position", !hiddenColumns.includes("role")],
+    ...STAT_ORDER.map((stat) => [stat, statsShown]),
+    ...EXTRA_COLUMNS.map((column) => [column, extraColumns.includes(column)])
+  ])
 
   const table = useTable({
     features,
@@ -306,7 +314,7 @@ export function LeaderboardTable({
     // `relative`: içerideki `sr-only` metinler mutlak konumlu; kapsayıcı olmazsa kaydırma kutusundan
     // taşıp mobilde sayfayı yana genişletir.
     <div className="surface relative overflow-x-auto lg:overflow-visible">
-      <table className="w-full min-w-180 text-sm">
+      <table className={cn("w-full text-sm", statsShown && "min-w-180")}>
         <caption className="sr-only">{m.table_caption()}</caption>
         <thead className="text-xs text-muted-foreground uppercase lg:sticky lg:top-0 lg:z-10">
           {table.getHeaderGroups().map((group) => (
@@ -388,8 +396,9 @@ export function LeaderboardTable({
                         // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
                         // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
                         cell.column.id === "name" && "relative isolate max-w-64",
-                        // With every extra column on, a narrower name keeps the table inside the page.
+                        // With the stats and every extra column on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
+                          statsShown &&
                           extraColumns.length === MAX_EXTRA_COLUMNS &&
                           (extraColumns.includes("trend") ? "max-w-48" : "max-w-52"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"

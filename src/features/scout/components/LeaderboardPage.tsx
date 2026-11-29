@@ -20,7 +20,8 @@ import * as m from "@/paraglide/messages.js"
 
 export function LeaderboardPage() {
   const { data, isPlaceholderData } = useLeaderboardSlice()
-  const { search, filters, extraColumns, update, setFilters } = useLeaderboardSearch()
+  const { search, filters, extraColumns, hiddenColumns, update, setFilters } =
+    useLeaderboardSearch()
   // The route loader fills the cache before the first render, so this only shows on an unexpected miss.
   if (!data) return <LeaderboardSkeleton />
 
@@ -117,7 +118,12 @@ export function LeaderboardPage() {
             aria-busy={isPlaceholderData}
             className={isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"}
           >
-            <LeaderboardTable players={slice.players} manualSorting extraColumns={extraColumns} />
+            <LeaderboardTable
+              players={slice.players}
+              manualSorting
+              extraColumns={extraColumns}
+              hiddenColumns={hiddenColumns}
+            />
           </div>
           {remaining > 0 ? (
             <div className="flex flex-col items-center gap-2">

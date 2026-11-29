@@ -20,6 +20,11 @@ export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]
 
 export const MAX_EXTRA_COLUMNS = 3
 
+/** Columns that are on unless the reader hides them; the six stats go together. The name and score always stay. */
+export const HIDEABLE_COLUMNS = ["role", "stats"] as const
+
+export type HideableColumn = (typeof HIDEABLE_COLUMNS)[number]
+
 export const LEADERBOARD_SORT_KEYS = [
   "ovr",
   "name",
@@ -84,6 +89,8 @@ export const leaderboardSearchSchema = z.object({
   verified: z.literal(1).optional().catch(undefined),
   /** Extra columns, comma separated: `?cols=prs,stars`; `none` hides them all, missing means the default. */
   cols: z.string().optional().catch(undefined),
+  /** Hidden columns, comma separated: `?hide=role,stats`. */
+  hide: z.string().optional().catch(undefined),
   sort: z
     .enum(LEADERBOARD_SORT_KEYS)
     .default(leaderboardSearchDefaults.sort)
