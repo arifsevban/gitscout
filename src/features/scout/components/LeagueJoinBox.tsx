@@ -41,7 +41,7 @@ export function LeagueJoinBox({ league }: { league: League }) {
         <h2 id="league-join-heading" className="text-2xl font-semibold text-balance">
           {m.league_join_title({ name: league.name })}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">
+        <p className="text-sm text-balance text-muted-foreground">
           {m.league_join_lead({ owner: owner?.player.name ?? league.ownerLogin })}
         </p>
       </div>
@@ -67,7 +67,7 @@ export function LeagueJoinBox({ league }: { league: League }) {
           {m.league_join_github()}
         </Button>
       )}
-      <p className="text-xs text-pretty text-muted-foreground">{m.league_join_privacy()}</p>
+      <p className="text-xs text-balance text-muted-foreground">{m.league_join_privacy()}</p>
     </section>
   )
 }
