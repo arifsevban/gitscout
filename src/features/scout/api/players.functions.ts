@@ -21,6 +21,7 @@ import {
   getRecentProfileViews,
   getScoredPlayer,
   getSeasonFacts,
+  getWeeklyTrends,
   insertPlayer,
   takeLookup,
   updateAccountBirthDate,
@@ -160,6 +161,33 @@ function loadList(): Promise<ListSnapshot> {
 async function cachedList(): Promise<ListSnapshot> {
   if (listCache && Date.now() - listCache.at < listCache.ttl) return listCache
   return loadList()
+}
+
+/** Weeks the trend column draws: about six months. */
+const TREND_WEEKS = 26
+
+let trendCache: { at: number; trends: Map<string, number[]> } | null = null
+let trendLoading: Promise<Map<string, number[]>> | null = null
+
+/**
+ * Kept apart from the list, which every page loads: only readers who turn the trend column on need this. A
+ * failed read shows the last known lines, or none, instead of failing the table.
+ */
+async function cachedTrends(): Promise<Map<string, number[]>> {
+  if (trendCache && Date.now() - trendCache.at < LIST_CACHE_MS) return trendCache.trends
+  trendLoading ??= getWeeklyTrends(TREND_WEEKS)
+    .then((trends) => {
+      trendCache = { at: Date.now(), trends }
+      return trends
+    })
+    .catch((error: unknown) => {
+      console.error("Could not read weekly trends", error)
+      return trendCache?.trends ?? new Map<string, number[]>()
+    })
+    .finally(() => {
+      trendLoading = null
+    })
+  return trendLoading
 }
 
 async function cachedPlayers(): Promise<ListPlayer[]> {
@@ -386,7 +414,7 @@ const leaderboardSliceSchema = leaderboardSearchSchema
     dir: true,
     limit: true
   })
-  .extend({ locale: z.enum(locales) })
+  .extend({ locale: z.enum(locales), trend: z.boolean().default(false) })
 
 /** One page of the leaderboard plus its filter options; the table never receives the whole list. */
 export const getLeaderboardSlice = createServerFn({ method: "GET" })
@@ -404,8 +432,19 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
         ...player,
         views: columnViews[player.login.toLowerCase()] ?? 0
       }))
+      const slice = queryLeaderboard(viewed, data, data.locale)
+      // Only the rows on screen carry their weeks. Read after the list: queries share one connection.
+      const trends = data.trend ? await cachedTrends() : null
       return {
-        slice: queryLeaderboard(viewed, data, data.locale),
+        slice: trends
+          ? {
+              ...slice,
+              players: slice.players.map((player) => ({
+                ...player,
+                trend: trends.get(player.login.toLowerCase()) ?? []
+              }))
+            }
+          : slice,
         facets: leaderboardFacets(players),
         dailyBest: {
           world: dailyBest(players, recentLogins),

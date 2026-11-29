@@ -1,10 +1,13 @@
 import {
   EXTRA_COLUMNS,
-  MAX_EXTRA_COLUMNS
+  leaderboardSearchDefaults,
+  MAX_EXTRA_COLUMNS,
+  SORTABLE_EXTRA_COLUMNS
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type {
   ExtraColumn,
-  LeaderboardSearch
+  LeaderboardSearch,
+  SortableExtraColumn
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { LeaderboardPlayer } from "@/features/scout/types/player.types"
 
@@ -14,7 +17,11 @@ export function isExtraColumn(id: string): id is ExtraColumn {
   return EXTRA_COLUMNS.some((column) => column === id)
 }
 
-export function extraColumnValue(player: LeaderboardPlayer, column: ExtraColumn): number {
+export function isSortableExtraColumn(id: string): id is SortableExtraColumn {
+  return SORTABLE_EXTRA_COLUMNS.some((column) => column === id)
+}
+
+export function extraColumnValue(player: LeaderboardPlayer, column: SortableExtraColumn): number {
   switch (column) {
     case "views":
       return player.views ?? 0
@@ -37,6 +44,11 @@ export function parseExtraColumns({
   const requested = [sort, ...(cols ?? "").split(SEPARATOR).map((part) => part.trim())]
   const unique = [...new Set(requested.filter(isExtraColumn))].slice(0, MAX_EXTRA_COLUMNS)
   return EXTRA_COLUMNS.filter((column) => unique.includes(column))
+}
+
+/** Whether the rows need their weekly contributions. */
+export function showsTrend(cols: LeaderboardSearch["cols"]): boolean {
+  return parseExtraColumns({ cols, sort: leaderboardSearchDefaults.sort }).includes("trend")
 }
 
 /** An empty list returns undefined so the parameter leaves the URL. */

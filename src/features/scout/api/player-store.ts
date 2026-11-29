@@ -450,6 +450,26 @@ export async function getRecentProfileViews(
 }
 
 /**
+ * Everyone's contributions per week over the last `weeks` full weeks by lowercase login, oldest first. The
+ * newest stored week is left out: it is still running, so every line would end in a fall.
+ */
+export async function getWeeklyTrends(weeks: number): Promise<Map<string, number[]>> {
+  const sql = getDb()
+  const rows = z.array(z.object({ login: z.string(), weeks: z.array(z.number()) })).parse(
+    await sql`
+      select login, jsonb_path_query_array(
+        scored -> 'year' -> 'weeklyTotals',
+        '$[last - $weeks to last - 1]',
+        jsonb_build_object('weeks', ${weeks}::int)
+      ) as weeks
+      from players
+      where scored -> 'year' ? 'weeklyTotals'
+    `
+  )
+  return new Map(rows.map((row) => [row.login, row.weeks]))
+}
+
+/**
  * Yeni oyuncuyu kaydeder. Kayıt zaten varsa hiçbir şey değişmez ve var olan özet döner:
  * aynı anda gelen iki istekten ilki kazanır.
  */

@@ -1,4 +1,4 @@
-import { extraColumnValue, isExtraColumn } from "@/features/scout/helpers/extra-columns"
+import { extraColumnValue, isSortableExtraColumn } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
   parsePositions,
@@ -41,7 +41,7 @@ function sortValue(player: LeaderboardPlayer, sort: QueryParams["sort"]): string
     case "position":
       return player.position.toLowerCase()
     default:
-      if (isExtraColumn(sort)) return extraColumnValue(player, sort)
+      if (isSortableExtraColumn(sort)) return extraColumnValue(player, sort)
       return player.stats[sort].value
   }
 }

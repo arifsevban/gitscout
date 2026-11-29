@@ -7,6 +7,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 import { leaderboardSliceQueryOptions } from "@/features/scout/api/players.queries"
 import { LeaderboardPage } from "@/features/scout/components/LeaderboardPage"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
+import { showsTrend } from "@/features/scout/helpers/extra-columns"
 import {
   leaderboardPageSearchSchema,
   leaderboardSearchDefaults,
@@ -20,9 +21,12 @@ export const Route = createFileRoute("/{-$lang}/leaderboard")({
   search: { middlewares: [stripSearchParams(leaderboardSearchDefaults)] },
   // The search box is left out of the deps: typing is debounced in the page, not reloaded per keystroke.
   // A shared link with `?q=` still renders server-side because the loader reads it once from the URL.
-  // `top` only switches between two lists the page already has, and `cols` only shows fields the rows already
-  // carry, so neither reloads.
-  loaderDeps: ({ search: { q: _q, top: _top, cols: _cols, ...rest } }) => rest,
+  // `top` only switches between two lists the page already has, and `cols` mostly shows fields the rows already
+  // carry, so neither reloads; the trend is the one column that brings its own data.
+  loaderDeps: ({ search: { q: _q, top: _top, cols, ...rest } }) => ({
+    ...rest,
+    trend: showsTrend(cols)
+  }),
   loader: ({ context, deps, location }) =>
     context.queryClient.ensureQueryData(
       leaderboardSliceQueryOptions({

@@ -8,7 +8,8 @@ const SHORT = {
   activeDays: m.col_active_days,
   stars: m.duel_row_stars,
   followers: m.duel_row_followers,
-  views: m.col_views
+  views: m.col_views,
+  trend: m.col_trend
 } satisfies Record<ExtraColumn, () => string>
 
 /** The full names carry the period, since the header alone doesn't say the counts cover a fixed period. */
@@ -19,7 +20,8 @@ const LABEL = {
   activeDays: m.duel_row_active_days,
   stars: m.duel_row_stars,
   followers: m.duel_row_followers,
-  views: m.col_views_label
+  views: m.col_views_label,
+  trend: m.col_trend_label
 } satisfies Record<ExtraColumn, () => string>
 
 export function extraColumnShort(column: ExtraColumn): string {

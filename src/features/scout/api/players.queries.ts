@@ -57,7 +57,7 @@ export const countryTopQueryOptions = (slug: string) =>
 export type LeaderboardSliceParams = Pick<
   LeaderboardSearch,
   "q" | "pos" | "rarity" | "country" | "program" | "verified" | "sort" | "dir" | "limit"
-> & { locale: Locale }
+> & { locale: Locale; trend: boolean }
 
 export const leaderboardSliceQueryOptions = (params: LeaderboardSliceParams) =>
   queryOptions({

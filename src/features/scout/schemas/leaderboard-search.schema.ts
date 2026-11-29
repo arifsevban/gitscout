@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 /** Columns the reader can add to the leaderboard. `views` comes from the site's counters, the rest from the list summary. */
-export const EXTRA_COLUMNS = [
+export const SORTABLE_EXTRA_COLUMNS = [
   "prs",
   "reviews",
   "issues",
@@ -10,6 +10,11 @@ export const EXTRA_COLUMNS = [
   "followers",
   "views"
 ] as const
+
+export type SortableExtraColumn = (typeof SORTABLE_EXTRA_COLUMNS)[number]
+
+/** Every column the menu offers; the trend is a drawing, so it can't be sorted by. */
+export const EXTRA_COLUMNS = [...SORTABLE_EXTRA_COLUMNS, "trend"] as const
 
 export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]
 
@@ -25,7 +30,7 @@ export const LEADERBOARD_SORT_KEYS = [
   "rep",
   "con",
   "exp",
-  ...EXTRA_COLUMNS
+  ...SORTABLE_EXTRA_COLUMNS
 ] as const
 
 export const POSITIONS = [

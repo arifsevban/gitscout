@@ -357,8 +357,11 @@ export type ListPlayer = Omit<
   "positionBreakdown" | "topRepos" | "archetype" | "stats"
 > & { stats: Record<StatKey, ListStat> }
 
-/** A list player with their profile views over the last 30 days; only the leaderboard fills the count. */
-export type LeaderboardPlayer = ListPlayer & { views?: number }
+/**
+ * A list player with what only the leaderboard fills: profile views over the last 30 days, and the weekly
+ * contributions of the last six months, oldest first, when the trend column is on.
+ */
+export type LeaderboardPlayer = ListPlayer & { views?: number; trend?: number[] }
 
 /** A list player with their rank inside the filtered pool, in the current sort; the search doesn't change it. */
 export type RankedPlayer = LeaderboardPlayer & { rank: number }

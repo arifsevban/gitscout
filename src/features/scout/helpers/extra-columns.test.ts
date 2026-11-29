@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   extraColumnValue,
   parseExtraColumns,
-  serializeExtraColumns
+  serializeExtraColumns,
+  showsTrend
 } from "@/features/scout/helpers/extra-columns"
 import type { LeaderboardPlayer, ListPlayer } from "@/features/scout/types/player.types"
 
@@ -34,6 +35,14 @@ describe("parseExtraColumns", () => {
       "reviews",
       "stars"
     ])
+  })
+})
+
+describe("showsTrend", () => {
+  it("is on only when the column is shown", () => {
+    expect(showsTrend("stars,trend")).toBe(true)
+    expect(showsTrend("stars")).toBe(false)
+    expect(showsTrend(undefined)).toBe(false)
   })
 })
 

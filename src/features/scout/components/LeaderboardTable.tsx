@@ -21,6 +21,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubStarIcon } from "@/features/scout/components/GithubStarIcon"
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
@@ -40,7 +41,8 @@ import {
   EXTRA_COLUMNS,
   LEADERBOARD_SORT_KEYS,
   leaderboardSearchDefaults,
-  MAX_EXTRA_COLUMNS
+  MAX_EXTRA_COLUMNS,
+  SORTABLE_EXTRA_COLUMNS
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type {
   ExtraColumn,
@@ -71,7 +73,7 @@ const statColumns = STAT_ORDER.map((key) =>
   })
 )
 
-const extraColumnDefs = EXTRA_COLUMNS.map((column) =>
+const extraColumnDefs = SORTABLE_EXTRA_COLUMNS.map((column) =>
   helper.accessor((player) => extraColumnValue(player, column), {
     id: column,
     header: () => extraColumnShort(column),
@@ -119,7 +121,14 @@ const columns = helper.columns([
     )
   }),
   ...statColumns,
-  ...extraColumnDefs
+  ...extraColumnDefs,
+  helper.display({
+    id: "trend",
+    header: () => <span title={extraColumnLabel("trend")}>{extraColumnShort("trend")}</span>,
+    enableSorting: false,
+    meta: { align: "center" },
+    cell: ({ row }) => <TrendSparkline weeks={row.original.trend} />
+  })
 ])
 
 type ColumnMeta = { align?: "center"; label?: string }
@@ -382,7 +391,7 @@ export function LeaderboardTable({
                         // With every extra column on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           extraColumns.length === MAX_EXTRA_COLUMNS &&
-                          "max-w-52",
+                          (extraColumns.includes("trend") ? "max-w-48" : "max-w-52"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >
