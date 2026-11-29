@@ -13,7 +13,7 @@ const PLAYER_LINK_REL = "noreferrer nofollow ugc"
 
 type SocialLinksProps = { login: string; links?: SocialLinkUrls }
 
-/** Profile icons under the player's card: always GitHub, then the website, X and LinkedIn when known. */
+/** Icons under a player's card, on the profile and the duel page: always GitHub, then the website, X and LinkedIn when known. */
 export function SocialLinks({ login, links }: SocialLinksProps) {
   const items = [
     {

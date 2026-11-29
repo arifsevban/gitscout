@@ -5,16 +5,22 @@ import { toBlob } from "html-to-image"
 /** Görselde istenmeyen öğeler (ör. düğmeler) bu işaretle dışarıda kalır. */
 const EXCLUDE_ATTRIBUTE = "data-export-hidden"
 
+/** Marks an excluded element with nothing below it, so the image can end above it. */
+const TRAILING = "trailing"
+
 /** Görselin alt boşluğu: dışarıda bırakılan öğelerden sonra kalan son içerikten itibaren. */
 const BOTTOM_PADDING = 32
 
 /**
- * Dışarıda bırakılan öğeler (düğmeler) çıkarılınca içeriğin yüksekliği. Ekrandaki konuma değil
- * yerleşim yüksekliğine bakılır; kaydırma ve yapışık kartlar sonucu değiştirmez.
+ * Height of the content without the excluded elements at its end. Other excluded elements don't count:
+ * the copy keeps their containers' heights, so subtracting them would cut off the content below.
+ * Uses layout heights, not screen positions, so scrolling and sticky cards don't change the result.
  */
 function contentHeight(node: HTMLElement): number {
   let height = node.offsetHeight - parseFloat(getComputedStyle(node).paddingBottom) + BOTTOM_PADDING
-  for (const excluded of node.querySelectorAll<HTMLElement>(`[${EXCLUDE_ATTRIBUTE}]`)) {
+  for (const excluded of node.querySelectorAll<HTMLElement>(
+    `[${EXCLUDE_ATTRIBUTE}="${TRAILING}"]`
+  )) {
     const parent = excluded.parentElement
     const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0
     height -= excluded.offsetHeight + gap
@@ -67,5 +73,11 @@ export function useImageCopy(fileName: string) {
     }
   }
 
-  return { ref, copy, isCopying, excludeProps: { [EXCLUDE_ATTRIBUTE]: "" } }
+  return {
+    ref,
+    copy,
+    isCopying,
+    excludeProps: { [EXCLUDE_ATTRIBUTE]: "" },
+    trailingExcludeProps: { [EXCLUDE_ATTRIBUTE]: TRAILING }
+  }
 }

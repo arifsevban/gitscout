@@ -22,6 +22,7 @@ import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
+import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { SHARE_TARGETS } from "@/features/scout/constants/share.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { computeDuel } from "@/features/scout/helpers/duel"
@@ -51,7 +52,8 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     ref: contentRef,
     copy,
     isCopying,
-    excludeProps
+    excludeProps,
+    trailingExcludeProps
   } = useImageCopy(`gitscout-${leftLogin}-vs-${rightLogin}`)
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
@@ -99,6 +101,15 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           isCreating={addPlayer.isPending}
           align={side === "right" ? "end" : "start"}
         />
+      </div>
+    )
+  }
+
+  const socialLinks = (side: DuelSide) => {
+    const player = side === "left" ? left : right
+    return (
+      <div {...excludeProps} className="flex justify-center">
+        <SocialLinks login={player.login} links={player.socialLinks} />
       </div>
     )
   }
@@ -160,8 +171,16 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
 
       {/* Mobilde iki taraf sayfa başında yan yana: büyük kartlar yerine puan ve statları taşıyan orta kartlar. */}
       <div className="grid grid-cols-2 gap-3 lg:hidden">
-        <MiniCorner player={left} picker={picker("left", "-mobile")} />
-        <MiniCorner player={right} picker={picker("right", "-mobile")} />
+        <MiniCorner
+          player={left}
+          picker={picker("left", "-mobile")}
+          socialLinks={socialLinks("left")}
+        />
+        <MiniCorner
+          player={right}
+          picker={picker("right", "-mobile")}
+          socialLinks={socialLinks("right")}
+        />
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-[20rem_1fr_20rem]">
@@ -170,6 +189,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           isWinner={duel.winner === "left"}
           side="left"
           picker={picker("left")}
+          socialLinks={socialLinks("left")}
           animateIn={!fromPicker}
         />
 
@@ -187,7 +207,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           <DuelRadar left={left} right={right} />
           <Rounds duel={duel} />
           <Receipts left={left} right={right} />
-          <div {...excludeProps} className="flex flex-wrap justify-center gap-2">
+          <div {...trailingExcludeProps} className="flex flex-wrap justify-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
                 <Share2 aria-hidden />
@@ -227,11 +247,12 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           isWinner={duel.winner === "right"}
           side="right"
           picker={picker("right")}
+          socialLinks={socialLinks("right")}
           animateIn={!fromPicker}
         />
       </div>
 
-      <div {...excludeProps}>
+      <div {...trailingExcludeProps}>
         <GetYourCard />
       </div>
     </main>
@@ -244,10 +265,11 @@ type DuelCornerProps = {
   side: DuelSide
   /** Kartın üstündeki arama: bu tarafı başka bir geliştiriciyle değiştirir. */
   picker: ReactNode
+  socialLinks: ReactNode
   animateIn: boolean
 }
 
-function DuelCorner({ player, isWinner, side, picker, animateIn }: DuelCornerProps) {
+function DuelCorner({ player, isWinner, side, picker, socialLinks, animateIn }: DuelCornerProps) {
   return (
     // Geniş ekranda kartlar yerinde kalır, ortadaki maç özeti kayar.
     <div
@@ -283,13 +305,20 @@ function DuelCorner({ player, isWinner, side, picker, animateIn }: DuelCornerPro
           <PlayerCard player={player} />
         </CardTilt>
       </Link>
-      <p className="text-sm text-muted-foreground">@{player.login}</p>
+      <div className="flex flex-col items-center gap-1">
+        <p className="text-sm text-muted-foreground">@{player.login}</p>
+        {socialLinks}
+      </div>
     </div>
   )
 }
 
 /** Mobil için küçük kart: kart türünün rengi, fotoğraf ve isim. */
-function MiniCorner({ player, picker }: { player: ListPlayer; picker: ReactNode }) {
+function MiniCorner({
+  player,
+  picker,
+  socialLinks
+}: Pick<DuelCornerProps, "player" | "picker" | "socialLinks">) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {picker}
@@ -301,6 +330,7 @@ function MiniCorner({ player, picker }: { player: ListPlayer; picker: ReactNode 
       >
         <PlayerCardMedium player={player} />
       </Link>
+      {socialLinks}
     </div>
   )
 }
