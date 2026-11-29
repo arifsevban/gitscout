@@ -370,7 +370,7 @@
   "about_story_title": "Fikir",
   "about_story_1": "GitHub'daki katkılarını, yıldızlarını ve PR'larını eğlenceli bir kart oyununa çeviriyoruz: kendi kartını çıkar, bir arkadaşınla kapıştır, liderlik tablosunda yerini gör. Puanlar yalnızca görünen işi ölçer; asıl keyif kıyaslamakta.",
   "about_score_note": "İlk puanlar çabuk gelir, zirve zorlaşır: tam puan için uç değerler gerekir (örneğin {followers} takipçi). Aktif geliştiricilerin çoğu Gümüş ya da Altın kart alır, 90 ve üstü en iyilere kalır.",
-  "about_privacy_body": "Bütün veriler GitHub'ın herkese açık API'sinden gelir. Private repoların içeriği okunmaz, e-posta ya da başka bir iletişim bilgisi saklanmaz. Siteyi geliştirmek için çerezsiz, anonim ziyaret istatistikleri tutulur.",
+  "about_privacy_body": "Bütün veriler GitHub'ın herkese açık API'sinden gelir. Private repoların içeriği okunmaz, e-posta ya da başka bir iletişim bilgisi saklanmaz. Siteyi geliştirmek için çerezsiz, anonim ziyaret istatistikleri tutulur. Giriş yapanlar için yalnızca siteye geldikleri günler kaydedilir; baktıkları sayfalar kaydedilmez.",
   "about_lead": "Herkese açık bir GitHub profilini koleksiyon kartına çevirir. Puanlar yapay zekâdan değil, açık formüllerden çıkar.",
   "about_stats_title": "Puan nasıl hesaplanır?",
   "about_rarity": "{rarity}: {range}",

@@ -135,3 +135,18 @@ export async function deleteSession(token: string | undefined): Promise<void> {
   const sql = getDb()
   await sql`delete from sessions where token_hash = ${hashToken(token)}`
 }
+
+/**
+ * Marks the account as active today (UTC), at most one row a day. Only whether a signed-in person came back
+ * is kept, never what they looked at. A failed write must not break the page, so it is reported, not thrown.
+ */
+export async function recordActiveDay(githubId: number): Promise<void> {
+  // Local development talks to the production database.
+  if (import.meta.env.DEV) return
+  try {
+    const sql = getDb()
+    await sql`insert into account_active_days (github_id) values (${githubId}) on conflict do nothing`
+  } catch (error) {
+    console.error("[auth] could not record active day", error)
+  }
+}

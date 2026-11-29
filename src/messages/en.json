@@ -391,7 +391,7 @@
   "about_story_title": "The idea",
   "about_story_1": "We turn your GitHub contributions, stars and PRs into a collectible card game: get your card, duel a friend, see where you land on the leaderboard. Ratings only measure visible work; the real fun is in the comparing.",
   "about_score_note": "The first points come quickly and the top gets harder: full marks take extreme values (for example {followers} followers). Most active developers get Silver or Gold; 90+ is for the very best.",
-  "about_privacy_body": "All data comes from GitHub's public API. Private repos are never read, and no email or other contact details are stored. Anonymous, cookie-free visit statistics help improve the site.",
+  "about_privacy_body": "All data comes from GitHub's public API. Private repos are never read, and no email or other contact details are stored. Anonymous, cookie-free visit statistics help improve the site. For signed-in people only the days they visited are kept, never the pages they viewed.",
   "about_lead": "Turns a public GitHub profile into a collectible card. Ratings come from open formulas, not AI.",
   "about_stats_title": "How is the rating calculated?",
   "about_rarity": "{rarity}: {range}",
