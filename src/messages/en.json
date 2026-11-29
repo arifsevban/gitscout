@@ -831,7 +831,7 @@
   "top_title": "Top developers",
   "top_lead": "The highest-rated developers by country and programming language.",
   "top_countries_title": "Countries",
-  "top_countries_lead": "A country gets its own page once {min} of its developers have made a card.",
+  "top_countries_lead": "The highest-rated developers in each country.",
   "top_languages_title": "Programming languages",
   "top_languages_lead": "Developers with at least {share}% of that language in their repos. One person can be in several.",
   "top_count": {
@@ -843,8 +843,11 @@
     }
   },
   "top_leader": "Number one",
-  "top_upcoming_title": "Opening soon",
-  "top_upcoming_lead": "These pages are a few developers away. Invite your friends and open them together.",
+  "top_jump_label": "Page sections",
+  "top_upcoming_countries_title": "Countries opening soon",
+  "top_upcoming_countries_lead": "A country's page opens once {min} of its developers have made a card. Invite your friends and open it together.",
+  "top_upcoming_languages_title": "Languages opening soon",
+  "top_upcoming_languages_lead": "A language's page opens once {min} of its developers join Gitscout.",
   "top_missing": "{missing} more to go until {name} gets its page",
   "top_progress_label": "{count} of {min} developers",
   "top_invite": "Invite a friend",

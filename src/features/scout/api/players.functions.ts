@@ -369,7 +369,7 @@ const openGroups = (groups: TopGroup[]): TopGroup[] =>
     .filter((group) => group.players.length >= group.min)
     .sort((a, b) => b.players.length - a.players.length)
 
-/** Countries and languages with their own page, then those closest to one, for the "top developers" hub. */
+/** Countries and languages with their own page, each with those closest to one, for the "top developers" hub. */
 export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Promise<TopHub> => {
   const players = await cachedPlayers()
   const countries = countryGroups(players)
@@ -379,16 +379,19 @@ export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Pro
       const [leader] = group
       return leader ? [{ ...rest, total: group.length, leader }] : []
     })
-  const upcoming: TopProgress[] = [...countries, ...languages]
-    .filter((group) => group.players.length < group.min && group.players.length >= UPCOMING_MIN)
-    .sort((a, b) => a.min - a.players.length - (b.min - b.players.length))
-    .slice(0, UPCOMING_LIMIT)
-    .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
+  const upcoming = (groups: TopGroup[]): TopProgress[] =>
+    groups
+      .filter((group) => group.players.length < group.min && group.players.length >= UPCOMING_MIN)
+      .sort((a, b) => b.players.length - a.players.length)
+      .slice(0, UPCOMING_LIMIT)
+      .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
   return {
     countries: entries(countries),
     languages: entries(languages),
-    upcoming,
-    countryMin: COUNTRY_PAGE_MIN
+    upcomingCountries: upcoming(countries),
+    upcomingLanguages: upcoming(languages),
+    countryMin: COUNTRY_PAGE_MIN,
+    languageMin: LANGUAGE_PAGE_MIN
   }
 })
 
