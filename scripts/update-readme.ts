@@ -118,7 +118,8 @@ const TABLE_HEAD = [
 function renderTable(rows: Row[]): string {
   const visible = rows.slice(0, VISIBLE_ROWS)
   const folded = rows.slice(VISIBLE_ROWS)
-  const lines = ["<!-- prettier-ignore-start -->", ...TABLE_HEAD, ...visible.map(renderRow)]
+  // Prettier only sees the ignore markers when blank lines make them HTML blocks of their own.
+  const lines = ["", "<!-- prettier-ignore-start -->", "", ...TABLE_HEAD, ...visible.map(renderRow)]
   const last = folded.at(-1)
   if (folded[0] && last) {
     // GitHub, <details> içindeki tabloyu ancak etrafında boş satır varsa Markdown olarak çizer.
@@ -132,7 +133,7 @@ function renderTable(rows: Row[]): string {
       "</details>"
     )
   }
-  lines.push("<!-- prettier-ignore-end -->")
+  lines.push("", "<!-- prettier-ignore-end -->", "")
   return lines.join("\n")
 }
 
