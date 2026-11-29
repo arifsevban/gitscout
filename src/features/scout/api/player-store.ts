@@ -1,3 +1,4 @@
+import type { Sql } from "postgres"
 import { z } from "zod"
 
 import { CARD_FACES } from "@/constants/account.constants"
@@ -51,12 +52,8 @@ function scoreStored(stored: StoredPlayer): ScoredPlayer {
   return scorePlayer(stored, new Date(stored.fetchedAt))
 }
 
-/**
- * Bir liste isteğinde en fazla bu kadar eski özet yeniden puanlanır. Formül sürümü artınca bütün
- * oyuncular birden eskir; hepsini tek istekte puanlamak ~11 MB ham veri okur ve rolün 8 sn'lik
- * `statement_timeout` sınırına takılıp siteyi düşürür. Kalanlar o arada eski özetleriyle görünür.
- */
-const RESCORE_PER_REQUEST = 25
+/** Local development only: outdated summaries the list rescores in memory, so a formula trial shows up there. */
+const DEV_RESCORE_LIMIT = 25
 
 /**
  * Yerel geliştirme canlı veritabanına bağlı. Yereldeki bir formül denemesi canlı puanların üstüne
@@ -68,9 +65,8 @@ const PERSIST_RESCORE = !import.meta.env.DEV
 const isOutdated = (version: number) => version < SCORE_VERSION
 
 /** Eski formül sürümüyle yazılmış özetleri ham veriden yeniden hesaplar ve tek sorguyla günceller. */
-async function rescore(logins: string[]): Promise<ScoredPlayer[]> {
+async function rescore(logins: string[], sql: Sql = getDb()): Promise<ScoredPlayer[]> {
   if (logins.length === 0) return []
-  const sql = getDb()
   const rows = z
     .array(factsRowSchema)
     .parse(await sql`select login, facts, fetched_at from players where login in ${sql(logins)}`)
@@ -136,7 +132,7 @@ const listRowSchema = accountColumnsSchema.extend({
  * SQL'de yapılır: veritabanı uzak bölgede olduğu için taşınan her bayt istek süresine yansır.
  * Rol dağılımı, repolar, arşetip ve stat parçaları atılır; statlardan yalnızca görünen puan kalır.
  */
-export async function getListPlayers(): Promise<{ players: ListPlayer[]; pending: number }> {
+export async function getListPlayers(): Promise<ListPlayer[]> {
   const sql = getDb()
   const rows = z.array(listRowSchema).parse(
     await sql`
@@ -159,19 +155,20 @@ export async function getListPlayers(): Promise<{ players: ListPlayer[]; pending
     `
   )
 
-  const outdated = rows.filter((row) => isOutdated(row.score_version)).map((row) => row.login)
+  // A visitor's request never rescores the list: each card's raw data is ~55 KB, and parallel servers would
+  // read the same cards again. The hourly job does it; until then the older summaries show.
+  const outdated = PERSIST_RESCORE
+    ? []
+    : rows.filter((row) => isOutdated(row.score_version)).map((row) => row.login)
   const rescored = new Map(
-    (await rescore(outdated.slice(0, RESCORE_PER_REQUEST))).map((player) => [
+    (await rescore(outdated.slice(0, DEV_RESCORE_LIMIT))).map((player) => [
       keyOf(player.login),
       { ...toListPlayer(player), languages: mainLanguageNames(player) }
     ])
   )
-  const players = rows.map((row) => withAccount(rescored.get(keyOf(row.login)) ?? row.summary, row))
-  return {
-    players: players.sort((a, b) => b.ovrExact - a.ovrExact || a.login.localeCompare(b.login)),
-    // Yerelde yazılmadığı için hiç azalmaz; önbelleği kısaltmamak için sıfır sayılır.
-    pending: PERSIST_RESCORE ? Math.max(0, outdated.length - rescored.size) : 0
-  }
+  return rows
+    .map((row) => withAccount(rescored.get(keyOf(row.login)) ?? row.summary, row))
+    .sort((a, b) => b.ovrExact - a.ovrExact || a.login.localeCompare(b.login))
 }
 
 /**
@@ -329,7 +326,7 @@ export async function updateAccountProfileDetails(
     if (logins && logins.length > 0) {
       const [found] = z
         .array(z.object({ count: z.coerce.number() }))
-        .parse(await tx`select count(*) from players where login = any(${sql.array(logins)})`)
+        .parse(await tx`select count(*) from players where login in ${tx(logins)}`)
       if (found?.count !== logins.length) return "unknown-player"
     }
 
@@ -512,6 +509,26 @@ export async function getStaleLogins(limit: number): Promise<string[]> {
     `
   )
   return rows.map((row) => row.login)
+}
+
+/** Cards scored by an older formula, best first; `exclude` skips the ones this run already tried. */
+export async function getOutdatedLogins(limit: number, exclude: string[]): Promise<string[]> {
+  const sql = getRefreshDb()
+  const rows = z.array(z.object({ login: z.string() })).parse(
+    await sql`
+      select login from players
+      where score_version < ${SCORE_VERSION}
+        ${exclude.length > 0 ? sql`and login not in ${sql(exclude)}` : sql``}
+      order by ovr desc, login
+      limit ${limit}
+    `
+  )
+  return rows.map((row) => row.login)
+}
+
+/** Rescores the given cards from their raw data; returns how many were rescored. */
+export async function rescorePlayers(logins: string[]): Promise<number> {
+  return (await rescore(logins, getRefreshDb())).length
 }
 
 /** Kartın ham verisini ve puan özetini GitHub'dan yeni çekilen veriyle değiştirir. */

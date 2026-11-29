@@ -104,9 +104,6 @@ const LATEST_LIMIT = 12
  */
 const LIST_CACHE_MS = 5 * 60_000
 
-/** Yeniden puanlanmayı bekleyen özet varken önbellek kısa tutulur ki her istek işi biraz daha ilerletsin. */
-const PENDING_LIST_CACHE_MS = 30_000
-
 /** Only the most viewed people weigh the ready-made duels. */
 const DUEL_VIEWS_LIMIT = 300
 /** Days the leaderboard's views column covers. */
@@ -114,8 +111,6 @@ const VIEWS_COLUMN_DAYS = 30
 
 type ListSnapshot = {
   at: number
-  /** Bu süre dolunca liste yeniden yüklenir. */
-  ttl: number
   players: ListPlayer[]
   recentLogins: string[]
   latest: LatestAddition[]
@@ -137,7 +132,7 @@ function loadList(): Promise<ListSnapshot> {
   listLoading ??= (async () => {
     // Son eklenenler listeden önce okunur: arada eklenen kişi şeritte olup listede eksik kalmasın.
     const latest = await getLatestAdditions(LATEST_LIMIT)
-    const { players, pending } = await getListPlayers()
+    const players = await getListPlayers()
     const recentLogins = await getRecentLogins()
     const lastDayCount = await countRecentPlayers(24)
     const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
@@ -145,10 +140,8 @@ function loadList(): Promise<ListSnapshot> {
     // A failed read comes back empty; the last known counts are better than a column of zeros.
     const columnViews =
       Object.keys(readViews).length > 0 ? readViews : (listCache?.columnViews ?? readViews)
-    const ttl = pending > 0 ? PENDING_LIST_CACHE_MS : LIST_CACHE_MS
     listCache = {
       at: Date.now(),
-      ttl,
       players,
       recentLogins,
       latest,
@@ -164,7 +157,7 @@ function loadList(): Promise<ListSnapshot> {
 }
 
 async function cachedList(): Promise<ListSnapshot> {
-  if (listCache && Date.now() - listCache.at < listCache.ttl) return listCache
+  if (listCache && Date.now() - listCache.at < LIST_CACHE_MS) return listCache
   return loadList()
 }
 

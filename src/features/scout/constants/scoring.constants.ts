@@ -4,7 +4,7 @@ import type { Position, Rarity, StatKey } from "@/features/scout/types/player.ty
 
 /**
  * Veritabanındaki puan özetlerinin sürümü. Bu dosyadaki bir formül ya da eşik değişince bir artırılır;
- * eski sürümdeki özetler ilk okumada ham veriden yeniden hesaplanır.
+ * older summaries are rescored from raw data by the hourly job, and a profile's own when it is opened.
  */
 export const SCORE_VERSION = 7
 
@@ -37,6 +37,12 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
  * Süre sınırı yeni bir karta başlamadan önce kontrol edilir; son kart bu sürenin biraz üstüne taşabilir.
  */
 export const REFRESH = { maxAgeDays: 7, maxPerRun: 30, timeBudgetMs: 50_000 }
+
+/**
+ * After a formula change the same hourly job rescores the older summaries, `batchSize` at a time so a batch
+ * stays far from the role's statement timeout. About 1,300 cards settle within a few runs.
+ */
+export const RESCORE = { batchSize: 25, timeBudgetMs: 20_000 }
 
 /**
  * Freezing closed seasons runs in the same hourly job, before the refresh: one light GitHub query per
