@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { SeasonPack } from "@/features/scout/components/SeasonPack"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -44,13 +45,6 @@ type SeasonCeremonyProps = {
   target: RefObject<HTMLElement | null>
   /** "landed" after the card flew to its place, "skipped" when the ceremony was cut short. */
   onClose: (how: "landed" | "skipped") => void
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
 }
 
 /** The card's scale for this screen: as large as fits, up to 1.4×. */

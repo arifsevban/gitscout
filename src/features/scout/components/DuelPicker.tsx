@@ -19,6 +19,7 @@ import { DUEL_FLIP_MS, DUEL_REVEAL_HOLD_MS } from "@/features/scout/constants/du
 import type { DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { usePlayersByLogin } from "@/features/scout/hooks/use-players-by-login"
 import { usePrefetchPlayer } from "@/features/scout/hooks/use-prefetch-player"
@@ -278,8 +279,5 @@ function focusSearch(side: DuelSide) {
 
 /** Reduced motion shows the card face up at once, so there is nothing to wait for. */
 function flipDuration() {
-  return typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ? 0
-    : DUEL_FLIP_MS
+  return prefersReducedMotion() ? 0 : DUEL_FLIP_MS
 }

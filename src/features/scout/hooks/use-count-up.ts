@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+
 type CountUpOptions = {
   /** İlk artıştan önceki bekleme; kartların girişi bitsin diye. */
   delay?: number
@@ -15,7 +17,7 @@ export function useCountUp(target: number, { delay = 450, step = 200 }: CountUpO
   const [value, setValue] = useState(0)
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduce = prefersReducedMotion()
     let current = 0
     let timer = 0
     const tick = () => {

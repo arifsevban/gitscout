@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import type { PointerEvent } from "react"
 
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { simulateShard } from "@/features/scout/helpers/shard-physics"
 import * as m from "@/paraglide/messages.js"
 
@@ -262,14 +263,6 @@ function sideThrow(
   const spread = SIDE_MARGIN + Math.abs(wobble(index + 1000)) * 90
   const target = toRight ? bounds.right - spread : bounds.left + spread
   return (target - piece.center[0]) / time
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
 }
 
 /**

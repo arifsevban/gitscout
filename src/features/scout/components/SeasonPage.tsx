@@ -20,6 +20,7 @@ import { SeasonShareSection } from "@/features/scout/components/SeasonShareSecti
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import {
   CAREER_CHART_YEARS,
   careerRecord,
@@ -103,7 +104,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const markOpened = useSeasonOpenedStore((state) => state.markOpened)
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduced = prefersReducedMotion()
     void Promise.resolve(useSeasonOpenedStore.persist.rehydrate()).then(() => {
       if (reduced || useSeasonOpenedStore.getState().opened[packKey]) setCeremony("off")
     })

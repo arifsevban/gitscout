@@ -4,22 +4,23 @@ import { Snowflake } from "lucide-react"
 import Snowfall from "react-snowfall"
 
 import { Button } from "@/components/ui/button"
+import {
+  prefersReducedMotion,
+  REDUCED_MOTION_QUERY
+} from "@/features/scout/helpers/prefers-reduced-motion"
 import { useSnowStore } from "@/features/scout/stores/snow.store"
 import * as m from "@/paraglide/messages.js"
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 /** Fall speed in px per frame, usually and during a flurry. */
 const CALM_SPEED: [number, number] = [0.8, 2.4]
 const FLURRY_SPEED: [number, number] = [4, 8]
 
 function subscribe(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
+  const query = window.matchMedia(REDUCED_MOTION_QUERY)
   query.addEventListener("change", onChange)
   return () => query.removeEventListener("change", onChange)
 }
 
-const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches
 // The server can't know; it renders no snow and the browser starts it after hydration.
 const serverSnapshot = () => true
 

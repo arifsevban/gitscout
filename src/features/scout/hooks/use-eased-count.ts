@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+
 type EasedCountOptions = {
   /** Wait before the first step. */
   delay: number
@@ -40,7 +42,7 @@ export function useEasedCount(target: number, { delay }: EasedCountOptions): num
 
   useEffect(() => {
     if (target <= 0) return
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const reduce = prefersReducedMotion()
     let current = 0
     let timer = 0
     const step = () => {
