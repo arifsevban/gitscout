@@ -4,7 +4,7 @@
  * dışarıda bırakıyordu, onay işareti ise kimseye zarar verecek bir yetki tanımıyor.
  */
 export const ACCOUNT_ELIGIBILITY = {
-  minAgeMonths: 6
+  minAgeMonths: 3
 } as const
 
 /** Uygulamanın kendi oturumu. Tarayıcıda yalnızca httpOnly çerezde rastgele bir anahtar durur. */

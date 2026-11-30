@@ -15,7 +15,7 @@ Giriş isteğe bağlı. Kart oluşturmak, sıralamaya bakmak ve düello için ge
 
 ## Onay koşulu
 
-Hesap en az 6 aylık ve en az 5 takipçili olmalı (`src/constants/account.constants.ts`). Her girişte yeniden hesaplanır. Koşulu sağlamayan giriş yapabilir ama onaylı işaret almaz ve ayar değiştiremez.
+Hesap en az 3 aylık olmalı (`src/constants/account.constants.ts`). Her girişte yeniden hesaplanır. Koşulu sağlamayan giriş yapabilir ama onaylı işaret almaz ve ayar değiştiremez.
 
 ## Dosyalar
 
