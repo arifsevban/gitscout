@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderOgPng } from "@/lib/og-image"
 
@@ -21,6 +21,18 @@ vi.mock("@/features/scout/api/player-store", () => ({
 
 vi.mock("@/features/scout/api/players.functions", () => ({
   findTop: vi.fn()
+}))
+
+const store = vi.hoisted(() => new Map<string, unknown>())
+
+vi.mock("@vercel/functions", () => ({
+  getCache: () => ({
+    get: (key: string) => Promise.resolve(store.get(key)),
+    set: (key: string, value: unknown) => {
+      store.set(key, value)
+      return Promise.resolve()
+    }
+  })
 }))
 
 vi.mock("@/lib/og-image", () => ({
@@ -225,5 +237,76 @@ describe("OG image responses", () => {
     )
     expect(ok.status).toBe(200)
     expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
+  })
+})
+
+describe("stored OG images", () => {
+  const fetchedAt = "2026-11-29T00:00:00Z"
+  const playerUrl = new URL(`https://gitscout.io/og/Octocat?v=${ogVersion(Date.parse(fetchedAt))}`)
+  const topUrl = new URL(`https://gitscout.io/og/top/turkey?v=${ogVersion(weekStamp())}`)
+
+  /** Avatars of `https://avatars.githubusercontent.com/u/<n>` with `n` up to `failing` return 404. */
+  function serveAvatars(failing: number) {
+    server.use(
+      http.get("https://avatars.githubusercontent.com/u/:id", ({ params }) =>
+        Number(params.id) <= failing
+          ? new HttpResponse(null, { status: 404 })
+          : new HttpResponse(new Uint8Array([1]), { headers: { "Content-Type": "image/png" } })
+      )
+    )
+  }
+
+  function topWith(count: number): Top {
+    const players = Array.from({ length: count }, (_, index) => ({
+      ...makeScoredPlayer(`dev${index + 1}`, fetchedAt),
+      avatarUrl: `https://avatars.githubusercontent.com/u/${index + 1}`
+    }))
+    return { country: "TR", slug: "turkey", total: count, players } as unknown as Top
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    store.clear()
+    vi.stubEnv("DEV", false)
+    vi.mocked(renderOgPng).mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
+    vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Octocat", fetchedAt))
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("draws a player's preview once", async () => {
+    serveAvatars(0)
+    await playerOgResponse("Octocat", playerUrl)
+    const second = await playerOgResponse("Octocat", playerUrl)
+    expect(second.headers.get("X-Image-Cache")).toBe("HIT")
+    expect(renderOgPng).toHaveBeenCalledTimes(1)
+  })
+
+  it("draws again after a failed avatar", async () => {
+    serveAvatars(1)
+    await playerOgResponse("Octocat", playerUrl)
+    await playerOgResponse("Octocat", playerUrl)
+    expect(renderOgPng).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps a top preview with a few missing faces, but not with many", async () => {
+    vi.mocked(findTop).mockResolvedValue(topWith(20))
+    serveAvatars(6)
+    await topOgResponse("turkey", topUrl)
+    expect(store.size).toBe(0)
+    serveAvatars(5)
+    await topOgResponse("turkey", topUrl)
+    expect(store.size).toBe(1)
+  })
+
+  it("does not store duels", async () => {
+    serveAvatars(0)
+    const url = new URL(
+      `https://gitscout.io/og/vs/Octocat/Octocat?v=${ogVersion(Date.parse(fetchedAt))}`
+    )
+    expect((await duelOgResponse("Octocat", "Octocat", url)).status).toBe(200)
+    expect(store.size).toBe(0)
   })
 })

@@ -124,20 +124,16 @@ export async function duelOgResponse(
   )
   if (canonical) return redirectTo(canonical)
 
-  const image = await cachedImage(
-    { name: "duel", locale: getLocale(), data: [drawnCard(left), drawnCard(right)] },
-    async () => {
-      const [leftAvatar, rightAvatar] = await Promise.all([
-        loadAvatar(left.avatarUrl),
-        loadAvatar(right.avatarUrl)
-      ])
-      const png = await renderOgPng(
-        <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
-      )
-      return { png, complete: leftAvatar !== null && rightAvatar !== null }
-    }
+  // Not stored like the others: there are over a million pairs, and a crawler walking them would fill the
+  // paid shared cache. The CDN alone keeps these.
+  const [leftAvatar, rightAvatar] = await Promise.all([
+    loadAvatar(left.avatarUrl),
+    loadAvatar(right.avatarUrl)
+  ])
+  const png = await renderOgPng(
+    <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
   )
-  return pngResponse(image)
+  return pngResponse({ png, hit: false })
 }
 
 /**
