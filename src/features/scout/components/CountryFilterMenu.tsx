@@ -24,7 +24,7 @@ import * as m from "@/paraglide/messages.js"
 const ALL = "all"
 
 type CountryFilterMenuProps = {
-  facets: Pick<LeaderboardFacets, "countries" | "unknownCountry" | "total">
+  facets: Pick<LeaderboardFacets, "countries" | "unknownCountry" | "countryTotal">
 }
 
 /**
@@ -66,7 +66,7 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
           >
             <DropdownMenuRadioItem value={ALL}>
               {m.filter_all_countries()}
-              <Count value={facets.total} />
+              <Count value={facets.countryTotal} />
             </DropdownMenuRadioItem>
             {countries.map(({ country, count }) => {
               const Flag = COUNTRY_FLAGS[country]
@@ -78,7 +78,7 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
                 </DropdownMenuRadioItem>
               )
             })}
-            {unknown > 0 ? (
+            {unknown > 0 || selected === UNKNOWN_COUNTRY ? (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuRadioItem value={UNKNOWN_COUNTRY}>

@@ -401,7 +401,7 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
               }))
             }
           : slice,
-        facets: leaderboardFacets(players),
+        facets: leaderboardFacets(players, data),
         dailyBest: {
           world: dailyBest(players, recentLogins),
           tr: dailyBest(

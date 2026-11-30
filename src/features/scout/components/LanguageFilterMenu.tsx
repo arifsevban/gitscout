@@ -20,10 +20,10 @@ import * as m from "@/paraglide/messages.js"
 const ALL = "all"
 
 type LanguageFilterMenuProps = {
-  facets: Pick<LeaderboardFacets, "languages" | "total">
+  facets: Pick<LeaderboardFacets, "languages" | "languageTotal">
 }
 
-/** Programming languages found on the leaderboard, the most used first. */
+/** Programming languages of the developers the other filters leave, the most used first. */
 export function LanguageFilterMenu({ facets }: LanguageFilterMenuProps) {
   const { filters, setFilters } = useLeaderboardSearch()
   const selected = filters.language
@@ -52,7 +52,7 @@ export function LanguageFilterMenu({ facets }: LanguageFilterMenuProps) {
           >
             <DropdownMenuRadioItem value={ALL}>
               {m.filter_all_languages()}
-              <Count value={facets.total} />
+              <Count value={facets.languageTotal} />
             </DropdownMenuRadioItem>
             {facets.languages.map(({ language, count }) => (
               <DropdownMenuRadioItem key={language} value={language}>

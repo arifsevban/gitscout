@@ -446,7 +446,11 @@ export type LeaderboardFacets = {
   hasVerified: boolean
   countries: { country: CountryCode; count: number }[]
   unknownCountry: number
+  /** Players matching every filter but the country. */
+  countryTotal: number
   languages: { language: Language; count: number }[]
+  /** Players matching every filter but the language. */
+  languageTotal: number
 }
 
 export type BenchmarkKey = "commits" | "activeDays" | "longestStreak" | "stars" | "followers"

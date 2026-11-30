@@ -139,7 +139,41 @@ describe("leaderboardFacets", () => {
       positions: ["Frontend", "Backend"],
       hasVerified: true,
       countries: [{ country: "TR", count: 2 }],
-      unknownCountry: 3
+      unknownCountry: 3,
+      countryTotal: 5,
+      languageTotal: 5
     })
+  })
+
+  const coders = players.map((entry) => ({
+    ...entry,
+    languages: { ada: ["Go"], bob: ["Go", "Lua"], cem: ["Rust"] }[entry.login] ?? []
+  }))
+
+  it("counts languages inside the picked country, and countries inside the picked language", () => {
+    const turkish = leaderboardFacets(coders, { country: "tr" })
+    expect(turkish.languages).toEqual([
+      { language: "Go", count: 1 },
+      { language: "Rust", count: 1 }
+    ])
+    expect(turkish).toMatchObject({ languageTotal: 2, countryTotal: 5, unknownCountry: 3 })
+    expect(turkish.countries).toEqual([{ country: "TR", count: 2 }])
+
+    const go = leaderboardFacets(coders, { language: "go" })
+    expect(go).toMatchObject({ countryTotal: 2, unknownCountry: 1, languageTotal: 5 })
+    expect(go.countries).toEqual([{ country: "TR", count: 1 }])
+    expect(go.languages).toContainEqual({ language: "Lua", count: 1 })
+  })
+
+  it("applies the other filters too, but not to the summary", () => {
+    const backend = leaderboardFacets(coders, { pos: "backend" })
+    expect(backend).toMatchObject({ languageTotal: 2, total: 5, rarityCounts: { icon: 1 } })
+    expect(backend.positions).toEqual(["Frontend", "Backend"])
+  })
+
+  it("keeps the picked option when nobody is left in it", () => {
+    const facets = leaderboardFacets(coders, { country: "de", language: "lua" })
+    expect(facets.countries).toContainEqual({ country: "DE", count: 0 })
+    expect(facets.languages).toEqual([{ language: "Lua", count: 0 }])
   })
 })
