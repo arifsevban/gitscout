@@ -25,6 +25,7 @@ import { RarityChip } from "@/features/scout/components/RarityChip"
 import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import type { Language } from "@/features/scout/constants/language.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { extraColumnLabel, extraColumnShort } from "@/features/scout/helpers/extra-column-text"
@@ -127,7 +128,8 @@ const columns = helper.columns([
     header: () => <span title={m.filter_language_label()}>{m.col_language()}</span>,
     enableSorting: false,
     meta: { align: "center" },
-    cell: ({ row }) => <PlayerLanguages player={row.original} />
+    // The body draws it: the icon depends on the language filter.
+    cell: () => null
   }),
   ...statColumns,
   ...extraColumnDefs,
@@ -266,6 +268,8 @@ type LeaderboardTableProps = {
   extraColumns?: readonly ExtraColumn[]
   /** Default columns the reader turned off. */
   hiddenColumns?: readonly HideableColumn[]
+  /** The language the rows are filtered by. */
+  language?: Language
 }
 
 const NO_EXTRA_COLUMNS: readonly ExtraColumn[] = []
@@ -275,7 +279,8 @@ export function LeaderboardTable({
   players,
   manualSorting = false,
   extraColumns = NO_EXTRA_COLUMNS,
-  hiddenColumns = NO_HIDDEN_COLUMNS
+  hiddenColumns = NO_HIDDEN_COLUMNS,
+  language
 }: LeaderboardTableProps) {
   const { search, update } = useLeaderboardSearch()
   const { data: viewer } = useViewer()
@@ -426,11 +431,7 @@ export function LeaderboardTable({
                           "max-w-52",
                         cell.column.id === "name" &&
                           full &&
-                          (tight
-                            ? "max-w-44"
-                            : extraColumns.includes("trend")
-                              ? "max-w-48"
-                              : "max-w-52"),
+                          (tight || extraColumns.includes("trend") ? "max-w-48" : "max-w-52"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >
@@ -439,6 +440,8 @@ export function LeaderboardTable({
                           rank={manualSorting ? row.original.rank : rowIndex + 1}
                           medals={medals}
                         />
+                      ) : cell.column.id === "language" ? (
+                        <PlayerLanguages player={row.original} filtered={language} />
                       ) : (
                         <table.FlexRender cell={cell} />
                       )}

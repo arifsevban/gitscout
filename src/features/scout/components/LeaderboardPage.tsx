@@ -127,6 +127,7 @@ export function LeaderboardPage() {
               manualSorting
               extraColumns={extraColumns}
               hiddenColumns={hiddenColumns}
+              language={filters.language}
             />
           </div>
           {remaining > 0 ? (
