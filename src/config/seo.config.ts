@@ -31,7 +31,8 @@ const defaultSeo = {
 } as const
 
 /** Pages with their own static preview image in `public/og-pages/`, one file per locale. */
-export type PageOgImage = "about" | "leaderboard" | "login" | "settings" | "special-cards" | "vs"
+export type PageOgImage =
+  "about" | "leaderboard" | "league" | "login" | "settings" | "special-cards" | "vs"
 
 function pageOgImage(page: PageOgImage): string {
   const suffix = getLocale() === "tr" ? "-tr" : ""

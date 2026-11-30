@@ -13,7 +13,8 @@ export const Route = createFileRoute("/{-$lang}/league/$code")({
     meta: [
       ...pageMeta(
         loaderData ? m.league_page_title({ name: loaderData.name }) : m.league_title(),
-        m.league_lead()
+        m.league_lead(),
+        "league"
       ),
       // The link is the invite, so it must not turn up in search results or referrers.
       { name: "robots", content: "noindex, nofollow" },

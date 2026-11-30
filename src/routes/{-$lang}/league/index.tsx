@@ -9,7 +9,10 @@ import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/league/")({
   head: () => ({
-    meta: [...pageMeta(m.league_title(), m.league_lead()), { name: "robots", content: "noindex" }],
+    meta: [
+      ...pageMeta(m.league_title(), m.league_lead(), "league"),
+      { name: "robots", content: "noindex" }
+    ],
     links: hreflangLinks("/league")
   }),
   component: LeaguesPage
