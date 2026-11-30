@@ -60,7 +60,8 @@ export const SIGN_IN_PLACEMENTS = [
   "settings",
   "season",
   "league",
-  "league_invite"
+  "league_invite",
+  "card_reveal"
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]

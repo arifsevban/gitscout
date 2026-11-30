@@ -1,0 +1,119 @@
+import { BadgeCheck, FileText } from "lucide-react"
+import { createPortal } from "react-dom"
+
+import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
+
+import { GithubMark } from "@/components/shared/GithubMark"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@/components/ui/dialog"
+import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeSection"
+import { errorText } from "@/features/scout/helpers/error-text"
+import { useBelowFold } from "@/features/scout/hooks/use-below-fold"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+import * as m from "@/paraglide/messages.js"
+
+/** The sign-in button; on phones a slim copy waits at the bottom of the screen until the real one is in view. */
+function VerifyButton({ signIn }: { signIn: ReturnType<typeof useStartGithubLogin> }) {
+  const { ref, below } = useBelowFold<HTMLDivElement>()
+  const button = (className?: string) => (
+    <Button
+      size="sm"
+      className={className}
+      disabled={signIn.isPending || signIn.isSuccess}
+      onClick={() => signIn.mutate()}
+    >
+      <GithubMark />
+      {m.owner_nudge_verify()}
+    </Button>
+  )
+
+  return (
+    <>
+      <div ref={ref}>{button("w-full")}</div>
+      {below
+        ? createPortal(
+            <div className="owner-nudge fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t bg-card px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden">
+              {/* The box announces the error; here it is only drawn, since the box is off screen. */}
+              {signIn.isError ? (
+                <p className="min-w-0 text-xs text-destructive">
+                  {errorText(signIn.error, m.login_failed)}
+                </p>
+              ) : (
+                <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                  {m.owner_nudge_title()}
+                  <BadgeCheck aria-hidden className="size-4 shrink-0 text-verified" />
+                </p>
+              )}
+              {button()}
+            </div>,
+            document.body
+          )
+        : null}
+    </>
+  )
+}
+
+/**
+ * Right after a new card's reveal: an offer to verify it, and to put it in the GitHub profile README. Asked as a
+ * question, since anyone can create anyone's card; someone signed in as another person isn't asked.
+ */
+export function OwnerNudge({ player }: { player: ListPlayer }) {
+  const { data: viewer, isPending } = useViewer()
+  const signIn = useStartGithubLogin("card_reveal")
+
+  if (isPending) return null
+  if (viewer && viewer.login.toLowerCase() !== player.login.toLowerCase()) return null
+
+  const canVerify = !viewer && !player.verified
+
+  return (
+    <Dialog>
+      <div className="surface owner-nudge flex w-full max-w-80 flex-col gap-3 p-4">
+        <div className="flex flex-col gap-1">
+          <p className="flex items-center gap-1.5 text-sm font-medium">
+            {m.owner_nudge_title()}
+            {canVerify ? <BadgeCheck aria-hidden className="size-4 text-verified" /> : null}
+          </p>
+          <p className="text-xs text-pretty text-muted-foreground">
+            {canVerify ? m.owner_nudge_verify_hint() : m.readme_nudge_hint()}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2">
+          {canVerify ? <VerifyButton signIn={signIn} /> : null}
+          <DialogTrigger
+            render={
+              <Button size="sm" variant={canVerify ? "ghost" : "outline"} className="w-full" />
+            }
+          >
+            <FileText aria-hidden />
+            {m.readme_nudge_action()}
+          </DialogTrigger>
+        </div>
+        {signIn.isError ? (
+          <p role="alert" className="text-xs text-destructive">
+            {errorText(signIn.error, m.login_failed)}
+          </p>
+        ) : null}
+        {canVerify ? (
+          <p className="text-center text-xs text-balance text-muted-foreground">
+            {m.owner_nudge_privacy()}
+          </p>
+        ) : null}
+      </div>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{m.readme_badge()}</DialogTitle>
+          <DialogDescription>{m.readme_badge_hint()}</DialogDescription>
+        </DialogHeader>
+        <ReadmeBadgeContent player={player} />
+      </DialogContent>
+    </Dialog>
+  )
+}

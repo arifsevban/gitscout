@@ -1115,12 +1115,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .readme-nudge {
-    animation: readme-nudge-in 400ms 600ms var(--ease-out) both;
+  .owner-nudge {
+    animation: owner-nudge-in 400ms 600ms var(--ease-out) both;
   }
 }
 
-@keyframes readme-nudge-in {
+@keyframes owner-nudge-in {
   from {
     opacity: 0;
     transform: translateY(8px);
