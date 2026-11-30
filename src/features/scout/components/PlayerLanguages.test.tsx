@@ -24,6 +24,12 @@ describe("PlayerLanguages", () => {
     expect(iconSrc()).toBe("/icons/languages/go.svg")
   })
 
+  it("shows the biggest language when none has a big enough share", () => {
+    render(<PlayerLanguages player={{ languages: [], topLanguage: "Swift" }} />)
+    expect(screen.getByRole("img", { name: "Swift" })).toBeDefined()
+    expect(iconSrc()).toBe("/icons/languages/swift.svg")
+  })
+
   it("shows a dash without languages", () => {
     render(<PlayerLanguages player={{}} />)
     expect(screen.getByText("–")).toBeDefined()

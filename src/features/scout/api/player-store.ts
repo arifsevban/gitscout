@@ -15,7 +15,7 @@ import { isBirthdayToday } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { gitscoutBadges } from "@/features/scout/helpers/gitscout-badges"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
-import { mainLanguageNames } from "@/features/scout/helpers/player-language"
+import { listLanguages } from "@/features/scout/helpers/player-language"
 import { scorePlayer } from "@/features/scout/helpers/score-player"
 import { isWomensDay } from "@/features/scout/helpers/special-days"
 import {
@@ -163,7 +163,18 @@ export async function getListPlayers(
             p.scored,
             '$.positionBreakdown.languages[*] ? (@.share >= $min).name',
             jsonb_build_object('min', ${LANGUAGE_MIN_SHARE}::numeric)
-          )) as summary,
+          ))
+          -- Sent only for the few it is shown for: the list travels often.
+          || case
+            when jsonb_path_exists(
+              p.scored,
+              '$.positionBreakdown.languages[*] ? (@.share >= $min)',
+              jsonb_build_object('min', ${LANGUAGE_MIN_SHARE}::numeric)
+            ) then '{}'::jsonb
+            else jsonb_strip_nulls(
+              jsonb_build_object('topLanguage', p.scored #> '{positionBreakdown,languages,0,name}')
+            )
+          end as summary,
         coalesce(a.eligible, false) as verified,
         p.country as claimed_country,
         case when greatest(p.created_at, p.fetched_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
@@ -188,7 +199,7 @@ export async function getListPlayers(
   const rescored = new Map(
     (await rescore(outdated.slice(0, DEV_RESCORE_LIMIT))).map((player) => [
       keyOf(player.login),
-      { ...toListPlayer(player), languages: mainLanguageNames(player) }
+      { ...toListPlayer(player), ...listLanguages(player) }
     ])
   )
   return {

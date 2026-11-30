@@ -6,10 +6,12 @@ import {
   countPlayerLanguages,
   languageFromSlug,
   LANGUAGES,
+  listLanguages,
   mainLanguageNames,
   playerLanguages,
   playersByLanguage,
-  rankedLanguages
+  rankedLanguages,
+  shownLanguages
 } from "@/features/scout/helpers/player-language"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
@@ -63,6 +65,32 @@ describe("player languages", () => {
       "TypeScript"
     ])
     expect(rankedLanguages({})).toEqual([])
+  })
+
+  it("falls back to the biggest language, which filters and counts ignore", () => {
+    const low = { languages: [], topLanguage: "TypeScript" }
+    expect(shownLanguages(low)).toEqual(["TypeScript"])
+    expect(playerLanguages(low)).toEqual([])
+    expect(shownLanguages({ languages: ["Shell", "HTML"] })).toEqual(["Shell", "HTML"])
+    expect(shownLanguages({ languages: ["HTML", "Go"] })).toEqual(["Go"])
+    expect(shownLanguages({})).toEqual([])
+  })
+
+  it("carries the biggest language only when none has a big enough share", () => {
+    const breakdown = (...shares: [string, number][]) => ({
+      positionBreakdown: {
+        repoCount: 1,
+        pythonAsData: false,
+        roles: [],
+        languages: shares.map(([name, share]) => ({ name, group: null, share, repos: 1 }))
+      }
+    })
+    expect(listLanguages(breakdown(["Go", 0.19], ["C", 0.1]))).toEqual({
+      languages: [],
+      topLanguage: "Go"
+    })
+    expect(listLanguages(breakdown(["Go", 0.2]))).toEqual({ languages: ["Go"] })
+    expect(listLanguages(breakdown())).toEqual({ languages: [] })
   })
 
   it("groups in list order and counts the biggest first", () => {

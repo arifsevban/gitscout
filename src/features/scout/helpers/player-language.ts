@@ -22,6 +22,17 @@ export function mainLanguageNames(player: Pick<ScoredPlayer, "positionBreakdown"
     .map((language) => language.name)
 }
 
+/** What the list carries about a player's languages; like `mainLanguageNames`, the query does the same in SQL. */
+export function listLanguages(
+  player: Pick<ScoredPlayer, "positionBreakdown">
+): Pick<ListPlayer, "languages" | "topLanguage"> {
+  const languages = mainLanguageNames(player)
+  const top = player.positionBreakdown.languages[0]?.name
+  return languages.length === 0 && top !== undefined
+    ? { languages, topLanguage: top }
+    : { languages }
+}
+
 /** The player's main languages that have a filter; markup and unknown languages are skipped. */
 export function playerLanguages(player: Pick<ListPlayer, "languages">): Language[] {
   const names = new Set(player.languages)
@@ -32,6 +43,17 @@ export function playerLanguages(player: Pick<ListPlayer, "languages">): Language
 export function rankedLanguages(player: Pick<ListPlayer, "languages">): Language[] {
   const known = new Set<string>(LANGUAGES)
   return (player.languages ?? []).filter((name): name is Language => known.has(name))
+}
+
+/**
+ * The languages to show for a player, biggest share first. Those with a filter come alone; without any, the
+ * player's biggest languages show whatever they are (Shell, HTML), so the column is empty only when nothing is known.
+ */
+export function shownLanguages(player: Pick<ListPlayer, "languages" | "topLanguage">): string[] {
+  const ranked = rankedLanguages(player)
+  if (ranked.length > 0) return ranked
+  if (player.languages && player.languages.length > 0) return player.languages
+  return player.topLanguage === undefined ? [] : [player.topLanguage]
 }
 
 /** Players grouped by language, each group in leaderboard order; a player can be in several groups. */

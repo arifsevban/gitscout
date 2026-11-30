@@ -360,6 +360,8 @@ export type ListPlayer = Omit<
   stats: Record<StatKey, ListStat>
   /** GitHub names of the languages with a big enough share; worked out at read time, never stored. */
   languages?: string[]
+  /** The biggest language when none has a big enough share; only for showing, filters and pages ignore it. */
+  topLanguage?: string
 }
 
 /**
