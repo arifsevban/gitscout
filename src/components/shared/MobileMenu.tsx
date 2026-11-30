@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { Languages, LogIn, Menu, Sparkles, Star } from "lucide-react"
+import { Languages, LogIn, Menu, Sparkles, Star, Trophy } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -24,7 +24,7 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
 /**
- * Secondary header items on narrow screens: special cards, language, GitHub and account share one
+ * Secondary header items on narrow screens: special cards, league, language, GitHub and account share one
  * menu; the main links stay visible in the header. The trigger is the avatar when signed in.
  */
 export function MobileMenu() {
@@ -56,6 +56,13 @@ export function MobileMenu() {
           <Sparkles aria-hidden />
           {m.nav_special_cards()}
         </DropdownMenuItem>
+        {/* Signed-in people have it among their account items below. */}
+        {viewer ? null : (
+          <DropdownMenuItem render={<Link to="/{-$lang}/league" params={{ lang }} />}>
+            <Trophy aria-hidden />
+            {m.league_title()}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem lang={next} onClick={() => void setLocale(next)}>
           <Languages aria-hidden />
           {m.language_switch()}

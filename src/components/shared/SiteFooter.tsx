@@ -53,6 +53,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/{-$lang}/league" params={{ lang }} className={navLinkClass}>
+                    {m.league_title()}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
                     {m.footer_top_hub()}
                   </Link>

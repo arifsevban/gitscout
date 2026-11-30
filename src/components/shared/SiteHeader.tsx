@@ -28,13 +28,20 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label={m.nav_label()}
-          className="flex items-center gap-3 min-[360px]:gap-4 sm:gap-5"
+          className="flex items-center gap-3 min-[360px]:gap-4 lg:gap-5"
         >
           <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
             {m.nav_leaderboard()}
           </Link>
           <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
             {m.nav_duel()}
+          </Link>
+          <Link
+            to="/{-$lang}/league"
+            params={{ lang }}
+            className={cn(navLinkClass, "max-md:hidden")}
+          >
+            {m.nav_league()}
           </Link>
           {/* Below md the main links stay visible; secondary items move into one menu. */}
           <Link
@@ -44,7 +51,7 @@ export function SiteHeader() {
           >
             {m.nav_special_cards()}
           </Link>
-          <div className="flex items-center gap-5 max-md:hidden">
+          <div className="flex items-center gap-4 max-md:hidden lg:gap-5">
             <LanguageSwitcher />
             <GithubStarButton />
             <AccountButton />
