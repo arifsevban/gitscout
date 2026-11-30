@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { CalendarDays, Search, Users } from "lucide-react"
 import { cn } from "cn"
 
-import { TEAM_NAMES, TEAMS } from "@/constants/team.constants"
+import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 import { siteConfig } from "@/config/site.config"
 
@@ -24,6 +24,9 @@ import { useTeamCardSearch } from "@/features/scout/hooks/use-team-card-search"
 import { TeamCrest } from "@/features/scout/icons/TeamCrest"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+
+/** Shown when neither the URL nor the viewer's favorite picks a team. */
+const DEFAULT_TEAM: Team = "barcelona"
 
 const LINK_CLASS =
   "rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -50,7 +53,7 @@ type TeamCardShowcaseProps = {
 export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps) {
   const { data: viewer } = useViewer()
   const { team: searchTeam, setTeam } = useTeamCardSearch()
-  const team = searchTeam ?? viewer?.favoriteTeam ?? TEAMS[0]
+  const team = searchTeam ?? viewer?.favoriteTeam ?? DEFAULT_TEAM
   const [query, setQuery] = useState("")
   const sectionRef = useRef<HTMLElement>(null)
   // Yalnızca ilk açılıştaki adres okunur: paylaşılan bağlantıda takım varsa sayfa doğrudan takım kartlarına
