@@ -8,7 +8,8 @@ import {
   LANGUAGES,
   mainLanguageNames,
   playerLanguages,
-  playersByLanguage
+  playersByLanguage,
+  rankedLanguages
 } from "@/features/scout/helpers/player-language"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
@@ -54,6 +55,14 @@ describe("player languages", () => {
       ["Go"],
       []
     ])
+  })
+
+  it("keeps the share order, which differs from the fixed one", () => {
+    expect(rankedLanguages({ languages: ["Go", "HTML", "TypeScript"] })).toEqual([
+      "Go",
+      "TypeScript"
+    ])
+    expect(rankedLanguages({})).toEqual([])
   })
 
   it("groups in list order and counts the biggest first", () => {

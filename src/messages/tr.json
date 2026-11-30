@@ -83,6 +83,7 @@
   "country_us": "ABD",
   "country_unknown": "Belirsiz",
   "col_position": "Rol",
+  "col_language": "Dil",
   "sort_by": "Sırala: {label}",
   "col_active_days": "Aktif gün",
   "col_issues_label": "Issue (son 1 yıl)",

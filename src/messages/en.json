@@ -104,6 +104,7 @@
   "country_us": "USA",
   "country_unknown": "Unknown",
   "col_position": "Role",
+  "col_language": "Lang",
   "sort_by": "Sort: {label}",
   "col_active_days": "Active days",
   "col_issues_label": "Issues (last 12 months)",

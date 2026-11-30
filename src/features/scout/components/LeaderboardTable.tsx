@@ -20,6 +20,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubStarIcon } from "@/features/scout/components/GithubStarIcon"
+import { PlayerLanguages } from "@/features/scout/components/PlayerLanguages"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
@@ -120,6 +121,13 @@ const columns = helper.columns([
         {info.getValue()}
       </span>
     )
+  }),
+  helper.display({
+    id: "language",
+    header: () => <span title={m.filter_language_label()}>{m.col_language()}</span>,
+    enableSorting: false,
+    meta: { align: "center" },
+    cell: ({ row }) => <PlayerLanguages player={row.original} />
   }),
   ...statColumns,
   ...extraColumnDefs,
@@ -281,8 +289,13 @@ export function LeaderboardTable({
   // The lowest values and the alphabet don't earn medals.
   const medals = currentSort.desc && currentSort.id !== "name" && currentSort.id !== "position"
   const statsShown = !hiddenColumns.includes("stats")
+  const languageShown = !hiddenColumns.includes("language")
+  const full = statsShown && extraColumns.length === MAX_EXTRA_COLUMNS
+  // Every column at once: narrower padding too, so the names keep a readable width.
+  const tight = full && languageShown
   const columnVisibility: ColumnVisibilityState = Object.fromEntries([
     ["position", !hiddenColumns.includes("role")],
+    ["language", languageShown],
     ...STAT_ORDER.map((stat) => [stat, statsShown]),
     ...EXTRA_COLUMNS.map((column) => [column, extraColumns.includes(column)])
   ])
@@ -336,8 +349,11 @@ export function LeaderboardTable({
                       // Yapışan başlığın altından satırlar geçer; zemin opak olmalı. Köşeler kutuyla aynı yuvarlaklıkta.
                       "border-b bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] first:rounded-tl-xl last:rounded-tr-xl",
                       align === "center"
-                        ? "px-1 py-2 text-center font-medium last:pe-3"
-                        : "px-3 py-2 text-left font-medium"
+                        ? cn("py-2 text-center font-medium last:pe-3", tight ? "px-0.5" : "px-1")
+                        : cn(
+                            "py-2 text-left font-medium",
+                            tight ? "px-2 first:ps-3 first:pe-1" : "px-3"
+                          )
                     )}
                   >
                     {canSort ? (
@@ -387,20 +403,34 @@ export function LeaderboardTable({
                       key={cell.id}
                       className={cn(
                         isRank
-                          ? "w-12 px-3 py-3 font-mono text-muted-foreground tabular-nums"
+                          ? cn(
+                              "w-12 py-3 font-mono text-muted-foreground tabular-nums",
+                              tight ? "ps-3 pe-1" : "px-3"
+                            )
                           : align === "center"
-                            ? "px-1 py-3 text-center font-mono tabular-nums last:pe-3"
-                            : "px-3 py-3",
+                            ? cn(
+                                "py-3 text-center font-mono tabular-nums last:pe-3",
+                                tight ? "px-0.5" : "px-1"
+                              )
+                            : cn("py-3", tight ? "px-2" : "px-3"),
                         // Uzun adlar kesilir; tablo yana kaydığında isim sütunu tüm alanı yutmaz. Linkin tıklama
                         // alanı hücreye bağlı: eski WebKit `tr` üzerindeki `relative`i yok sayar, satıra bağlı alan
                         // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
                         // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
                         cell.column.id === "name" && "relative isolate max-w-64",
-                        // With the stats and every extra column on, a narrower name keeps the table inside the page.
+                        // With many columns on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           statsShown &&
-                          extraColumns.length === MAX_EXTRA_COLUMNS &&
-                          (extraColumns.includes("trend") ? "max-w-48" : "max-w-52"),
+                          languageShown &&
+                          extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
+                          "max-w-52",
+                        cell.column.id === "name" &&
+                          full &&
+                          (tight
+                            ? "max-w-44"
+                            : extraColumns.includes("trend")
+                              ? "max-w-48"
+                              : "max-w-52"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >

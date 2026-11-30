@@ -23,10 +23,11 @@ import * as m from "@/paraglide/messages.js"
 
 const HIDEABLE_LABELS = {
   role: m.col_position,
+  language: m.filter_language_label,
   stats: m.columns_stats
 } satisfies Record<HideableColumn, () => string>
 
-/** Hides the role and stats, and adds up to three columns to the table; the choice lives in the URL, so a shared link keeps it. */
+/** Hides the role, languages and stats, and adds up to three columns to the table; the choice lives in the URL, so a shared link keeps it. */
 export function LeaderboardColumnsMenu() {
   const { extraColumns, hiddenColumns, toggleColumn, toggleHidden } = useLeaderboardSearch()
   const full = extraColumns.length >= MAX_EXTRA_COLUMNS

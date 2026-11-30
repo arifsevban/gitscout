@@ -28,6 +28,12 @@ export function playerLanguages(player: Pick<ListPlayer, "languages">): Language
   return LANGUAGES.filter((language) => names.has(language))
 }
 
+/** The same languages with the biggest share first, as the stored names are ordered. */
+export function rankedLanguages(player: Pick<ListPlayer, "languages">): Language[] {
+  const known = new Set<string>(LANGUAGES)
+  return (player.languages ?? []).filter((name): name is Language => known.has(name))
+}
+
 /** Players grouped by language, each group in leaderboard order; a player can be in several groups. */
 export function playersByLanguage(players: readonly ListPlayer[]): Map<Language, ListPlayer[]> {
   const groups = new Map<Language, ListPlayer[]>()
