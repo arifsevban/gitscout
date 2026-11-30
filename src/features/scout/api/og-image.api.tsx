@@ -1,16 +1,21 @@
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
+import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop } from "@/features/scout/api/players.functions"
 import { OgDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
 import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
-import { ogVersion } from "@/features/scout/helpers/og-version"
+import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
+import { getLocale } from "@/paraglide/runtime.js"
 
 /** A 280px avatar is ~30 KB; anything far bigger isn't an avatar and would bloat the render. */
 const MAX_AVATAR_BYTES = 1024 * 1024
+
+/** A few deleted accounts must not keep a whole crowd from being stored. */
+const MAX_MISSING_FACES = 5
 
 /** Avatar küçük boyutta çekilip görsele gömülür; alınamazsa yer tutucu çizilir. */
 export async function loadAvatar(avatarUrl: string, size = 280): Promise<string | null> {
@@ -31,14 +36,15 @@ export async function loadAvatar(avatarUrl: string, size = 280): Promise<string 
   }
 }
 
-/** PNG yanıtı. Adres kartların yenilenme tarihini (`v`) taşıdığı için uzun süre önbellekte tutulabilir. */
-function pngResponse(png: Uint8Array): Response {
+/** The PNG response. Its address carries a version (`v`), so it can be cached for long. */
+function pngResponse({ png, hit }: { png: Uint8Array; hit: boolean }): Response {
   return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
       "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
-      "X-Image-Size": `${OG_SIZE.width}x${OG_SIZE.height}`
+      "X-Image-Size": `${OG_SIZE.width}x${OG_SIZE.height}`,
+      ...imageCacheHeader(hit)
     }
   })
 }
@@ -85,10 +91,15 @@ export async function playerOgResponse(username: string, url: URL): Promise<Resp
   )
   if (canonical) return redirectTo(canonical)
 
-  const png = await renderOgPng(
-    <OgImage player={player} avatar={await loadAvatar(player.avatarUrl)} />
+  const image = await cachedImage(
+    { name: "player", locale: getLocale(), data: drawnCard(player) },
+    async () => {
+      const avatar = await loadAvatar(player.avatarUrl)
+      const png = await renderOgPng(<OgImage player={player} avatar={avatar} />)
+      return { png, complete: avatar !== null }
+    }
   )
-  return pngResponse(png)
+  return pngResponse(image)
 }
 
 /** Düello sayfasının link önizleme görseli; oyunculardan biri yoksa 404 döner. */
@@ -113,33 +124,47 @@ export async function duelOgResponse(
   )
   if (canonical) return redirectTo(canonical)
 
-  const [leftAvatar, rightAvatar] = await Promise.all([
-    loadAvatar(left.avatarUrl),
-    loadAvatar(right.avatarUrl)
-  ])
-  const png = await renderOgPng(
-    <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
+  const image = await cachedImage(
+    { name: "duel", locale: getLocale(), data: [drawnCard(left), drawnCard(right)] },
+    async () => {
+      const [leftAvatar, rightAvatar] = await Promise.all([
+        loadAvatar(left.avatarUrl),
+        loadAvatar(right.avatarUrl)
+      ])
+      const png = await renderOgPng(
+        <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
+      )
+      return { png, complete: leftAvatar !== null && rightAvatar !== null }
+    }
   )
-  return pngResponse(png)
+  return pngResponse(image)
 }
 
 /**
- * A country's or language's link preview. The address carries its headcount (`v`): a new developer
- * changes the picture, so platforms fetch the new image.
+ * A country's or language's link preview, drawn once a week: the address carries the week (`v`), so the
+ * faces can be up to a week old.
  */
 export async function topOgResponse(slug: string, url: URL): Promise<Response> {
   const top = await findTop(slug)
   if (!top) return notFound()
+  const week = weekStamp()
   const segments = url.pathname.split("/")
   const path = [...segments.slice(0, -1), top.slug].join("/")
-  const canonical = canonicalUrl(url, { v: ogVersion(top.total) }, path)
+  const canonical = canonicalUrl(url, { v: ogVersion(week) }, path)
   if (canonical) return redirectTo(canonical)
 
   const shown = top.players.slice(0, OG_TOP_FACES)
-  // Small faces are fetched small: sixty full-size avatars would slow the render for nothing.
-  const avatars = await Promise.all(
-    shown.map((player, index) => loadAvatar(player.avatarUrl, ogTopAvatarSize(index)))
+  const image = await cachedImage(
+    { name: "top", locale: getLocale(), data: [top.slug, week] },
+    async () => {
+      // Small faces are fetched small: sixty full-size avatars would slow the render for nothing.
+      const avatars = await Promise.all(
+        shown.map((player, index) => loadAvatar(player.avatarUrl, ogTopAvatarSize(index)))
+      )
+      const png = await renderOgPng(<OgTopImage top={top} avatars={avatars} />)
+      const missing = avatars.filter((avatar) => avatar === null).length
+      return { png, complete: missing <= MAX_MISSING_FACES }
+    }
   )
-  const png = await renderOgPng(<OgTopImage top={top} avatars={avatars} />)
-  return pngResponse(png)
+  return pngResponse(image)
 }

@@ -29,14 +29,41 @@ export async function readShared<T>(key: string, schema: z.ZodType<T>): Promise<
   return null
 }
 
-export async function writeShared(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+/** For data that is already compressed, such as images: stored as is, without gzipping it again. */
+export async function readSharedBytes(key: string): Promise<Uint8Array | null> {
   try {
-    const packed = (await gzipAsync(JSON.stringify(value))).toString("base64")
+    const packed: unknown = await getCache().get(key)
+    return typeof packed === "string" ? Buffer.from(packed, "base64") : null
+  } catch (error) {
+    console.error("[cache] read failed", key, error)
+  }
+  return null
+}
+
+export async function writeSharedBytes(
+  key: string,
+  bytes: Uint8Array,
+  ttlSeconds: number
+): Promise<void> {
+  await writePacked(key, Buffer.from(bytes).toString("base64"), ttlSeconds)
+}
+
+async function writePacked(key: string, packed: string, ttlSeconds: number): Promise<void> {
+  try {
     if (packed.length > MAX_ITEM_BYTES) {
       console.error("[cache] entry too big", key, packed.length)
       return
     }
     await getCache().set(key, packed, { ttl: ttlSeconds })
+  } catch (error) {
+    console.error("[cache] write failed", key, error)
+  }
+}
+
+export async function writeShared(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+  try {
+    const packed = (await gzipAsync(JSON.stringify(value))).toString("base64")
+    await writePacked(key, packed, ttlSeconds)
   } catch (error) {
     console.error("[cache] write failed", key, error)
   }

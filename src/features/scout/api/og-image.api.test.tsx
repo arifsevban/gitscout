@@ -11,7 +11,7 @@ import {
 } from "@/features/scout/api/og-image.api"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop } from "@/features/scout/api/players.functions"
-import { ogVersion } from "@/features/scout/helpers/og-version"
+import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import type { ScoredPlayer, Top } from "@/features/scout/types/player.types"
 import { server } from "@/test/server"
 
@@ -203,7 +203,7 @@ describe("OG image responses", () => {
       (await topOgResponse("unknown", new URL("https://gitscout.io/og/top/unknown"))).status
     ).toBe(404)
 
-    const version = ogVersion(42)
+    const version = ogVersion(weekStamp())
     vi.mocked(findTop).mockResolvedValue({
       country: "TR",
       slug: "turkey",

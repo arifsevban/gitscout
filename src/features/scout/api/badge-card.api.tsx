@@ -1,6 +1,7 @@
 import { runWithLocale } from "@/lib/locale-scope"
 import { OG_FONT_FAMILY, renderOgPng } from "@/lib/og-image"
 
+import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
 import { loadAvatar, redirectTo } from "@/features/scout/api/og-image.api"
 import { getBadgePlayer } from "@/features/scout/api/players.functions"
 import { OgBadgeUnranked } from "@/features/scout/components/OgBadgeUnranked"
@@ -61,26 +62,31 @@ export async function playerBadgeCardResponse(
   const locale = query.locale ?? "en"
   const dimensions = BADGE_CARD_SIZES[size]
 
-  const avatar = entry ? await loadAvatar(entry.player.avatarUrl) : null
-
-  // Satori bileşenleri çizim sırasında çağırır: stat kısaltmaları ve unvan seçilen dilde yazılsın diye
-  // çizimin tamamı o dilin kapsamında yapılır.
-  const png = await runWithLocale(locale, () =>
-    renderOgPng(
-      entry ? (
-        <CardFor size={size} player={entry.player} avatar={avatar} />
-      ) : (
-        <OgBadgeUnranked {...dimensions} />
-      ),
-      { ...dimensions, scale: SCALE }
-    )
+  const { png, hit } = await cachedImage(
+    { name: `badge-${size}`, locale, data: entry ? drawnCard(entry.player) : null },
+    async () => {
+      const avatar = entry ? await loadAvatar(entry.player.avatarUrl) : null
+      // Satori calls the components while drawing, so the whole drawing runs in the chosen language.
+      const drawn = await runWithLocale(locale, () =>
+        renderOgPng(
+          entry ? (
+            <CardFor size={size} player={entry.player} avatar={avatar} />
+          ) : (
+            <OgBadgeUnranked {...dimensions} />
+          ),
+          { ...dimensions, scale: SCALE }
+        )
+      )
+      return { png: drawn, complete: !entry || avatar !== null }
+    }
   )
 
   return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+      ...imageCacheHeader(hit)
     }
   })
 }

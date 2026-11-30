@@ -1,0 +1,74 @@
+import { createHash } from "node:crypto"
+
+import { readSharedBytes, writeSharedBytes } from "@/lib/shared-cache"
+
+import { OG_DESIGN_VERSION } from "@/features/scout/helpers/og-version"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { Locale } from "@/paraglide/runtime.js"
+
+const WEEK_SECONDS = 7 * 24 * 60 * 60
+
+type DrawnImage = {
+  png: Uint8Array
+  /** False when an avatar could not be loaded: the picture is served but not kept. */
+  complete: boolean
+}
+
+type CachedImage = { png: Uint8Array; hit: boolean }
+
+type ImageSource = {
+  /** Which picture this is: the same data drawn differently needs a different name. */
+  name: string
+  locale: Locale
+  /** Everything the picture shows; when it changes, the picture is drawn again. */
+  data: unknown
+}
+
+/**
+ * Only what the cards show, plus the refresh time so a new avatar is picked up each week. Profile reads add
+ * fields that change by the day (a birthday, for example) and must not cause a redraw.
+ */
+export function drawnCard(player: ListPlayer) {
+  const { login, name, avatarUrl, position, ovr, ovrExact, rarity, title, fetchedAt } = player
+  const stats = Object.entries(player.stats)
+    .map(([key, stat]) => [key, stat.value] as const)
+    .sort(([a], [b]) => a.localeCompare(b))
+  return {
+    login,
+    name,
+    avatarUrl,
+    position,
+    ovr,
+    ovrExact,
+    rarity,
+    title: [title.stat, title.rarity, title.variant],
+    stats,
+    verified: player.verified === true,
+    fetchedAt
+  }
+}
+
+/**
+ * Drawn images are kept for a week in the shared cache. The CDN in front starts empty in every region and after
+ * every deployment; this copy survives both. In development images are always drawn, so card edits show at once.
+ */
+export async function cachedImage(
+  { name, locale, data }: ImageSource,
+  draw: () => Promise<DrawnImage>
+): Promise<CachedImage> {
+  if (import.meta.env.DEV) return { png: (await draw()).png, hit: false }
+
+  const hash = createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 32)
+  const key = `image:${OG_DESIGN_VERSION}:${name}:${locale}:${hash}`
+  const stored = await readSharedBytes(key)
+  if (stored) return { png: stored, hit: true }
+
+  const { png, complete } = await draw()
+  if (complete) await writeSharedBytes(key, png, WEEK_SECONDS)
+  return { png, hit: false }
+}
+
+/** Tells a stored picture from a fresh one when the CDN itself missed. */
+export function imageCacheHeader(hit: boolean): Record<string, string> {
+  return { "X-Image-Cache": hit ? "HIT" : "MISS" }
+}

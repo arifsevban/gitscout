@@ -8,7 +8,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 import { topQueryOptions } from "@/features/scout/api/players.queries"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
 import { TopPage } from "@/features/scout/components/TopPage"
-import { ogVersion } from "@/features/scout/helpers/og-version"
+import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import { topMeta } from "@/features/scout/helpers/top-text"
 
 /** One top page: the segment is a country (`/top/turkiye`) or a programming language (`/top/typescript`). */
@@ -18,10 +18,10 @@ export const Route = createFileRoute("/{-$lang}/top/$country")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return {}
     const { title, description } = topMeta(loaderData)
-    // The image address carries the headcount, so a new developer means a fresh preview on every platform.
+    // The image address carries the week, so platforms get a fresh preview once a week.
     const prefix = params.lang ? `/${params.lang}` : ""
     const image = ogImageMeta(
-      `${siteConfig.url}${prefix}/og/top/${loaderData.slug}?v=${ogVersion(loaderData.total)}`
+      `${siteConfig.url}${prefix}/og/top/${loaderData.slug}?v=${ogVersion(weekStamp())}`
     )
     const meta = [...pageMeta(title, description), ...image]
     // A page still waiting for its developers stays out of search results until it opens.
