@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  sampleLeagueRow,
+  sampleListPlayers,
+  sampleMonthPoints,
+  sampleProfile,
+  sampleTrends
+} from "@/features/scout/api/sample-store"
+import { SAMPLE_LEAGUE, SAMPLE_PLAYERS } from "@/features/scout/constants/sample-players.constants"
+import { monthStart } from "@/features/scout/helpers/league-month"
+import { leagueCodeSchema } from "@/features/scout/schemas/league.schema"
+import { listPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
+
+describe("sample data", () => {
+  it.each([
+    ["sample-icon", "icon"],
+    ["sample-gold", "gold"],
+    ["sample-silver", "silver"],
+    ["sample-bronze", "bronze"]
+  ])("scores %s as %s", (login, rarity) => {
+    expect(sampleProfile(login)?.player.rarity).toBe(rarity)
+  })
+
+  it("verifies exactly one player", () => {
+    const verified = sampleListPlayers().filter((player) => player.verified)
+    expect(verified.map((player) => player.login)).toEqual(["sample-verified"])
+  })
+
+  it("matches the shapes real players have", () => {
+    for (const player of sampleListPlayers()) {
+      expect(listPlayerSchema.safeParse(player).success).toBe(true)
+      expect(usernameSchema.safeParse(player.login).success).toBe(true)
+      expect(player.country).toBeDefined()
+      expect(player.languages?.length).toBeGreaterThan(0)
+    }
+  })
+
+  it("finds a profile in any letter case and nobody else", () => {
+    expect(sampleProfile("Sample-Icon")?.player.login).toBe("sample-icon")
+    expect(sampleProfile("torvalds")).toBeNull()
+  })
+
+  it("draws as many weeks as asked", () => {
+    expect(sampleTrends(26).get("sample-icon")).toHaveLength(26)
+  })
+
+  it("opens one league with everyone in it", () => {
+    expect(leagueCodeSchema.safeParse(SAMPLE_LEAGUE.code).success).toBe(true)
+    const row = sampleLeagueRow(SAMPLE_LEAGUE.code)
+    expect(row?.members).toHaveLength(SAMPLE_PLAYERS.length)
+    expect(sampleLeagueRow("abcdefghjk")).toBeNull()
+  })
+
+  it("gives the two months different points", () => {
+    const now = new Date()
+    expect(sampleMonthPoints([1], monthStart(now))).not.toEqual(
+      sampleMonthPoints([1], monthStart(now, -1))
+    )
+  })
+})

@@ -10,7 +10,9 @@ import {
 
 import { getDb } from "@/lib/db"
 
+import { sampleLeagueRow, sampleMonthPoints } from "@/features/scout/api/sample-store"
 import type { MyLeague } from "@/features/scout/types/league.types"
+import { usesSampleData } from "@/env.server"
 
 /** GitHub is asked about a member at most once per hour, or sooner while there is nothing to show. */
 const REFRESH_MINUTES = 60
@@ -117,6 +119,7 @@ export type LeagueRow = {
 
 /** The league and its members; an account whose login passed to someone else is left out. */
 export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
+  if (usesSampleData) return sampleLeagueRow(code)
   const sql = getDb()
   const [league] = z
     .array(z.object({ name: z.string(), owner_login: z.string().nullable() }))
@@ -158,7 +161,7 @@ export async function claimStaleMonths(
   month: string,
   finalAfter: Date | null
 ): Promise<number[]> {
-  if (githubIds.length === 0) return []
+  if (usesSampleData || githubIds.length === 0) return []
   const sql = getDb()
   const rows = z.array(z.object({ github_id: z.coerce.number() })).parse(
     await sql`
@@ -203,6 +206,7 @@ export async function getMonthPoints(
   githubIds: number[],
   month: string
 ): Promise<Map<number, number>> {
+  if (usesSampleData) return sampleMonthPoints(githubIds, month)
   if (githubIds.length === 0) return new Map()
   const sql = getDb()
   const rows = z.array(z.object({ github_id: z.coerce.number(), points: z.number() })).parse(

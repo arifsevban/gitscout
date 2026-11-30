@@ -1,0 +1,100 @@
+import { SAMPLE_LEAGUE, SAMPLE_PLAYERS } from "@/features/scout/constants/sample-players.constants"
+import type { SamplePlayer } from "@/features/scout/constants/sample-players.constants"
+import { monthStart } from "@/features/scout/helpers/league-month"
+import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { listLanguages } from "@/features/scout/helpers/player-language"
+import { sampleFacts } from "@/features/scout/helpers/sample-facts"
+import { scorePlayer } from "@/features/scout/helpers/score-player"
+import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
+
+/**
+ * What the stores answer without a database (`usesSampleData`): a handful of made-up players, so the pages
+ * open for anyone who clones the repository. Nothing can be written.
+ */
+
+const HOUR_MS = 60 * 60_000
+
+const findSample = (login: string): SamplePlayer | undefined =>
+  SAMPLE_PLAYERS.find((sample) => sample.login === login.toLowerCase())
+
+function scoredSample(sample: SamplePlayer): ScoredPlayer {
+  const stored = sampleFacts(sample, new Date())
+  const { socialLinks } = stored.facts
+  return {
+    ...scorePlayer(stored, new Date(stored.fetchedAt)),
+    ...(sample.verified ? { verified: true } : {}),
+    ...(socialLinks ? { socialLinks } : {})
+  }
+}
+
+/** The samples as the list carries them, best first. */
+export function sampleListPlayers(): ListPlayer[] {
+  return SAMPLE_PLAYERS.map((sample) => {
+    const { socialLinks: _links, ...player } = scoredSample(sample)
+    return { ...toListPlayer(player), ...listLanguages(player) }
+  }).sort((a, b) => b.ovrExact - a.ovrExact)
+}
+
+export function sampleProfile(
+  login: string
+): { player: ScoredPlayer; dreamTeam: string[]; seasons: number[] } | null {
+  const sample = findSample(login)
+  if (!sample) return null
+  return {
+    player: scoredSample(sample),
+    dreamTeam: sample.verified
+      ? SAMPLE_PLAYERS.filter((other) => other !== sample).map((other) => other.login)
+      : [],
+    seasons: []
+  }
+}
+
+/** The calendar and yearly totals behind the season page. */
+export function sampleSeasonFacts(login: string) {
+  const sample = findSample(login)
+  if (!sample) return null
+  const { calendar, yearly } = sampleFacts(sample, new Date()).facts
+  return { calendar, yearly }
+}
+
+/** One sample added every hour, the newest first. */
+export function sampleAdditions(): { login: string; addedAt: string }[] {
+  const now = Date.now()
+  return SAMPLE_PLAYERS.map((sample, index) => ({
+    login: sample.login,
+    addedAt: new Date(now - (index + 1) * HOUR_MS).toISOString()
+  }))
+}
+
+export function sampleTrends(weeks: number): Map<string, number[]> {
+  return new Map(
+    SAMPLE_PLAYERS.map((sample) => [
+      sample.login,
+      (scoredSample(sample).year.weeklyTotals ?? []).slice(-weeks - 1, -1)
+    ])
+  )
+}
+
+export function sampleLeagueRow(code: string) {
+  if (code !== SAMPLE_LEAGUE.code) return null
+  // Joined long ago, so everyone competes for last month's title too.
+  const joinedAt = new Date(0)
+  return {
+    name: SAMPLE_LEAGUE.name,
+    ownerLogin: SAMPLE_LEAGUE.ownerLogin,
+    members: SAMPLE_PLAYERS.map(({ githubId, login }) => ({ githubId, login, joinedAt }))
+  }
+}
+
+export function sampleMonthPoints(
+  githubIds: readonly number[],
+  month: string
+): Map<number, number> {
+  const period = month === monthStart(new Date()) ? "current" : "last"
+  return new Map(
+    SAMPLE_PLAYERS.filter((sample) => githubIds.includes(sample.githubId)).map((sample) => [
+      sample.githubId,
+      sample.leaguePoints[period]
+    ])
+  )
+}

@@ -16,6 +16,7 @@ import type { Viewer } from "@/lib/session"
 import { createGithubAuthorizeUrl, isGithubLoginConfigured } from "@/lib/supabase-auth"
 import { isLoginReturn } from "@/helpers/login-return"
 
+import { usesSampleData } from "@/env.server"
 import { locales } from "@/paraglide/runtime.js"
 
 /** Tarayıcıya giden tek bilgi: başlıkta ve profilde gösterilecek kadarı. Kimlik numarası ve anahtar gitmez. */
@@ -54,6 +55,7 @@ export const startGithubLogin = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data }): Promise<{ url: string }> => {
+    if (usesSampleData) throw new Error("sample:read-only")
     if (!isGithubLoginConfigured()) throw new Error("auth:not-configured")
     // A page to come back to rides along in its own short-lived cookie; a stale one is cleared.
     if (data.returnTo) {

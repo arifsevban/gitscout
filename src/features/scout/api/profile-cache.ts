@@ -7,6 +7,7 @@ import type { Profile } from "@/features/scout/api/player-store"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { scoredPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
+import { usesSampleData } from "@/env.server"
 
 /**
  * Profiles are kept in groups rather than one by one: the shared cache is metered per read, and a crawler
@@ -89,7 +90,8 @@ async function cachedGroup(index: number, players: ListPlayer[]): Promise<Group>
 export async function cachedProfile(login: string, list: ListState): Promise<Profile | null> {
   const key = login.toLowerCase()
   const entry = list.players.find((player) => player.login.toLowerCase() === key)
-  if (!entry) return getProfile(key)
+  // The shared cache outlives deployments, so samples never go into it.
+  if (!entry || usesSampleData) return getProfile(key)
   const group = await cachedGroup(groupOf(key), list.players)
   const profile = group.profiles[key]
   const changedAt = list.changedAt[key] ?? 0

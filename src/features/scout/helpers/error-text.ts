@@ -7,6 +7,7 @@ const ERROR_MESSAGES = {
   "github:request": m.error_github_request,
   "limit:too-many-requests": m.error_too_many_requests,
   "limit:ip-lookups": m.error_ip_lookups,
+  "sample:read-only": m.error_sample_read_only,
   "account:signed-out": m.error_signed_out,
   "league:not-found": m.error_league_not_found,
   "league:full": m.error_league_full,
@@ -15,8 +16,8 @@ const ERROR_MESSAGES = {
 
 const isKnownCode = (code: string): code is keyof typeof ERROR_MESSAGES => code in ERROR_MESSAGES
 
-/** Sunucudan gelen hata kodunu kullanıcının dilinde bir cümleye çevirir. */
-export function errorText(error: unknown): string {
+/** Turns a server error code into a sentence in the reader's language; unknown codes get `fallback`. */
+export function errorText(error: unknown, fallback: () => string = m.error_generic): string {
   const code = error instanceof Error ? error.message : ""
-  return isKnownCode(code) ? ERROR_MESSAGES[code]() : m.error_generic()
+  return isKnownCode(code) ? ERROR_MESSAGES[code]() : fallback()
 }

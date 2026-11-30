@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { LeagueForm } from "@/features/scout/components/LeagueForm"
 import { LeaguePreview } from "@/features/scout/components/LeaguePreview"
 import { PageHeader } from "@/features/scout/components/PageHeader"
+import { errorText } from "@/features/scout/helpers/error-text"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
 import * as m from "@/paraglide/messages.js"
 
@@ -53,7 +54,11 @@ function SignIn() {
       <p className="text-sm text-balance text-muted-foreground">{m.league_sign_in()}</p>
       <Button
         disabled={signIn.isPending || signIn.isSuccess}
-        onClick={() => signIn.mutate(undefined, { onError: () => toast.error(m.login_failed()) })}
+        onClick={() =>
+          signIn.mutate(undefined, {
+            onError: (error) => toast.error(errorText(error, m.login_failed))
+          })
+        }
       >
         <GithubMark />
         {m.login_continue_github()}

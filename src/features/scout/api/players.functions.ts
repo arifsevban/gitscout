@@ -92,6 +92,7 @@ import type {
   TopSubject
 } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
+import { usesSampleData } from "@/env.server"
 import { locales } from "@/paraglide/runtime.js"
 
 const HOUR_MS = 60 * 60_000
@@ -563,6 +564,7 @@ async function createPlayer(
 ): Promise<ScoredPlayer> {
   const existing = await getScoredPlayer(username)
   if (existing) return existing
+  if (usesSampleData) throw new Error("sample:read-only")
 
   // Aynı ad için süren sorguya katılan istek aşama bildirimi almaz; yalnızca sonucu bekler.
   return lookups.run(username.toLowerCase(), async () => {

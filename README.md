@@ -139,6 +139,10 @@ The 100 highest-rated developers on Gitscout, refreshed every day from [the lead
 
 <!-- LEADERBOARD:END -->
 
+## Contributing
+
+The site runs on sample data out of the box, no database needed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Privacy
 
 Everything comes from GitHub's public API. Private repos are never read and no contact details are stored. Anyone can add any username; if you'd rather not be listed, [open an issue](https://github.com/omergulcicek/gitscout/issues/new) and your card will be removed.

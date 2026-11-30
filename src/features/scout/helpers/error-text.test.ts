@@ -16,6 +16,13 @@ describe("errorText", () => {
     expect(errorText(new Error("github:not-found"))).toBe(m.error_github_not_found())
   })
 
+  it("uses the caller's fallback only for unknown codes", () => {
+    expect(errorText(new Error("auth:start-failed"), m.login_failed)).toBe(m.login_failed())
+    expect(errorText(new Error("sample:read-only"), m.login_failed)).toBe(
+      m.error_sample_read_only()
+    )
+  })
+
   it("bilinmeyen hatada genel mesaja düşer", () => {
     expect(errorText(new Error("Too Many Requests"))).toBe(m.error_generic())
     expect(errorText("string error")).toBe(m.error_generic())

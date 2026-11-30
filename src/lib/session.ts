@@ -10,6 +10,8 @@ import type { Team } from "@/constants/team.constants"
 
 import { getDb } from "@/lib/db"
 
+import { usesSampleData } from "@/env.server"
+
 /**
  * Uygulamanın kendi oturumu. Tarayıcıda yalnızca httpOnly çerezde 32 baytlık rastgele bir anahtar durur;
  * veritabanında anahtarın kendisi değil SHA-256 özeti tutulur, böylece tablo sızsa bile oturum çalınamaz.
@@ -95,7 +97,7 @@ const viewerRowSchema = z.object({
 
 /** Anahtarın oturumu geçerliyse kişiyi döner. Kullanıcı adı başka bir hesaba geçtiyse oturum sayılmaz. */
 export async function findViewer(token: string | undefined): Promise<Viewer | null> {
-  if (!token || !TOKEN_PATTERN.test(token)) return null
+  if (usesSampleData || !token || !TOKEN_PATTERN.test(token)) return null
   const sql = getDb()
   const [row] = z.array(viewerRowSchema).parse(
     await sql`
@@ -131,7 +133,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
 }
 
 export async function deleteSession(token: string | undefined): Promise<void> {
-  if (!token || !TOKEN_PATTERN.test(token)) return
+  if (usesSampleData || !token || !TOKEN_PATTERN.test(token)) return
   const sql = getDb()
   await sql`delete from sessions where token_hash = ${hashToken(token)}`
 }

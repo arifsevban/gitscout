@@ -8,6 +8,8 @@ import { getDb } from "@/lib/db"
 import { ipBucket } from "@/helpers/ip-bucket"
 import { isBot } from "@/helpers/is-bot"
 
+import { usesSampleData } from "@/env.server"
+
 /**
  * Yerel geliştirme canlı veritabanına bağlı ve satırlar silinemiyor; yerel gezinti sayaçlara yazılmaz.
  */
@@ -21,7 +23,7 @@ type Visitor = { ip: string; userAgent: string }
  * Botlar ve yerel geliştirme için `null` döner, kayıt yapılmaz.
  */
 function countableVisitor(): Visitor | null {
-  if (!PERSIST) return null
+  if (!PERSIST || usesSampleData) return null
   const userAgent = getRequestHeader("user-agent")
   if (!userAgent || isBot(userAgent)) return null
   // Vercel X-Forwarded-For başlığını kendisi yazar; istemcinin gönderdiği değer kullanılmaz.

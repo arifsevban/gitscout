@@ -10,6 +10,7 @@ import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { errorText } from "@/features/scout/helpers/error-text"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -203,7 +204,7 @@ export function SignInPanel({
 
         {showError ? (
           <p role="alert" className="text-sm text-destructive">
-            {m.login_failed()}
+            {errorText(start.error, m.login_failed)}
           </p>
         ) : null}
 

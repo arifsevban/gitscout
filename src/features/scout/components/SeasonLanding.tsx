@@ -22,6 +22,7 @@ import {
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonTimeline } from "@/features/scout/components/SeasonTimeline"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
+import { errorText } from "@/features/scout/helpers/error-text"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import * as m from "@/paraglide/messages.js"
 
@@ -95,7 +96,7 @@ export function SeasonLanding() {
                 </Button>
                 {signIn.isError ? (
                   <p role="alert" className="text-sm text-destructive">
-                    {m.login_failed()}
+                    {errorText(signIn.error, m.login_failed)}
                   </p>
                 ) : null}
               </>

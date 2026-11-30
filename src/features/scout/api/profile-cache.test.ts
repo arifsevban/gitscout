@@ -8,6 +8,7 @@ vi.mock("@/features/scout/api/player-store", () => ({
   getCacheableProfiles: vi.fn(),
   getProfile: vi.fn()
 }))
+vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
 vi.mock("@/lib/shared-cache", () => ({
   readShared: vi.fn(async () => null),
   writeShared: vi.fn(async () => {})

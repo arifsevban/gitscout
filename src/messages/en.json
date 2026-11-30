@@ -21,6 +21,7 @@
   "error_github_request": "Couldn't reach GitHub. Try again.",
   "error_too_many_requests": "You've added a lot of cards in a short time. Try again in 10 minutes.",
   "error_ip_lookups": "You've added a lot of new cards today. You've hit the hourly or daily limit, so try again later.",
+  "error_sample_read_only": "You're viewing sample data without a database, so nothing can be saved and signing in is off.",
   "error_generic": "Something went wrong. Try again.",
   "username_required": "Enter a username",
   "username_too_long": "A username can be at most 39 characters",

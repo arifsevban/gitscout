@@ -21,6 +21,7 @@
   "error_github_request": "GitHub'a ulaşılamadı, tekrar dene.",
   "error_too_many_requests": "Kısa sürede çok fazla kart ekledin. 10 dakika sonra tekrar dene.",
   "error_ip_lookups": "Bugün çok sayıda yeni kart ekledin. Saatlik ya da günlük hakkın doldu, biraz sonra tekrar dene.",
+  "error_sample_read_only": "Veritabanı olmadan örnek veriyi görüyorsun; kayıt yapılamaz ve giriş kapalıdır.",
   "error_generic": "Bir şeyler ters gitti, tekrar dene.",
   "username_required": "Kullanıcı adı gir",
   "username_too_long": "Kullanıcı adı en fazla 39 karakter olabilir",

@@ -8,6 +8,13 @@ import type { Team } from "@/constants/team.constants"
 
 import { getDb, getRefreshDb } from "@/lib/db"
 
+import {
+  sampleAdditions,
+  sampleListPlayers,
+  sampleProfile,
+  sampleSeasonFacts,
+  sampleTrends
+} from "@/features/scout/api/sample-store"
 import { LANGUAGE_MIN_SHARE } from "@/features/scout/constants/language.constants"
 import { COUNTRIES, HIDDEN_COUNTRY } from "@/features/scout/constants/player-country.constants"
 import { REFRESH, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
@@ -26,6 +33,7 @@ import {
 } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
 import type { FrozenSeason } from "@/features/scout/types/season.types"
+import { usesSampleData } from "@/env.server"
 
 /**
  * Oyuncular Supabase'deki `gitscout.players` tablosunda durur. Her oyuncu GitHub'dan bir kez çekilir ve
@@ -151,6 +159,7 @@ const listRowSchema = accountColumnsSchema.extend({
 export async function getListPlayers(
   since?: Date
 ): Promise<{ players: ListPlayer[]; changedAt: Record<string, number> }> {
+  if (usesSampleData) return { players: sampleListPlayers(), changedAt: {} }
   const sql = getDb()
   const rows = z.array(listRowSchema).parse(
     await sql`
@@ -299,6 +308,7 @@ function toProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
 
 /** One profile as it stands now. */
 export async function getProfile(login: string): Promise<Profile | null> {
+  if (usesSampleData) return sampleProfile(login)
   const [row] = await readProfileRows([login])
   if (!row) return null
   const player = isOutdated(row.score_version) ? (await rescore([row.login]))[0] : row.scored
@@ -459,6 +469,12 @@ export async function updateAccountProfileDetails(
 
 /** Site haritası için bütün oyuncuların kullanıcı adı ve verinin tarihi; özet ya da ham veri okunmaz. */
 export async function getSitemapPlayers(): Promise<{ login: string; fetchedAt: Date }[]> {
+  if (usesSampleData) {
+    return sampleListPlayers().map(({ login, fetchedAt }) => ({
+      login,
+      fetchedAt: new Date(fetchedAt)
+    }))
+  }
   const sql = getDb()
   const rows = z
     .array(z.object({ login: z.string(), fetched_at: z.date() }))
@@ -468,6 +484,7 @@ export async function getSitemapPlayers(): Promise<{ login: string; fetchedAt: D
 
 /** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */
 export async function getRecentLogins(): Promise<string[]> {
+  if (usesSampleData) return sampleAdditions().map((entry) => entry.login)
   const sql = getDb()
   const rows = z
     .array(z.object({ login: z.string() }))
@@ -479,6 +496,7 @@ export async function getRecentLogins(): Promise<string[]> {
 export async function getLatestAdditions(
   limit: number
 ): Promise<{ login: string; addedAt: string }[]> {
+  if (usesSampleData) return sampleAdditions().slice(0, limit)
   const sql = getDb()
   const rows = z
     .array(z.object({ login: z.string(), created_at: z.date() }))
@@ -503,6 +521,7 @@ export async function takeLookup(
 
 /** Son `hours` saatte eklenen oyuncu sayısı. Saatlik sayım kişisel veri tutmadan toplu eklemeyi sınırlar; günlük sayım ana sayfada gösterilir. */
 export async function countRecentPlayers(hours = 1): Promise<number> {
+  if (usesSampleData) return sampleAdditions().length
   const sql = getDb()
   const [row] = z
     .array(z.object({ count: z.coerce.number() }))
@@ -521,6 +540,7 @@ export async function getRecentProfileViews(
   days: number,
   limit: number | null
 ): Promise<Record<string, number>> {
+  if (usesSampleData) return {}
   try {
     const sql = getDb()
     const rows = z.array(z.object({ login: z.string(), views: z.coerce.number() })).parse(
@@ -545,6 +565,7 @@ export async function getRecentProfileViews(
  * newest stored week is left out: it is still running, so every line would end in a fall.
  */
 export async function getWeeklyTrends(weeks: number): Promise<Map<string, number[]>> {
+  if (usesSampleData) return sampleTrends(weeks)
   const sql = getDb()
   const rows = z.array(z.object({ login: z.string(), weeks: z.array(z.number()) })).parse(
     await sql`
@@ -693,6 +714,7 @@ const seasonFactsSchema = z.object({
 export async function getSeasonFacts(
   login: string
 ): Promise<z.infer<typeof seasonFactsSchema> | null> {
+  if (usesSampleData) return sampleSeasonFacts(login)
   const sql = getDb()
   const rows = z.array(z.object({ calendar: z.unknown(), yearly: z.unknown() })).parse(
     await sql`
@@ -728,6 +750,7 @@ const frozenSeasonSchema = z.object({
  * someone else's year. Cards stored before the id was kept fall back to the login.
  */
 export async function getFrozenSeason(login: string, year: number): Promise<FrozenSeason | null> {
+  if (usesSampleData) return null
   const sql = getDb()
   const rows = z.array(z.object({ data: z.unknown() })).parse(
     await sql`

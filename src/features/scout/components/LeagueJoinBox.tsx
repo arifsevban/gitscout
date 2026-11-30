@@ -61,7 +61,11 @@ export function LeagueJoinBox({ league }: { league: League }) {
         <Button
           className="w-full"
           disabled={signIn.isPending || signIn.isSuccess}
-          onClick={() => signIn.mutate(undefined, { onError: () => toast.error(m.login_failed()) })}
+          onClick={() =>
+            signIn.mutate(undefined, {
+              onError: (error) => toast.error(errorText(error, m.login_failed))
+            })
+          }
         >
           <GithubMark />
           {m.league_join_github()}
