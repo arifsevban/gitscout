@@ -37,7 +37,7 @@ type FormValues = z.infer<typeof formSchema>
 export function SeasonLanding() {
   const lang = getLangParam()
   const { data: viewer } = useViewer()
-  const signIn = useStartGithubLogin("season")
+  const signIn = useStartGithubLogin("season", "season")
   const { data: sample } = useSuspenseQuery(specialCardsSampleQueryOptions())
   const { data: own } = useQuery({
     ...playersByLoginQueryOptions(viewer ? [viewer.login] : []),

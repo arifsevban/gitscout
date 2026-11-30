@@ -48,7 +48,7 @@ export function LeaguesPage() {
 }
 
 function SignIn() {
-  const signIn = useStartGithubLogin("league")
+  const signIn = useStartGithubLogin("league", "league")
   return (
     <section className="surface flex flex-col gap-4 p-6">
       <p className="text-sm text-balance text-muted-foreground">{m.league_sign_in()}</p>

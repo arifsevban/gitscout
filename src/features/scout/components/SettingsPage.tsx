@@ -73,7 +73,11 @@ export function SettingsPage() {
         <SettingsSkeleton />
       ) : !viewer ? (
         <div className="pt-4">
-          <SignInPanel title={m.settings_signed_out_title()} lead={m.settings_signed_out()} />
+          <SignInPanel
+            placement="settings"
+            title={m.settings_signed_out_title()}
+            lead={m.settings_signed_out()}
+          />
         </div>
       ) : (
         <SettingsContent

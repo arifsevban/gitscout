@@ -16,7 +16,7 @@ const AVATARS = 6
 /** The invite shown to people outside the league. Signing in only brings them back here; joining is their click. */
 export function LeagueJoinBox({ league }: { league: League }) {
   const { data: viewer } = useViewer()
-  const signIn = useStartGithubLogin(`league:${league.code}`)
+  const signIn = useStartGithubLogin("league_invite", `league:${league.code}`)
   const join = useJoinLeague()
   const owner = league.members.find((member) => member.login === league.ownerLogin)
 

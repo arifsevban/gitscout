@@ -3,6 +3,7 @@ import { BadgeCheck, Cake, Flag, Lock, ShieldCheck, ShieldHalf, Trophy, Users } 
 import { cn } from "cn"
 
 import { ACCOUNT_ELIGIBILITY } from "@/constants/account.constants"
+import type { SignInPlacement } from "@/schemas/analytics.schema"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -121,6 +122,7 @@ function ScatteredCards() {
 }
 
 type SignInPanelProps = {
+  placement: Extract<SignInPlacement, "login" | "settings">
   title: string
   /** Sayfanın ana başlığıysa `h1`; sayfanın kendi başlığı varsa `h2`. */
   headingLevel?: "h1" | "h2"
@@ -134,6 +136,7 @@ type SignInPanelProps = {
  * ayarlar sayfası kullanır. Örnek kartlar statik görseldir, sayfa hiçbir veri beklemez.
  */
 export function SignInPanel({
+  placement,
   title,
   headingLevel = "h2",
   lead,
@@ -142,7 +145,7 @@ export function SignInPanel({
   const Heading = headingLevel
   const lang = getLangParam()
   const { data: viewer } = useViewer()
-  const start = useStartGithubLogin()
+  const start = useStartGithubLogin(placement)
   const showError = failed || start.isError
 
   // What everyone notices first, then what is done with other people, then how the card looks.

@@ -15,6 +15,7 @@ export function LoginPage({ failed }: LoginPageProps) {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <SignInPanel
+        placement="login"
         headingLevel="h1"
         title={m.login_title()}
         lead={m.login_optional()}

@@ -6,7 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { useStartGithubLogin } from "@/hooks/use-viewer"
 
-const { startGithubLogin } = vi.hoisted(() => ({ startGithubLogin: vi.fn() }))
+const { startGithubLogin, trackEvent } = vi.hoisted(() => ({
+  startGithubLogin: vi.fn(),
+  trackEvent: vi.fn()
+}))
+
+vi.mock("@/lib/analytics", () => ({ trackEvent }))
 
 vi.mock("@/lib/auth.functions", () => ({
   getViewer: vi.fn(),
@@ -21,6 +26,7 @@ function wrapper({ children }: { children: ReactNode }) {
 afterEach(() => {
   vi.unstubAllGlobals()
   startGithubLogin.mockReset()
+  trackEvent.mockReset()
   localStorage.clear()
   document.documentElement.removeAttribute("data-signed-in")
 })
@@ -30,16 +36,27 @@ describe("useStartGithubLogin", () => {
     const assign = vi.fn(() => expect(localStorage.getItem("gs-signed-in")).toBe("1"))
     vi.stubGlobal("location", { ...window.location, assign })
     startGithubLogin.mockResolvedValue({ url: "https://example.com/authorize" })
-    const { result } = renderHook(() => useStartGithubLogin(), { wrapper })
+    const { result } = renderHook(() => useStartGithubLogin("login"), { wrapper })
 
     act(() => result.current.mutate())
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://example.com/authorize"))
   })
 
+  it("counts the sign-in by where it was started", async () => {
+    startGithubLogin.mockRejectedValue(new Error("auth:start-failed"))
+    const { result } = renderHook(() => useStartGithubLogin("league", "league"), { wrapper })
+
+    act(() => result.current.mutate())
+
+    await waitFor(() =>
+      expect(trackEvent).toHaveBeenCalledWith({ name: "sign_in_started", placement: "league" })
+    )
+  })
+
   it("remembers nothing when sign-in can't start", async () => {
     startGithubLogin.mockRejectedValue(new Error("auth:start-failed"))
-    const { result } = renderHook(() => useStartGithubLogin(), { wrapper })
+    const { result } = renderHook(() => useStartGithubLogin("login"), { wrapper })
 
     act(() => result.current.mutate())
 

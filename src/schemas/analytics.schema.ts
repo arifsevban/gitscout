@@ -3,12 +3,27 @@ import { z } from "zod"
 /** GitHub kullanıcı adı biçimi; harf farkını veritabanı fonksiyonu birleştirir. */
 const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"
 
+/** Pages whose own address is the whole path. */
+const FIXED_PAGES = [
+  "leaderboard",
+  "about",
+  "special-cards",
+  "season",
+  "login",
+  "settings",
+  "top",
+  "top/\\[page\\]",
+  "league",
+  "league/\\[code\\]"
+].join("|")
+
 /**
- * Sitenin sayfa yolları: isteğe bağlı dil öneki, ardından ana sayfa, liderlik, hakkında, kapışma ya da profil.
- * Sorgu dizesi hiç gönderilmez; listede olmayan yollar (404, rastgele istekler) kaydedilmez.
+ * The site's page paths: an optional language prefix, then a fixed page, a duel or a profile. The query string is
+ * never sent, and paths outside the list (404s, random requests) aren't recorded. A league's code is its invite
+ * and a top page's segment is free text, so both arrive as placeholders (see `analyticsPath`).
  */
 const PAGE_PATH = new RegExp(
-  `^(?=/)(?:/(?:tr|en))?(?:/(?:leaderboard|about|vs(?:/${LOGIN}/${LOGIN})?|u/${LOGIN}))?/?$`
+  `^(?=/)(?:/(?:tr|en))?(?:/(?:${FIXED_PAGES}|vs(?:/${LOGIN}/${LOGIN})?|u/${LOGIN}))?/?$`
 )
 
 export const pagePathSchema = z.string().max(2048).regex(PAGE_PATH)
@@ -39,6 +54,17 @@ export const CARD_SHARE_TARGETS = [
   "challenge"
 ] as const
 
+/** Where a GitHub sign-in was started from. */
+export const SIGN_IN_PLACEMENTS = [
+  "login",
+  "settings",
+  "season",
+  "league",
+  "league_invite"
+] as const
+
+export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
+
 /**
  * Sitenin özel olayları. Çerez ve kişisel veri yok; yalnızca zaten herkese açık GitHub kullanıcı adları,
  * hata kodları ve hangi butona basıldığı gider.
@@ -58,6 +84,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("github_star_clicked"),
     placement: z.enum(["header", "hero", "card"])
   }),
+  z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
   z.object({
     name: z.literal("readme_badge_copied"),
     login,
