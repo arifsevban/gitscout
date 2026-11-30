@@ -99,8 +99,8 @@ const list = createSharedSnapshot<ListData>({
 })
 
 /**
- * Kept apart from the list, which every page loads: only the leaderboard draws the trend. The lines hold
- * full weeks, so they are only ever read whole.
+ * Kept apart from the list, which every page loads: only the leaderboard and the home page draw the trend. The
+ * lines hold full weeks, so they are only ever read whole.
  */
 const trends = createSharedSnapshot<Record<string, number[]>>({
   freshMs: FULL_LIST_MS,

@@ -363,8 +363,8 @@ export type ListPlayer = Omit<
 }
 
 /**
- * A list player with what only the leaderboard fills: profile views over the last 30 days, and the weekly
- * contributions of the last six months, oldest first, when the trend column is on.
+ * A list player with what only the tables fill: profile views over the last 30 days on the leaderboard, and
+ * the weekly contributions of the last six months, oldest first, when the trend column is on.
  */
 export type LeaderboardPlayer = ListPlayer & { views?: number; trend?: number[] }
 

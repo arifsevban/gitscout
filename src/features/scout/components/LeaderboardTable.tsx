@@ -254,7 +254,7 @@ type LeaderboardTableProps = {
   players: RankedPlayer[]
   /** Rows arrive sorted by the server; the table only shows the sort state and writes clicks to the URL. */
   manualSorting?: boolean
-  /** Columns the reader added; the home page's short table has none. */
+  /** Columns beside the default ones: the reader's choice, or the home page's fixed trend. */
   extraColumns?: readonly ExtraColumn[]
   /** Default columns the reader turned off. */
   hiddenColumns?: readonly HideableColumn[]

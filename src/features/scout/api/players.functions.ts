@@ -207,19 +207,25 @@ const HOME_FEATURED_LIMIT = 12
 /** Flags in the hero's proof line. */
 const HOME_COUNTRY_FLAGS = 5
 
-const ranked = (players: readonly ListPlayer[]) =>
-  players.slice(0, HOME_TOP_LIMIT).map((player, index) => ({ ...player, rank: index + 1 }))
+const ranked = (players: readonly ListPlayer[], trends: Record<string, number[]>) =>
+  players.slice(0, HOME_TOP_LIMIT).map((player, index) => ({
+    ...player,
+    rank: index + 1,
+    trend: trends[player.login.toLowerCase()]
+  }))
 
 /** The home page's data: a few dozen players instead of the whole list. */
 export const getHome = createServerFn({ method: "GET" }).handler(async (): Promise<HomeData> => {
   const { at, players, recentLogins, latest, lastDayCount } = await cachedList()
+  // Read after the list: queries share one connection.
+  const trends = await cachedTrends()
   const byLogin = new Map(players.map((player) => [player.login.toLowerCase(), player]))
   const turkish = players.filter((player) => playerCountry(player) === "TR")
   const seed = Math.floor(Date.now() / HOUR_MS)
   const recentSet = new Set(recentLogins)
   const { countries } = countPlayerCountries(players)
   return {
-    top: { world: ranked(players), tr: ranked(turkish) },
+    top: { world: ranked(players, trends), tr: ranked(turkish, trends) },
     totals: { world: players.length, tr: turkish.length },
     examples: EXAMPLE_LOGINS.flatMap((login) => byLogin.get(login) ?? []),
     featured: {
