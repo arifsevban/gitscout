@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   countPlayerCountries,
+  countryName,
   playerCountry,
   playerCountryFilter
 } from "@/features/scout/helpers/player-country"
@@ -23,6 +24,22 @@ describe("oyuncu ülkesi", () => {
   it("ülkesi bilinmeyeni belirsiz sayar", () => {
     expect(playerCountryFilter({ login: "octocat" })).toBe("unknown")
     expect(playerCountryFilter({ login: "fatih", claimedCountry: "TR" })).toBe("TR")
+  })
+
+  it("names the countries browsers disagree on without asking Intl", () => {
+    const displayNames = vi.spyOn(Intl, "DisplayNames")
+    expect((["CN", "HK", "PS"] as const).map((code) => countryName(code, "tr"))).toEqual([
+      "Çin",
+      "Hong Kong",
+      "Filistin"
+    ])
+    expect((["CN", "HK", "PS"] as const).map((code) => countryName(code, "en"))).toEqual([
+      "China",
+      "Hong Kong",
+      "Palestine"
+    ])
+    expect(displayNames).not.toHaveBeenCalled()
+    displayNames.mockRestore()
   })
 
   it("ülkeleri sayar, belirsizleri ayrı tutar", () => {

@@ -25,9 +25,15 @@ export function playerCountryFilter(player: CountryHolder): CountryFilter {
   return playerCountry(player) ?? UNKNOWN_COUNTRY
 }
 
-/** Uzun resmi adı menüyü taşıran ülkeler kısa adlarıyla yazılır ("Amerika Birleşik Devletleri" yerine "ABD"). */
-const SHORT_NAMES: Partial<Record<CountryCode, typeof m.country_us>> = {
-  US: m.country_us
+/**
+ * Names written here instead of read from `Intl`. The US has a long name that overflows the menu ("ABD" instead of
+ * "Amerika Birleşik Devletleri"); Node, Chrome and Safari name the others differently, which broke hydration.
+ */
+const FIXED_NAMES: Partial<Record<CountryCode, typeof m.country_us>> = {
+  US: m.country_us,
+  CN: m.country_cn,
+  HK: m.country_hk,
+  PS: m.country_ps
 }
 
 /**
@@ -35,8 +41,8 @@ const SHORT_NAMES: Partial<Record<CountryCode, typeof m.country_us>> = {
  * ("Almanya" / "Germany").
  */
 export function countryName(country: CountryCode, locale: Locale = getLocale()): string {
-  const short = SHORT_NAMES[country]
-  if (short) return short({}, { locale })
+  const fixed = FIXED_NAMES[country]
+  if (fixed) return fixed({}, { locale })
   return new Intl.DisplayNames([locale], { type: "region" }).of(country) ?? country
 }
 
