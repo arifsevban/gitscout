@@ -14,6 +14,9 @@ import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.typ
 
 const HOUR_MS = 60 * 60_000
 
+/** Ranks before, for the second sample onwards. */
+const SAMPLE_BASELINE_RANKS = [3, 1, 2]
+
 const findSample = (login: string): SamplePlayer | undefined =>
   SAMPLE_PLAYERS.find((sample) => sample.login === login.toLowerCase())
 
@@ -96,5 +99,13 @@ export function sampleMonthPoints(
       sample.githubId,
       sample.leaguePoints[period]
     ])
+  )
+}
+
+/** Last week's ranks: the best sample is new, and the others' old order shows a rise, a fall and no change. */
+export function sampleRankBaseline(): Record<string, number> {
+  const [, ...others] = sampleListPlayers().map((player) => player.login)
+  return Object.fromEntries(
+    others.map((login, index) => [login, SAMPLE_BASELINE_RANKS[index] ?? index + 1])
   )
 }

@@ -13,8 +13,8 @@ export const SORTABLE_EXTRA_COLUMNS = [
 
 export type SortableExtraColumn = (typeof SORTABLE_EXTRA_COLUMNS)[number]
 
-/** Every column the menu offers; the trend is a drawing, so it can't be sorted by. */
-export const EXTRA_COLUMNS = [...SORTABLE_EXTRA_COLUMNS, "trend"] as const
+/** Every column the menu offers; the trend is a drawing and the change has no value for new cards, so neither sorts. */
+export const EXTRA_COLUMNS = [...SORTABLE_EXTRA_COLUMNS, "trend", "change"] as const
 
 export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]
 

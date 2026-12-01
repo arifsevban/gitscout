@@ -12,12 +12,17 @@ import {
   sampleAdditions,
   sampleListPlayers,
   sampleProfile,
+  sampleRankBaseline,
   sampleSeasonFacts,
   sampleTrends
 } from "@/features/scout/api/sample-store"
 import { LANGUAGE_MIN_SHARE } from "@/features/scout/constants/language.constants"
 import { COUNTRIES, HIDDEN_COUNTRY } from "@/features/scout/constants/player-country.constants"
-import { REFRESH, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import {
+  RANK_CHANGE_DAYS,
+  REFRESH,
+  SCORE_VERSION
+} from "@/features/scout/constants/scoring.constants"
 import { isBirthdayToday } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { gitscoutBadges } from "@/features/scout/helpers/gitscout-badges"
@@ -579,6 +584,29 @@ export async function getWeeklyTrends(weeks: number): Promise<Map<string, number
     `
   )
   return new Map(rows.map((row) => [row.login, row.weeks]))
+}
+
+/**
+ * The ranks the leaderboard's change column compares with, by lowercase login: the newest snapshot old enough to
+ * show movement. Empty when there is none, or when it was scored by another formula.
+ */
+export async function getRankBaseline(): Promise<Record<string, number>> {
+  if (usesSampleData) return sampleRankBaseline()
+  const sql = getDb()
+  const rows = z.array(z.object({ login: z.string(), rank: z.number() })).parse(
+    await sql`
+      select login, rank
+      from player_snapshots
+      where score_version = ${SCORE_VERSION}
+        and taken_at = (
+          select max(taken_at)
+          from player_snapshots
+          where taken_at between now() - make_interval(days => ${RANK_CHANGE_DAYS.max})
+            and now() - make_interval(days => ${RANK_CHANGE_DAYS.min})
+        )
+    `
+  )
+  return Object.fromEntries(rows.map((row) => [keyOf(row.login), row.rank]))
 }
 
 /**

@@ -12,6 +12,7 @@ import { GithubError } from "@/features/scout/api/get-github-data.api"
 import {
   cachedList,
   cachedPlayers,
+  cachedRankBaseline,
   cachedTrends,
   markListStale
 } from "@/features/scout/api/list-cache"
@@ -65,6 +66,7 @@ import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { pickRandomRival } from "@/features/scout/helpers/pick-random-rival"
 import { countPlayerCountries, playerCountry } from "@/features/scout/helpers/player-country"
 import { languageFromSlug, playersByLanguage } from "@/features/scout/helpers/player-language"
+import { rankChanges } from "@/features/scout/helpers/rank-change"
 import { computeRanking } from "@/features/scout/helpers/score-player"
 import { matchesPlayer } from "@/features/scout/helpers/search-text"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/features/scout/helpers/season"
@@ -371,7 +373,11 @@ const leaderboardSliceSchema = leaderboardSearchSchema
     dir: true,
     limit: true
   })
-  .extend({ locale: z.enum(locales), trend: z.boolean().default(false) })
+  .extend({
+    locale: z.enum(locales),
+    trend: z.boolean().default(false),
+    change: z.boolean().default(false)
+  })
 
 /** One page of the leaderboard plus its filter options; the table never receives the whole list. */
 export const getLeaderboardSlice = createServerFn({ method: "GET" })
@@ -390,18 +396,27 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
         views: columnViews[player.login.toLowerCase()] ?? 0
       }))
       const slice = queryLeaderboard(viewed, data, data.locale)
-      // Only the rows on screen carry their weeks. Read after the list: queries share one connection.
+      // Only the rows on screen carry these. Read after the list: queries share one connection.
       const trends = data.trend ? await cachedTrends() : null
+      // Worked out over the whole list, so a filter or another sort doesn't change it.
+      const changes = data.change
+        ? rankChanges(
+            players.map((player) => player.login),
+            await cachedRankBaseline()
+          )
+        : null
       return {
-        slice: trends
-          ? {
-              ...slice,
-              players: slice.players.map((player) => ({
-                ...player,
-                trend: trends[player.login.toLowerCase()]
-              }))
+        slice: {
+          ...slice,
+          players: slice.players.map((player) => {
+            const login = player.login.toLowerCase()
+            return {
+              ...player,
+              ...(trends ? { trend: trends[login] } : {}),
+              ...(changes ? { change: changes.get(login) } : {})
             }
-          : slice,
+          })
+        },
         facets: leaderboardFacets(players, data),
         dailyBest: {
           world: dailyBest(players, recentLogins),

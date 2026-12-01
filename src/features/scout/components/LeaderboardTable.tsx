@@ -21,6 +21,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubStarIcon } from "@/features/scout/components/GithubStarIcon"
 import { PlayerLanguages } from "@/features/scout/components/PlayerLanguages"
+import { RankChangeBadge } from "@/features/scout/components/RankChangeBadge"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
@@ -93,6 +94,14 @@ const columns = helper.columns([
     enableSorting: false,
     // The body draws the rank itself: it depends on the row's place in the current sort.
     cell: () => null
+  }),
+  // Beside the rank it is about.
+  helper.display({
+    id: "change",
+    header: () => <span title={extraColumnLabel("change")}>{extraColumnShort("change")}</span>,
+    enableSorting: false,
+    meta: { align: "center" },
+    cell: ({ row }) => <RankChangeBadge change={row.original.change} />
   }),
   helper.accessor("name", {
     id: "name",

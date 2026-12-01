@@ -66,7 +66,7 @@ export type LeaderboardSliceParams = Pick<
   | "sort"
   | "dir"
   | "limit"
-> & { locale: Locale; trend: boolean }
+> & { locale: Locale; trend: boolean; change: boolean }
 
 export const leaderboardSliceQueryOptions = (params: LeaderboardSliceParams) =>
   queryOptions({

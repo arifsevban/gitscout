@@ -54,7 +54,14 @@ export const SEASON_FREEZE = { maxPerRun: 40, timeBudgetMs: 15_000 }
  * Puan ve sıra geçmişi: saatlik yenileme işi son kayıttan bu kadar gün geçince bütün oyuncuların puanını ve
  * sırasını kaydeder. `SCORE_VERSION` değişince süre beklenmeden yeni bir kayıt alınır.
  */
-export const SNAPSHOT_INTERVAL_DAYS = 14
+export const SNAPSHOT_INTERVAL_DAYS = 7
+
+/**
+ * Age of the snapshot the leaderboard's change column compares with. With a weekly snapshot it is four to eleven
+ * days old: comparing with the newest one would empty the column on the day it is taken. The maximum only keeps
+ * a stopped job from passing an old ranking off as last week's.
+ */
+export const RANK_CHANGE_DAYS = { min: 4, max: 14 }
 
 export const STAT_WEIGHTS: Record<StatKey, number> = {
   act: 0.2,

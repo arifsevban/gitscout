@@ -54,10 +54,14 @@ export function parseExtraColumns({
   return EXTRA_COLUMNS.filter((column) => unique.includes(column))
 }
 
+const shows = (cols: LeaderboardSearch["cols"], column: ExtraColumn): boolean =>
+  parseExtraColumns({ cols, sort: leaderboardSearchDefaults.sort }).includes(column)
+
 /** Whether the rows need their weekly contributions. */
-export function showsTrend(cols: LeaderboardSearch["cols"]): boolean {
-  return parseExtraColumns({ cols, sort: leaderboardSearchDefaults.sort }).includes("trend")
-}
+export const showsTrend = (cols: LeaderboardSearch["cols"]) => shows(cols, "trend")
+
+/** Whether the rows need their rank change. */
+export const showsChange = (cols: LeaderboardSearch["cols"]) => shows(cols, "change")
 
 /** Whether the reader still sees the columns the table opens with. */
 export function isDefaultExtraColumns(columns: readonly ExtraColumn[]): boolean {

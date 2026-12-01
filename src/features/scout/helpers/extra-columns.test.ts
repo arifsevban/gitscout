@@ -5,6 +5,7 @@ import {
   isDefaultExtraColumns,
   parseExtraColumns,
   serializeExtraColumns,
+  showsChange,
   showsTrend
 } from "@/features/scout/helpers/extra-columns"
 import type { LeaderboardPlayer, ListPlayer } from "@/features/scout/types/player.types"
@@ -49,6 +50,14 @@ describe("showsTrend", () => {
     expect(showsTrend("stars")).toBe(false)
     expect(showsTrend("none")).toBe(false)
     expect(showsTrend(undefined)).toBe(true)
+  })
+})
+
+describe("showsChange", () => {
+  it("is off until the reader adds the column", () => {
+    expect(showsChange(undefined)).toBe(false)
+    expect(showsChange("trend,change")).toBe(true)
+    expect(showsChange("prs,reviews,issues,change")).toBe(false)
   })
 })
 

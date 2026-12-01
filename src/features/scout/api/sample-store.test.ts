@@ -5,10 +5,12 @@ import {
   sampleListPlayers,
   sampleMonthPoints,
   sampleProfile,
+  sampleRankBaseline,
   sampleTrends
 } from "@/features/scout/api/sample-store"
 import { SAMPLE_LEAGUE, SAMPLE_PLAYERS } from "@/features/scout/constants/sample-players.constants"
 import { monthStart } from "@/features/scout/helpers/league-month"
+import { rankChanges } from "@/features/scout/helpers/rank-change"
 import { leagueCodeSchema } from "@/features/scout/schemas/league.schema"
 import { listPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
 
@@ -43,6 +45,14 @@ describe("sample data", () => {
 
   it("draws as many weeks as asked", () => {
     expect(sampleTrends(26).get("sample-icon")).toHaveLength(26)
+  })
+
+  it("shows every kind of rank change", () => {
+    const changes = rankChanges(
+      sampleListPlayers().map((player) => player.login),
+      sampleRankBaseline()
+    )
+    expect([...changes.values()]).toEqual(["new", 2, -1, -1, 0])
   })
 
   it("opens one league with everyone in it", () => {

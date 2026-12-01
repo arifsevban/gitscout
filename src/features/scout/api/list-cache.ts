@@ -6,6 +6,7 @@ import {
   countRecentPlayers,
   getLatestAdditions,
   getListPlayers,
+  getRankBaseline,
   getRecentLogins,
   getRecentProfileViews,
   getWeeklyTrends,
@@ -54,6 +55,8 @@ const listDataSchema = z.object({
 type ListData = z.infer<typeof listDataSchema>
 
 const trendsSchema = z.record(z.string(), z.array(z.number()))
+
+const rankBaselineSchema = z.record(z.string(), z.number())
 
 /** The shape can change with any deployment, so each deployment keeps its own copy. */
 const sharedKey = (name: string) => `${name}:${serverEnv.VERCEL_DEPLOYMENT_ID ?? "local"}`
@@ -110,6 +113,15 @@ const trends = createSharedSnapshot<Record<string, number[]>>({
   update: async () => Object.fromEntries(await getWeeklyTrends(TREND_WEEKS))
 })
 
+/** Like the trends: read whole, and only when someone turns the rank change column on. */
+const rankBaseline = createSharedSnapshot<Record<string, number>>({
+  freshMs: FULL_LIST_MS,
+  fullMs: FULL_LIST_MS,
+  ...sharedStore("rank-baseline", rankBaselineSchema),
+  loadFull: () => getRankBaseline(),
+  update: () => getRankBaseline()
+})
+
 export async function cachedList(): Promise<ListData & { at: number; fullAt: number }> {
   const { at, fullAt, data } = await list.get()
   return { ...data, at, fullAt }
@@ -129,6 +141,16 @@ export async function cachedTrends(): Promise<Record<string, number[]>> {
     return (await trends.get()).data
   } catch (error) {
     console.error("Could not read weekly trends", error)
+    return {}
+  }
+}
+
+/** Last week's ranks by lowercase login; a failed read shows no change instead of failing the table. */
+export async function cachedRankBaseline(): Promise<Record<string, number>> {
+  try {
+    return (await rankBaseline.get()).data
+  } catch (error) {
+    console.error("Could not read the rank baseline", error)
     return {}
   }
 }

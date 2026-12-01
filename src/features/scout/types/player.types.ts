@@ -364,11 +364,18 @@ export type ListPlayer = Omit<
   topLanguage?: string
 }
 
+/** Places moved in the overall ranking since last week, up is positive; "new" wasn't ranked then. */
+export type RankChange = number | "new"
+
 /**
  * A list player with what only the tables fill: profile views over the last 30 days on the leaderboard, and
- * the weekly contributions of the last six months, oldest first, when the trend column is on.
+ * the weekly contributions of the last six months, oldest first, and the rank change when their columns are on.
  */
-export type LeaderboardPlayer = ListPlayer & { views?: number; trend?: number[] }
+export type LeaderboardPlayer = ListPlayer & {
+  views?: number
+  trend?: number[]
+  change?: RankChange
+}
 
 /** A list player with their rank inside the filtered pool, in the current sort; the search doesn't change it. */
 export type RankedPlayer = LeaderboardPlayer & { rank: number }
