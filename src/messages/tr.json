@@ -795,6 +795,8 @@
   "season_ceremony_continue": "Sezon raporuna geç",
   "season_ceremony_reopen": "Paketi tekrar aç",
   "season_download": "İndir",
+  "season_download_title": "Sezon görsellerini indir",
+  "season_download_hint": "Bir görsel seç, PNG olarak indir.",
   "season_download_card": "Sezon kartı",
   "season_download_landscape": "Masaüstü için (16:9)",
   "season_download_portrait": "Mobil için (9:16)",

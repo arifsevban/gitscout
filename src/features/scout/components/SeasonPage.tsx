@@ -181,14 +181,38 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             onReopen={reopen}
             downloads={[
               {
+                id: "landscape",
                 label: m.season_download_landscape(),
                 icon: Monitor,
+                width: 960,
+                height: 540,
+                preview: (
+                  <SeasonPoster
+                    format="landscape"
+                    player={data.card}
+                    season={season}
+                    career={data.career}
+                    standingText={standingText}
+                  />
+                ),
                 onSelect: downloadLandscape,
                 busy: landscapeDownloading
               },
               {
+                id: "portrait",
                 label: m.season_download_portrait(),
                 icon: Smartphone,
+                width: 540,
+                height: 960,
+                preview: (
+                  <SeasonPoster
+                    format="portrait"
+                    player={data.card}
+                    season={season}
+                    career={data.career}
+                    standingText={standingText}
+                  />
+                ),
                 onSelect: downloadPortrait,
                 busy: portraitDownloading
               }

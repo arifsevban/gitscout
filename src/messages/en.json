@@ -816,6 +816,8 @@
   "season_ceremony_continue": "Go to the season report",
   "season_ceremony_reopen": "Reopen the pack",
   "season_download": "Download",
+  "season_download_title": "Download season images",
+  "season_download_hint": "Pick an image to save it as a PNG.",
   "season_download_card": "Season card",
   "season_download_landscape": "For desktop (16:9)",
   "season_download_portrait": "For mobile (9:16)",
