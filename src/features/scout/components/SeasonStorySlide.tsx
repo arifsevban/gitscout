@@ -12,8 +12,9 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonHeadline, seasonHeadlineText } from "@/features/scout/components/SeasonHeadline"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
+import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, rarityLabel, statLabel, titleText } from "@/features/scout/helpers/player-text"
+import { number, rarityLabel, titleText } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
@@ -115,7 +116,8 @@ export function SeasonStorySlide({
             <Count value={slide.contributions} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_volume_unit()}</Unit>
-          <div aria-hidden className="mt-auto flex h-[46cqh] shrink-0 items-end gap-px">
+          {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
+          <div aria-hidden className="mt-6 flex min-h-[30cqh] flex-1 items-end gap-px">
             {slide.weeks.map((week, index) => (
               <span
                 key={week.start}
@@ -260,27 +262,28 @@ export function SeasonStorySlide({
             scale={cardScale.card}
             card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
           />
-          <p style={step(2)} className="text-lg font-semibold text-pretty">
-            {m.season_story_card_line({
-              rarity: rarityLabel(card.rarity),
-              ovr: card.ovr,
-              stat: statLabel(slide.strongest),
-              value: card.stats[slide.strongest].value
-            })}
-          </p>
         </Screen>
       )
 
-    case "place":
+    case "place": {
+      const Flag = slide.country ? COUNTRY_FLAGS[slide.country] : undefined
       return (
         <Screen>
           <Eyebrow index={0}>
             {report.final ? m.season_story_place_eyebrow_final() : m.season_story_place_eyebrow()}
           </Eyebrow>
-          <BigNumber index={1} text={`#${plain(slide.rank)}`} className="my-auto">
-            <Count value={slide.rank} format={(value) => `#${plain(value)}`} />
-          </BigNumber>
-          <p style={step(2)} className="text-2xl font-bold text-pretty">
+          <div style={step(1)} className="my-auto flex flex-col gap-6">
+            {Flag ? (
+              <Flag
+                aria-hidden
+                className="inline-block size-auto h-[min(4.5rem,18cqw)] shrink-0 self-start rounded-md"
+              />
+            ) : null}
+            <BigNumber index={1} text={`#${plain(slide.rank)}`}>
+              <Count value={slide.rank} format={(value) => `#${plain(value)}`} />
+            </BigNumber>
+          </div>
+          <p style={step(2)} className="max-w-[18ch] text-2xl font-bold text-balance">
             {slide.country
               ? m.season_story_place_country({
                   total: number(slide.total),
@@ -296,6 +299,7 @@ export function SeasonStorySlide({
           </div>
         </Screen>
       )
+    }
 
     case "rival": {
       const lang = getLangParam()
@@ -320,15 +324,11 @@ export function SeasonStorySlide({
               rarity={rival.rarity}
             />
           </div>
-          <p style={step(3)} className="text-[17px] text-pretty text-(--ink-soft)">
-            {titleText(rival.title)} ·{" "}
-            {own ? m.season_rival_caption_own() : m.season_rival_caption_other()}
-          </p>
           <Link
-            style={step(4)}
+            style={step(3)}
             to="/{-$lang}/vs/$left/$right"
             params={{ lang, left: card.login, right: rival.login }}
-            className="season-story-action inline-flex h-12 w-fit items-center gap-2 rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
+            className="season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
           >
             <Swords aria-hidden className="size-4" />
             {m.season_rival_duel()}
@@ -427,12 +427,15 @@ export function seasonStorySlideTitle(
     case "career":
       return plainText(careerTitle(slide, own))
     case "card":
-      return m.season_story_card_line({
-        rarity: rarityLabel(card.rarity),
-        ovr: card.ovr,
-        stat: statLabel(slide.strongest),
-        value: card.stats[slide.strongest].value
-      })
+      return `${
+        report.final
+          ? own
+            ? m.season_story_card_eyebrow_final_own()
+            : m.season_story_card_eyebrow_final_other()
+          : own
+            ? m.season_story_card_eyebrow_own()
+            : m.season_story_card_eyebrow_other()
+      }: ${card.name}, ${rarityLabel(card.rarity)} ${card.ovr}`
     case "place":
       return `#${number(slide.rank)} ${
         slide.country

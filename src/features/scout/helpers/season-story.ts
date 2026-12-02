@@ -1,10 +1,9 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
-import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
 import { seasonBrag, seasonHeadline } from "@/features/scout/helpers/season-highlight"
 import type { SeasonHeadline } from "@/features/scout/helpers/season-highlight"
-import type { ListPlayer, StatKey } from "@/features/scout/types/player.types"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
 /** Below this many contributions a count reads as a boast about very little; the story leaves it out. */
@@ -38,7 +37,7 @@ export type SeasonStorySlide =
       /** Which year on GitHub this is, counted from the first year with a contribution. */
       nth: number
     }
-  | { kind: "card"; strongest: StatKey }
+  | { kind: "card" }
   | { kind: "place"; rank: number; total: number; country: CountryCode | null }
   | { kind: "rival"; rival: ListPlayer }
   | { kind: "finale"; headline: SeasonHeadline }
@@ -68,13 +67,6 @@ export function storyFigureSize(text: string): number {
   return Math.min(FIGURE_MAX, Math.floor(FIGURE_SPAN / (Math.max(1, text.length) * FIGURE_EM)))
 }
 
-/** The card's highest stat; ties go to the one printed first on the card. */
-export function strongestStat(card: Pick<ListPlayer, "stats">): StatKey {
-  return STAT_ORDER.reduce((best, key) =>
-    card.stats[key].value > card.stats[best].value ? key : best
-  )
-}
-
 function firstYear(career: readonly YearlyTotal[], year: number): number {
   return Math.min(year, ...career.filter((entry) => entry.total > 0).map((entry) => entry.year))
 }
@@ -84,7 +76,7 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
  * gets a short story that is still all good news; it always opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, card, ranking, rival, final } = report
+  const { season, career, ranking, rival, final } = report
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
 
   if (season.contributions >= MIN_VOLUME) {
@@ -120,7 +112,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  slides.push({ kind: "card", strongest: strongestStat(card) })
+  slides.push({ kind: "card" })
 
   const brag = seasonBrag(ranking)
   if (brag) {

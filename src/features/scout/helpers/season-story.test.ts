@@ -4,8 +4,7 @@ import type { Season } from "@/features/scout/helpers/season"
 import {
   seasonStorySlideMs,
   seasonStorySlides,
-  storyFigureSize,
-  strongestStat
+  storyFigureSize
 } from "@/features/scout/helpers/season-story"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -135,12 +134,6 @@ describe("seasonStorySlides", () => {
     const slides = seasonStorySlides(quiet)
     expect(slides.map((slide) => slide.kind)).toEqual(["open", "card", "finale"])
     expect(slides.at(-1)).toMatchObject({ headline: { kind: "years", years: 1 } })
-  })
-})
-
-describe("strongestStat", () => {
-  it("picks the highest stat, the first printed on a tie", () => {
-    expect(strongestStat(CARD)).toBe("rep")
   })
 })
 
