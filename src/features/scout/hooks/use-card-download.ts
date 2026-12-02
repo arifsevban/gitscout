@@ -14,7 +14,7 @@ const SVG_PAINT = ["fill", "stroke"] as const
  *   kütüphanesi SVG'nin iç parçalarına değişkenleri taşımadığı için renk çözülemez ve siyaha düşer;
  *   bu yüzden her parçaya hesaplanmış rengi satır içi yazılır.
  */
-function freezeForCapture(node: HTMLElement): () => void {
+export function freezeForCapture(node: HTMLElement): () => void {
   node.setAttribute("data-capturing", "")
   const restores = Array.from(node.querySelectorAll<SVGElement>("svg *")).flatMap((element) => {
     const computed = getComputedStyle(element)

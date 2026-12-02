@@ -19,6 +19,10 @@ import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { PRIMARY_ACTION } from "@/features/scout/components/SeasonStorySlide"
+import { SeasonStoryStills } from "@/features/scout/components/SeasonStoryStills"
+import { SeasonVideoButton } from "@/features/scout/components/SeasonVideoButton"
+import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -30,8 +34,10 @@ import {
   standingTop
 } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
+import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import { useSeason } from "@/features/scout/hooks/use-season"
+import { useSeasonVideo } from "@/features/scout/hooks/use-season-video"
 import { seasonPackKey, useSeasonOpenedStore } from "@/features/scout/stores/season-opened.store"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -89,6 +95,13 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     isDownloading: storyImageBusy
   } = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
   const top = standingTop(data.standing)
+  const slides = seasonStorySlides(data)
+  const video = useSeasonVideo({
+    login: player.login,
+    year: season.year,
+    tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
+  })
+  const { stillsRef: videoStillsRef, capturing: videoCapturing } = video
   // Light snow all the time; a flurry while the pack opens, then it settles back.
   const [flurry, setFlurry] = useState(false)
   useEffect(() => {
@@ -208,6 +221,9 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           onOpenReport={() => closeStory("report")}
           onSaveStory={saveStoryImage}
           storyBusy={storyImageBusy}
+          videoAction={
+            <SeasonVideoButton video={video} variant="story" storyClassName={PRIMARY_ACTION} />
+          }
         />
       ) : null}
       {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
@@ -251,6 +267,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
                 <Play aria-hidden />
                 {m.season_story_play()}
               </Button>
+              <SeasonVideoButton video={video} variant="page" />
               <Button
                 variant="outline"
                 className="w-full"
@@ -305,7 +322,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         </details>
       </div>
 
-      {/* The off-screen copy the story image download captures; it has no position of its own. */}
+      {/* Off-screen copies the downloads capture: the story image, and the video's screens while it is made. */}
       <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
         <SeasonShareImage
           ref={storyImageRef}
@@ -317,6 +334,14 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           language={player.positionBreakdown.languages[0] ?? null}
           occasion={SEASON_FACE}
         />
+        {videoCapturing ? (
+          <SeasonStoryStills
+            ref={videoStillsRef}
+            report={data}
+            slides={slides}
+            occasion={SEASON_FACE}
+          />
+        ) : null}
       </div>
     </main>
   )

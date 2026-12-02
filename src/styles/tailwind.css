@@ -1707,6 +1707,13 @@
   background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.2px);
 }
 
+/* Video frames: drawn in their final state, so a capture never catches an entrance half way. */
+.season-story-still,
+.season-story-still * {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* The tap hint is for touch screens; a mouse has the arrows beside the frame. */
 @media (pointer: fine) {
   .season-story-hint {

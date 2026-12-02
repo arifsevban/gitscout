@@ -1,24 +1,30 @@
 import "@fontsource-variable/bricolage-grotesque/index.css"
 
 import { useEffect, useRef, useState } from "react"
-import type { CSSProperties, KeyboardEvent, PointerEvent } from "react"
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react"
 
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react"
 import { cn } from "cn"
 
+import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import {
   SeasonStorySlide,
   seasonStorySlideTitle
 } from "@/features/scout/components/SeasonStorySlide"
 import type { SeasonStoryActions } from "@/features/scout/components/SeasonStorySlide"
-import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
+import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
-import { seasonStorySlideMs, seasonStorySlides } from "@/features/scout/helpers/season-story"
-import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
+import {
+  seasonStorySlideMs,
+  seasonStorySlides,
+  STORY_CARD_CHROME,
+  STORY_FINALE_CHROME,
+  storyCardScale
+} from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -27,29 +33,6 @@ import * as m from "@/paraglide/messages.js"
 const TAP_MS = 250
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
-/** Room each card screen keeps around the card: the bar on top, the headline or line, the buttons. */
-const CARD_CHROME = 250
-const FINALE_CHROME = 400
-/** Side padding of a screen; the card never gets wider than the frame minus it. */
-const SIDE_PADDING = 48
-/** Below this the card's text gets too small to read; the finale's buttons give way first. */
-const MIN_CARD_SCALE = 0.5
-
-/**
- * Where the rarity glow sits on each screen, so consecutive screens don't look alike; "fill" paints the
- * whole screen in the rarity colour with dark type, for the two big numbers.
- */
-const SCREEN_TONE: Record<SeasonStoryKind, "top" | "bottom" | "center" | "fill" | "full"> = {
-  open: "top",
-  volume: "fill",
-  rhythm: "bottom",
-  career: "top",
-  card: "center",
-  place: "fill",
-  rival: "bottom",
-  finale: "full"
-}
-
 type SeasonStoryProps = {
   report: SeasonReport
   voice: "own" | "other"
@@ -60,6 +43,8 @@ type SeasonStoryProps = {
   storyBusy: boolean
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
+  /** The video download, which leads the finale when given. */
+  videoAction?: ReactNode
 }
 
 /**
@@ -75,7 +60,8 @@ export function SeasonStory({
   onClose,
   onSaveStory,
   storyBusy,
-  onOpenReport
+  onOpenReport,
+  videoAction
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
   const [index, setIndex] = useState(0)
@@ -145,16 +131,10 @@ export function SeasonStory({
     return () => observer.disconnect()
   }, [])
 
-  const fit = (chrome: number) => {
-    if (!frame.height) return MIN_CARD_SCALE
-    const scale = Math.min(
-      1.2,
-      (frame.height - chrome) / PLAYER_CARD_SIZE.height,
-      (frame.width - SIDE_PADDING) / PLAYER_CARD_SIZE.width
-    )
-    return Math.max(MIN_CARD_SCALE, scale)
+  const cardScale = {
+    card: storyCardScale(frame, STORY_CARD_CHROME),
+    finale: storyCardScale(frame, STORY_FINALE_CHROME)
   }
-  const cardScale = { card: fit(CARD_CHROME), finale: fit(FINALE_CHROME) }
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const onControl = event.target instanceof HTMLElement && event.target.closest("button, a")
@@ -201,7 +181,8 @@ export function SeasonStory({
   const actions: SeasonStoryActions = {
     onSaveStory,
     storyBusy,
-    onOpenReport
+    onOpenReport,
+    video: videoAction
   }
 
   const style = {
@@ -232,7 +213,7 @@ export function SeasonStory({
       <div
         ref={frameRef}
         data-rarity={report.card.rarity}
-        data-tone={slide ? SCREEN_TONE[slide.kind] : undefined}
+        data-tone={slide ? SEASON_STORY_TONE[slide.kind] : undefined}
         className="season-share season-story-frame relative flex h-dvh w-full flex-col overflow-hidden sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -263,13 +244,7 @@ export function SeasonStory({
             ))}
           </ol>
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate font-mono text-xs tracking-[0.06em] text-(--ink-soft)">
-              {/* The brand uppercases as English: in Turkish its "i" would turn into "İ". */}
-              <b lang="en" className="font-bold text-(--ink)">
-                GITSCOUT
-              </b>{" "}
-              · @{report.card.login} · {report.season.year}
-            </p>
+            <SeasonStoryBrand login={report.card.login} year={report.season.year} />
             <div className="flex shrink-0 items-center">
               {atEnd ? (
                 <button

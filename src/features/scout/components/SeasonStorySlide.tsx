@@ -39,7 +39,11 @@ type SeasonStorySlideProps = {
   occasion: CardOccasion | null
   /** The card's scale on the card screen and on the finale, measured from the frame. */
   cardScale: { card: number; finale: number }
-  actions: SeasonStoryActions
+  /**
+   * The buttons of a live story. Without them the screen is drawn still, as a video frame: final numbers,
+   * no buttons or hints, and the season's address on the last screen.
+   */
+  actions?: SeasonStoryActions
 }
 
 const dayMonth = (date: string) =>
@@ -68,6 +72,7 @@ export function SeasonStorySlide({
   cardScale,
   actions
 }: SeasonStorySlideProps) {
+  const still = !actions
   const own = voice === "own"
   const { card, season } = report
   const plain = (value: number) => number(value)
@@ -108,9 +113,11 @@ export function SeasonStorySlide({
             </div>
           </div>
           {/* Phones only: a mouse has the arrows beside the frame. */}
-          <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
-            {m.season_story_hint()}
-          </p>
+          {still ? null : (
+            <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
+              {m.season_story_hint()}
+            </p>
+          )}
         </Screen>
       )
 
@@ -120,7 +127,7 @@ export function SeasonStorySlide({
         <Screen>
           <Eyebrow index={0}>{m.season_story_volume_eyebrow({ year: season.year })}</Eyebrow>
           <BigNumber index={1} text={plain(slide.contributions)}>
-            <Count value={slide.contributions} format={plain} />
+            <Count still={still} value={slide.contributions} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_volume_unit()}</Unit>
           {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
@@ -161,7 +168,7 @@ export function SeasonStorySlide({
         <Screen>
           <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
           <BigNumber index={1} text={plain(slide.streak)}>
-            <Count value={slide.streak} format={plain} />
+            <Count still={still} value={slide.streak} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
           {/* One square a week, eight to a row: the year at a glance, large enough to fill the frame. */}
@@ -287,7 +294,7 @@ export function SeasonStorySlide({
               />
             ) : null}
             <BigNumber index={1} text={`#${plain(slide.rank)}`}>
-              <Count value={slide.rank} format={(value) => `#${plain(value)}`} />
+              <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
             </BigNumber>
           </div>
           <p style={step(2)} className="max-w-[18ch] text-2xl font-bold text-balance">
@@ -331,15 +338,17 @@ export function SeasonStorySlide({
               rarity={rival.rarity}
             />
           </div>
-          <Link
-            style={step(3)}
-            to="/{-$lang}/vs/$left/$right"
-            params={{ lang, left: card.login, right: rival.login }}
-            className="season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
-          >
-            <Swords aria-hidden className="size-4" />
-            {m.season_rival_duel()}
-          </Link>
+          {still ? null : (
+            <Link
+              style={step(3)}
+              to="/{-$lang}/vs/$left/$right"
+              params={{ lang, left: card.login, right: rival.login }}
+              className="season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
+            >
+              <Swords aria-hidden className="size-4" />
+              {m.season_rival_duel()}
+            </Link>
+          )}
         </Screen>
       )
     }
@@ -364,35 +373,41 @@ export function SeasonStorySlide({
             scale={cardScale.finale}
             card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
           />
-          <div style={step(3)} className="season-story-action flex w-full flex-col gap-2">
-            {actions.video ?? (
-              <button
-                type="button"
-                onClick={actions.onSaveStory}
-                disabled={actions.storyBusy}
-                className={PRIMARY_ACTION}
-              >
-                <Download aria-hidden className="size-4" />
-                {m.season_story_save_story()}
-              </button>
-            )}
-            <div className={cn("grid gap-2", actions.video && "grid-cols-2")}>
-              {actions.video ? (
+          {actions ? (
+            <div style={step(3)} className="season-story-action flex w-full flex-col gap-2">
+              {actions.video ?? (
                 <button
                   type="button"
                   onClick={actions.onSaveStory}
                   disabled={actions.storyBusy}
-                  className={SECONDARY_ACTION}
+                  className={PRIMARY_ACTION}
                 >
                   <Download aria-hidden className="size-4" />
                   {m.season_story_save_story()}
                 </button>
-              ) : null}
-              <button type="button" onClick={actions.onOpenReport} className={SECONDARY_ACTION}>
-                {m.season_story_details()}
-              </button>
+              )}
+              <div className={cn("grid gap-2", actions.video && "grid-cols-2")}>
+                {actions.video ? (
+                  <button
+                    type="button"
+                    onClick={actions.onSaveStory}
+                    disabled={actions.storyBusy}
+                    className={SECONDARY_ACTION}
+                  >
+                    <Download aria-hidden className="size-4" />
+                    {m.season_story_save_image()}
+                  </button>
+                ) : null}
+                <button type="button" onClick={actions.onOpenReport} className={SECONDARY_ACTION}>
+                  {m.season_story_details()}
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <p style={step(3)} className="font-mono text-lg font-bold text-(--accent)">
+              gitscout.io/u/{card.login}/season
+            </p>
+          )}
         </Screen>
       )
     }
@@ -503,7 +518,17 @@ function BigNumber({
 }
 
 /** A number counting up for the eye; screen readers get only its final value. */
-function Count({ value, format }: { value: number; format: (value: number) => string }) {
+function Count({
+  value,
+  format,
+  still
+}: {
+  value: number
+  format: (value: number) => string
+  /** A video frame shows the final number at once. */
+  still: boolean
+}) {
+  if (still) return format(value)
   return (
     <>
       <span aria-hidden>

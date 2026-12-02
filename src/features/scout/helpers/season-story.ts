@@ -1,3 +1,4 @@
+import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
@@ -128,4 +129,24 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   slides.push({ kind: "finale", headline: seasonHeadline(season, career) })
   return slides
+}
+
+/** Room a card screen keeps around the card: the top bar, the line above it, the buttons under it. */
+export const STORY_CARD_CHROME = 250
+export const STORY_FINALE_CHROME = 400
+/** Side padding of a screen; the card never gets wider than the frame minus it. */
+const STORY_SIDE_PADDING = 48
+/** Below this the card's text gets too small to read; the finale's buttons give way first. */
+const MIN_CARD_SCALE = 0.5
+const MAX_CARD_SCALE = 1.2
+
+/** The card's scale in a story frame of this size, keeping `chrome` pixels of height for the rest. */
+export function storyCardScale(frame: { width: number; height: number }, chrome: number): number {
+  if (!frame.height) return MIN_CARD_SCALE
+  const scale = Math.min(
+    MAX_CARD_SCALE,
+    (frame.height - chrome) / PLAYER_CARD_SIZE.height,
+    (frame.width - STORY_SIDE_PADDING) / PLAYER_CARD_SIZE.width
+  )
+  return Math.max(MIN_CARD_SCALE, scale)
 }
