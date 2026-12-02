@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Download, Star, Swords } from "lucide-react"
+import { Download, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -15,7 +15,6 @@ import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, rarityLabel, statLabel, titleText } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
-import { seasonBragText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -256,7 +255,13 @@ export function SeasonStorySlide({
       return (
         <Screen>
           <Eyebrow index={0}>
-            {own ? m.season_story_card_eyebrow_own() : m.season_story_card_eyebrow_other()}
+            {report.final
+              ? own
+                ? m.season_story_card_eyebrow_final_own()
+                : m.season_story_card_eyebrow_final_other()
+              : own
+                ? m.season_story_card_eyebrow_own()
+                : m.season_story_card_eyebrow_other()}
           </Eyebrow>
           <p style={step(1)} className="season-share-headline flex items-baseline gap-4">
             <span className="text-[clamp(5rem,34cqw,10rem)] text-(--tier)">
@@ -308,7 +313,7 @@ export function SeasonStorySlide({
                 value: card.stats[slide.strongest].value
               })}
             </li>
-            <li>{m.season_story_card_note()}</li>
+            <li>{report.final ? m.season_story_card_note_final() : m.season_story_card_note()}</li>
           </Facts>
         </Screen>
       )
@@ -316,13 +321,12 @@ export function SeasonStorySlide({
     case "place":
       return (
         <Screen>
-          <Eyebrow index={0}>{m.season_story_place_eyebrow()}</Eyebrow>
-          <p
-            style={step(1)}
-            className="season-share-headline my-auto text-[clamp(6rem,42cqw,13rem)] text-(--accent) tabular-nums"
-          >
+          <Eyebrow index={0}>
+            {report.final ? m.season_story_place_eyebrow_final() : m.season_story_place_eyebrow()}
+          </Eyebrow>
+          <BigNumber index={1} value={slide.rank} prefix="#" className="my-auto text-(--accent)">
             #<CountUp value={slide.rank} format={plain} delay={250} />
-          </p>
+          </BigNumber>
           <p style={step(2)} className="text-2xl font-bold text-pretty">
             {slide.country
               ? m.season_story_place_country({
@@ -381,7 +385,6 @@ export function SeasonStorySlide({
     }
 
     case "finale": {
-      const brag = seasonBragText(report.ranking)
       return (
         <Screen className="items-center text-center">
           <Outline year={season.year} />
@@ -396,15 +399,6 @@ export function SeasonStorySlide({
               className="text-[clamp(2rem,10cqw,3.25rem)]"
             />
           </div>
-          {brag ? (
-            <p
-              style={step(1)}
-              className="season-share-headline inline-flex items-center gap-1.5 rounded-full bg-(--accent) px-3.5 py-1.5 text-base text-black"
-            >
-              <Star aria-hidden className="size-3.5 fill-current" />
-              {brag}
-            </p>
-          ) : null}
           <div
             style={{ ...step(2), width: CARD_WIDTH * cardScale, height: CARD_HEIGHT * cardScale }}
             className="season-share-card relative my-auto shrink-0"
@@ -471,17 +465,22 @@ function Eyebrow({ children, index }: { children: ReactNode; index: number }) {
 function BigNumber({
   children,
   index,
-  value
+  value,
+  prefix = "",
+  className
 }: {
   children: ReactNode
   index: number
   value: number
+  /** Printed before the number, so it counts toward the width. */
+  prefix?: string
+  className?: string
 }) {
-  const chars = number(value).length
+  const chars = (prefix + number(value)).length
   return (
     <p
       style={{ ...step(index), fontSize: `min(${Math.round(150 / chars)}cqw, 48cqw, 15rem)` }}
-      className="season-share-headline -mb-2 tabular-nums"
+      className={cn("season-share-headline -mb-2 tabular-nums", className)}
     >
       {children}
     </p>

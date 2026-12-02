@@ -129,7 +129,7 @@ describe("seasonStorySlides", () => {
     })
     const slides = seasonStorySlides(quiet)
     expect(slides.map((slide) => slide.kind)).toEqual(["open", "card", "finale"])
-    expect(slides.at(-1)).toMatchObject({ headline: { kind: "years", years: 1 }, brag: null })
+    expect(slides.at(-1)).toMatchObject({ headline: { kind: "years", years: 1 } })
   })
 })
 

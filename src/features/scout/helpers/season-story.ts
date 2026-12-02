@@ -3,7 +3,7 @@ import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
 import { seasonBrag, seasonHeadline } from "@/features/scout/helpers/season-highlight"
-import type { SeasonBrag, SeasonHeadline } from "@/features/scout/helpers/season-highlight"
+import type { SeasonHeadline } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
@@ -41,7 +41,7 @@ export type SeasonStorySlide =
   | { kind: "card"; strongest: StatKey }
   | { kind: "place"; rank: number; total: number; country: CountryCode | null }
   | { kind: "rival"; rival: ListPlayer }
-  | { kind: "finale"; headline: SeasonHeadline; brag: SeasonBrag | null }
+  | { kind: "finale"; headline: SeasonHeadline }
 
 export type SeasonStoryKind = SeasonStorySlide["kind"]
 
@@ -111,6 +111,6 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   }
   if (rival) slides.push({ kind: "rival", rival })
 
-  slides.push({ kind: "finale", headline: seasonHeadline(season, career), brag })
+  slides.push({ kind: "finale", headline: seasonHeadline(season, career) })
   return slides
 }

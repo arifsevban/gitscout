@@ -25,7 +25,7 @@ const TAP_MS = 250
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
 /** Room the finale keeps around the card for the headline, the badge and the buttons. */
-const FINALE_CHROME = 460
+const FINALE_CHROME = 420
 const CARD_W = 320
 const CARD_H = 480
 
@@ -102,6 +102,17 @@ export function SeasonStory({
       if (opener instanceof HTMLElement) opener.focus()
     }
   }, [])
+
+  // Replay, pause and the finale's buttons come and go; a key press must still reach the story after
+  // the focused one disappears or turns disabled.
+  useEffect(() => {
+    const root = rootRef.current
+    const active = document.activeElement
+    if (!root) return
+    if (!root.contains(active) || (active instanceof HTMLButtonElement && active.disabled)) {
+      root.focus()
+    }
+  })
 
   // A story in a background tab shouldn't run on unseen.
   useEffect(() => {

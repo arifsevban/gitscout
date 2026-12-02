@@ -112,4 +112,19 @@ describe("SeasonStory", () => {
     await user.keyboard("{Escape}")
     expect(onClose).toHaveBeenCalledOnce()
   })
+
+  it("keeps the keys working after the replay button it focused goes away", async () => {
+    const user = userEvent.setup()
+    renderStory()
+
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    expect(screen.getByRole("list", { name: "Screen 5 of 5" })).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Watch again" }))
+    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("dialog")).toHaveFocus()
+
+    await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("list", { name: "Screen 2 of 5" })).toBeInTheDocument()
+  })
 })
