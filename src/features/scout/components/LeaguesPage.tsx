@@ -1,21 +1,31 @@
 import { Link } from "@tanstack/react-router"
-import { ChevronRight, Trophy } from "lucide-react"
+import { ChevronRight, Plus, Trophy } from "lucide-react"
 import { toast } from "sonner"
 
 import { LEAGUE_LIMITS } from "@/constants/league.constants"
 
+import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { LeagueForm } from "@/features/scout/components/LeagueForm"
 import { LeaguePreview } from "@/features/scout/components/LeaguePreview"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
+import type { MyLeague } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
 /** The person's own leagues and the form for a new one. */
@@ -79,47 +89,101 @@ function MyLeagues() {
     )
   }
 
+  // Without a league the form is the page's point; with one, the person comes to see their leagues.
+  if (leagues.length === 0) {
+    return (
+      <section aria-labelledby="league-create-heading" className="surface flex flex-col gap-4 p-6">
+        <div className="flex flex-col gap-1">
+          <h2 id="league-create-heading" className="text-lg font-semibold">
+            {m.league_create_title()}
+          </h2>
+          <p className="text-sm text-balance text-muted-foreground">{m.league_create_hint()}</p>
+        </div>
+        <LeagueForm />
+        <LimitsNote />
+      </section>
+    )
+  }
+
   return (
-    <>
-      {leagues.length > 0 ? (
-        <ul className="surface flex flex-col divide-y overflow-hidden">
-          {leagues.map((league) => (
-            <li key={league.code}>
-              <Link
-                to="/{-$lang}/league/$code"
-                params={{ lang, code: league.code }}
-                className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-              >
-                <Trophy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
-                <span className="text-sm text-muted-foreground">
-                  {m.league_members({ count: league.members })}
-                </span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+    <div className="flex flex-col gap-4">
+      <ul className="surface flex flex-col divide-y overflow-hidden">
+        {leagues.map((league) => (
+          <li key={league.code}>
+            <Link
+              to="/{-$lang}/league/$code"
+              params={{ lang, code: league.code }}
+              className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+            >
+              <Trophy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
+              <LeagueFaces league={league} />
+              <span className="text-sm text-muted-foreground max-sm:sr-only">
+                {m.league_members({ count: league.members })}
+              </span>
+              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+        ))}
+      </ul>
       {leagues.length < LEAGUE_LIMITS.perAccount ? (
-        <section
-          aria-labelledby="league-create-heading"
-          className="surface flex flex-col gap-4 p-6"
-        >
-          <div className="flex flex-col gap-1">
-            <h2 id="league-create-heading" className="text-lg font-semibold">
-              {m.league_create_title()}
-            </h2>
-            <p className="text-sm text-balance text-muted-foreground">{m.league_create_hint()}</p>
-          </div>
-          <LeagueForm />
-          <p className="text-xs text-balance text-muted-foreground">
-            {m.league_limits({ members: LEAGUE_LIMITS.members, leagues: LEAGUE_LIMITS.perAccount })}
-          </p>
-        </section>
+        <CreateLeagueButton />
       ) : (
         <p className="text-sm text-muted-foreground">{m.error_league_too_many()}</p>
       )}
-    </>
+    </div>
+  )
+}
+
+/** The first members' avatars, overlapping, with a count of the rest. */
+function LeagueFaces({ league }: { league: MyLeague }) {
+  const rest = league.members - league.faces.length
+  return (
+    <span aria-hidden className="flex shrink-0 items-center -space-x-2">
+      {league.faces.map((face) => (
+        <img
+          key={face.login}
+          src={avatarSrc(face.avatarUrl, 24)}
+          alt=""
+          width={24}
+          height={24}
+          loading="lazy"
+          className="size-6 rounded-full bg-muted ring-2 ring-card"
+        />
+      ))}
+      {rest > 0 ? (
+        <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-1 text-[0.6875rem] font-medium text-muted-foreground tabular-nums ring-2 ring-card">
+          +{rest}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+/** Someone already in a league opens the form only when they want another one. */
+function CreateLeagueButton() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" size="sm" className="self-start" />}>
+        <Plus aria-hidden />
+        {m.league_create_title()}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{m.league_create_title()}</DialogTitle>
+          <DialogDescription>{m.league_create_hint()}</DialogDescription>
+        </DialogHeader>
+        <LeagueForm />
+        <LimitsNote />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function LimitsNote() {
+  return (
+    <p className="text-xs text-balance text-muted-foreground">
+      {m.league_limits({ members: LEAGUE_LIMITS.members, leagues: LEAGUE_LIMITS.perAccount })}
+    </p>
   )
 }

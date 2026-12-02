@@ -6,5 +6,8 @@ export const LEAGUE_CODE_PATTERN = /^[2-9a-hjkmnp-z]{10}$/
 
 export const LEAGUE_LIMITS = { members: 20, perAccount: 3 } as const
 
+/** Members whose avatars stand next to a league in the person's own list. */
+export const LEAGUE_FACES = 5
+
 /** Contributions counted per day: a burst of empty commits can't win a month. */
 export const LEAGUE_DAILY_CAP = 10
