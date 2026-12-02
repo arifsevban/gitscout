@@ -1,4 +1,5 @@
-import { BadgeCheck, FileText } from "lucide-react"
+import { BadgeCheck, FileText, Flag, Trophy } from "lucide-react"
+import { cn } from "cn"
 import { createPortal } from "react-dom"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
@@ -72,18 +73,30 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
   if (viewer && viewer.login.toLowerCase() !== player.login.toLowerCase()) return null
 
   const canVerify = !viewer && !player.verified
+  // Only what signing in unlocks today; a vague "verify" alone drew 3 sign-ins from 93 reveals.
+  const perks = [
+    { Icon: BadgeCheck, text: m.owner_nudge_perk_check(), className: "text-verified" },
+    { Icon: Flag, text: m.owner_nudge_perk_profile(), className: "text-foreground" },
+    { Icon: Trophy, text: m.owner_nudge_perk_league(), className: "text-foreground" }
+  ]
 
   return (
     <Dialog>
       <div className="surface owner-nudge flex w-full max-w-80 flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">
-          <p className="flex items-center gap-1.5 text-sm font-medium">
-            {m.owner_nudge_title()}
-            {canVerify ? <BadgeCheck aria-hidden className="size-4 text-verified" /> : null}
-          </p>
-          <p className="text-xs text-pretty text-muted-foreground">
-            {canVerify ? m.owner_nudge_verify_hint() : m.readme_nudge_hint()}
-          </p>
+          <p className="text-sm font-medium">{m.owner_nudge_title()}</p>
+          {canVerify ? (
+            <ul className="mt-1 flex flex-col gap-1.5 text-xs text-muted-foreground">
+              {perks.map(({ Icon, text, className }) => (
+                <li key={text} className="flex items-center gap-2">
+                  <Icon aria-hidden className={cn("size-4 shrink-0", className)} />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-pretty text-muted-foreground">{m.readme_nudge_hint()}</p>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           {canVerify ? <VerifyButton signIn={signIn} /> : null}
