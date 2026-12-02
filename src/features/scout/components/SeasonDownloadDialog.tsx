@@ -143,11 +143,10 @@ function PreviewTile({ item, checked, className }: PreviewTileProps) {
         style={{ aspectRatio: `${item.width} / ${item.height}` }}
         className={cn(
           "relative w-full overflow-hidden rounded-md bg-muted ring-2 ring-offset-2 ring-offset-background",
-          "transition-[box-shadow,filter,opacity] duration-200 motion-reduce:transition-none",
-          // The unpicked images fade to grey, so the picked one stands out; hovering brings them back a little.
-          checked
-            ? "ring-primary"
-            : "opacity-45 ring-transparent grayscale group-hover/tile:opacity-75 group-hover/tile:grayscale-50"
+          "transition-[box-shadow,opacity] duration-200 motion-reduce:transition-none",
+          // The unpicked images only dim and keep their colours: greyed out, the real gold card would look like
+          // the white New Year card, and the face picker above would seem to do nothing.
+          checked ? "ring-primary" : "opacity-55 ring-transparent group-hover/tile:opacity-85"
         )}
       >
         <div
