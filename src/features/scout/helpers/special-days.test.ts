@@ -25,10 +25,13 @@ describe("isHalloween", () => {
 })
 
 describe("isNewYear", () => {
-  it("31 Aralık ve 1 Ocak'tır", () => {
+  it("runs from 15 December through the end of 1 January (UTC)", () => {
+    expect(isNewYear(new Date("2026-12-14T23:59:59Z"))).toBe(false)
+    expect(isNewYear(new Date("2026-12-15T00:00:00Z"))).toBe(true)
     expect(isNewYear(new Date("2026-12-31T10:00:00Z"))).toBe(true)
-    expect(isNewYear(new Date("2027-01-01T10:00:00Z"))).toBe(true)
-    expect(isNewYear(new Date("2027-01-02T10:00:00Z"))).toBe(false)
+    expect(isNewYear(new Date("2027-01-01T23:59:59Z"))).toBe(true)
+    expect(isNewYear(new Date("2027-01-02T00:00:00Z"))).toBe(false)
+    expect(isNewYear(new Date("2026-11-20T10:00:00Z"))).toBe(false)
   })
 })
 

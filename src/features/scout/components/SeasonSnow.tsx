@@ -54,11 +54,12 @@ export function SeasonSnow({ count, flurry = false }: SeasonSnowProps) {
       {enabled ? (
         <Snowfall
           snowflakeCount={count}
-          radius={[0.6, 2.6]}
+          // Large enough to read as snow at a glance, not as dust.
+          radius={[1.2, 3.6]}
           speed={flurry ? FLURRY_SPEED : CALM_SPEED}
           wind={[0.6, 3]}
           // Pale blue reads on both the light and the dark theme; pure white vanishes on light.
-          color="#cfe4f8"
+          color="#dcebfb"
           style={{
             position: "fixed",
             inset: 0,

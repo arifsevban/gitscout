@@ -13,14 +13,16 @@ describe("isCacheablePage", () => {
     "/vs",
     "/vs/a/b",
     "/special-cards",
-    "/about",
-    "/tr/season"
+    "/about"
   ])("keeps %s", (path) => {
     expect(isCacheablePage(path)).toBe(true)
   })
 
   it.each([
     "/u/torvalds",
+    // A redirect to each person's own report, so it can never be shared between people.
+    "/season",
+    "/tr/season",
     "/tr/u/torvalds/season",
     "/settings",
     "/tr/login",

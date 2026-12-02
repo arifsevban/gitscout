@@ -54,7 +54,7 @@ const STORY_DELAY_MS = 900
 const MIN_BREAK_DAYS = 3
 
 /** Flakes on screen normally and once the card has landed, and how long that flurry lasts. */
-const LIGHT_FLAKES = 160
+const LIGHT_FLAKES = 220
 const FLURRY_FLAKES = 650
 const FLURRY_MS = 6000
 
