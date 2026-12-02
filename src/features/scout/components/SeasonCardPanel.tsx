@@ -31,7 +31,10 @@ export function SeasonCardPanel({
     <div className={cn("flex w-full flex-col items-center gap-4", className)}>
       <div
         ref={slotRef}
-        className={cn("flex h-120 w-80 max-w-full justify-center", waiting && "invisible")}
+        className={cn(
+          "season-card-slot flex h-120 w-80 max-w-full justify-center",
+          waiting && "invisible"
+        )}
       >
         {waiting ? null : <SnowyCard player={player} reveal={arrived} />}
       </div>

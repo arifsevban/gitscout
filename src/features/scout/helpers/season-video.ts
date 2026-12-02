@@ -3,7 +3,12 @@ export const SEASON_VIDEO_SIZE = { width: 1080, height: 1920 } as const
 /** The story frame the video's still screens are drawn in; captured at twice this for the video. */
 export const SEASON_VIDEO_FRAME = { width: 540, height: 960 } as const
 export const SEASON_VIDEO_FPS = 30
-export const SEASON_VIDEO_BITRATE = 8_000_000
+export const SEASON_VIDEO_BITRATE = 6_000_000
+/**
+ * Anything smaller is a broken recording, not a video: a 2-second test clip is already about 120 KB and a
+ * full story about 15 MB.
+ */
+export const MIN_VIDEO_BYTES = 50_000
 
 /** Each screen's time on screen, the last one's (card and address) and the cross-fade between them. */
 const SCREEN_MS = 2600

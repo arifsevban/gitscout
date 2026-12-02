@@ -16,6 +16,7 @@ import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, rarityLabel, titleText } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
+import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
@@ -405,7 +406,7 @@ export function SeasonStorySlide({
             </div>
           ) : (
             <p style={step(3)} className="font-mono text-lg font-bold text-(--accent)">
-              gitscout.io/u/{card.login}/season
+              {seasonAddress(card.login)}
             </p>
           )}
         </Screen>

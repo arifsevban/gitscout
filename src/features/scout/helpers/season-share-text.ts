@@ -1,3 +1,5 @@
+import { siteConfig } from "@/config/site.config"
+
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { countryName } from "@/features/scout/helpers/player-country"
@@ -101,4 +103,9 @@ export function seasonBragText(ranking: SeasonRanking): string | null {
   return country
     ? m.season_share_top_country({ pct: brag.percent, country })
     : m.season_share_top_world({ pct: brag.percent })
+}
+
+/** The season page's address as printed on the images: the site's host and path, without the scheme. */
+export function seasonAddress(login: string): string {
+  return `${new URL(siteConfig.url).host}/u/${login.toLowerCase()}/season`
 }

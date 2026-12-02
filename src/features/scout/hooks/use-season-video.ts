@@ -5,15 +5,17 @@ import { flushSync } from "react-dom"
 
 import type { SeasonStoryTone } from "@/features/scout/constants/season-story.constants"
 import {
-  pickVideoType,
-  SEASON_VIDEO_BITRATE,
-  SEASON_VIDEO_FPS,
   SEASON_VIDEO_FRAME,
   SEASON_VIDEO_SIZE,
-  videoFileName,
-  videoMoment,
-  videoTimeline
+  videoFileName
 } from "@/features/scout/helpers/season-video"
+import {
+  assertVisible,
+  detectVideoType,
+  recordStoryVideo,
+  VideoCancelled,
+  VideoHidden
+} from "@/features/scout/helpers/season-video-recorder"
 import { freezeForCapture } from "@/features/scout/hooks/use-card-download"
 
 export type SeasonVideoState =
@@ -23,73 +25,7 @@ export type SeasonVideoState =
   | { status: "ready"; url: string; file: File }
   | { status: "error"; reason: "hidden" | "failed" }
 
-/** Thrown inside the pipeline to stop it; never shown. */
-class VideoCancelled extends Error {}
-class VideoHidden extends Error {}
-
 const noSubscribe = () => () => {}
-
-/** The MP4 type this browser records in; null when it can't, undefined on the server. */
-function detectVideoType(): string | null {
-  if (typeof MediaRecorder === "undefined" || !("captureStream" in HTMLCanvasElement.prototype)) {
-    return null
-  }
-  return pickVideoType((type) => MediaRecorder.isTypeSupported(type))
-}
-
-const PROGRESS_BAR = { inset: 24, top: 24, height: 6, gap: 8 } as const
-const ZOOM_FROM = 1.035
-
-/** Draws one moment of the video: the screens cross-fade and settle, the progress bars run on top. */
-function drawFrame(
-  context: CanvasRenderingContext2D,
-  frames: readonly HTMLCanvasElement[],
-  tones: readonly SeasonStoryTone[],
-  segments: ReturnType<typeof videoTimeline>["segments"],
-  time: number
-) {
-  const { width, height } = SEASON_VIDEO_SIZE
-  const { index, progress, fade } = videoMoment(segments, time)
-  const drawScreen = (frame: HTMLCanvasElement | undefined, zoom: number, alpha: number) => {
-    if (!frame) return
-    context.globalAlpha = alpha
-    const w = width * zoom
-    const h = height * zoom
-    context.drawImage(frame, (width - w) / 2, (height - h) / 2, w, h)
-  }
-  context.globalAlpha = 1
-  context.fillStyle = "#0a0a0a"
-  context.fillRect(0, 0, width, height)
-  if (fade < 1) drawScreen(frames[index - 1], 1, 1)
-  // A slow settle from a little closer, easing out, so each screen arrives rather than sits.
-  const settle = 1 - (1 - progress) ** 3
-  drawScreen(frames[index], ZOOM_FROM - (ZOOM_FROM - 1) * settle, fade)
-  context.globalAlpha = 1
-
-  const dark = tones[index] === "fill"
-  const count = frames.length
-  const barWidth = (width - PROGRESS_BAR.inset * 2 - PROGRESS_BAR.gap * (count - 1)) / count
-  for (let bar = 0; bar < count; bar++) {
-    const x = PROGRESS_BAR.inset + bar * (barWidth + PROGRESS_BAR.gap)
-    const filled = bar < index ? 1 : bar === index ? progress : 0
-    context.fillStyle = dark ? "rgb(10 10 10 / 0.22)" : "rgb(255 255 255 / 0.28)"
-    context.beginPath()
-    context.roundRect(x, PROGRESS_BAR.top, barWidth, PROGRESS_BAR.height, PROGRESS_BAR.height / 2)
-    context.fill()
-    if (filled > 0) {
-      context.fillStyle = dark ? "#0a0a0a" : "#ffffff"
-      context.beginPath()
-      context.roundRect(
-        x,
-        PROGRESS_BAR.top,
-        barWidth * filled,
-        PROGRESS_BAR.height,
-        PROGRESS_BAR.height / 2
-      )
-      context.fill()
-    }
-  }
-}
 
 /** Every image inside the stills, loaded and decoded, so no frame is captured with a blank avatar. */
 async function imagesReady(root: HTMLElement) {
@@ -130,6 +66,7 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
   const capture = async (signal: AbortSignal): Promise<HTMLCanvasElement[]> => {
     const root = stillsRef.current
     if (!root) throw new Error("The video's screens are not on the page")
+    assertVisible()
     await document.fonts.ready
     await imagesReady(root)
     const screens = Array.from(root.children).filter(
@@ -140,6 +77,8 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
     const frames: HTMLCanvasElement[] = []
     for (const [index, screen] of screens.entries()) {
       if (signal.aborted) throw new VideoCancelled()
+      // A hidden tab never finishes drawing a screen; stop at once instead of waiting at 0%.
+      assertVisible()
       const restore = freezeForCapture(screen)
       try {
         frames.push(
@@ -159,72 +98,6 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
     return frames
   }
 
-  const record = (frames: HTMLCanvasElement[], mimeType: string, signal: AbortSignal) =>
-    new Promise<Blob>((resolve, reject) => {
-      const canvas = document.createElement("canvas")
-      canvas.width = SEASON_VIDEO_SIZE.width
-      canvas.height = SEASON_VIDEO_SIZE.height
-      const context = canvas.getContext("2d")
-      if (!context) {
-        reject(new Error("No 2D canvas"))
-        return
-      }
-      const { segments, total } = videoTimeline(frames.length)
-      drawFrame(context, frames, tones, segments, 0)
-      const stream = canvas.captureStream(SEASON_VIDEO_FPS)
-      const recorder = new MediaRecorder(stream, {
-        mimeType,
-        videoBitsPerSecond: SEASON_VIDEO_BITRATE
-      })
-      const chunks: Blob[] = []
-      let frame = 0
-      let failure: Error | null = null
-      const stop = (error?: Error) => {
-        failure ??= error ?? null
-        window.cancelAnimationFrame(frame)
-        document.removeEventListener("visibilitychange", onVisibility)
-        signal.removeEventListener("abort", onAbort)
-        if (recorder.state !== "inactive") recorder.stop()
-      }
-      const onVisibility = () => {
-        if (document.visibilityState === "hidden") stop(new VideoHidden())
-      }
-      const onAbort = () => stop(new VideoCancelled())
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data)
-      }
-      recorder.onstop = () => {
-        for (const track of stream.getTracks()) track.stop()
-        if (failure) reject(failure)
-        else resolve(new Blob(chunks, { type: "video/mp4" }))
-      }
-      document.addEventListener("visibilitychange", onVisibility)
-      signal.addEventListener("abort", onAbort)
-      recorder.start()
-      const started = performance.now()
-      let shown = -1
-      const tick = () => {
-        const time = performance.now() - started
-        drawFrame(context, frames, tones, segments, Math.min(time, total))
-        // The page re-renders once a percent, not once a frame.
-        const percent = Math.min(100, Math.floor((time / total) * 100))
-        if (percent !== shown) {
-          shown = percent
-          setState({ status: "recording", progress: percent / 100 })
-        }
-        if (time < total) {
-          frame = window.requestAnimationFrame(tick)
-          return
-        }
-        // One more frame after the end, so the recorder keeps the last screen to its full length.
-        frame = window.requestAnimationFrame(() => {
-          drawFrame(context, frames, tones, segments, total)
-          stop()
-        })
-      }
-      frame = window.requestAnimationFrame(tick)
-    })
-
   const start = async () => {
     if (!type) return
     abortRef.current?.abort()
@@ -234,8 +107,14 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
     flushSync(() => setState({ status: "preparing", progress: 0 }))
     try {
       const frames = await capture(controller.signal)
-      const blob = await record(frames, type, controller.signal)
-      const file = new File([blob], fileName, { type: "video/mp4" })
+      const blob = await recordStoryVideo({
+        frames,
+        tones,
+        mimeType: type,
+        signal: controller.signal,
+        onProgress: (progress) => setState({ status: "recording", progress })
+      })
+      const file = new File([blob], fileName, { type: blob.type })
       const url = URL.createObjectURL(file)
       const link = document.createElement("a")
       link.href = url

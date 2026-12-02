@@ -122,6 +122,9 @@ describe("SeasonPage", () => {
     await user.click(screen.getByRole("button", { name: "close story" }))
     expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
     expect(screen.getByRole("button", { name: "Watch the season story" })).toHaveFocus()
+    // jsdom can't record MP4, so the page offers only the story image.
+    expect(screen.queryByRole("button", { name: /download video/i })).toBeNull()
+    expect(screen.getByRole("button", { name: "Save story image" })).toBeInTheDocument()
     vi.useRealTimers()
   })
 

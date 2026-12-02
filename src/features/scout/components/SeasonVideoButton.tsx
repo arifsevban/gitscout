@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react"
+
 import { Clapperboard, Download, Share2, X } from "lucide-react"
 import { cn } from "cn"
 
@@ -16,11 +18,21 @@ type SeasonVideoButtonProps = {
 /**
  * Starts the season video and shows how it is going: a percentage and a cancel button while it is made,
  * then a link to save it again (the browser may block the automatic download after a long wait) and a
- * share button where the device can share files. Browsers that can't record MP4 see why instead.
+ * share button where the device can share files. Browsers that can't record MP4 don't see it at all; until
+ * the browser has been asked, an empty box of the same size holds its place.
  */
 export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVideoButtonProps) {
   const { state, supported } = video
   const story = variant === "story"
+  const mainRef = useRef<HTMLButtonElement>(null)
+  // Set on cancel: the cancel button disappears, so focus goes back to the main one once it is usable.
+  const refocus = useRef(false)
+
+  useEffect(() => {
+    if (state.status !== "idle" || !refocus.current) return
+    refocus.current = false
+    mainRef.current?.focus()
+  }, [state.status])
   const busy = state.status === "preparing" || state.status === "recording"
   const percent = busy ? Math.round(state.progress * 100) : 0
   const canShare =
@@ -46,11 +58,22 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
       : m.season_video_recording({ pct: percent })
     : m.season_video_download()
 
+  if (supported === false) return null
+  if (supported === undefined) {
+    return <div aria-hidden className={cn("w-full", story ? "h-12" : "h-9")} />
+  }
+
+  const cancel = () => {
+    refocus.current = true
+    video.cancel()
+  }
+
   const main = story ? (
     <button
+      ref={mainRef}
       type="button"
       onClick={() => void video.start()}
-      disabled={busy || supported !== true}
+      disabled={busy}
       className={cn(storyClassName, "relative w-full overflow-hidden")}
     >
       {busy ? (
@@ -65,10 +88,11 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
     </button>
   ) : (
     <Button
+      ref={mainRef}
       variant="secondary"
       className="relative w-full overflow-hidden"
       onClick={() => void video.start()}
-      disabled={busy || supported !== true}
+      disabled={busy}
     >
       {busy ? (
         <span
@@ -83,14 +107,14 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
   )
 
   const note =
-    supported === false
-      ? m.season_video_unsupported()
-      : state.status === "error"
-        ? state.reason === "hidden"
-          ? m.season_video_hidden()
-          : m.season_video_failed()
-        : busy
-          ? m.season_video_keep_open()
+    state.status === "error"
+      ? state.reason === "hidden"
+        ? m.season_video_hidden()
+        : m.season_video_failed()
+      : busy
+        ? m.season_video_keep_open()
+        : state.status === "ready"
+          ? m.season_video_ready()
           : null
 
   return (
@@ -102,7 +126,7 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
             variant={story ? "ghost" : "outline"}
             size="icon"
             aria-label={m.season_video_cancel()}
-            onClick={video.cancel}
+            onClick={cancel}
             className={cn("shrink-0", story && "h-12 rounded-full text-white hover:bg-white/10")}
           >
             <X aria-hidden />
@@ -114,7 +138,10 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
           <a
             href={state.url}
             download={video.fileName}
-            className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4"
+            className={cn(
+              "inline-flex items-center gap-1.5 font-semibold underline underline-offset-4",
+              story && "min-h-11 px-2"
+            )}
           >
             <Download aria-hidden className="size-4" />
             {m.season_video_save()}
@@ -123,7 +150,10 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
             <button
               type="button"
               onClick={() => void share()}
-              className="inline-flex items-center gap-1.5 font-semibold underline underline-offset-4"
+              className={cn(
+                "inline-flex items-center gap-1.5 font-semibold underline underline-offset-4",
+                story && "min-h-11 px-2"
+              )}
             >
               <Share2 aria-hidden className="size-4" />
               {m.season_video_share()}

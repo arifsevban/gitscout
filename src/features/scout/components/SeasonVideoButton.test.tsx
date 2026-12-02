@@ -17,10 +17,27 @@ const video = (overrides: Partial<SeasonVideo>): SeasonVideo => ({
 })
 
 describe("SeasonVideoButton", () => {
-  it("explains why a browser without MP4 recording can't make the video", () => {
-    render(<SeasonVideoButton video={video({ supported: false })} variant="page" />)
-    expect(screen.getByRole("button", { name: /download video/i })).toBeDisabled()
-    expect(screen.getByText(/can't record MP4/i)).toBeInTheDocument()
+  it("shows nothing where the browser can't record MP4", () => {
+    const { container } = render(
+      <SeasonVideoButton video={video({ supported: false })} variant="page" />
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("holds its place without a button until the browser has been asked", () => {
+    render(<SeasonVideoButton video={video({ supported: undefined })} variant="page" />)
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
+  it("goes back to the main button after a cancel", async () => {
+    const user = userEvent.setup()
+    const recording = video({ state: { status: "recording", progress: 0.1 } })
+    const { rerender } = render(<SeasonVideoButton video={recording} variant="page" />)
+    await user.click(screen.getByRole("button", { name: /cancel the video/i }))
+    rerender(
+      <SeasonVideoButton video={{ ...recording, state: { status: "idle" } }} variant="page" />
+    )
+    expect(screen.getByRole("button", { name: /download video/i })).toHaveFocus()
   })
 
   it("shows the progress and lets the viewer cancel", async () => {
@@ -44,5 +61,6 @@ describe("SeasonVideoButton", () => {
     const link = screen.getByRole("link", { name: /save the video/i })
     expect(link).toHaveAttribute("download", "gitscout-octocat-2026.mp4")
     expect(link).toHaveAttribute("href", "blob:video")
+    expect(screen.getByText(/video ready/i)).toBeInTheDocument()
   })
 })

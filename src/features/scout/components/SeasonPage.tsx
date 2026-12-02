@@ -93,7 +93,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     cardRef: storyImageRef,
     download: saveStoryImage,
     isDownloading: storyImageBusy
-  } = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
+  } = useCardDownload(`gitscout-${player.login.toLowerCase()}-${season.year}-story`)
   const top = standingTop(data.standing)
   const slides = seasonStorySlides(data)
   const video = useSeasonVideo({
@@ -101,7 +101,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     year: season.year,
     tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
   })
-  const { stillsRef: videoStillsRef, capturing: videoCapturing } = video
+  const { stillsRef: videoStillsRef, capturing: videoCapturing, supported: videoSupported } = video
   // Light snow all the time; a flurry while the pack opens, then it settles back.
   const [flurry, setFlurry] = useState(false)
   useEffect(() => {
@@ -199,7 +199,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:gap-6 sm:px-6"
     >
       <SeasonSnow count={flurry ? FLURRY_FLAKES : LIGHT_FLAKES} flurry={flurry} />
       {ceremony === "on" ? (
@@ -222,7 +222,9 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           onSaveStory={saveStoryImage}
           storyBusy={storyImageBusy}
           videoAction={
-            <SeasonVideoButton video={video} variant="story" storyClassName={PRIMARY_ACTION} />
+            videoSupported === false ? undefined : (
+              <SeasonVideoButton video={video} variant="story" storyClassName={PRIMARY_ACTION} />
+            )
           }
         />
       ) : null}
@@ -242,7 +244,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         </Link>
 
         {/* The first screen is the card and the story; the numbers wait below, folded. */}
-        <section inert={ceremony === "on"} className="flex flex-col items-center gap-6">
+        <section inert={ceremony === "on"} className="flex flex-col items-center gap-4 sm:gap-6">
           <PageHeader
             align="center"
             eyebrow={m.season_eyebrow()}
@@ -251,11 +253,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
                 {player.name}&nbsp;· {m.season_heading({ year: season.year })}
               </>
             }
-          >
-            <p className="text-sm text-muted-foreground">
-              {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
-            </p>
-          </PageHeader>
+          />
           <SeasonCardPanel
             player={data.card}
             waiting={ceremony === "on"}
@@ -281,6 +279,12 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
                 <RotateCcw aria-hidden />
                 {m.season_ceremony_reopen()}
               </Button>
+              {/* Under the buttons, so on a phone the story button stays in the first screen. */}
+              <p className="text-center text-xs text-pretty text-muted-foreground">
+                {data.final
+                  ? m.season_final()
+                  : m.season_through({ date: dayMonth(season.through) })}
+              </p>
             </div>
           </SeasonCardPanel>
         </section>
@@ -326,7 +330,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
       <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
         <SeasonShareImage
           ref={storyImageRef}
-          format="story"
           card={data.card}
           season={season}
           career={data.career}
