@@ -86,6 +86,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/{-$lang}/thanks" params={{ lang }} className={navLinkClass}>
+                    {m.nav_thanks()}
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={siteConfig.links.github}
                     target="_blank"

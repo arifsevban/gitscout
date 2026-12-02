@@ -947,5 +947,35 @@
   "login_benefit_league": "Arkadaşlarınla ve ekibinle her ay yarışırsın.",
   "league_create_hint": "Şirketinin, ekibinin ya da arkadaş grubunun adını ver.",
   "league_preview_name": "Şirket Ligi",
-  "league_preview_label": "Örnek"
+  "league_preview_label": "Örnek",
+  "nav_thanks": "Teşekkürler",
+  "meta_thanks": "Teşekkürler · Gitscout",
+  "meta_thanks_description": "Gitscout'un gelişmesine katkı verenler: kod katkıcıları, fikir verenler, destekçiler ve ilkler.",
+  "thanks_title": "Teşekkürler",
+  "thanks_lead": "Gitscout açık geliştiriliyor. Onu daha iyi yapan insanlar burada.",
+  "thanks_firsts_title": "İlkler",
+  "thanks_firsts_description": "Herkesten önce adım atanlar.",
+  "thanks_first_pr": "İlk PR",
+  "thanks_first_issue": "İlk issue",
+  "thanks_first_coffee": "İlk kahve",
+  "thanks_first_verified": "İlk onaylı profil",
+  "thanks_code_title": "Kod katkıcıları",
+  "thanks_code_description": "PR'ı Gitscout'a merge edilen herkes.",
+  "thanks_pr_count": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} PR",
+      "countPlural=other": "{count} PR"
+    }
+  },
+  "thanks_ideas_title": "Fikirler",
+  "thanks_ideas_description": "Siteye özellik olarak giren issue'lar.",
+  "thanks_idea_github_login": "GitHub ile giriş",
+  "thanks_idea_player_form": "Puan ve sıra geçmişi",
+  "thanks_supporters_title": "Destekçiler",
+  "thanks_supporters_description": "Buy Me a Coffee'de kahve ısmarlayanlar. Gizli destekçiler listelenmez.",
+  "thanks_join_title": "Bu sayfada sen de olmak ister misin?",
+  "thanks_join_body": "Bir PR aç, issue ile fikir öner ya da bir kahve ısmarla. Her katkı burada listelenir.",
+  "thanks_join_issue": "Fikir öner"
 }

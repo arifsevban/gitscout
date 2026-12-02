@@ -24,6 +24,7 @@ import { Route as Char123LangChar125LoginRouteImport } from './routes/{-$lang}/l
 import { Route as Char123LangChar125SeasonRouteImport } from './routes/{-$lang}/season'
 import { Route as Char123LangChar125SettingsRouteImport } from './routes/{-$lang}/settings'
 import { Route as Char123LangChar125SpecialCardsRouteImport } from './routes/{-$lang}/special-cards'
+import { Route as Char123LangChar125ThanksRouteImport } from './routes/{-$lang}/thanks'
 import { Route as ApiCronRefreshRouteImport } from './routes/api/cron/refresh'
 import { Route as Char123LangChar125LeagueIndexRouteImport } from './routes/{-$lang}/league/index'
 import { Route as Char123LangChar125LeagueCodeRouteImport } from './routes/{-$lang}/league/$code'
@@ -118,6 +119,12 @@ const Char123LangChar125SpecialCardsRoute =
     path: '/special-cards',
     getParentRoute: () => Char123LangChar125Route,
   } as any)
+const Char123LangChar125ThanksRoute =
+  Char123LangChar125ThanksRouteImport.update({
+    id: '/thanks',
+    path: '/thanks',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
 const ApiCronRefreshRoute = ApiCronRefreshRouteImport.update({
   id: '/api/cron/refresh',
   path: '/api/cron/refresh',
@@ -205,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
+  '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
@@ -233,6 +241,7 @@ export interface FileRoutesByTo {
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
+  '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
@@ -263,6 +272,7 @@ export interface FileRoutesById {
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
+  '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
+    | '/{-$lang}/thanks'
     | '/{-$lang}/'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
+    | '/{-$lang}/thanks'
     | '/{-$lang}'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
@@ -351,6 +363,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
+    | '/{-$lang}/thanks'
     | '/{-$lang}/'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
@@ -485,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LangChar125SpecialCardsRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
+    '/{-$lang}/thanks': {
+      id: '/{-$lang}/thanks'
+      path: '/thanks'
+      fullPath: '/{-$lang}/thanks'
+      preLoaderRoute: typeof Char123LangChar125ThanksRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
     '/api/cron/refresh': {
       id: '/api/cron/refresh'
       path: '/api/cron/refresh'
@@ -579,6 +599,7 @@ interface Char123LangChar125RouteChildren {
   Char123LangChar125SeasonRoute: typeof Char123LangChar125SeasonRoute
   Char123LangChar125SettingsRoute: typeof Char123LangChar125SettingsRoute
   Char123LangChar125SpecialCardsRoute: typeof Char123LangChar125SpecialCardsRoute
+  Char123LangChar125ThanksRoute: typeof Char123LangChar125ThanksRoute
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   Char123LangChar125LeagueCodeRoute: typeof Char123LangChar125LeagueCodeRoute
   Char123LangChar125OgUsernameRoute: typeof Char123LangChar125OgUsernameRoute
@@ -600,6 +621,7 @@ const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
   Char123LangChar125SeasonRoute: Char123LangChar125SeasonRoute,
   Char123LangChar125SettingsRoute: Char123LangChar125SettingsRoute,
   Char123LangChar125SpecialCardsRoute: Char123LangChar125SpecialCardsRoute,
+  Char123LangChar125ThanksRoute: Char123LangChar125ThanksRoute,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   Char123LangChar125LeagueCodeRoute: Char123LangChar125LeagueCodeRoute,
   Char123LangChar125OgUsernameRoute: Char123LangChar125OgUsernameRoute,

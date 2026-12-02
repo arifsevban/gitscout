@@ -975,5 +975,35 @@
   "login_benefit_league": "Compete with friends and teammates every month.",
   "league_create_hint": "Name it after your company, your team or your friends.",
   "league_preview_name": "Company League",
-  "league_preview_label": "Example"
+  "league_preview_label": "Example",
+  "nav_thanks": "Thanks",
+  "meta_thanks": "Thanks · Gitscout",
+  "meta_thanks_description": "The people who helped build Gitscout: code contributors, idea givers, supporters and the firsts.",
+  "thanks_title": "Thank you",
+  "thanks_lead": "Gitscout is built in the open. These are the people who made it better.",
+  "thanks_firsts_title": "Firsts",
+  "thanks_firsts_description": "The first people to step in, before anyone else did.",
+  "thanks_first_pr": "First pull request",
+  "thanks_first_issue": "First issue",
+  "thanks_first_coffee": "First coffee",
+  "thanks_first_verified": "First verified profile",
+  "thanks_code_title": "Code contributors",
+  "thanks_code_description": "Everyone whose pull request was merged into Gitscout.",
+  "thanks_pr_count": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} PR",
+      "countPlural=other": "{count} PRs"
+    }
+  },
+  "thanks_ideas_title": "Ideas",
+  "thanks_ideas_description": "Issues that turned into features on the site.",
+  "thanks_idea_github_login": "Sign in with GitHub",
+  "thanks_idea_player_form": "Score and rank history",
+  "thanks_supporters_title": "Supporters",
+  "thanks_supporters_description": "People who bought a coffee on Buy Me a Coffee. Private supporters are not listed.",
+  "thanks_join_title": "Want to be on this page?",
+  "thanks_join_body": "Open a pull request, suggest an idea in an issue or buy a coffee. Every contribution gets listed here.",
+  "thanks_join_issue": "Suggest an idea"
 }
