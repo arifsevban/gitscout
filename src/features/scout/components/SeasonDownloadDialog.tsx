@@ -124,7 +124,8 @@ export function SeasonDownloadDialog({ downloads, faces, triggerRef }: SeasonDow
           value={selected}
           onValueChange={(value) => setSelected(String(value))}
           aria-label={m.season_download_title()}
-          className="flex items-end justify-center gap-3 overflow-x-auto pb-1"
+          // Four equal columns: every tile fits on a phone, and the padding leaves room for the picked ring.
+          className="grid grid-cols-4 items-end gap-2 p-2 sm:gap-4"
         >
           {downloads.map((item) => (
             <PreviewTile key={item.id} item={item} checked={item.id === selected} />
@@ -199,14 +200,14 @@ function PreviewTile({ item, checked }: PreviewTileProps) {
   const { boxRef, scale } = useFitScale(item.width, item.height)
 
   return (
-    <div className="group/tile relative flex shrink-0 flex-col items-center gap-1.5">
+    <div className="group/tile relative flex min-w-0 flex-col items-center gap-1.5">
       <div
         ref={boxRef}
         aria-hidden
         inert
         style={{ aspectRatio: `${item.width} / ${item.height}` }}
         className={cn(
-          "relative h-16 overflow-hidden rounded-md bg-muted ring-2 ring-offset-2 ring-offset-background sm:h-20",
+          "relative h-14 max-w-full overflow-hidden rounded-md bg-muted ring-2 ring-offset-2 ring-offset-background sm:h-20",
           "transition-[box-shadow,opacity] duration-200 motion-reduce:transition-none",
           // The unpicked images only dim and keep their colours: greyed out, the real gold card would look like
           // the white New Year card, and the face picker above would seem to do nothing.
@@ -217,12 +218,12 @@ function PreviewTile({ item, checked }: PreviewTileProps) {
       </div>
       <span
         className={cn(
-          "flex items-center gap-1 text-xs whitespace-nowrap",
+          "flex max-w-full items-center gap-1 text-xs",
           checked ? "font-medium text-foreground" : "text-muted-foreground"
         )}
       >
         <item.icon aria-hidden className="size-3.5 shrink-0" />
-        {item.label}
+        <span className="truncate">{item.label}</span>
       </span>
       <Radio.Root
         value={item.id}
