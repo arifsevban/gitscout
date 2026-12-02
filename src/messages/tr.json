@@ -802,6 +802,8 @@
   "season_download_square": "Kare (1:1)",
   "season_download_wide": "Yatay (link önizlemesi)",
   "season_download_face": "Kart",
+  "season_download_previous": "Önceki görsel",
+  "season_download_next": "Sonraki görsel",
   "season_share_hl_years": "GitHub'da\n*{years} yıl.*",
   "season_share_hl_first": "GitHub'da\n*ilk yılım.*",
   "season_share_hl_best": "GitHub'da\nen iyi *yılım.*",

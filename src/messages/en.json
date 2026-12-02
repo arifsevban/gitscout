@@ -823,6 +823,8 @@
   "season_download_square": "Square (1:1)",
   "season_download_wide": "Wide (link preview)",
   "season_download_face": "Card",
+  "season_download_previous": "Previous image",
+  "season_download_next": "Next image",
   "season_share_hl_years": "*{years} years*\non GitHub.",
   "season_share_hl_first": "My first year\non *GitHub.*",
   "season_share_hl_best": "My best year\non GitHub *yet.*",
