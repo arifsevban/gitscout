@@ -19,6 +19,7 @@ import type { CeremonyFact } from "@/features/scout/components/SeasonCeremony"
 import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
+import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { SEASON_SHARE_SIZES } from "@/features/scout/constants/season-share.constants"
 import type { SeasonShareFormat } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
@@ -125,6 +126,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const [ceremony, setCeremony] = useState<"on" | "off">("on")
   const [landed, setLanded] = useState(false)
   const [focusDownload, setFocusDownload] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
   const slotRef = useRef<HTMLDivElement>(null)
   const markOpened = useSeasonOpenedStore((state) => state.markOpened)
 
@@ -151,9 +153,14 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     (how: "landed" | "skipped") => {
       markOpened(packKey)
       setLanded(how === "landed")
-      setFocusDownload(true)
-      // The card is home: the snow picks up at once to celebrate it.
-      if (how === "landed") setFlurry(true)
+      // After a landing the story takes focus first; the download button gets it once the story closes.
+      setFocusDownload(how === "skipped")
+      // The card is home: the snow picks up at once to celebrate it, and a first opening goes straight on
+      // to the story; a skipped pack goes to the report.
+      if (how === "landed") {
+        setFlurry(true)
+        setStoryOpen(true)
+      }
       setCeremony("off")
     },
     [markOpened, packKey]
@@ -182,6 +189,21 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           onClose={closeCeremony}
         />
       ) : null}
+      {storyOpen ? (
+        <SeasonStory
+          report={data}
+          voice={voice}
+          occasion={face}
+          onClose={() => {
+            setStoryOpen(false)
+            setFocusDownload(true)
+          }}
+          onSaveStory={story.download}
+          storyBusy={story.isDownloading}
+          onSaveCard={downloadCard}
+          cardBusy={cardDownloading}
+        />
+      ) : null}
       <Link
         to="/{-$lang}/u/$username"
         params={{ lang, username: player.login }}
@@ -200,6 +222,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             focusDownload={focusDownload}
             slotRef={slotRef}
             onReopen={reopen}
+            onPlayStory={() => setStoryOpen(true)}
             faces={{ value: face, options: faces, onChange: setFace }}
             downloads={[
               {

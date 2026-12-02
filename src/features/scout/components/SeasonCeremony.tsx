@@ -4,10 +4,10 @@ import type { KeyboardEvent, RefObject } from "react"
 import { X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { CountUp } from "@/features/scout/components/CountUp"
 import { SeasonPack } from "@/features/scout/components/SeasonPack"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
-import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -27,7 +27,6 @@ const SHATTER_MS = 1000
 /** How long the numbers stay before the card flies home on its own. */
 const FACTS_MS = 2100
 const FLY_MS = 700
-const COUNT_MS = 700
 
 /** One number shown under the card once it has turned over. */
 export type CeremonyFact = {
@@ -283,44 +282,4 @@ export function SeasonCeremony({
       </div>
     </div>
   )
-}
-
-/** A number that counts up from zero after a short delay. */
-function CountUp({
-  value,
-  format,
-  delay
-}: {
-  value: number
-  format: (value: number) => string
-  delay: number
-}) {
-  const [shown, setShown] = useState(0)
-
-  useEffect(() => {
-    let frame = 0
-    const reduce = prefersReducedMotion()
-    const timer = window.setTimeout(
-      () => {
-        if (reduce) {
-          setShown(value)
-          return
-        }
-        const started = performance.now()
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - started) / COUNT_MS)
-          setShown(Math.round(value * (1 - (1 - t) ** 3)))
-          if (t < 1) frame = window.requestAnimationFrame(tick)
-        }
-        frame = window.requestAnimationFrame(tick)
-      },
-      reduce ? 0 : delay
-    )
-    return () => {
-      window.clearTimeout(timer)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [value, delay])
-
-  return format(shown)
 }

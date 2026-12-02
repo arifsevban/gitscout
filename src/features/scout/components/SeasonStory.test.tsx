@@ -1,0 +1,115 @@
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeAll, describe, expect, it, vi } from "vitest"
+
+import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { SeasonReport } from "@/features/scout/types/season.types"
+
+const stat = (key: string, value: number) => ({ key, value })
+
+const CARD = {
+  login: "octocat",
+  name: "The Octocat",
+  avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4",
+  position: "Backend",
+  ovr: 78,
+  rarity: "gold",
+  title: { stat: "act", rarity: "gold", variant: 0 },
+  stats: {
+    act: stat("act", 80),
+    imp: stat("imp", 60),
+    com: stat("com", 55),
+    rep: stat("rep", 70),
+    con: stat("con", 75),
+    exp: stat("exp", 70)
+  }
+} as unknown as ListPlayer
+
+const REPORT = {
+  player: CARD,
+  card: CARD,
+  season: {
+    year: 2026,
+    through: "2026-12-02",
+    contributions: 900,
+    previous: 600,
+    reviews: null,
+    activeDays: 150,
+    daysCounted: 336,
+    weeks: Array.from({ length: 48 }, (_, index) => ({
+      start: `2026-${String(Math.floor(index / 4) + 1).padStart(2, "0")}-0${(index % 4) + 1}`,
+      count: 10
+    })),
+    activeWeeks: 48,
+    longestStreak: 12,
+    longestBreak: 4,
+    weekendShare: 0.2,
+    peakWeek: null,
+    monthly: Array.from({ length: 12 }, () => 0),
+    bestMonth: null
+  },
+  final: false,
+  generatedAt: "2026-12-02T00:00:00Z",
+  career: [{ year: 2026, total: 900 }],
+  standing: { pool: { scope: "all" }, size: 0, aheadShare: 0 },
+  ranking: { overall: 900, total: 1000, country: null },
+  rival: null
+} as unknown as SeasonReport
+
+function renderStory(onClose = vi.fn()) {
+  render(
+    <SeasonStory
+      report={REPORT}
+      voice="own"
+      occasion={null}
+      onClose={onClose}
+      onSaveStory={vi.fn()}
+      storyBusy={false}
+      onSaveCard={vi.fn()}
+      cardBusy={false}
+    />
+  )
+  return { onClose }
+}
+
+describe("SeasonStory", () => {
+  beforeAll(() => {
+    // jsdom has no ResizeObserver; the finale's card size isn't under test here.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+  })
+
+  it("opens focused and steps through the screens with the arrow keys", async () => {
+    const user = userEvent.setup()
+    renderStory()
+
+    expect(screen.getByRole("dialog")).toHaveFocus()
+    // open, volume, rhythm, card, finale: no career, place or rival for this season.
+    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+
+    await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("list", { name: "Screen 2 of 5" })).toBeInTheDocument()
+    expect(screen.getByText("contributions")).toBeInTheDocument()
+
+    await user.keyboard("{ArrowLeft}{ArrowLeft}")
+    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+  })
+
+  it("pauses with Space and closes with Escape", async () => {
+    const user = userEvent.setup()
+    const { onClose } = renderStory()
+
+    await user.keyboard(" ")
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+
+    await user.keyboard("{Escape}")
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+})

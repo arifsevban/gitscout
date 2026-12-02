@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import type { Ref } from "react"
 
-import { RotateCcw } from "lucide-react"
+import { Play, RotateCcw } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -26,6 +26,8 @@ type SeasonCardPanelProps = {
   /** The card face the share images show, picked in the same dialog. */
   faces: SeasonFaces
   onReopen: () => void
+  /** Opens the season as a full-screen story. */
+  onPlayStory: () => void
 }
 
 /** The season card on the page, with one dialog for its downloads and a way to open the pack again. */
@@ -37,7 +39,8 @@ export function SeasonCardPanel({
   slotRef,
   downloads,
   faces,
-  onReopen
+  onReopen,
+  onPlayStory
 }: SeasonCardPanelProps) {
   const menuRef = useRef<HTMLButtonElement>(null)
 
@@ -55,6 +58,10 @@ export function SeasonCardPanel({
       </div>
       {waiting ? null : (
         <div className="grid w-full max-w-80 grid-cols-2 gap-2">
+          <Button size="lg" className="col-span-2 w-full" onClick={onPlayStory}>
+            <Play aria-hidden />
+            {m.season_story_play()}
+          </Button>
           <SeasonDownloadDialog triggerRef={menuRef} faces={faces} downloads={downloads} />
           <Button variant="outline" size="sm" className="w-full" onClick={onReopen}>
             <RotateCcw aria-hidden />

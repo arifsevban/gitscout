@@ -1,0 +1,116 @@
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
+import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
+import type { SeasonWeek } from "@/features/scout/helpers/season"
+import { seasonBrag, seasonHeadline } from "@/features/scout/helpers/season-highlight"
+import type { SeasonBrag, SeasonHeadline } from "@/features/scout/helpers/season-highlight"
+import type { ListPlayer, StatKey } from "@/features/scout/types/player.types"
+import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
+
+/** Below this many contributions a count reads as a boast about very little; the story leaves it out. */
+const MIN_VOLUME = 50
+/** A streak this short or this few active days aren't worth a whole screen. */
+const MIN_STREAK = 3
+const MIN_ACTIVE_DAYS = 10
+
+/**
+ * One screen of the season story. Every screen explains something the card or the season page already
+ * shows, so the story never claims a number the page can't back up. Card stats, place and rival describe
+ * the card as it is now; only the volume, rhythm and career screens count the calendar year.
+ */
+export type SeasonStorySlide =
+  | { kind: "open" }
+  | {
+      kind: "volume"
+      contributions: number
+      activeWeeks: number
+      weeks: SeasonWeek[]
+      peak: SeasonWeek | null
+    }
+  | { kind: "rhythm"; streak: number; activeDays: number; daysCounted: number }
+  | {
+      kind: "career"
+      years: YearlyTotal[]
+      /** Change against last year in whole percent; null when there is nothing fair to compare. */
+      growth: number | null
+      /** The season beat every earlier year. */
+      record: boolean
+      /** Which year on GitHub this is, counted from the first year with a contribution. */
+      nth: number
+    }
+  | { kind: "card"; strongest: StatKey }
+  | { kind: "place"; rank: number; total: number; country: CountryCode | null }
+  | { kind: "rival"; rival: ListPlayer }
+  | { kind: "finale"; headline: SeasonHeadline; brag: SeasonBrag | null }
+
+export type SeasonStoryKind = SeasonStorySlide["kind"]
+
+/** The card's highest stat; ties go to the one printed first on the card. */
+export function strongestStat(card: Pick<ListPlayer, "stats">): StatKey {
+  return STAT_ORDER.reduce((best, key) =>
+    card.stats[key].value > card.stats[best].value ? key : best
+  )
+}
+
+function firstYear(career: readonly YearlyTotal[], year: number): number {
+  return Math.min(year, ...career.filter((entry) => entry.total > 0).map((entry) => entry.year))
+}
+
+/**
+ * The story's screens for one season, in order. Screens without real data are left out, so a quiet year
+ * gets a short story that is still all good news; it always opens on the season and ends on the card.
+ */
+export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
+  const { season, career, card, ranking, rival, final } = report
+  const slides: SeasonStorySlide[] = [{ kind: "open" }]
+
+  if (season.contributions >= MIN_VOLUME) {
+    slides.push({
+      kind: "volume",
+      contributions: season.contributions,
+      activeWeeks: season.activeWeeks,
+      weeks: season.weeks,
+      peak: season.peakWeek
+    })
+  }
+
+  if (season.longestStreak >= MIN_STREAK && season.activeDays >= MIN_ACTIVE_DAYS) {
+    slides.push({
+      kind: "rhythm",
+      streak: season.longestStreak,
+      activeDays: season.activeDays,
+      daysCounted: season.daysCounted
+    })
+  }
+
+  const years = career.slice(-CAREER_CHART_YEARS)
+  if (years.length >= 2 && season.contributions >= MIN_VOLUME) {
+    const change = seasonGrowth(season)
+    const record = careerRecord(career, season.year)
+    slides.push({
+      kind: "career",
+      years,
+      // An unfinished year against a whole one only ever looks short, so a fall shows once it closes.
+      growth: change !== null && (final || change > 0) ? change : null,
+      record: record?.beaten ?? false,
+      nth: season.year - firstYear(career, season.year) + 1
+    })
+  }
+
+  slides.push({ kind: "card", strongest: strongestStat(card) })
+
+  const brag = seasonBrag(ranking)
+  if (brag) {
+    // The same pool the brag picked: the country when it reads better there, else every card.
+    const local = brag.country ? ranking.country : null
+    slides.push(
+      local
+        ? { kind: "place", rank: local.rank, total: local.total, country: local.code }
+        : { kind: "place", rank: ranking.overall, total: ranking.total, country: null }
+    )
+  }
+  if (rival) slides.push({ kind: "rival", rival })
+
+  slides.push({ kind: "finale", headline: seasonHeadline(season, career), brag })
+  return slides
+}

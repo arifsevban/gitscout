@@ -1,23 +1,23 @@
 import "@fontsource-variable/bricolage-grotesque/index.css"
 
-import { Fragment } from "react"
 import type { CSSProperties, ReactNode, Ref } from "react"
 
 import { Star } from "lucide-react"
 import { cn } from "cn"
 
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { SeasonHeadline, seasonHeadlineText } from "@/features/scout/components/SeasonHeadline"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_SIZES,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import type { SeasonShareFormat } from "@/features/scout/constants/season-share.constants"
-import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
 import type { Season } from "@/features/scout/helpers/season"
-import { seasonBrag, seasonHeadline } from "@/features/scout/helpers/season-highlight"
-import type { SeasonHeadline, SeasonRanking } from "@/features/scout/helpers/season-highlight"
+import { seasonHeadline } from "@/features/scout/helpers/season-highlight"
+import type { SeasonHeadline as Headline } from "@/features/scout/helpers/season-highlight"
+import { seasonBragText } from "@/features/scout/helpers/season-share-text"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -58,7 +58,8 @@ export function SeasonShareImage({
 }: SeasonShareImageProps) {
   const size = SEASON_SHARE_SIZES[format]
   const headline = seasonHeadline(season, career)
-  const brag = rankText(ranking)
+  const headlineText = seasonHeadlineText(headline)
+  const brag = seasonBragText(ranking)
   const facts = factList(season, headline, language)
   const style = {
     width: size.width,
@@ -103,7 +104,7 @@ export function SeasonShareImage({
         <div className="absolute inset-x-5 top-27 bottom-31 flex flex-col items-center gap-7 text-center">
           <div className="flex flex-col items-center gap-3">
             {top}
-            <Headline headline={headline} className="text-[48px]" />
+            <SeasonHeadline text={headlineText} className="text-[48px]" />
             {brag ? <Brag text={brag} /> : null}
           </div>
           <Facts facts={facts} layout="row" />
@@ -114,7 +115,7 @@ export function SeasonShareImage({
         <div className="absolute inset-9 flex items-center gap-7">
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             {top}
-            <Headline headline={headline} className="text-[38px]" />
+            <SeasonHeadline text={headlineText} className="text-[38px]" />
             {brag ? <Brag text={brag} /> : null}
             <Facts facts={facts} layout="column" />
             {url}
@@ -125,7 +126,7 @@ export function SeasonShareImage({
         <div className="absolute inset-x-14 inset-y-14 flex items-center justify-between">
           <div className="flex w-82 flex-col gap-5 self-stretch">
             {top}
-            <Headline headline={headline} className="text-[50px]" />
+            <SeasonHeadline text={headlineText} className="text-[50px]" />
             {brag ? <Brag text={brag} large /> : null}
             <div className="mt-auto">{url}</div>
           </div>
@@ -144,7 +145,7 @@ type Fact = { value: string; label: string }
 /** Contributions, the favourite language and the best month: light facts a stranger enjoys reading. */
 function factList(
   season: Season,
-  headline: SeasonHeadline,
+  headline: Headline,
   language: SeasonShareImageProps["language"]
 ): Fact[] {
   const locale = getLocale()
@@ -170,72 +171,6 @@ function factList(
 
 const capitalize = (text: string, locale: string) =>
   text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
-
-function headlineText(headline: SeasonHeadline): string {
-  switch (headline.kind) {
-    case "years":
-      return m.season_share_hl_years({ years: headline.years })
-    case "first":
-      return m.season_share_hl_first()
-    case "best":
-      return m.season_share_hl_best()
-    case "bigger":
-      return m.season_share_hl_bigger()
-    case "streak":
-      return m.season_share_hl_streak({ days: number(headline.days) })
-    case "every-week":
-      return m.season_share_hl_every_week()
-    case "active-days":
-      return m.season_share_hl_active_days({ days: number(headline.days) })
-    case "weeks":
-      return m.season_share_hl_weeks({ weeks: headline.weeks, total: headline.total })
-    case "peak-week":
-      return m.season_share_hl_peak_week({ count: number(headline.count) })
-    case "contributions":
-      return m.season_share_hl_contributions({ count: number(headline.count) })
-  }
-}
-
-/**
- * Messages mark the accented words with `*…*` and the line break with `\n`, so each language places its own
- * emphasis.
- */
-function Headline({ headline, className }: { headline: SeasonHeadline; className: string }) {
-  const text = headlineText(headline)
-  const lines = text.split("\n")
-  return (
-    <h2 className={cn("season-share-headline", className)}>
-      {lines.map((line, lineIndex) => (
-        <Fragment key={lineIndex}>
-          {lineIndex > 0 ? <br /> : null}
-          {line.split("*").map((part, partIndex) =>
-            partIndex % 2 === 1 ? (
-              <span key={partIndex} className="text-(--accent)">
-                {part}
-              </span>
-            ) : (
-              part
-            )
-          )}
-        </Fragment>
-      ))}
-    </h2>
-  )
-}
-
-function rankText(ranking: SeasonRanking): string | null {
-  const brag = seasonBrag(ranking)
-  if (!brag) return null
-  const country = brag.country ? countryName(brag.country) : null
-  if (brag.kind === "place") {
-    return country
-      ? m.season_share_rank_country({ rank: brag.rank, country })
-      : m.season_share_rank_world({ rank: brag.rank })
-  }
-  return country
-    ? m.season_share_top_country({ pct: brag.percent, country })
-    : m.season_share_top_world({ pct: brag.percent })
-}
 
 function Brag({ text, large = false }: { text: string; large?: boolean }) {
   return (

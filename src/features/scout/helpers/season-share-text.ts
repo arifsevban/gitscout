@@ -4,6 +4,8 @@ import { countryName } from "@/features/scout/helpers/player-country"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { SEASON_YEAR, seasonGrowth, standingTop } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
+import { seasonBrag } from "@/features/scout/helpers/season-highlight"
+import type { SeasonRanking } from "@/features/scout/helpers/season-highlight"
 import type { ShareLocale, SharePlatform } from "@/features/scout/schemas/share.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -84,4 +86,19 @@ export function seasonShareText(
     `${m.season_share_outro({ year }, options)}\n${url}`,
     m.season_share_tags({ year }, options)
   ].join("\n\n")
+}
+
+/** The place worth bragging about as a short badge ("Gitscout #12"), or null when none is. */
+export function seasonBragText(ranking: SeasonRanking): string | null {
+  const brag = seasonBrag(ranking)
+  if (!brag) return null
+  const country = brag.country ? countryName(brag.country) : null
+  if (brag.kind === "place") {
+    return country
+      ? m.season_share_rank_country({ rank: brag.rank, country })
+      : m.season_share_rank_world({ rank: brag.rank })
+  }
+  return country
+    ? m.season_share_top_country({ pct: brag.percent, country })
+    : m.season_share_top_world({ pct: brag.percent })
 }
