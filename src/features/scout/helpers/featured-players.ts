@@ -3,14 +3,20 @@ import { playerCountry } from "@/features/scout/helpers/player-country"
 import { seededRandom } from "@/features/scout/helpers/seeded-random"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-/** Vitrine yalnızca bu kart türleri çıkar; hiçbiri yoksa herkes aday olur. */
+/** Vitrine bu kart türleri çıkar; hiçbiri yoksa herkes aday olur. */
 const FEATURED_RARITIES = new Set<ListPlayer["rarity"]>(["icon", "gold"])
+/** A strong Silver card joins the showcase too, so it isn't always gold; Bronze never does. */
+const FEATURED_SILVER_MIN = 70
+
+const isFeatured = (player: ListPlayer) =>
+  FEATURED_RARITIES.has(player.rarity) ||
+  (player.rarity === "silver" && player.ovr >= FEATURED_SILVER_MIN)
 
 /** Son 24 saatte eklenen bir kartın seçilme ağırlığı; diğerleri 1. */
 const RECENT_WEIGHT = 3
 
 /**
- * Showcase order: Gold and above cards in a seeded, weighted shuffle.
+ * Showcase order: Gold and above cards, plus strong Silver ones, in a seeded, weighted shuffle.
  * The same seed gives the same order everywhere, so server and browser show the same card.
  * The first entry is the "card of the hour"; "Another card" walks through the rest.
  * With `country`, only that country's cards are candidates; if it has none, the global pool is used.
@@ -21,7 +27,7 @@ export function featuredOrder(
   seed: number,
   country?: CountryCode
 ): ListPlayer[] {
-  const elite = players.filter((player) => FEATURED_RARITIES.has(player.rarity))
+  const elite = players.filter(isFeatured)
   const ranked = elite.length > 0 ? elite : players
   const local = country ? ranked.filter((player) => playerCountry(player) === country) : []
   const pool = local.length > 0 ? local : ranked
