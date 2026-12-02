@@ -998,7 +998,9 @@
     }
   },
   "thanks_ideas_title": "Ideas",
-  "thanks_ideas_description": "Issues that turned into features on the site.",
+  "thanks_ideas_description": "Ideas that turned into features on the site.",
+  "thanks_idea_readme_badge": "README badge",
+  "thanks_idea_og_images": "Open Graph images",
   "thanks_idea_github_login": "Sign in with GitHub",
   "thanks_idea_player_form": "Score and rank history",
   "thanks_supporters_title": "Supporters",

@@ -32,6 +32,8 @@ const MILESTONE_LABELS: Record<ThanksMilestoneId, () => string> = {
 }
 
 const IDEA_LABELS: Record<ThanksIdeaId, () => string> = {
+  "readme-badge": m.thanks_idea_readme_badge,
+  "og-images": m.thanks_idea_og_images,
   "github-login": m.thanks_idea_github_login,
   "player-form": m.thanks_idea_player_form
 }
@@ -169,22 +171,34 @@ export function ThanksPage() {
         description={m.thanks_ideas_description()}
       >
         <ul className="surface divide-y">
-          {THANKS_IDEAS.map((idea) => (
+          {THANKS_IDEAS.map(({ person, ideas }) => (
             <li
-              key={idea.id}
+              key={person.login}
               className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
             >
-              <PersonLink person={idea.person} />
-              <a
-                href={`${siteConfig.links.github}/issues/${idea.issue}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 self-start rounded-sm text-sm text-pretty text-foreground/80 underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:self-auto sm:text-end"
-              >
-                {IDEA_LABELS[idea.id]()}
-                <span className="font-mono text-xs text-muted-foreground">#{idea.issue}</span>
-                <span className="sr-only">{m.new_tab()}</span>
-              </a>
+              <PersonLink person={person} />
+              <ul className="flex flex-col gap-1 text-sm text-pretty text-foreground/80 sm:items-end sm:text-end">
+                {ideas.map((idea) => (
+                  <li key={idea.id}>
+                    {idea.issue ? (
+                      <a
+                        href={`${siteConfig.links.github}/issues/${idea.issue}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >
+                        {IDEA_LABELS[idea.id]()}
+                        <span className="font-mono text-xs text-muted-foreground">
+                          #{idea.issue}
+                        </span>
+                        <span className="sr-only">{m.new_tab()}</span>
+                      </a>
+                    ) : (
+                      IDEA_LABELS[idea.id]()
+                    )}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>

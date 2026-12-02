@@ -970,7 +970,9 @@
     }
   },
   "thanks_ideas_title": "Fikirler",
-  "thanks_ideas_description": "Siteye özellik olarak giren issue'lar.",
+  "thanks_ideas_description": "Siteye özellik olarak giren fikirler.",
+  "thanks_idea_readme_badge": "README rozeti",
+  "thanks_idea_og_images": "Open Graph görselleri",
   "thanks_idea_github_login": "GitHub ile giriş",
   "thanks_idea_player_form": "Puan ve sıra geçmişi",
   "thanks_supporters_title": "Destekçiler",

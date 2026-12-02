@@ -10,7 +10,8 @@ const PEOPLE = {
   enderahmetyurt: { login: "enderahmetyurt", name: "Ender Ahmet Yurt", githubId: 447588 },
   ohualtex: { login: "Ohualtex", name: "Miraç Duran", githubId: 230626673 },
   erkamyaman: { login: "erkamyaman", name: "erKam", githubId: 88717125 },
-  ozankonuskan: { login: "OzanKonuskan", name: "Ozan Konuşkan", githubId: 9309882 }
+  ozankonuskan: { login: "OzanKonuskan", name: "Ozan Konuşkan", githubId: 9309882 },
+  f: { login: "f", name: "Fatih Kadir Akın", githubId: 196477 }
 } as const satisfies Record<string, ThanksPerson>
 
 export type ThanksMilestoneId = "pr" | "issue" | "coffee" | "verified"
@@ -32,12 +33,19 @@ export const THANKS_CONTRIBUTORS: { person: ThanksPerson; prs: number }[] = [
   { person: PEOPLE.ohualtex, prs: 4 }
 ]
 
-export type ThanksIdeaId = "github-login" | "player-form"
+export type ThanksIdeaId = "readme-badge" | "og-images" | "github-login" | "player-form"
 
-/** Issues whose idea shipped; `issue` is the GitHub issue number. */
-export const THANKS_IDEAS: { id: ThanksIdeaId; person: ThanksPerson; issue: number }[] = [
-  { id: "github-login", person: PEOPLE.erkamyaman, issue: 7 },
-  { id: "player-form", person: PEOPLE.enderahmetyurt, issue: 11 }
+export type ThanksIdea = {
+  id: ThanksIdeaId
+  /** GitHub issue number; ideas shared elsewhere (e.g. on X) have none. */
+  issue?: number
+}
+
+/** People whose ideas shipped, one row per person. */
+export const THANKS_IDEAS: { person: ThanksPerson; ideas: ThanksIdea[] }[] = [
+  { person: PEOPLE.f, ideas: [{ id: "readme-badge" }, { id: "og-images" }] },
+  { person: PEOPLE.erkamyaman, ideas: [{ id: "github-login", issue: 7 }] },
+  { person: PEOPLE.enderahmetyurt, ideas: [{ id: "player-form", issue: 11 }] }
 ]
 
 /** Buy Me a Coffee supporters who left their name public; private supporters are never listed. */
