@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Check, Monitor, Smartphone, Square, Swords } from "lucide-react"
+import { ArrowLeft, Check, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -11,6 +11,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
 import { PageHeader } from "@/features/scout/components/PageHeader"
+import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
@@ -38,6 +39,10 @@ import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+
+/** The card's own size in CSS pixels, for its preview in the download dialog. */
+const CARD_WIDTH = 320
+const CARD_HEIGHT = 480
 
 /** Below this many quiet days in a row, a break isn't worth a line in the report. */
 const MIN_BREAK_DAYS = 3
@@ -78,12 +83,21 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the report reads in the third person.
   const voice: Voice = viewer?.login.toLowerCase() === player.login.toLowerCase() ? "own" : "other"
+  const {
+    cardRef: cardImageRef,
+    download: downloadCard,
+    isDownloading: cardDownloading
+  } = useCardDownload(`gitscout-${player.login}-${season.year}`)
   const story = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
   const square = useCardDownload(`gitscout-${player.login}-${season.year}-square`)
   const wide = useCardDownload(`gitscout-${player.login}-${season.year}-wide`)
-  // The share images show the real card unless the player picks another face for them.
-  const [face, setFace] = useState<CardOccasion | null>(null)
-  const faces: CardOccasion[] = ["new-year", ...(data.card.cardFace ? [data.card.cardFace] : [])]
+  // Every season image shows the same face; it's a season card, so the New Year face comes first.
+  const [face, setFace] = useState<CardOccasion | null>("new-year")
+  const faces: (CardOccasion | null)[] = [
+    "new-year",
+    null,
+    ...(data.card.cardFace ? [data.card.cardFace] : [])
+  ]
   const shareImage = (format: SeasonShareFormat, ref?: typeof story.cardRef) => (
     <SeasonShareImage
       ref={ref}
@@ -181,7 +195,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
           <SeasonCardPanel
             player={data.card}
-            year={season.year}
             waiting={ceremony === "on"}
             arrived={landed}
             focusDownload={focusDownload}
@@ -190,9 +203,17 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             faces={{ value: face, options: faces, onChange: setFace }}
             downloads={[
               {
+                id: "card",
+                label: m.season_download_card(),
+                width: CARD_WIDTH,
+                height: CARD_HEIGHT,
+                preview: <PlayerCard player={data.card} occasion={face ?? undefined} />,
+                onSelect: downloadCard,
+                busy: cardDownloading
+              },
+              {
                 id: "story",
                 label: m.season_download_story(),
-                icon: Smartphone,
                 ...SEASON_SHARE_SIZES.story,
                 preview: shareImage("story"),
                 onSelect: story.download,
@@ -201,7 +222,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               {
                 id: "square",
                 label: m.season_download_square(),
-                icon: Square,
                 ...SEASON_SHARE_SIZES.square,
                 preview: shareImage("square"),
                 onSelect: square.download,
@@ -210,7 +230,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               {
                 id: "wide",
                 label: m.season_download_wide(),
-                icon: Monitor,
                 ...SEASON_SHARE_SIZES.wide,
                 preview: shareImage("wide"),
                 onSelect: wide.download,
@@ -263,6 +282,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
 
       {/* Off-screen copies that the downloads capture; the inner nodes have no position of their own. */}
       <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
+        <PlayerCard ref={cardImageRef} player={data.card} occasion={face ?? undefined} />
         {shareImage("story", story.cardRef)}
         {shareImage("square", square.cardRef)}
         {shareImage("wide", wide.cardRef)}

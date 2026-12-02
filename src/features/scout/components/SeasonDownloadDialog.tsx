@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import type { ComponentType, ReactNode, Ref } from "react"
+import type { ReactNode, Ref } from "react"
 
 import { ChevronLeft, ChevronRight, Download } from "lucide-react"
 import { Radio } from "@base-ui/react/radio"
@@ -25,7 +25,6 @@ import * as m from "@/paraglide/messages.js"
 export type SeasonDownload = {
   id: string
   label: string
-  icon: ComponentType<{ "aria-hidden"?: boolean; className?: string }>
   /** The image's own size in CSS pixels; the preview scales it down to fit. */
   width: number
   height: number
@@ -34,10 +33,10 @@ export type SeasonDownload = {
   busy: boolean
 }
 
-/** The card face shown on the share images: null is the real card. */
+/** The card face shown on every season image, in the order offered: null is the real card. */
 export type SeasonFaces = {
   value: CardOccasion | null
-  options: readonly CardOccasion[]
+  options: readonly (CardOccasion | null)[]
   onChange: (face: CardOccasion | null) => void
 }
 
@@ -82,29 +81,28 @@ export function SeasonDownloadDialog({ downloads, faces, triggerRef }: SeasonDow
         <Tabs
           value={faces.value ?? REAL_FACE}
           onValueChange={(value) => {
-            const picked = faces.options.find((face) => face === value)
-            faces.onChange(picked ?? null)
+            faces.onChange(faces.options.find((face) => face === value) ?? null)
           }}
         >
           <TabsList aria-label={m.season_download_face()}>
-            <TabsTrigger value={REAL_FACE}>{m.occasion_real()}</TabsTrigger>
             {faces.options.map((face) => (
-              <TabsTrigger key={face} value={face}>
-                {CARD_OCCASIONS[face].chip()}
+              <TabsTrigger key={face ?? REAL_FACE} value={face ?? REAL_FACE}>
+                {face ? CARD_OCCASIONS[face].chip() : m.occasion_real()}
               </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
 
         {choice ? (
-          <div className="relative flex h-[min(46dvh,30rem)] items-center justify-center rounded-lg bg-muted/40 px-12 py-3">
+          // Phones: the image takes the full width and the arrows sit on it; wider screens leave them room.
+          <div className="relative -mx-2 flex h-[min(60dvh,30rem)] items-center justify-center sm:mx-0 sm:h-[min(46dvh,30rem)] sm:rounded-lg sm:bg-muted/40 sm:px-12 sm:py-3">
             <FittedPreview key={choice.id} item={choice} />
             <Button
               variant="outline"
               size="icon"
               aria-label={m.season_download_previous()}
               onClick={() => step(-1)}
-              className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full"
+              className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur"
             >
               <ChevronLeft aria-hidden />
             </Button>
@@ -113,7 +111,7 @@ export function SeasonDownloadDialog({ downloads, faces, triggerRef }: SeasonDow
               size="icon"
               aria-label={m.season_download_next()}
               onClick={() => step(1)}
-              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full"
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-background/80 backdrop-blur"
             >
               <ChevronRight aria-hidden />
             </Button>
@@ -125,7 +123,7 @@ export function SeasonDownloadDialog({ downloads, faces, triggerRef }: SeasonDow
           onValueChange={(value) => setSelected(String(value))}
           aria-label={m.season_download_title()}
           // Four equal columns: every tile fits on a phone, and the padding leaves room for the picked ring.
-          className="grid grid-cols-4 items-end gap-2 p-2 sm:gap-4"
+          className="grid grid-cols-4 items-end gap-2 p-2 sm:flex sm:justify-center sm:gap-5"
         >
           {downloads.map((item) => (
             <PreviewTile key={item.id} item={item} checked={item.id === selected} />
@@ -218,11 +216,10 @@ function PreviewTile({ item, checked }: PreviewTileProps) {
       </div>
       <span
         className={cn(
-          "flex max-w-full items-center gap-1 text-xs",
+          "max-w-full text-xs",
           checked ? "font-medium text-foreground" : "text-muted-foreground"
         )}
       >
-        <item.icon aria-hidden className="size-3.5 shrink-0" />
         <span className="truncate">{item.label}</span>
       </span>
       <Radio.Root
