@@ -33,6 +33,15 @@ describe("vitrin sırası", () => {
     expect(queued).not.toContain("bronz")
   })
 
+  it("puts an Icon first more often than a Silver", () => {
+    const pool = [player("ikon", "icon"), player("gumus-guclu", "silver", undefined, 72)]
+    let icon = 0
+    for (let seed = 0; seed < 400; seed += 1) {
+      if (featuredOrder(pool, new Set(), seed)[0]?.login === "ikon") icon += 1
+    }
+    expect(icon).toBeGreaterThan(260)
+  })
+
   it("aynı tohumla her seferinde aynı sırayı verir", () => {
     expect(featuredOrder(players, new Set(), 42)).toEqual(featuredOrder(players, new Set(), 42))
   })

@@ -16,6 +16,12 @@ const isFeatured = (player: ListPlayer) =>
 const RECENT_WEIGHT = 3
 
 /**
+ * Icons are few (a handful per country) and strong Silvers many, so the shuffle leans by rarity: an Icon
+ * still turns up most hours, a Silver now and then.
+ */
+const RARITY_WEIGHT: Partial<Record<ListPlayer["rarity"], number>> = { icon: 4, gold: 2, silver: 1 }
+
+/**
  * Showcase order: Gold and above cards, plus strong Silver ones, in a seeded, weighted shuffle.
  * The same seed gives the same order everywhere, so server and browser show the same card.
  * The first entry is the "card of the hour"; "Another card" walks through the rest.
@@ -35,7 +41,8 @@ export function featuredOrder(
   // Efraimidis-Spirakis: her öğeye u^(1/ağırlık) anahtarı verip büyükten küçüğe dizmek ağırlıklı karıştırmadır.
   return pool
     .map((player) => {
-      const weight = recentLogins.has(player.login) ? RECENT_WEIGHT : 1
+      const weight =
+        (recentLogins.has(player.login) ? RECENT_WEIGHT : 1) * (RARITY_WEIGHT[player.rarity] ?? 1)
       return { player, key: random() ** (1 / weight) }
     })
     .sort((a, b) => b.key - a.key)
