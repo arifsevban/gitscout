@@ -105,15 +105,19 @@ function PreviewTile({ item, checked, className }: PreviewTileProps) {
   }, [item.width])
 
   return (
-    <div className={cn("relative flex min-w-0 flex-col gap-2", className)}>
+    <div className={cn("group/tile relative flex min-w-0 flex-col gap-2", className)}>
       <div
         ref={boxRef}
         aria-hidden
         inert
         style={{ aspectRatio: `${item.width} / ${item.height}` }}
         className={cn(
-          "relative w-full overflow-hidden rounded-md bg-muted ring-2 ring-offset-2 ring-offset-background transition-shadow",
-          checked ? "ring-primary" : "ring-transparent"
+          "relative w-full overflow-hidden rounded-md bg-muted ring-2 ring-offset-2 ring-offset-background",
+          "transition-[box-shadow,filter,opacity] duration-200 motion-reduce:transition-none",
+          // The unpicked images fade to grey, so the picked one stands out; hovering brings them back a little.
+          checked
+            ? "ring-primary"
+            : "opacity-45 ring-transparent grayscale group-hover/tile:opacity-75 group-hover/tile:grayscale-50"
         )}
       >
         <div
