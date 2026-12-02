@@ -6,10 +6,10 @@ import {
   ScriptOnce,
   Scripts
 } from "@tanstack/react-router"
+import displayCss from "@fontsource-variable/bricolage-grotesque/index.css?url"
 import sansLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 import sansCss from "@fontsource-variable/geist/index.css?url"
 import monoCss from "@fontsource-variable/jetbrains-mono/index.css?url"
-import displayCss from "@fontsource-variable/space-grotesk/index.css?url"
 import { Analytics } from "@vercel/analytics/react"
 
 import { seoHeadMeta } from "@/config/seo.config"

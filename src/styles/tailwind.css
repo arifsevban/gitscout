@@ -157,7 +157,7 @@
 
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -1571,7 +1571,7 @@
 /* Season share image: fixed colours so a shared image looks the same in either site theme. The rarity
    tint reaches the edges, so the bands a story app covers still look designed. */
 .season-share {
-  font-family: "Bricolage Grotesque Variable", var(--font-sans);
+  font-family: var(--font-display);
   background:
     radial-gradient(
       110% 45% at 50% 0%,

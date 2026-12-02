@@ -1,5 +1,3 @@
-import "@fontsource-variable/bricolage-grotesque/index.css"
-
 import { Fragment } from "react"
 import type { CSSProperties, ReactNode, Ref } from "react"
 
