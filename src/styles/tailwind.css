@@ -1782,6 +1782,8 @@
 .home-hero-bg {
   position: absolute;
   z-index: -1;
+  /* It reaches up behind the header, so it must never take the header's clicks. */
+  pointer-events: none;
   top: -7rem;
   bottom: -3rem;
   left: 50%;
