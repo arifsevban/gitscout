@@ -80,8 +80,7 @@ function renderStory(onClose = vi.fn()) {
       onClose={onClose}
       onSaveStory={vi.fn()}
       storyBusy={false}
-      onSaveCard={vi.fn()}
-      cardBusy={false}
+      onOpenReport={vi.fn()}
     />
   )
   return { ...rendered, onClose }

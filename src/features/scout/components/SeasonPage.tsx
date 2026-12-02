@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Check, Swords } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Download, Play, RotateCcw, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -9,9 +9,8 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { PageHeader } from "@/features/scout/components/PageHeader"
-import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
@@ -20,9 +19,6 @@ import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
-import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
-import { SEASON_SHARE_SIZES } from "@/features/scout/constants/season-share.constants"
-import type { SeasonShareFormat } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -41,6 +37,9 @@ import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+
+/** Every season image shows the New Year face: it is the season's own card. */
+const SEASON_FACE: CardOccasion = "new-year"
 
 /** After a first opening, the story waits for the card to settle and the snow to pick up. */
 const STORY_DELAY_MS = 900
@@ -85,32 +84,10 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   // The viewer arrives after the first paint; until then the report reads in the third person.
   const voice: Voice = viewer?.login.toLowerCase() === player.login.toLowerCase() ? "own" : "other"
   const {
-    cardRef: cardImageRef,
-    download: downloadCard,
-    isDownloading: cardDownloading
-  } = useCardDownload(`gitscout-${player.login}-${season.year}`)
-  const story = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
-  const square = useCardDownload(`gitscout-${player.login}-${season.year}-square`)
-  const wide = useCardDownload(`gitscout-${player.login}-${season.year}-wide`)
-  // Every season image shows the same face; it's a season card, so the New Year face comes first.
-  const [face, setFace] = useState<CardOccasion | null>("new-year")
-  const faces: (CardOccasion | null)[] = [
-    "new-year",
-    null,
-    ...(data.card.cardFace ? [data.card.cardFace] : [])
-  ]
-  const shareImage = (format: SeasonShareFormat, ref?: typeof story.cardRef) => (
-    <SeasonShareImage
-      ref={ref}
-      format={format}
-      card={data.card}
-      season={season}
-      career={data.career}
-      ranking={data.ranking}
-      language={player.positionBreakdown.languages[0] ?? null}
-      occasion={face}
-    />
-  )
+    cardRef: storyImageRef,
+    download: saveStoryImage,
+    isDownloading: storyImageBusy
+  } = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
   const top = standingTop(data.standing)
   // Light snow all the time; a flurry while the pack opens, then it settles back.
   const [flurry, setFlurry] = useState(false)
@@ -125,12 +102,12 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const packKey = seasonPackKey(player.login, season.year)
   const [ceremony, setCeremony] = useState<"on" | "off">("on")
   const [landed, setLanded] = useState(false)
-  const [focusDownload, setFocusDownload] = useState(false)
   const [storyOpen, setStoryOpen] = useState(false)
   const [storyDue, setStoryDue] = useState(false)
   const playRef = useRef<HTMLButtonElement>(null)
-  // Set as the story closes, so focus goes back to its button once the page is interactive again.
-  const refocusPlay = useRef(false)
+  const reportRef = useRef<HTMLDetailsElement>(null)
+  // Where focus goes once the page is interactive again: the story button, or the opened report.
+  const focusNext = useRef<"play" | "report" | null>(null)
   const slotRef = useRef<HTMLDivElement>(null)
   const markOpened = useSeasonOpenedStore((state) => state.markOpened)
 
@@ -162,15 +139,24 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     return () => window.clearTimeout(timer)
   }, [storyDue])
 
-  // The page owns focus around the story: it goes back to the story button once the page is live again.
+  // The page owns focus around the pack and the story: it moves once nothing covers the page any more.
   useEffect(() => {
-    if (storyOpen || !refocusPlay.current) return
-    refocusPlay.current = false
-    playRef.current?.focus()
-  }, [storyOpen])
+    if (storyOpen || ceremony === "on" || !focusNext.current) return
+    const next = focusNext.current
+    focusNext.current = null
+    if (next === "play") {
+      playRef.current?.focus()
+      return
+    }
+    const report = reportRef.current
+    if (!report) return
+    report.open = true
+    report.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
+    report.querySelector("summary")?.focus({ preventScroll: true })
+  }, [storyOpen, ceremony])
 
-  const closeStory = () => {
-    refocusPlay.current = true
+  const closeStory = (then: "play" | "report") => {
+    focusNext.current = then
     setStoryOpen(false)
   }
 
@@ -178,13 +164,13 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     (how: "landed" | "skipped") => {
       markOpened(packKey)
       setLanded(how === "landed")
-      // After a landing the story takes focus next; a skipped pack hands it to the download button.
-      setFocusDownload(how === "skipped")
       // The card is home: the snow picks up at once to celebrate it, and a first opening goes on to the
-      // story a moment later; a skipped pack goes to the report.
+      // story a moment later; a skipped pack leaves the viewer on the story button.
       if (how === "landed") {
         setFlurry(true)
         setStoryDue(true)
+      } else {
+        focusNext.current = "play"
       }
       setCeremony("off")
     },
@@ -193,7 +179,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
 
   const reopen = () => {
     setLanded(false)
-    setFocusDownload(false)
     setCeremony("on")
   }
 
@@ -218,12 +203,11 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         <SeasonStory
           report={data}
           voice={voice}
-          occasion={face}
-          onClose={closeStory}
-          onSaveStory={story.download}
-          storyBusy={story.isDownloading}
-          onSaveCard={downloadCard}
-          cardBusy={cardDownloading}
+          occasion={SEASON_FACE}
+          onClose={() => closeStory("play")}
+          onOpenReport={() => closeStory("report")}
+          onSaveStory={saveStoryImage}
+          storyBusy={storyImageBusy}
         />
       ) : null}
       {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
@@ -241,106 +225,98 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           {m.season_back()}
         </Link>
 
-        <div
-          inert={ceremony === "on"}
-          className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start"
+        {/* The first screen is the card and the story; the numbers wait below, folded. */}
+        <section inert={ceremony === "on"} className="flex flex-col items-center gap-6">
+          <PageHeader
+            align="center"
+            eyebrow={m.season_eyebrow()}
+            title={
+              <>
+                {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+              </>
+            }
+          >
+            <p className="text-sm text-muted-foreground">
+              {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
+            </p>
+          </PageHeader>
+          <SeasonCardPanel
+            player={data.card}
+            waiting={ceremony === "on"}
+            arrived={landed}
+            slotRef={slotRef}
+          >
+            <div className="flex w-full max-w-80 flex-col gap-2">
+              <Button ref={playRef} size="lg" className="w-full" onClick={() => setStoryOpen(true)}>
+                <Play aria-hidden />
+                {m.season_story_play()}
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={saveStoryImage}
+                disabled={storyImageBusy}
+              >
+                <Download aria-hidden />
+                {m.season_story_save_story()}
+              </Button>
+              <Button variant="link" size="sm" className="text-muted-foreground" onClick={reopen}>
+                <RotateCcw aria-hidden />
+                {m.season_ceremony_reopen()}
+              </Button>
+            </div>
+          </SeasonCardPanel>
+        </section>
+
+        {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
+        <details
+          ref={reportRef}
+          id="season-report"
+          className="group mx-auto w-full max-w-3xl scroll-mt-6"
         >
-          <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
-            <SeasonCardPanel
-              player={data.card}
-              waiting={ceremony === "on"}
-              arrived={landed}
-              focusDownload={focusDownload}
-              slotRef={slotRef}
-              onReopen={reopen}
-              playRef={playRef}
-              onPlayStory={() => setStoryOpen(true)}
-              faces={{ value: face, options: faces, onChange: setFace }}
-              downloads={[
-                {
-                  id: "card",
-                  label: m.season_download_card(),
-                  ...PLAYER_CARD_SIZE,
-                  preview: <PlayerCard player={data.card} occasion={face ?? undefined} />,
-                  onSelect: downloadCard,
-                  busy: cardDownloading
-                },
-                {
-                  id: "story",
-                  label: m.season_download_story(),
-                  ...SEASON_SHARE_SIZES.story,
-                  preview: shareImage("story"),
-                  onSelect: story.download,
-                  busy: story.isDownloading
-                },
-                {
-                  id: "square",
-                  label: m.season_download_square(),
-                  ...SEASON_SHARE_SIZES.square,
-                  preview: shareImage("square"),
-                  onSelect: square.download,
-                  busy: square.isDownloading
-                },
-                {
-                  id: "wide",
-                  label: m.season_download_wide(),
-                  ...SEASON_SHARE_SIZES.wide,
-                  preview: shareImage("wide"),
-                  onSelect: wide.download,
-                  busy: wide.isDownloading
-                }
-              ]}
+          <summary className="surface flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+            {m.season_report_toggle()}
+            <ChevronDown
+              aria-hidden
+              className="size-4 shrink-0 transition-transform group-open:rotate-180"
             />
-          </aside>
-
-          <div className="flex min-w-0 flex-col gap-6">
-            <PageHeader
-              eyebrow={m.season_eyebrow()}
-              title={
-                <>
-                  {player.name}&nbsp;· {m.season_heading({ year: season.year })}
-                </>
-              }
-            >
-              <div className="flex flex-col gap-1 text-sm">
-                {top === null ? null : (
-                  <p>
-                    <span className="font-semibold">
-                      {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
-                    </span>{" "}
-                    <span className="text-muted-foreground">({m.season_standing_basis()})</span>
-                  </p>
-                )}
-                <p className="text-muted-foreground">
-                  {data.final
-                    ? m.season_final()
-                    : m.season_through({ date: dayMonth(season.through) })}
-                </p>
-              </div>
-            </PageHeader>
-
+          </summary>
+          <div className="flex flex-col gap-6 pt-6">
+            {top === null ? null : (
+              <p className="text-sm">
+                <span className="font-semibold">
+                  {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
+                </span>{" "}
+                <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+              </p>
+            )}
             <SeasonStats season={season} />
             <FormChart season={season} />
             <CareerChart season={season} career={data.career} final={data.final} />
             <ScoutReport season={season} career={data.career} voice={voice} />
             <Rival report={data} voice={voice} />
+            <SeasonShareSection
+              card={data.card}
+              season={season}
+              standing={data.standing}
+              final={data.final}
+            />
           </div>
-        </div>
-
-        <SeasonShareSection
-          card={data.card}
-          season={season}
-          standing={data.standing}
-          final={data.final}
-        />
+        </details>
       </div>
 
-      {/* Off-screen copies that the downloads capture; the inner nodes have no position of their own. */}
+      {/* The off-screen copy the story image download captures; it has no position of its own. */}
       <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
-        <PlayerCard ref={cardImageRef} player={data.card} occasion={face ?? undefined} />
-        {shareImage("story", story.cardRef)}
-        {shareImage("square", square.cardRef)}
-        {shareImage("wide", wide.cardRef)}
+        <SeasonShareImage
+          ref={storyImageRef}
+          format="story"
+          card={data.card}
+          season={season}
+          career={data.career}
+          ranking={data.ranking}
+          language={player.positionBreakdown.languages[0] ?? null}
+          occasion={SEASON_FACE}
+        />
       </div>
     </main>
   )

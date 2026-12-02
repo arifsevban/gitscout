@@ -1,10 +1,11 @@
-import type { Ref } from "react"
+import type { ReactNode } from "react"
 
 import { act, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
+import { useSeasonOpenedStore } from "@/features/scout/stores/season-opened.store"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import { renderWithProviders } from "@/test/render"
@@ -74,26 +75,20 @@ vi.mock("@/features/scout/components/SeasonCeremony", () => ({
   )
 }))
 vi.mock("@/features/scout/components/SeasonStory", () => ({
-  SeasonStory: ({ onClose }: { onClose: () => void }) => (
+  SeasonStory: ({ onClose, onOpenReport }: { onClose: () => void; onOpenReport: () => void }) => (
     <div role="dialog" aria-label="story">
       <button type="button" onClick={onClose}>
         close story
+      </button>
+      <button type="button" onClick={onOpenReport}>
+        open report
       </button>
     </div>
   )
 }))
 vi.mock("@/features/scout/components/SeasonCardPanel", () => ({
-  SeasonCardPanel: ({
-    onPlayStory,
-    playRef
-  }: {
-    onPlayStory: () => void
-    playRef: Ref<HTMLButtonElement>
-  }) => (
-    <button ref={playRef} type="button" onClick={onPlayStory}>
-      play story
-    </button>
-  )
+  SeasonCardPanel: ({ children, waiting }: { children: ReactNode; waiting: boolean }) =>
+    waiting ? null : children
 }))
 
 function renderPage() {
@@ -106,6 +101,8 @@ function renderPage() {
 describe("SeasonPage", () => {
   beforeEach(() => {
     localStorage.clear()
+    // The store lives across tests; a pack opened in one would skip the ceremony in the next.
+    useSeasonOpenedStore.setState({ opened: {} })
     window.scrollTo = () => {}
   })
 
@@ -124,7 +121,7 @@ describe("SeasonPage", () => {
 
     await user.click(screen.getByRole("button", { name: "close story" }))
     expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
-    expect(screen.getByRole("button", { name: "play story" })).toHaveFocus()
+    expect(screen.getByRole("button", { name: "Watch the season story" })).toHaveFocus()
     vi.useRealTimers()
   })
 
@@ -139,6 +136,24 @@ describe("SeasonPage", () => {
     })
     expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
     expect(screen.queryByRole("dialog", { name: "pack" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Watch the season story" })).toHaveFocus()
     vi.useRealTimers()
+  })
+
+  it("opens the folded report from the story and moves focus to it", async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    const { container } = renderPage()
+
+    await user.click(await screen.findByRole("button", { name: "skip" }))
+    const report = container.querySelector("details")
+    expect(report?.open).toBe(false)
+    // The numbers are in the page even while folded.
+    expect(report).toHaveTextContent("All the numbers")
+
+    await user.click(screen.getByRole("button", { name: "Watch the season story" }))
+    await user.click(screen.getByRole("button", { name: "open report" }))
+    expect(report?.open).toBe(true)
+    expect(report?.querySelector("summary")).toHaveFocus()
   })
 })

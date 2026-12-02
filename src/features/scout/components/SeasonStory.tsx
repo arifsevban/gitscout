@@ -58,8 +58,8 @@ type SeasonStoryProps = {
   onClose: () => void
   onSaveStory: () => void
   storyBusy: boolean
-  onSaveCard: () => void
-  cardBusy: boolean
+  /** Closes the story and opens the folded report on the page. */
+  onOpenReport: () => void
 }
 
 /**
@@ -75,8 +75,7 @@ export function SeasonStory({
   onClose,
   onSaveStory,
   storyBusy,
-  onSaveCard,
-  cardBusy
+  onOpenReport
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
   const [index, setIndex] = useState(0)
@@ -202,9 +201,7 @@ export function SeasonStory({
   const actions: SeasonStoryActions = {
     onSaveStory,
     storyBusy,
-    onSaveCard,
-    cardBusy,
-    onClose
+    onOpenReport
   }
 
   const style = {
