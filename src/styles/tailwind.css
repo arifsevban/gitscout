@@ -1568,15 +1568,88 @@
   }
 }
 
-/* Season poster: fixed colours so a shared poster looks the same in either site theme. */
-.season-poster {
+/* Season share image: fixed colours so a shared image looks the same in either site theme. The rarity
+   tint reaches the edges, so the bands a story app covers still look designed. */
+.season-share {
+  font-family: "Bricolage Grotesque Variable", var(--font-sans);
   background:
-    radial-gradient(90% 55% at 15% 0%, oklch(0.42 0.12 280 / 0.85), transparent 70%),
-    linear-gradient(165deg, oklch(0.2 0.05 275), oklch(0.12 0.03 260));
+    radial-gradient(
+      110% 45% at 50% 0%,
+      color-mix(in srgb, var(--tier) 46%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      110% 40% at 50% 100%,
+      color-mix(in srgb, var(--tier) 40%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      70% 40% at 50% 55%,
+      color-mix(in srgb, var(--tier) 22%, transparent),
+      transparent 80%
+    ),
+    #0a0a0a;
 }
 
-.season-poster-accent {
-  background: #3f8fd8;
+.season-share[data-format="wide"],
+.season-share[data-format="square"] {
+  background:
+    radial-gradient(
+      45% 80% at 0% 0%,
+      color-mix(in srgb, var(--tier) 40%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      45% 80% at 100% 100%,
+      color-mix(in srgb, var(--tier) 36%, transparent),
+      transparent 80%
+    ),
+    radial-gradient(
+      40% 70% at 50% 50%,
+      color-mix(in srgb, var(--tier) 20%, transparent),
+      transparent 80%
+    ),
+    #0a0a0a;
+}
+
+.season-share::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.25) 65%, #000);
+}
+
+.season-share[data-format="wide"]::before,
+.season-share[data-format="square"]::before {
+  background-size: 16px 16px;
+  mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.25) 65%, #000);
+}
+
+.season-share-headline {
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.season-share-year {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: 420px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--accent);
+  opacity: 0.3;
+}
+
+.season-share-card {
+  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8));
 }
 
 /* Season card ice: frosted corners on the New Year card. */

@@ -16,6 +16,9 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
+import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 
 /** One image the season page can save, with a copy of it to preview in the dialog. */
@@ -31,13 +34,23 @@ export type SeasonDownload = {
   busy: boolean
 }
 
+/** The card face shown on the share images: null is the real card. */
+export type SeasonFaces = {
+  value: CardOccasion | null
+  options: readonly CardOccasion[]
+  onChange: (face: CardOccasion | null) => void
+}
+
 type SeasonDownloadDialogProps = {
   downloads: SeasonDownload[]
+  faces: SeasonFaces
   triggerRef?: Ref<HTMLButtonElement>
 }
 
+const REAL_FACE = "real"
+
 /** A button that opens the season's images side by side, to pick one and download it. */
-export function SeasonDownloadDialog({ downloads, triggerRef }: SeasonDownloadDialogProps) {
+export function SeasonDownloadDialog({ downloads, faces, triggerRef }: SeasonDownloadDialogProps) {
   const [selected, setSelected] = useState(downloads[0]?.id ?? "")
   const choice = downloads.find((item) => item.id === selected) ?? downloads[0]
   const busy = downloads.some((item) => item.busy)
@@ -54,13 +67,30 @@ export function SeasonDownloadDialog({ downloads, triggerRef }: SeasonDownloadDi
           <DialogDescription>{m.season_download_hint()}</DialogDescription>
         </DialogHeader>
 
+        <Tabs
+          value={faces.value ?? REAL_FACE}
+          onValueChange={(value) => {
+            const picked = faces.options.find((face) => face === value)
+            faces.onChange(picked ?? null)
+          }}
+        >
+          <TabsList aria-label={m.season_download_face()}>
+            <TabsTrigger value={REAL_FACE}>{m.occasion_real()}</TabsTrigger>
+            {faces.options.map((face) => (
+              <TabsTrigger key={face} value={face}>
+                {CARD_OCCASIONS[face].chip()}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
         <RadioGroup
           value={selected}
           onValueChange={(value) => setSelected(String(value))}
           aria-label={m.season_download_title()}
-          // Phones: the wide poster on its own row, the two tall images under it. Wider screens: one
-          // row, each column as wide as its image is at a shared height.
-          className="grid grid-cols-[2fr_1.6875fr] gap-3 sm:grid-cols-[2fr_5.333fr_1.6875fr] sm:items-end"
+          // Phones: the wide image on its own row, the tall ones under it. Wider screens: one row, each
+          // column as wide as its image is at a shared height.
+          className="grid grid-cols-[2fr_1.6875fr_3fr] gap-3 sm:grid-cols-[2fr_1.6875fr_3fr_5.714fr] sm:items-end"
         >
           {downloads.map((item) => (
             <PreviewTile
@@ -69,7 +99,7 @@ export function SeasonDownloadDialog({ downloads, triggerRef }: SeasonDownloadDi
               checked={item.id === selected}
               className={
                 item.width > item.height
-                  ? "order-first col-span-2 sm:order-none sm:col-span-1"
+                  ? "order-first col-span-3 sm:order-none sm:col-span-1"
                   : undefined
               }
             />

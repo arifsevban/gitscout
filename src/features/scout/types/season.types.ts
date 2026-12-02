@@ -1,4 +1,5 @@
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
+import type { SeasonRanking } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
@@ -40,6 +41,8 @@ export type SeasonReport = {
   /** Totals for every year since the account opened, oldest first; the career chart's bars. */
   career: YearlyTotal[]
   standing: SeasonStanding
+  /** The card's place by rating, overall and in its country; the share images brag with it. */
+  ranking: SeasonRanking
   /** The closest same-position developer by overall score; the season's suggested duel. */
   rival: ListPlayer | null
 }

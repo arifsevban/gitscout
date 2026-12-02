@@ -7,7 +7,7 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { SeasonDownloadDialog } from "@/features/scout/components/SeasonDownloadDialog"
-import type { SeasonDownload } from "@/features/scout/components/SeasonDownloadDialog"
+import type { SeasonDownload, SeasonFaces } from "@/features/scout/components/SeasonDownloadDialog"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -28,8 +28,10 @@ type SeasonCardPanelProps = {
   focusDownload: boolean
   /** The card's place on the page, measured by the ceremony. */
   slotRef: Ref<HTMLDivElement>
-  /** The posters, offered in the same dialog as the card. */
+  /** The share images, offered in the same dialog as the card. */
   downloads: SeasonDownload[]
+  /** The card face the share images show, picked in the same dialog. */
+  faces: SeasonFaces
   onReopen: () => void
 }
 
@@ -42,6 +44,7 @@ export function SeasonCardPanel({
   focusDownload,
   slotRef,
   downloads,
+  faces,
   onReopen
 }: SeasonCardPanelProps) {
   const { cardRef, download, isDownloading } = useCardDownload(`gitscout-${player.login}-${year}`)
@@ -63,6 +66,7 @@ export function SeasonCardPanel({
         <div className="grid w-full max-w-80 grid-cols-2 gap-2">
           <SeasonDownloadDialog
             triggerRef={menuRef}
+            faces={faces}
             downloads={[
               {
                 id: "card",
