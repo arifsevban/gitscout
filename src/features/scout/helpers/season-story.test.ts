@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import type { Season } from "@/features/scout/helpers/season"
-import { seasonStorySlides, strongestStat } from "@/features/scout/helpers/season-story"
+import {
+  seasonStorySlideMs,
+  seasonStorySlides,
+  storyFigureSize,
+  strongestStat
+} from "@/features/scout/helpers/season-story"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
@@ -136,5 +141,28 @@ describe("seasonStorySlides", () => {
 describe("strongestStat", () => {
   it("picks the highest stat, the first printed on a tie", () => {
     expect(strongestStat(CARD)).toBe("rep")
+  })
+})
+
+describe("seasonStorySlideMs", () => {
+  it("gives screens with a sentence to read more time than a single number", () => {
+    expect(seasonStorySlideMs("volume")).toBe(6000)
+    expect(seasonStorySlideMs("rhythm")).toBe(6000)
+    expect(seasonStorySlideMs("card")).toBe(8000)
+    expect(seasonStorySlideMs("place")).toBe(8000)
+    expect(seasonStorySlideMs("rival")).toBe(8000)
+  })
+})
+
+describe("storyFigureSize", () => {
+  // A figure fits when its characters, at most this many ems each, stay inside the frame's width.
+  const fits = (text: string) => text.length * 0.68 * storyFigureSize(text) <= 100
+
+  it("keeps short numbers large and shrinks long ones to fit", () => {
+    expect(storyFigureSize("24")).toBe(48)
+    expect(storyFigureSize("#111")).toBeLessThan(storyFigureSize("24"))
+    for (const text of ["24", "1,855", "#1,234", "12,345,678", "#1,234,567"]) {
+      expect(fits(text)).toBe(true)
+    }
   })
 })

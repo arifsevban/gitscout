@@ -6,28 +6,49 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from "react"
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react"
 import { cn } from "cn"
 
-import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
+import {
+  SeasonStorySlide,
+  seasonStorySlideTitle
+} from "@/features/scout/components/SeasonStorySlide"
 import type { SeasonStoryActions } from "@/features/scout/components/SeasonStorySlide"
+import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
-import { seasonStorySlides } from "@/features/scout/helpers/season-story"
+import { seasonStorySlideMs, seasonStorySlides } from "@/features/scout/helpers/season-story"
+import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
-/** How long a screen stays before the next one; the last screen waits for the viewer. */
-const SLIDE_MS = 6000
 /** A press shorter than this is a tap; a longer one only holds the screen. */
 const TAP_MS = 250
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
-/** Room the finale keeps around the card for the headline, the badge and the buttons. */
-const FINALE_CHROME = 420
-const CARD_W = 320
-const CARD_H = 480
+/** Room each card screen keeps around the card: the bar on top, the headline or line, the buttons. */
+const CARD_CHROME = 250
+const FINALE_CHROME = 400
+/** Side padding of a screen; the card never gets wider than the frame minus it. */
+const SIDE_PADDING = 48
+/** Below this the card's text gets too small to read; the finale's buttons give way first. */
+const MIN_CARD_SCALE = 0.5
+
+/**
+ * Where the rarity glow sits on each screen, so consecutive screens don't look alike; "fill" paints the
+ * whole screen in the rarity colour with dark type, for the two big numbers.
+ */
+const SCREEN_TONE: Record<SeasonStoryKind, "top" | "bottom" | "center" | "fill" | "full"> = {
+  open: "top",
+  volume: "fill",
+  rhythm: "bottom",
+  career: "top",
+  card: "center",
+  place: "fill",
+  rival: "bottom",
+  finale: "full"
+}
 
 type SeasonStoryProps = {
   report: SeasonReport
@@ -66,7 +87,7 @@ export function SeasonStory({
   const [hidden, setHidden] = useState(false)
   // Read in the browser only; the story never renders on the server.
   const [reduced] = useState(prefersReducedMotion)
-  const [frameHeight, setFrameHeight] = useState(0)
+  const [frame, setFrame] = useState({ width: 0, height: 0 })
   const rootRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const press = useRef<{ at: number; x: number } | null>(null)
@@ -90,29 +111,22 @@ export function SeasonStory({
     setPaused(false)
   }
 
-  // The page under the story stays still; focus goes back where it was once the story closes.
+  // The page under the story stays still. Where focus goes once it closes is the page's call.
   useEffect(() => {
-    const opener = document.activeElement
     const root = document.documentElement
     const overflow = root.style.overflow
     root.style.overflow = "hidden"
-    rootRef.current?.focus()
     return () => {
       root.style.overflow = overflow
-      if (opener instanceof HTMLElement) opener.focus()
     }
   }, [])
 
-  // Replay, pause and the finale's buttons come and go; a key press must still reach the story after
-  // the focused one disappears or turns disabled.
+  // Focus moves into the story as it opens; later, on a new screen or when the pause and replay
+  // buttons swap, the focused button may be gone, and focus comes back so the keys keep working.
   useEffect(() => {
     const root = rootRef.current
-    const active = document.activeElement
-    if (!root) return
-    if (!root.contains(active) || (active instanceof HTMLButtonElement && active.disabled)) {
-      root.focus()
-    }
-  })
+    if (root && !root.contains(document.activeElement)) root.focus()
+  }, [index, run, autoplay])
 
   // A story in a background tab shouldn't run on unseen.
   useEffect(() => {
@@ -123,19 +137,25 @@ export function SeasonStory({
 
   // The finale's card fits whatever height the frame has.
   useEffect(() => {
-    const frame = frameRef.current
-    if (!frame) return
+    const element = frameRef.current
+    if (!element) return
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setFrameHeight(entry.contentRect.height)
+      if (entry) setFrame({ width: entry.contentRect.width, height: entry.contentRect.height })
     })
-    observer.observe(frame)
+    observer.observe(element)
     return () => observer.disconnect()
   }, [])
 
-  const cardScale = Math.max(
-    0.5,
-    Math.min(1, frameHeight ? (frameHeight - FINALE_CHROME) / CARD_H : 0.7, 340 / CARD_W)
-  )
+  const fit = (chrome: number) => {
+    if (!frame.height) return MIN_CARD_SCALE
+    const scale = Math.min(
+      1.2,
+      (frame.height - chrome) / PLAYER_CARD_SIZE.height,
+      (frame.width - SIDE_PADDING) / PLAYER_CARD_SIZE.width
+    )
+    return Math.max(MIN_CARD_SCALE, scale)
+  }
+  const cardScale = { card: fit(CARD_CHROME), finale: fit(FINALE_CHROME) }
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const onControl = event.target instanceof HTMLElement && event.target.closest("button, a")
@@ -189,8 +209,7 @@ export function SeasonStory({
 
   const style = {
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
-    "--accent": SEASON_SHARE_ACCENT,
-    "--story-ms": `${SLIDE_MS}ms`
+    "--accent": SEASON_SHARE_ACCENT
   } as CSSProperties
 
   return (
@@ -216,24 +235,26 @@ export function SeasonStory({
       <div
         ref={frameRef}
         data-rarity={report.card.rarity}
+        data-tone={slide ? SCREEN_TONE[slide.kind] : undefined}
         className="season-share season-story-frame relative flex h-dvh w-full flex-col overflow-hidden sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <ol
-            aria-label={m.season_story_progress({ current: index + 1, total: slides.length })}
-            className="flex gap-1"
-          >
+          {/* The status line below says where the viewer is; the bars are for the eye. */}
+          <ol aria-hidden className="flex gap-1">
             {slides.map((item, itemIndex) => (
               <li
                 key={item.kind}
-                className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25"
+                className="h-[3px] flex-1 overflow-hidden rounded-full bg-(--track)"
               >
                 <span
                   key={itemIndex === index ? `${index}-${run}` : undefined}
                   onAnimationEnd={itemIndex === index ? next : undefined}
-                  style={{ animationPlayState: stopped ? "paused" : "running" }}
+                  style={{
+                    animationPlayState: stopped ? "paused" : "running",
+                    animationDuration: `${seasonStorySlideMs(item.kind)}ms`
+                  }}
                   className={cn(
-                    "block h-full origin-left rounded-full bg-white",
+                    "block h-full origin-left rounded-full bg-(--ink)",
                     itemIndex < index || (itemIndex === index && !autoplay)
                       ? "scale-x-100"
                       : itemIndex === index
@@ -245,9 +266,9 @@ export function SeasonStory({
             ))}
           </ol>
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate font-mono text-xs tracking-[0.06em] text-white/75">
+            <p className="truncate font-mono text-xs tracking-[0.06em] text-(--ink-soft)">
               {/* The brand uppercases as English: in Turkish its "i" would turn into "İ". */}
-              <b lang="en" className="font-bold text-white">
+              <b lang="en" className="font-bold text-(--ink)">
                 GITSCOUT
               </b>{" "}
               · @{report.card.login} · {report.season.year}
@@ -285,6 +306,16 @@ export function SeasonStory({
           </div>
         </div>
 
+        <p role="status" className="sr-only">
+          {slide
+            ? m.season_story_status({
+                current: index + 1,
+                total: slides.length,
+                title: seasonStorySlideTitle(slide, report, voice)
+              })
+            : null}
+        </p>
+
         <div
           onPointerDown={pointerDown}
           onPointerUp={pointerUp}
@@ -295,7 +326,7 @@ export function SeasonStory({
           className="[container-type:size] relative min-h-0 flex-1 touch-manipulation px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none"
         >
           {slide ? (
-            <div key={`${index}-${run}`} aria-live="polite" className="season-story-in h-full">
+            <div key={`${index}-${run}`} className="h-full">
               <SeasonStorySlide
                 slide={slide}
                 report={report}

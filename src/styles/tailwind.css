@@ -1654,7 +1654,64 @@
 
 /* Season story: the share image's look, full screen, one fact per screen. */
 .season-story-frame {
+  --ink: #fff;
+  --ink-soft: rgb(255 255 255 / 0.84);
+  --mark: var(--accent);
+  --track: rgb(255 255 255 / 0.28);
   font-family: "Bricolage Grotesque Variable", var(--font-sans);
+  color: var(--ink);
+}
+
+/* Each screen moves the rarity glow, so a run of screens has a rhythm instead of one backdrop. */
+.season-story-frame[data-tone="top"] {
+  background:
+    radial-gradient(
+      130% 60% at 50% 0%,
+      color-mix(in srgb, var(--tier) 55%, transparent),
+      transparent 75%
+    ),
+    #0a0a0a;
+}
+
+.season-story-frame[data-tone="bottom"] {
+  background:
+    radial-gradient(
+      130% 60% at 50% 100%,
+      color-mix(in srgb, var(--tier) 55%, transparent),
+      transparent 75%
+    ),
+    #0a0a0a;
+}
+
+.season-story-frame[data-tone="center"] {
+  background:
+    radial-gradient(
+      90% 55% at 50% 50%,
+      color-mix(in srgb, var(--tier) 50%, transparent),
+      transparent 80%
+    ),
+    #0a0a0a;
+}
+
+/* The two big-number screens fill the frame with the rarity colour and set the type dark. */
+.season-story-frame[data-tone="fill"] {
+  --ink: #0a0a0a;
+  --ink-soft: rgb(10 10 10 / 0.8);
+  --mark: #0a0a0a;
+  --track: rgb(10 10 10 / 0.22);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%), var(--tier);
+}
+
+.season-story-frame[data-tone="fill"]::before {
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.2px);
+}
+
+/* The tap hint is for touch screens; a mouse has the arrows beside the frame. */
+@media (pointer: fine) {
+  .season-story-hint {
+    display: none;
+  }
 }
 
 .season-story-icon {
@@ -1711,7 +1768,7 @@
 }
 
 .season-story-progress {
-  animation: season-story-progress var(--story-ms) linear both;
+  animation: season-story-progress 6s linear both;
 }
 
 @keyframes season-story-progress {
@@ -1744,12 +1801,6 @@
     animation-delay: calc(300ms + var(--i, 0) * 16ms);
   }
 
-  .season-story-fill-x {
-    transform-origin: left;
-    animation: season-story-fill-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(500ms + var(--i, 0) * 90ms);
-  }
-
   .season-story-screen > .season-story-hint {
     animation:
       season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
@@ -1780,12 +1831,6 @@
   from {
     opacity: 0;
     transform: scale(0.4);
-  }
-}
-
-@keyframes season-story-fill-x {
-  from {
-    transform: scaleX(0);
   }
 }
 

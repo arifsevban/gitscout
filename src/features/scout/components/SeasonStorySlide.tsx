@@ -11,21 +11,16 @@ import { CountUp } from "@/features/scout/components/CountUp"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonHeadline, seasonHeadlineText } from "@/features/scout/components/SeasonHeadline"
-import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
+import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, rarityLabel, statLabel, titleText } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
+import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
-
-/** The card's own size; the finale scales it to the frame. */
-const CARD_WIDTH = 320
-const CARD_HEIGHT = 480
-/** Stats are printed out of 99 on the card. */
-const STAT_MAX = 99
 
 export type SeasonStoryActions = {
   onSaveStory: () => void
@@ -40,8 +35,8 @@ type SeasonStorySlideProps = {
   report: SeasonReport
   voice: "own" | "other"
   occasion: CardOccasion | null
-  /** The finale card's scale, measured from the frame. */
-  cardScale: number
+  /** The card's scale on the card screen and on the finale, measured from the frame. */
+  cardScale: { card: number; finale: number }
   actions: SeasonStoryActions
 }
 
@@ -86,7 +81,7 @@ export function SeasonStorySlide({
               className="text-[clamp(2.75rem,15cqw,5rem)]"
             />
           </div>
-          <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-white/80">
+          <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
             {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
           </p>
           <div style={step(3)} className="mt-auto flex items-center gap-3">
@@ -99,13 +94,14 @@ export function SeasonStorySlide({
             />
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-lg font-bold">{card.name}</span>
-              <span className="truncate font-mono text-sm text-white/70">
+              <span className="truncate font-mono text-sm text-(--ink-soft)">
                 @{card.login} · {card.position}
               </span>
             </div>
           </div>
-          <p style={step(4)} className="season-story-hint font-mono text-xs text-white/60">
-            {m.season_story_hint()} →
+          {/* Phones only: a mouse has the arrows beside the frame. */}
+          <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
+            {m.season_story_hint()}
           </p>
         </Screen>
       )
@@ -115,18 +111,18 @@ export function SeasonStorySlide({
       return (
         <Screen>
           <Eyebrow index={0}>{m.season_story_volume_eyebrow({ year: season.year })}</Eyebrow>
-          <BigNumber index={1} value={slide.contributions}>
-            <CountUp value={slide.contributions} format={plain} delay={250} />
+          <BigNumber index={1} text={plain(slide.contributions)}>
+            <Count value={slide.contributions} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_volume_unit()}</Unit>
-          <div aria-hidden className="mt-auto flex h-[34cqh] items-end gap-px">
+          <div aria-hidden className="mt-auto flex h-[46cqh] shrink-0 items-end gap-px">
             {slide.weeks.map((week, index) => (
               <span
                 key={week.start}
                 style={{ ...step(index), height: `${(week.count / max) * 100}%` }}
                 className={cn(
                   "season-story-bar min-h-0.5 flex-1 rounded-t-[2px]",
-                  week.start === slide.peak?.start ? "bg-(--accent)" : "bg-white/30"
+                  week.start === slide.peak?.start ? "bg-(--mark)" : "bg-(--track)"
                 )}
               />
             ))}
@@ -155,25 +151,25 @@ export function SeasonStorySlide({
       return (
         <Screen>
           <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
-          <BigNumber index={1} value={slide.streak}>
-            <CountUp value={slide.streak} format={plain} delay={250} />
+          <BigNumber index={1} text={plain(slide.streak)}>
+            <Count value={slide.streak} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
-          {/* One square a week, a row a quarter: the year at a glance. */}
+          {/* One square a week, eight to a row: the year at a glance, large enough to fill the frame. */}
           <ol
             aria-label={m.season_story_rhythm_label({
               active: season.activeWeeks,
               total: season.weeks.length
             })}
-            className="my-auto grid grid-cols-13 gap-1.5"
+            className="my-auto grid grid-cols-8 gap-2"
           >
             {season.weeks.map((week, index) => (
               <li
                 key={week.start}
                 style={step(index)}
                 className={cn(
-                  "season-story-dot aspect-square rounded-[3px]",
-                  week.count > 0 ? "bg-(--accent)" : "bg-white/12"
+                  "season-story-dot aspect-square rounded-md",
+                  week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
                 )}
               />
             ))}
@@ -193,11 +189,7 @@ export function SeasonStorySlide({
       const max = Math.max(1, ...slide.years.map((entry) => entry.total))
       const first = slide.years[0]
       const last = slide.years.at(-1)
-      const title = slide.record
-        ? m.season_story_career_record()
-        : slide.growth !== null && slide.growth > 0
-          ? m.season_story_career_up({ pct: slide.growth })
-          : m.season_story_career_nth({ nth: slide.nth })
+      const title = careerTitle(slide, own)
       return (
         <Screen>
           <Eyebrow index={0}>{m.season_story_career_eyebrow()}</Eyebrow>
@@ -209,7 +201,7 @@ export function SeasonStorySlide({
               from: first?.year ?? season.year,
               to: last?.year ?? season.year
             })}
-            className="mt-auto flex h-[38cqh] items-end gap-1.5"
+            className="mt-auto flex h-[48cqh] shrink-0 items-end gap-1.5"
           >
             {slide.years.map((entry, index) => {
               const current = entry.year === season.year
@@ -220,14 +212,14 @@ export function SeasonStorySlide({
                       style={{ ...step(index * 3), height: `${(entry.total / max) * 100}%` }}
                       className={cn(
                         "season-story-bar block min-h-0.5 rounded-t-[4px]",
-                        current ? "bg-(--accent)" : "bg-white/30"
+                        current ? "bg-(--mark)" : "bg-(--track)"
                       )}
                     />
                   </span>
                   <span
                     className={cn(
-                      "text-center font-mono text-[11px] tabular-nums",
-                      current ? "font-bold text-white" : "text-white/60"
+                      "text-center font-mono text-xs tabular-nums",
+                      current ? "font-bold" : "text-(--ink-soft)"
                     )}
                   >
                     {careerYearLabel(entry.year, last?.year ?? season.year)}
@@ -253,7 +245,7 @@ export function SeasonStorySlide({
 
     case "card":
       return (
-        <Screen>
+        <Screen className="items-center text-center">
           <Eyebrow index={0}>
             {report.final
               ? own
@@ -263,58 +255,19 @@ export function SeasonStorySlide({
                 ? m.season_story_card_eyebrow_own()
                 : m.season_story_card_eyebrow_other()}
           </Eyebrow>
-          <p style={step(1)} className="season-share-headline flex items-baseline gap-4">
-            <span className="text-[clamp(5rem,34cqw,10rem)] text-(--tier)">
-              <CountUp value={card.ovr} format={plain} delay={250} />
-            </span>
-            <span className="text-[clamp(1.75rem,9cqw,3rem)]">{rarityLabel(card.rarity)}</span>
-          </p>
-          <p style={step(2)} className="text-lg font-semibold text-white/85">
-            {titleText(card.title)} · {card.position}
-          </p>
-          <dl className="my-auto flex flex-col gap-3">
-            {STAT_ORDER.map((key, index) => {
-              const value = card.stats[key].value
-              const strongest = key === slide.strongest
-              return (
-                <div
-                  key={key}
-                  style={step(index + 3)}
-                  className="season-story-row grid grid-cols-[7.5rem_1fr_2.25rem] items-center gap-3"
-                >
-                  <dt className={cn("truncate text-sm", strongest ? "font-bold" : "text-white/75")}>
-                    {statLabel(key)}
-                  </dt>
-                  <dd className="h-2 overflow-hidden rounded-full bg-white/12">
-                    <span
-                      style={{ ...step(index), width: `${(value / STAT_MAX) * 100}%` }}
-                      className={cn(
-                        "season-story-fill-x block h-full rounded-full",
-                        strongest ? "bg-(--accent)" : "bg-white/70"
-                      )}
-                    />
-                  </dd>
-                  <dd
-                    className={cn(
-                      "text-end font-mono text-base font-bold tabular-nums",
-                      strongest && "text-(--accent)"
-                    )}
-                  >
-                    {value}
-                  </dd>
-                </div>
-              )
+          <ScaledCard
+            index={1}
+            scale={cardScale.card}
+            card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
+          />
+          <p style={step(2)} className="text-lg font-semibold text-pretty">
+            {m.season_story_card_line({
+              rarity: rarityLabel(card.rarity),
+              ovr: card.ovr,
+              stat: statLabel(slide.strongest),
+              value: card.stats[slide.strongest].value
             })}
-          </dl>
-          <Facts index={9}>
-            <li>
-              {m.season_story_card_strongest({
-                stat: statLabel(slide.strongest),
-                value: card.stats[slide.strongest].value
-              })}
-            </li>
-            <li>{report.final ? m.season_story_card_note_final() : m.season_story_card_note()}</li>
-          </Facts>
+          </p>
         </Screen>
       )
 
@@ -324,8 +277,8 @@ export function SeasonStorySlide({
           <Eyebrow index={0}>
             {report.final ? m.season_story_place_eyebrow_final() : m.season_story_place_eyebrow()}
           </Eyebrow>
-          <BigNumber index={1} value={slide.rank} prefix="#" className="my-auto text-(--accent)">
-            #<CountUp value={slide.rank} format={plain} delay={250} />
+          <BigNumber index={1} text={`#${plain(slide.rank)}`} className="my-auto">
+            <Count value={slide.rank} format={(value) => `#${plain(value)}`} />
           </BigNumber>
           <p style={step(2)} className="text-2xl font-bold text-pretty">
             {slide.country
@@ -337,7 +290,7 @@ export function SeasonStorySlide({
           </p>
           <div style={step(3)} className="flex items-center gap-3">
             <RarityChip ovr={card.ovr} rarity={card.rarity} />
-            <span className="truncate text-sm text-white/75">
+            <span className="truncate text-base text-(--ink-soft)">
               {card.name} · {titleText(card.title)}
             </span>
           </div>
@@ -357,9 +310,9 @@ export function SeasonStorySlide({
               className="text-[clamp(2.5rem,13cqw,4.5rem)]"
             />
           </div>
-          <div style={step(2)} className="my-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div style={step(2)} className="my-auto grid grid-cols-[1fr_auto_1fr] items-start gap-3">
             <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
-            <Swords aria-hidden className="size-7 text-white/60" />
+            <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
             <Face
               name={rival.name}
               avatar={rival.avatarUrl}
@@ -367,7 +320,7 @@ export function SeasonStorySlide({
               rarity={rival.rarity}
             />
           </div>
-          <p style={step(3)} className="text-base text-pretty text-white/80">
+          <p style={step(3)} className="text-[17px] text-pretty text-(--ink-soft)">
             {titleText(rival.title)} ·{" "}
             {own ? m.season_rival_caption_own() : m.season_rival_caption_other()}
           </p>
@@ -399,17 +352,11 @@ export function SeasonStorySlide({
               className="text-[clamp(2rem,10cqw,3.25rem)]"
             />
           </div>
-          <div
-            style={{ ...step(2), width: CARD_WIDTH * cardScale, height: CARD_HEIGHT * cardScale }}
-            className="season-share-card relative my-auto shrink-0"
-          >
-            <div
-              className="absolute top-0 left-0 origin-top-left"
-              style={{ transform: `scale(${cardScale})` }}
-            >
-              <PlayerCard player={card} occasion={occasion ?? undefined} />
-            </div>
-          </div>
+          <ScaledCard
+            index={2}
+            scale={cardScale.finale}
+            card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
+          />
           <div style={step(3)} className="season-story-action flex w-full flex-col gap-2">
             <button
               type="button"
@@ -445,6 +392,67 @@ export function SeasonStorySlide({
   }
 }
 
+/** A record first, then growth, then simply which year on GitHub this is. */
+function careerTitle(slide: Extract<Slide, { kind: "career" }>, own: boolean): string {
+  if (slide.record) {
+    return own ? m.season_story_career_record_own() : m.season_story_career_record_other()
+  }
+  return slide.growth !== null && slide.growth > 0
+    ? m.season_story_career_up({ pct: slide.growth })
+    : m.season_story_career_nth({ nth: slide.nth })
+}
+
+/** The accent marks and line breaks of a display message, removed for a sentence read aloud. */
+const plainText = (text: string) => text.replaceAll("*", "").replaceAll("\n", " ")
+
+/** One sentence that says what a screen shows, for the story's screen-reader announcement. */
+export function seasonStorySlideTitle(
+  slide: Slide,
+  report: SeasonReport,
+  voice: "own" | "other"
+): string {
+  const own = voice === "own"
+  const { card, season } = report
+  switch (slide.kind) {
+    case "open":
+      return plainText(
+        own
+          ? m.season_story_open_title_own({ year: season.year })
+          : m.season_story_open_title_other({ name: card.name, year: season.year })
+      )
+    case "volume":
+      return `${number(slide.contributions)} ${m.season_story_volume_unit()}`
+    case "rhythm":
+      return `${m.season_story_rhythm_eyebrow()}: ${number(slide.streak)} ${m.season_story_rhythm_unit()}`
+    case "career":
+      return plainText(careerTitle(slide, own))
+    case "card":
+      return m.season_story_card_line({
+        rarity: rarityLabel(card.rarity),
+        ovr: card.ovr,
+        stat: statLabel(slide.strongest),
+        value: card.stats[slide.strongest].value
+      })
+    case "place":
+      return `#${number(slide.rank)} ${
+        slide.country
+          ? m.season_story_place_country({
+              total: number(slide.total),
+              country: countryName(slide.country)
+            })
+          : m.season_story_place_world({ total: number(slide.total) })
+      }`
+    case "rival":
+      return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
+    case "finale":
+      return plainText(
+        own
+          ? seasonHeadlineText(slide.headline)
+          : m.season_story_finale_other({ name: card.name, year: season.year })
+      )
+  }
+}
+
 function Screen({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("season-story-screen relative flex h-full flex-col gap-4", className)}>
@@ -455,7 +463,7 @@ function Screen({ children, className }: { children: ReactNode; className?: stri
 
 function Eyebrow({ children, index }: { children: ReactNode; index: number }) {
   return (
-    <p style={step(index)} className="font-mono text-sm font-semibold text-(--accent)">
+    <p style={step(index)} className="font-mono text-base font-semibold text-(--mark)">
       {children}
     </p>
   )
@@ -465,25 +473,55 @@ function Eyebrow({ children, index }: { children: ReactNode; index: number }) {
 function BigNumber({
   children,
   index,
-  value,
-  prefix = "",
+  text,
   className
 }: {
   children: ReactNode
   index: number
-  value: number
-  /** Printed before the number, so it counts toward the width. */
-  prefix?: string
+  /** The number as printed, which sets its size. */
+  text: string
   className?: string
 }) {
-  const chars = (prefix + number(value)).length
   return (
     <p
-      style={{ ...step(index), fontSize: `min(${Math.round(150 / chars)}cqw, 48cqw, 15rem)` }}
-      className={cn("season-share-headline -mb-2 tabular-nums", className)}
+      style={{ ...step(index), fontSize: `min(${storyFigureSize(text)}cqw, 15rem)` }}
+      className={cn("season-share-headline -mb-2 whitespace-nowrap tabular-nums", className)}
     >
       {children}
     </p>
+  )
+}
+
+/** A number counting up for the eye; screen readers get only its final value. */
+function Count({ value, format }: { value: number; format: (value: number) => string }) {
+  return (
+    <>
+      <span aria-hidden>
+        <CountUp value={value} format={format} delay={250} />
+      </span>
+      <span className="sr-only">{format(value)}</span>
+    </>
+  )
+}
+
+/** The real card, scaled as a whole so it stays exactly the card people download. */
+function ScaledCard({ card, scale, index }: { card: ReactNode; scale: number; index: number }) {
+  return (
+    <div
+      style={{
+        ...step(index),
+        width: PLAYER_CARD_SIZE.width * scale,
+        height: PLAYER_CARD_SIZE.height * scale
+      }}
+      className="season-share-card relative my-auto shrink-0"
+    >
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{ transform: `scale(${scale})` }}
+      >
+        {card}
+      </div>
+    </div>
   )
 }
 
@@ -497,7 +535,7 @@ function Unit({ children, index }: { children: ReactNode; index: number }) {
 
 function Facts({ children, index }: { children: ReactNode; index: number }) {
   return (
-    <ul style={step(index)} className="flex flex-col gap-1 text-base text-white/80">
+    <ul style={step(index)} className="flex flex-col gap-1 text-[17px] text-(--ink-soft)">
       {children}
     </ul>
   )
@@ -526,13 +564,15 @@ function Face({
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
       <img
-        src={avatarSrc(avatar, 192)}
+        src={avatarSrc(avatar, 288)}
         alt=""
-        width={96}
-        height={96}
-        className="size-24 rounded-full bg-white/10 ring-2 ring-(--tier)"
+        width={144}
+        height={144}
+        className="size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
       />
-      <span className="w-full truncate text-base font-bold">{name}</span>
+      <span className="line-clamp-2 w-full text-lg leading-tight font-bold text-balance break-words">
+        {name}
+      </span>
       <RarityChip ovr={ovr} rarity={rarity} />
     </div>
   )

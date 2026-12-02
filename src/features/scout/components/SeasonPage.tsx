@@ -20,6 +20,7 @@ import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { SEASON_SHARE_SIZES } from "@/features/scout/constants/season-share.constants"
 import type { SeasonShareFormat } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
@@ -41,9 +42,8 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** The card's own size in CSS pixels, for its preview in the download dialog. */
-const CARD_WIDTH = 320
-const CARD_HEIGHT = 480
+/** After a first opening, the story waits for the card to settle and the snow to pick up. */
+const STORY_DELAY_MS = 900
 
 /** Below this many quiet days in a row, a break isn't worth a line in the report. */
 const MIN_BREAK_DAYS = 3
@@ -127,6 +127,10 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const [landed, setLanded] = useState(false)
   const [focusDownload, setFocusDownload] = useState(false)
   const [storyOpen, setStoryOpen] = useState(false)
+  const [storyDue, setStoryDue] = useState(false)
+  const playRef = useRef<HTMLButtonElement>(null)
+  // Set as the story closes, so focus goes back to its button once the page is interactive again.
+  const refocusPlay = useRef(false)
   const slotRef = useRef<HTMLDivElement>(null)
   const markOpened = useSeasonOpenedStore((state) => state.markOpened)
 
@@ -149,17 +153,38 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     }
   }, [ceremony])
 
+  useEffect(() => {
+    if (!storyDue) return
+    const timer = window.setTimeout(() => {
+      setStoryDue(false)
+      setStoryOpen(true)
+    }, STORY_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [storyDue])
+
+  // The page owns focus around the story: it goes back to the story button once the page is live again.
+  useEffect(() => {
+    if (storyOpen || !refocusPlay.current) return
+    refocusPlay.current = false
+    playRef.current?.focus()
+  }, [storyOpen])
+
+  const closeStory = () => {
+    refocusPlay.current = true
+    setStoryOpen(false)
+  }
+
   const closeCeremony = useCallback(
     (how: "landed" | "skipped") => {
       markOpened(packKey)
       setLanded(how === "landed")
-      // After a landing the story takes focus first; the download button gets it once the story closes.
+      // After a landing the story takes focus next; a skipped pack hands it to the download button.
       setFocusDownload(how === "skipped")
-      // The card is home: the snow picks up at once to celebrate it, and a first opening goes straight on
-      // to the story; a skipped pack goes to the report.
+      // The card is home: the snow picks up at once to celebrate it, and a first opening goes on to the
+      // story a moment later; a skipped pack goes to the report.
       if (how === "landed") {
         setFlurry(true)
-        setStoryOpen(true)
+        setStoryDue(true)
       }
       setCeremony("off")
     },
@@ -194,114 +219,121 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           report={data}
           voice={voice}
           occasion={face}
-          onClose={() => {
-            setStoryOpen(false)
-            setFocusDownload(true)
-          }}
+          onClose={closeStory}
           onSaveStory={story.download}
           storyBusy={story.isDownloading}
           onSaveCard={downloadCard}
           cardBusy={cardDownloading}
         />
       ) : null}
-      <Link
-        to="/{-$lang}/u/$username"
-        params={{ lang, username: player.login }}
-        className={buttonVariants({ variant: "ghost", size: "sm", className: "-ms-2 w-fit ps-2" })}
-      >
-        <ArrowLeft aria-hidden />
-        {m.season_back()}
-      </Link>
+      {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
+      <div inert={storyOpen} className="contents">
+        <Link
+          to="/{-$lang}/u/$username"
+          params={{ lang, username: player.login }}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "-ms-2 w-fit ps-2"
+          })}
+        >
+          <ArrowLeft aria-hidden />
+          {m.season_back()}
+        </Link>
 
-      <div inert={ceremony === "on"} className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
-        <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
-          <SeasonCardPanel
-            player={data.card}
-            waiting={ceremony === "on"}
-            arrived={landed}
-            focusDownload={focusDownload}
-            slotRef={slotRef}
-            onReopen={reopen}
-            onPlayStory={() => setStoryOpen(true)}
-            faces={{ value: face, options: faces, onChange: setFace }}
-            downloads={[
-              {
-                id: "card",
-                label: m.season_download_card(),
-                width: CARD_WIDTH,
-                height: CARD_HEIGHT,
-                preview: <PlayerCard player={data.card} occasion={face ?? undefined} />,
-                onSelect: downloadCard,
-                busy: cardDownloading
-              },
-              {
-                id: "story",
-                label: m.season_download_story(),
-                ...SEASON_SHARE_SIZES.story,
-                preview: shareImage("story"),
-                onSelect: story.download,
-                busy: story.isDownloading
-              },
-              {
-                id: "square",
-                label: m.season_download_square(),
-                ...SEASON_SHARE_SIZES.square,
-                preview: shareImage("square"),
-                onSelect: square.download,
-                busy: square.isDownloading
-              },
-              {
-                id: "wide",
-                label: m.season_download_wide(),
-                ...SEASON_SHARE_SIZES.wide,
-                preview: shareImage("wide"),
-                onSelect: wide.download,
-                busy: wide.isDownloading
+        <div
+          inert={ceremony === "on"}
+          className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start"
+        >
+          <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
+            <SeasonCardPanel
+              player={data.card}
+              waiting={ceremony === "on"}
+              arrived={landed}
+              focusDownload={focusDownload}
+              slotRef={slotRef}
+              onReopen={reopen}
+              playRef={playRef}
+              onPlayStory={() => setStoryOpen(true)}
+              faces={{ value: face, options: faces, onChange: setFace }}
+              downloads={[
+                {
+                  id: "card",
+                  label: m.season_download_card(),
+                  ...PLAYER_CARD_SIZE,
+                  preview: <PlayerCard player={data.card} occasion={face ?? undefined} />,
+                  onSelect: downloadCard,
+                  busy: cardDownloading
+                },
+                {
+                  id: "story",
+                  label: m.season_download_story(),
+                  ...SEASON_SHARE_SIZES.story,
+                  preview: shareImage("story"),
+                  onSelect: story.download,
+                  busy: story.isDownloading
+                },
+                {
+                  id: "square",
+                  label: m.season_download_square(),
+                  ...SEASON_SHARE_SIZES.square,
+                  preview: shareImage("square"),
+                  onSelect: square.download,
+                  busy: square.isDownloading
+                },
+                {
+                  id: "wide",
+                  label: m.season_download_wide(),
+                  ...SEASON_SHARE_SIZES.wide,
+                  preview: shareImage("wide"),
+                  onSelect: wide.download,
+                  busy: wide.isDownloading
+                }
+              ]}
+            />
+          </aside>
+
+          <div className="flex min-w-0 flex-col gap-6">
+            <PageHeader
+              eyebrow={m.season_eyebrow()}
+              title={
+                <>
+                  {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+                </>
               }
-            ]}
-          />
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-6">
-          <PageHeader
-            eyebrow={m.season_eyebrow()}
-            title={
-              <>
-                {player.name}&nbsp;· {m.season_heading({ year: season.year })}
-              </>
-            }
-          >
-            <div className="flex flex-col gap-1 text-sm">
-              {top === null ? null : (
-                <p>
-                  <span className="font-semibold">
-                    {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
-                  </span>{" "}
-                  <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+            >
+              <div className="flex flex-col gap-1 text-sm">
+                {top === null ? null : (
+                  <p>
+                    <span className="font-semibold">
+                      {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
+                    </span>{" "}
+                    <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+                  </p>
+                )}
+                <p className="text-muted-foreground">
+                  {data.final
+                    ? m.season_final()
+                    : m.season_through({ date: dayMonth(season.through) })}
                 </p>
-              )}
-              <p className="text-muted-foreground">
-                {data.final
-                  ? m.season_final()
-                  : m.season_through({ date: dayMonth(season.through) })}
-              </p>
-            </div>
-          </PageHeader>
+              </div>
+            </PageHeader>
 
-          <SeasonStats season={season} />
-          <FormChart season={season} />
-          <CareerChart season={season} career={data.career} final={data.final} />
-          <ScoutReport season={season} career={data.career} voice={voice} />
-          <Rival report={data} voice={voice} />
+            <SeasonStats season={season} />
+            <FormChart season={season} />
+            <CareerChart season={season} career={data.career} final={data.final} />
+            <ScoutReport season={season} career={data.career} voice={voice} />
+            <Rival report={data} voice={voice} />
+          </div>
         </div>
-      </div>
 
-      <SeasonShareSection
-        card={data.card}
-        season={season}
-        standing={data.standing}
-        final={data.final}
-      />
+        <SeasonShareSection
+          card={data.card}
+          season={season}
+          standing={data.standing}
+          final={data.final}
+        />
+      </div>
 
       {/* Off-screen copies that the downloads capture; the inner nodes have no position of their own. */}
       <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">

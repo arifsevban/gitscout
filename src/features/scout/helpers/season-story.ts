@@ -45,6 +45,29 @@ export type SeasonStorySlide =
 
 export type SeasonStoryKind = SeasonStorySlide["kind"]
 
+/** How long a screen stays: screens with a sentence to read get longer than a single number. */
+const SLIDE_MS = 6000
+const READING_SLIDE_MS = 8000
+const READING_SLIDES: readonly SeasonStoryKind[] = ["card", "place", "rival"]
+
+export function seasonStorySlideMs(kind: SeasonStoryKind): number {
+  return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
+}
+
+/** Width of one character of the story's display figures, in ems; digits and "#" stay under it. */
+const FIGURE_EM = 0.68
+/** Share of the frame's width a big number may take, and the largest it may get. */
+const FIGURE_SPAN = 92
+const FIGURE_MAX = 48
+
+/**
+ * The font size of a big story number, in container width units, so it fills the frame without
+ * overflowing: "24" stays large, "#1,234,567" shrinks to fit.
+ */
+export function storyFigureSize(text: string): number {
+  return Math.min(FIGURE_MAX, Math.floor(FIGURE_SPAN / (Math.max(1, text.length) * FIGURE_EM)))
+}
+
 /** The card's highest stat; ties go to the one printed first on the card. */
 export function strongestStat(card: Pick<ListPlayer, "stats">): StatKey {
   return STAT_ORDER.reduce((best, key) =>

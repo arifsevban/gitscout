@@ -1,10 +1,12 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeAll, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
+import en from "@/messages/en.json"
+import tr from "@/messages/tr.json"
 
 const stat = (key: string, value: number) => ({ key, value })
 
@@ -57,8 +59,20 @@ const REPORT = {
   rival: null
 } as unknown as SeasonReport
 
+function mockReducedMotion(reduced: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn().mockImplementation((query: string) => ({
+      matches: reduced && query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    }))
+  )
+}
+
 function renderStory(onClose = vi.fn()) {
-  render(
+  const rendered = render(
     <SeasonStory
       report={REPORT}
       voice="own"
@@ -70,20 +84,21 @@ function renderStory(onClose = vi.fn()) {
       cardBusy={false}
     />
   )
-  return { onClose }
+  return { ...rendered, onClose }
 }
 
 describe("SeasonStory", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   beforeAll(() => {
-    // jsdom has no ResizeObserver; the finale's card size isn't under test here.
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      }
-    )
+    // jsdom has no ResizeObserver; the card's size isn't under test here.
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
   })
 
   it("opens focused and steps through the screens with the arrow keys", async () => {
@@ -92,14 +107,14 @@ describe("SeasonStory", () => {
 
     expect(screen.getByRole("dialog")).toHaveFocus()
     // open, volume, rhythm, card, finale: no career, place or rival for this season.
-    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("list", { name: "Screen 2 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 5:/)
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
-    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
   })
 
   it("pauses with Space and closes with Escape", async () => {
@@ -118,13 +133,31 @@ describe("SeasonStory", () => {
     renderStory()
 
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
-    expect(screen.getByRole("list", { name: "Screen 5 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 5 of 5:/)
 
     await user.click(screen.getByRole("button", { name: "Watch again" }))
-    expect(screen.getByRole("list", { name: "Screen 1 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
     expect(screen.getByRole("dialog")).toHaveFocus()
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("list", { name: "Screen 2 of 5" })).toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 5:/)
+  })
+
+  it("runs each screen's timer for its own length, and not at all under reduced motion", () => {
+    const { container, unmount } = renderStory()
+    const bar = container.querySelector<HTMLElement>(".season-story-progress")
+    expect(bar?.style.animationDuration).toBe("6000ms")
+    unmount()
+
+    mockReducedMotion(true)
+    const reduced = renderStory()
+    expect(reduced.container.querySelector(".season-story-progress")).toBeNull()
+    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull()
+  })
+
+  it("speaks to the owner and to everyone else in its own words", () => {
+    expect(tr.season_story_rival_title_other).not.toBe(tr.season_story_rival_title_own)
+    expect(en.season_story_rival_title_other).not.toBe(en.season_story_rival_title_own)
+    expect(tr.season_story_career_record_other).not.toBe(tr.season_story_career_record_own)
   })
 })

@@ -28,6 +28,8 @@ type SeasonCardPanelProps = {
   onReopen: () => void
   /** Opens the season as a full-screen story. */
   onPlayStory: () => void
+  /** The story button, which takes focus back when the story closes. */
+  playRef: Ref<HTMLButtonElement>
 }
 
 /** The season card on the page, with one dialog for its downloads and a way to open the pack again. */
@@ -40,7 +42,8 @@ export function SeasonCardPanel({
   downloads,
   faces,
   onReopen,
-  onPlayStory
+  onPlayStory,
+  playRef
 }: SeasonCardPanelProps) {
   const menuRef = useRef<HTMLButtonElement>(null)
 
@@ -58,7 +61,7 @@ export function SeasonCardPanel({
       </div>
       {waiting ? null : (
         <div className="grid w-full max-w-80 grid-cols-2 gap-2">
-          <Button size="lg" className="col-span-2 w-full" onClick={onPlayStory}>
+          <Button ref={playRef} size="lg" className="col-span-2 w-full" onClick={onPlayStory}>
             <Play aria-hidden />
             {m.season_story_play()}
           </Button>
