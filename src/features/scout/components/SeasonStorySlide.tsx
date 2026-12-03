@@ -953,12 +953,14 @@ function DailyCalendar({ daily, year }: { daily: number[]; year: number }) {
             ))}
           </ol>
           <ol style={columns} className="grid grid-rows-7 gap-[3px]">
-            {levels.slice(band.firstDay, band.endDay).map((level, index) => {
-              const { column, row } = dailyCell(band.firstDay + index, year)
+            {/* Days still to come get a square too, drawn faint, so an unfinished year keeps its shape. */}
+            {Array.from({ length: band.endDay - band.firstDay }, (_unused, index) => {
+              const day = band.firstDay + index
+              const { column, row } = dailyCell(day, year)
               return (
                 <li
-                  key={band.firstDay + index}
-                  data-level={level}
+                  key={day}
+                  data-level={day < levels.length ? levels[day] : "future"}
                   style={{
                     ...step(column),
                     gridColumn: column - band.firstColumn + 1,

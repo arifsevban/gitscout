@@ -1518,6 +1518,12 @@
   background: var(--mark);
 }
 
+/* A day that hasn't come yet: only a faint outline, unlike the filled square of a day without contributions. */
+.season-story-day[data-level="future"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--track) 70%, transparent);
+}
+
 /* The year sits upright in the bottom-right corner, behind the words on the left. */
 .season-story-screen[data-wide] .season-story-outline {
   top: auto;
