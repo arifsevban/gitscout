@@ -5,7 +5,6 @@ import { IdCard } from "lucide-react"
 import { cn } from "cn"
 import { useWatch } from "react-hook-form"
 
-import { ACCOUNT_ELIGIBILITY } from "@/constants/account.constants"
 import type { Gender, CardFace as ProfileCardFace } from "@/constants/account.constants"
 import type { Team } from "@/constants/team.constants"
 
@@ -276,9 +275,7 @@ function SettingsContent({
           />
         ) : (
           <p className="surface p-4 text-sm text-balance text-muted-foreground">
-            {m.owner_not_eligible({
-              months: ACCOUNT_ELIGIBILITY.minAgeMonths
-            })}
+            {m.owner_not_eligible()}
           </p>
         )}
         {player ? <ReadmeBadgeSection player={player} /> : null}

@@ -7,7 +7,6 @@ import {
   Cake,
   Flag,
   Lock,
-  ShieldCheck,
   ShieldHalf,
   Sparkles,
   Trophy,
@@ -15,7 +14,6 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
-import { ACCOUNT_ELIGIBILITY } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
@@ -296,21 +294,11 @@ export function SignInPanel({
           ))}
         </ul>
 
-        {/* Both notes share one layout: icon, then text, balanced so no line ends with a lone word. */}
-        <ul className="flex flex-col gap-2.5 border-t pt-5 text-xs text-muted-foreground">
-          <li className="flex items-start gap-2.5">
-            <ShieldCheck aria-hidden className="mt-px size-3.5 shrink-0" />
-            <span className="text-balance">
-              {m.login_eligibility({
-                months: ACCOUNT_ELIGIBILITY.minAgeMonths
-              })}
-            </span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Lock aria-hidden className="mt-px size-3.5 shrink-0" />
-            <span className="text-balance">{m.login_privacy()}</span>
-          </li>
-        </ul>
+        {/* Balanced so no line ends with a lone word. */}
+        <p className="flex items-start gap-2.5 border-t pt-5 text-xs text-muted-foreground">
+          <Lock aria-hidden className="mt-px size-3.5 shrink-0" />
+          <span className="text-balance">{m.login_privacy()}</span>
+        </p>
       </div>
 
       {sample ? <BeforeAfterCards player={sample} /> : null}
