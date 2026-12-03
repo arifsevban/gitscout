@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
@@ -20,6 +22,7 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
+import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -41,6 +44,8 @@ import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import { useCardReveal } from "@/features/scout/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/scout/hooks/use-eased-count"
 import { usePlayer } from "@/features/scout/hooks/use-player"
+import { useProfileSetupOffer } from "@/features/scout/hooks/use-profile-setup-offer"
+import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -76,7 +81,10 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             : isProgrammersDay(now)
               ? "programmers-day"
               : null
-  const shownOccasion = specialDay ?? cardFace ?? undefined
+  const setup = useProfileSetupOffer(username)
+  // The team picked in the setup shows on the card at once, before the save lands.
+  const [setupFace, setSetupFace] = useState<CardOccasion | null>(null)
+  const shownOccasion = specialDay ?? setupFace ?? cardFace ?? undefined
   const birthday = shownOccasion === "birthday"
   const cardPlayer = birthday
     ? { ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" as const }
@@ -181,6 +189,17 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               ovr: player.ovr
             })}
           </h1>
+
+          {/* Waits for a new card's reveal so it doesn't compete with the flip and the owner nudge. */}
+          {setup.open && (!revealing || revealDone) ? (
+            <ProfileSetup
+              player={player}
+              viewer={setup.viewer}
+              preview={setup.preview}
+              onPreviewFace={setSetupFace}
+              onClose={setup.close}
+            />
+          ) : null}
 
           <section aria-labelledby="stats-heading">
             <h2 id="stats-heading" className="sr-only">

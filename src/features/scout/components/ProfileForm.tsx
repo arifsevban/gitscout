@@ -461,7 +461,8 @@ type CountryFieldProps = {
   disabled: boolean
 }
 
-function CountryField({ value, onChange, disabled }: CountryFieldProps) {
+/** Country picker shared by the settings form and the profile setup; needs a `country-label` element. */
+export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
   const collator = new Intl.Collator(getLocale())
   const countries = [...COUNTRIES].sort((a, b) => collator.compare(countryName(a), countryName(b)))
   const Flag = value ? COUNTRY_FLAGS[value] : undefined
