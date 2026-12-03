@@ -12,6 +12,7 @@ import {
   Swords,
   Trophy
 } from "lucide-react"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import type { CARD_SHARE_TARGETS } from "@/schemas/analytics.schema"
@@ -169,11 +170,7 @@ export function CardActions({
           <TooltipTrigger
             render={
               <DropdownMenuTrigger
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "icon",
-                  className: "size-8"
-                })}
+                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "size-8")}
                 aria-label={m.share()}
               />
             }
