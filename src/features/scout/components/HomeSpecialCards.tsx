@@ -7,7 +7,6 @@ import { buttonVariants } from "@/components/ui/button"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
-import { useSpecialCardsSample } from "@/features/scout/hooks/use-special-cards-sample"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -21,11 +20,10 @@ const HOME_OCCASIONS = [
 ] as const satisfies readonly { occasion: CardOccasion; when: () => string }[]
 
 /**
- * A preview of the celebration cards on the home page: one sample card in four looks, each with when
- * it shows up, and a link to the full page. The sample is the same for every visitor, so the page caches.
+ * A preview of the celebration cards on the home page: one strong card in four looks, each with when it
+ * shows up, and a link to the full page. The card changes every hour (see `specialSample`).
  */
-export function HomeSpecialCards() {
-  const { data: sample } = useSpecialCardsSample()
+export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null }) {
   if (!sample) return null
 
   return (

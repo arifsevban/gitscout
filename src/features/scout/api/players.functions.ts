@@ -82,6 +82,7 @@ import {
 } from "@/features/scout/helpers/season-highlight"
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
+import { specialSample } from "@/features/scout/helpers/special-sample"
 import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
 import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
 import { profileDetailsSchema } from "@/features/scout/schemas/profile.schema"
@@ -256,13 +257,19 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   const seed = Math.floor(Date.now() / HOUR_MS)
   const recentSet = new Set(recentLogins)
   const { countries } = countPlayerCountries(players)
+  const featured = {
+    world: featuredOrder(players, recentSet, seed).slice(0, HOME_FEATURED_LIMIT),
+    tr: featuredOrder(players, recentSet, seed, "TR").slice(0, HOME_FEATURED_LIMIT)
+  }
   return {
     top: { world: ranked(players, trends), tr: ranked(turkish, trends) },
     totals: { world: players.length, tr: turkish.length },
     examples: EXAMPLE_LOGINS.flatMap((login) => byLogin.get(login) ?? []),
-    featured: {
-      world: featuredOrder(players, recentSet, seed).slice(0, HOME_FEATURED_LIMIT),
-      tr: featuredOrder(players, recentSet, seed, "TR").slice(0, HOME_FEATURED_LIMIT)
+    featured,
+    // A different seed from the featured card, which is also left out, so the two never show the same person.
+    specialSample: {
+      world: specialSample(players, seed + 1, "world", featured.world[0]?.login),
+      tr: specialSample(players, seed + 1, "tr", featured.tr[0]?.login)
     },
     recent: latest
       .flatMap((entry) => {

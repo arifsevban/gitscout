@@ -108,7 +108,9 @@ export function ScoutHome() {
         )}
       </section>
 
-      <HomeSpecialCards />
+      <HomeSpecialCards
+        player={data.specialSample?.[getLocale() === "tr" ? "tr" : "world"] ?? null}
+      />
     </main>
   )
 }
