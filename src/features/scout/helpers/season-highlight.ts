@@ -4,6 +4,7 @@ import type { CountryCode } from "@/features/scout/constants/player-country.cons
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { playerLanguages, rankedLanguages } from "@/features/scout/helpers/player-language"
 import type { Season } from "@/features/scout/helpers/season"
+import { similarPlayers } from "@/features/scout/helpers/similar-players"
 import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 
 type YearTotal = { year: number; total: number }
@@ -106,4 +107,29 @@ export function seasonLanguageRank(
     rank: group.filter((other) => other.ovr > player.ovr).length + 1,
     total: group.length
   }
+}
+
+/** The closest card for the recap's rival screen, and whether it was picked from the player's country. */
+export type SeasonRival = { player: ListPlayer; local: boolean }
+
+/**
+ * The developer in the same field with the closest overall score. A Turkish page for a player in Türkiye
+ * picks among Turkish players, so the rival is someone nearby; every other page picks among everyone. A
+ * country with nobody in the field falls back to everyone.
+ */
+export function seasonRival(
+  player: ListPlayer,
+  all: readonly ListPlayer[],
+  locale: "en" | "tr"
+): SeasonRival | null {
+  if (locale === "tr" && playerCountry(player) === "TR") {
+    const local = similarPlayers(
+      player,
+      all.filter((other) => playerCountry(other) === "TR"),
+      1
+    )[0]
+    if (local) return { player: local, local: true }
+  }
+  const global = similarPlayers(player, all, 1)[0]
+  return global ? { player: global, local: false } : null
 }

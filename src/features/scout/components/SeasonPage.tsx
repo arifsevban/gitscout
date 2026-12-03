@@ -598,7 +598,13 @@ function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
           </span>
           <span className="text-xs text-muted-foreground">
             {titleText(rival.title)} ·{" "}
-            {voice === "own" ? m.season_rival_caption_own() : m.season_rival_caption_other()}
+            {report.rivalLocal
+              ? voice === "own"
+                ? m.season_rival_caption_local_own()
+                : m.season_rival_caption_local_other()
+              : voice === "own"
+                ? m.season_rival_caption_own()
+                : m.season_rival_caption_other()}
           </span>
         </div>
       </div>

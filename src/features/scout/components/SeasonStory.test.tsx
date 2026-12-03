@@ -70,6 +70,7 @@ const REPORT = {
   standing: { pool: { scope: "all" }, size: 0, aheadShare: 0 },
   fieldRank: { position: "Backend", rank: 900, total: 1000, country: null },
   rival: null,
+  rivalLocal: false,
   languageRank: null
 } as unknown as SeasonReport
 

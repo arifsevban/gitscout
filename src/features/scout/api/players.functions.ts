@@ -75,7 +75,12 @@ import {
   isFreezeWindow,
   isSeasonClosed
 } from "@/features/scout/helpers/season-freeze"
-import { seasonFieldRank, seasonLanguageRank } from "@/features/scout/helpers/season-highlight"
+import {
+  seasonFieldRank,
+  seasonLanguageRank,
+  seasonRival
+} from "@/features/scout/helpers/season-highlight"
+import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
 import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
 import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
@@ -155,8 +160,20 @@ export const getPlayer = createServerFn({ method: "GET" })
  * The season page. A closed season is read from its frozen row (frozen on first view if the hourly job
  * hasn't reached the player yet); an open one is computed from the card's rolling calendar.
  */
+const rivalOf = (rival: SeasonRival | null) => ({
+  rival: rival?.player ?? null,
+  rivalLocal: rival?.local ?? false
+})
+
 export const getSeason = createServerFn({ method: "GET" })
-  .validator(z.object({ username: z.string(), year: z.number().int().optional() }))
+  .validator(
+    z.object({
+      username: z.string(),
+      year: z.number().int().optional(),
+      // The page's language picks the rival's pool, so each language is its own report.
+      locale: z.enum(["en", "tr"]).default("en")
+    })
+  )
   .handler(async ({ data }): Promise<SeasonReport> => {
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
@@ -199,7 +216,7 @@ export const getSeason = createServerFn({ method: "GET" })
       career: source.yearly.filter((entry) => entry.year <= year).sort((a, b) => a.year - b.year),
       standing: seasonStanding(self ?? player, all),
       fieldRank: seasonFieldRank(self ?? toListPlayer(player), all),
-      rival: similarPlayers(player, all, 1)[0] ?? null,
+      ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all)
     }

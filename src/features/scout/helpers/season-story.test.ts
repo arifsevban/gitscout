@@ -74,6 +74,7 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     standing: { pool: { scope: "all" }, size: 100, aheadShare: 0.9 },
     fieldRank: { position: "Frontend", rank: 7, total: 210, country: "TR" },
     rival: { ...CARD, login: "rival", name: "Rival" },
+    rivalLocal: true,
     languageRank: { language: "TypeScript", rank: 12, total: 480 },
     ...overrides
   }) as SeasonReport

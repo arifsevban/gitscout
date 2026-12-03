@@ -10,12 +10,15 @@ import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkelet
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { seasonSearchSchema } from "@/features/scout/schemas/season-search.schema"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
   validateSearch: seasonSearchSchema,
   loaderDeps: ({ search }) => ({ year: search.year }),
   loader: ({ context, params, deps }) =>
-    context.queryClient.ensureQueryData(seasonQueryOptions(params.username, deps.year)),
+    context.queryClient.ensureQueryData(
+      seasonQueryOptions(params.username, deps.year, getLocale())
+    ),
   head: ({ params, loaderData }) => {
     const name = loaderData?.player.name ?? params.username
     const year = loaderData?.season.year ?? SEASON_YEAR

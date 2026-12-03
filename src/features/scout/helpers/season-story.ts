@@ -67,7 +67,12 @@ export type SeasonStorySlide =
       /** The place among the main language's developers, as a second line when it reads well. */
       language: { name: Language; rank: number } | null
     }
-  | { kind: "rival"; rival: ListPlayer }
+  | {
+      kind: "rival"
+      rival: ListPlayer
+      /** Picked among the player's country (Türkiye on a Turkish page) rather than everyone. */
+      local: boolean
+    }
   | { kind: "finale"; headline: SeasonHeadline }
 
 export type SeasonStoryKind = SeasonStorySlide["kind"]
@@ -104,7 +109,7 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
  * gets a short story that is still all good news; it always opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, fieldRank, rival, final, player, languageRank } = report
+  const { season, career, fieldRank, rival, rivalLocal, final, player, languageRank } = report
   const busy = season.contributions >= MIN_VOLUME
   // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
@@ -169,7 +174,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  if (rival) slides.push({ kind: "rival", rival })
+  if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
 
   slides.push({ kind: "finale", headline: seasonHeadline(season, career) })
   return slides

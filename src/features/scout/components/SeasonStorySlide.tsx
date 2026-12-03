@@ -464,7 +464,15 @@ export function SeasonStorySlide({
           <div style={step(1)}>
             <SeasonHeadline
               as="p"
-              text={own ? m.season_story_rival_title_own() : m.season_story_rival_title_other()}
+              text={
+                slide.local
+                  ? own
+                    ? m.season_story_rival_title_local_own()
+                    : m.season_story_rival_title_local_other()
+                  : own
+                    ? m.season_story_rival_title_own()
+                    : m.season_story_rival_title_other()
+              }
               className="text-[clamp(2.5rem,13cqw,4.5rem)]"
             />
           </div>

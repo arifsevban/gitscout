@@ -108,9 +108,14 @@ export const specialCardsSampleQueryOptions = () =>
     staleTime: DAY_MS
   })
 
-export const seasonQueryOptions = (username: string, year?: number) =>
+/** The recap in a language: the language picks the rival's pool, so it is part of the key. */
+export const seasonQueryOptions = (
+  username: string,
+  year: number | undefined,
+  locale: "en" | "tr"
+) =>
   queryOptions({
-    queryKey: playerKeys.season(username, year),
-    queryFn: ({ signal }) => getSeason({ data: { username, year }, signal }),
+    queryKey: playerKeys.season(username, year, locale),
+    queryFn: ({ signal }) => getSeason({ data: { username, year, locale }, signal }),
     staleTime: DAY_MS
   })
