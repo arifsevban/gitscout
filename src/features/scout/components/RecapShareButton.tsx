@@ -105,20 +105,18 @@ export function RecapShareButton({
     close(true)
   }
 
-  const onLinkedIn = async () => {
+  const onLinkedIn = () => {
     close(true)
+    if (!linkedInTarget) return
     // LinkedIn's share page takes only a link, so the post's text goes to the clipboard to paste there.
-    // The tab opens within the tap (later, browsers block it) and closes again if the copy fails.
-    const tab = window.open("", "_blank")
-    if (tab) tab.opener = null
-    const copied = await copy(seasonShareText(input, "linkedin", locale), m.share_linkedin_copied())
-    if (!copied || !linkedInTarget) {
-      tab?.close()
-      return
-    }
-    const url = linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale))
-    if (tab) tab.location.href = url
-    else window.open(url, "_blank", "noopener,noreferrer")
+    // The copy starts before the tab opens: once the new tab takes focus, browsers refuse clipboard
+    // writes. Neither waits for the other, so LinkedIn opens within the tap like X does.
+    void copy(seasonShareText(input, "linkedin", locale), m.share_linkedin_copied())
+    window.open(
+      linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale)),
+      "_blank",
+      "noopener,noreferrer"
+    )
     trackEvent({ name: "card_shared", login, target: "linkedin" })
   }
 
@@ -187,7 +185,7 @@ export function RecapShareButton({
             <XDark aria-hidden className="size-4" />
             {m.share_on_x()}
           </button>
-          <button type="button" className={item} onClick={() => void onLinkedIn()}>
+          <button type="button" className={item} onClick={onLinkedIn}>
             <Linkedin aria-hidden className="size-4" />
             {m.share_on_linkedin()}
           </button>

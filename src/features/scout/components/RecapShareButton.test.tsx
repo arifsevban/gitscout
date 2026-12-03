@@ -89,20 +89,45 @@ describe("RecapShareButton", () => {
     expect(outer).not.toHaveBeenCalled()
   })
 
-  it("doesn't open LinkedIn or count a share when the text can't be copied", async () => {
+  it("copies the text before opening LinkedIn's share page straight away", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"))
-    const tab = { opener: {}, close: vi.fn(), location: { href: "" } }
-    const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window)
+    const calls: string[] = []
+    vi.spyOn(navigator.clipboard, "writeText").mockImplementation(() => {
+      calls.push("copy")
+      return Promise.resolve()
+    })
+    const open = vi.spyOn(window, "open").mockImplementation(() => {
+      calls.push("open")
+      return null
+    })
     const user = userEvent.setup()
     render(<RecapShareButton input={INPUT} variant="page" />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
-    await waitFor(() => expect(tab.close).toHaveBeenCalledOnce())
-    expect(tab.location.href).toBe("")
+    expect(calls).toEqual(["copy", "open"])
+    expect(open).toHaveBeenCalledWith(
+      expect.stringContaining("https://www.linkedin.com/sharing/share-offsite/"),
+      "_blank",
+      "noopener,noreferrer"
+    )
+    expect(trackEvent).toHaveBeenCalledWith({
+      name: "card_shared",
+      login: "octocat",
+      target: "linkedin"
+    })
+  })
+
+  it("still opens LinkedIn when the text can't be copied", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"))
+    const open = vi.spyOn(window, "open").mockReturnValue(null)
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} variant="page" />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
     expect(open).toHaveBeenCalledOnce()
-    expect(trackEvent).not.toHaveBeenCalled()
   })
 
   it("does nothing more when the phone's share sheet is closed", async () => {
