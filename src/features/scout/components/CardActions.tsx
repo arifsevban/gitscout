@@ -8,6 +8,7 @@ import {
   Link2,
   Share2,
   Smartphone,
+  Snowflake,
   Swords,
   Trophy
 } from "lucide-react"
@@ -29,6 +30,7 @@ import {
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
@@ -144,15 +146,42 @@ export function CardActions({
 
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      <Button variant="default" size="sm" onClick={handleDownload} disabled={isDownloading}>
-        <Download aria-hidden />
-        {isDownloading ? m.download_preparing() : m.download()}
-      </Button>
+      {/* Download and share read from their icons alone, which leaves room for the labelled links. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="default"
+              size="icon"
+              className="size-8"
+              onClick={handleDownload}
+              disabled={isDownloading}
+              aria-label={isDownloading ? m.download_preparing() : m.download()}
+            />
+          }
+        >
+          <Download aria-hidden />
+        </TooltipTrigger>
+        <TooltipContent>{isDownloading ? m.download_preparing() : m.download()}</TooltipContent>
+      </Tooltip>
       <DropdownMenu>
-        <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <Share2 aria-hidden />
-          {m.share()}
-        </DropdownMenuTrigger>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <DropdownMenuTrigger
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "icon",
+                  className: "size-8"
+                })}
+                aria-label={m.share()}
+              />
+            }
+          >
+            <Share2 aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent>{m.share()}</TooltipContent>
+        </Tooltip>
         <DropdownMenuContent align="center" className="w-auto overscroll-contain whitespace-nowrap">
           {canShareNatively ? (
             <>
@@ -200,6 +229,14 @@ export function CardActions({
       >
         <Swords aria-hidden />
         {m.duel_button()}
+      </Link>
+      <Link
+        to="/{-$lang}/u/$username/recap"
+        params={{ lang: getLangParam(), username: player.login }}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        <Snowflake aria-hidden />
+        {m.nav_season()}
       </Link>
     </div>
   )
