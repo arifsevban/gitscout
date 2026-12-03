@@ -727,3 +727,17 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
     if (result === "rate-limit") throw new Error("account:rate-limit")
     markListStale()
   })
+
+/** Social proof on the login page: how many accounts signed in, and a few of their avatars. */
+export type VerifiedProof = { count: number; avatars: { login: string; avatarUrl: string }[] }
+
+/** Read from the cached list, so it costs no extra database traffic. */
+export const getVerifiedProof = createServerFn({ method: "GET" }).handler(
+  async (): Promise<VerifiedProof> => {
+    const verified = (await cachedPlayers()).filter((player) => player.verified)
+    return {
+      count: verified.length,
+      avatars: verified.slice(0, 5).map(({ login, avatarUrl }) => ({ login, avatarUrl }))
+    }
+  }
+)

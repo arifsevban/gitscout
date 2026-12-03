@@ -1,123 +1,168 @@
+import { useEffect, useState } from "react"
+
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, Cake, Flag, Lock, ShieldCheck, ShieldHalf, Trophy, Users } from "lucide-react"
+import {
+  ArrowRight,
+  BadgeCheck,
+  Cake,
+  Flag,
+  Lock,
+  ShieldCheck,
+  ShieldHalf,
+  Sparkles,
+  Trophy,
+  Users
+} from "lucide-react"
 import { cn } from "cn"
 
 import { ACCOUNT_ELIGIBILITY } from "@/constants/account.constants"
+import { TEAMS } from "@/constants/team.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
+import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { number } from "@/features/scout/helpers/player-text"
+import { useSpecialCardsSample } from "@/features/scout/hooks/use-special-cards-sample"
+import { useVerifiedProof } from "@/features/scout/hooks/use-verified-proof"
+import type { CardOccasion } from "@/features/scout/types/card-preview.types"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
-
-/** Kartın gerçek boyutu; görseller 2x çözünürlükte. */
-const CARD = { width: 320, height: 480 } as const
-/**
- * Elde açılmış kartlar gibi: yan kartlar ortadakinden yana kayar ve alt ortalarının etrafında döner,
- * ortadaki kart biraz yukarıda durur. Böylece üç kartın da üst kısmı görünür, boyları eşit kalır.
- */
-const FAN_ANGLE = 14
-const FAN_SHIFT = 150
-const FAN_LIFT = 18
-/** Açılan kartların kapladığı alan (yaklaşık), yazıyla çakışmasın diye ayrılır. */
-const FAN_BOX = { width: 860, height: 600 }
+import type { Locale } from "@/paraglide/runtime.js"
 
 /**
- * Yelpazedeki üç özel kart: solda yılbaşı, sağda Programcılar Günü, önde ortada doğum günü. Sitenin sahibinin
- * kartlarının önceden çekilmiş görselleri; sayfa veri beklemez, dile göre etiketli görsel seçilir.
+ * The signed-in card first plain, then dressed as each special card in turn. One club only, one that doesn't
+ * read as the site taking sides. The last holiday follows the page language: Republic Day means little to an
+ * English reader, Halloween is the closer one there.
  */
-function CardFan() {
-  const locale = getLocale()
-  const fan = [
-    { occasion: "new-year", rotate: -FAN_ANGLE, x: -FAN_SHIFT, y: 0, rarity: "gold" },
-    { occasion: "programmers-day", rotate: FAN_ANGLE, x: FAN_SHIFT, y: 0, rarity: "gold" },
-    // Ortadaki kart en önde: iki yan kart arkada eşit kalır, yelpaze iki yana simetrik açılır.
-    { occasion: "birthday", rotate: 0, x: 0, y: -FAN_LIFT, rarity: "icon" }
-  ] as const
+function cardCycle(locale: Locale): (CardOccasion | undefined)[] {
+  return [
+    undefined,
+    "birthday",
+    "barcelona",
+    "new-year",
+    "programmers-day",
+    locale === "tr" ? "republic-day" : "halloween"
+  ]
+}
+const CYCLE_MS = 2600
+
+function useCardCycle() {
+  const cycle = cardCycle(getLocale())
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    // People who asked for less motion get the verified card standing still.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const timer = window.setInterval(
+      () => setIndex((current) => (current + 1) % cycle.length),
+      CYCLE_MS
+    )
+    return () => window.clearInterval(timer)
+  }, [cycle.length])
+  return cycle[index]
+}
+
+function CardLabel({ children, on = false }: { children: React.ReactNode; on?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-medium",
+        on ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+/**
+ * The same card before and after signing in: no check or flag on the left; on the right both, then the
+ * special cards it unlocks one after another. Uses the sample card, so nothing personal is cached.
+ */
+function BeforeAfterCards({ player }: { player: ListPlayer }) {
+  const occasion = useCardCycle()
+  const before: ListPlayer = {
+    ...player,
+    verified: false,
+    country: undefined,
+    claimedCountry: undefined
+  }
+  const after: ListPlayer = {
+    ...player,
+    verified: true,
+    claimedCountry: player.claimedCountry ?? player.country ?? "TR"
+  }
+  // A club's name would point at one team; the label speaks for every team card.
+  const isTeam = TEAMS.some((team) => team === occasion)
+  const special = occasion ? CARD_OCCASIONS[occasion] : undefined
+  const LabelIcon = isTeam ? ShieldHalf : (special?.icon ?? BadgeCheck)
+  const label = isTeam ? m.login_card_team() : special ? special.card() : m.login_card_after()
 
   return (
-    <div aria-hidden className="relative" style={FAN_BOX}>
-      <div
-        data-rarity="icon"
-        className="scout-card-glow pointer-events-none absolute inset-x-24 inset-y-10"
-      />
-      {fan.map(({ occasion, rotate, x, y, rarity }) => (
-        <div
-          key={occasion}
-          data-rarity={rarity}
-          className="absolute bottom-6 left-1/2"
-          style={{
-            ...CARD,
-            translate: `calc(-50% + ${x}px) ${y}px`,
-            rotate: `${rotate}deg`,
-            transformOrigin: "50% 100%"
-          }}
-        >
-          <img
-            src={`/cards/${locale}/${occasion}.webp`}
-            alt=""
-            width={CARD.width}
-            height={CARD.height}
-            loading="eager"
-            className="drop-shadow-[0_18px_30px_rgb(0_0_0/0.55)]"
-          />
+    <div aria-hidden className="flex items-center justify-center gap-3 sm:gap-6">
+      <div className="flex flex-col items-center gap-4">
+        <div className="[zoom:0.42] opacity-80 sm:[zoom:0.58]">
+          <PlayerCard player={before} />
         </div>
-      ))}
+        <CardLabel>{m.login_card_before()}</CardLabel>
+      </div>
+
+      <ArrowRight className="size-5 shrink-0 text-muted-foreground sm:size-6" />
+
+      <div className="flex flex-col items-center gap-4">
+        <div data-rarity={after.rarity} className="relative [zoom:0.52] sm:[zoom:0.72]">
+          <div className="scout-card-glow pointer-events-none absolute -inset-10" />
+          <div key={occasion ?? "plain"} className="card-swap relative">
+            <PlayerCard player={after} occasion={occasion} />
+          </div>
+        </div>
+        <CardLabel on>
+          <LabelIcon className="size-3.5" />
+          {label}
+        </CardLabel>
+      </div>
     </div>
   )
 }
 
-/** Dağınık düzenin kapladığı alan; kartlar bu kutunun içinde serbestçe konumlanır. */
-const SCATTER_BOX = { width: 980, height: 1180 }
-
-/**
- * Masaüstündeki dağınık düzen: beş kart sağ alana masaya atılmış gibi yayılır; köşelerde dört kart,
- * ortada ve en önde doğum günü. Beşinci kart dile göre: Türkçede Cumhuriyet Bayramı, İngilizcede Kadınlar Günü.
- */
-function ScatteredCards() {
-  const locale = getLocale()
-  const cards = [
-    { occasion: "new-year", left: 30, top: 30, rotate: -11, rarity: "gold" },
-    { occasion: "halloween", left: 590, top: 0, rotate: 9, rarity: "gold" },
-    { occasion: "programmers-day", left: 10, top: 660, rotate: 7, rarity: "gold" },
-    {
-      occasion: locale === "tr" ? "republic-day" : "womens-day",
-      left: 640,
-      top: 670,
-      rotate: -8,
-      rarity: "gold"
-    },
-    { occasion: "birthday", left: 300, top: 340, rotate: -3, rarity: "icon" }
-  ] as const
+/** Right under the button: others already did it, and the list of them is one click away. */
+function VerifiedProof() {
+  const { data } = useVerifiedProof()
+  const lang = getLangParam()
+  if (data.count === 0) return null
 
   return (
-    <div aria-hidden className="relative" style={SCATTER_BOX}>
-      {cards.map(({ occasion, left, top, rotate, rarity }) => (
-        <div
-          key={occasion}
-          data-rarity={rarity}
-          className="absolute"
-          style={{ ...CARD, left, top, rotate: `${rotate}deg` }}
-        >
-          {occasion === "birthday" ? (
-            <div className="scout-card-glow pointer-events-none absolute -inset-8" />
-          ) : null}
+    <Link
+      to="/{-$lang}/leaderboard"
+      params={{ lang }}
+      search={{ verified: 1 }}
+      className="group flex w-fit items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <span className="flex -space-x-2">
+        {data.avatars.map(({ login, avatarUrl }) => (
           <img
-            src={`/cards/${locale}/${occasion}.webp`}
+            key={login}
+            src={avatarSrc(avatarUrl, 24)}
             alt=""
-            width={CARD.width}
-            height={CARD.height}
-            loading="eager"
-            className="relative drop-shadow-[0_24px_36px_rgb(0_0_0/0.6)]"
+            width={24}
+            height={24}
+            className="size-6 rounded-full bg-muted ring-2 ring-background"
           />
-        </div>
-      ))}
-    </div>
+        ))}
+      </span>
+      <span>
+        {m.login_proof({ count: number(data.count) })}{" "}
+        <span className="underline-offset-4 group-hover:underline">· {m.login_proof_link()}</span>
+      </span>
+    </Link>
   )
 }
 
@@ -132,8 +177,8 @@ type SignInPanelProps = {
 }
 
 /**
- * Giriş yapmamış kişiye girişin ne kazandırdığını kartlarla gösteren alan: giriş sayfası ve oturumsuz
- * ayarlar sayfası kullanır. Örnek kartlar statik görseldir, sayfa hiçbir veri beklemez.
+ * Giriş yapmamış kişiye girişin ne kazandırdığını gösteren alan: giriş sayfası ve oturumsuz ayarlar sayfası
+ * kullanır. The route must prefetch the sample card and the verified count.
  */
 export function SignInPanel({
   placement,
@@ -145,10 +190,11 @@ export function SignInPanel({
   const Heading = headingLevel
   const lang = getLangParam()
   const { data: viewer } = useViewer()
+  const { data: sample } = useSpecialCardsSample()
   const start = useStartGithubLogin(placement)
   const showError = failed || start.isError
 
-  // What everyone notices first, then what is done with other people, then how the card looks.
+  // Read row by row: what changes on the card, then the special cards, then what is done with others.
   const benefits = [
     {
       id: "verified",
@@ -158,11 +204,25 @@ export function SignInPanel({
       text: m.login_benefit_verified()
     },
     {
-      id: "league",
-      icon: Trophy,
-      tint: "bg-chart-home/15 text-chart-home",
-      title: m.league_title(),
-      text: m.login_benefit_league()
+      id: "country",
+      icon: Flag,
+      tint: "bg-destructive/12 text-destructive",
+      title: m.login_benefit_country_title(),
+      text: m.login_benefit_country()
+    },
+    {
+      id: "special",
+      icon: Sparkles,
+      tint: "bg-github-star/15 text-github-star",
+      title: m.login_benefit_special_title(),
+      text: m.login_benefit_special()
+    },
+    {
+      id: "birthday",
+      icon: Cake,
+      tint: "bg-chart-away/15 text-chart-away",
+      title: m.login_benefit_birthday_title(),
+      text: m.login_benefit_birthday()
     },
     {
       id: "dream-team",
@@ -172,47 +232,31 @@ export function SignInPanel({
       text: m.login_benefit_dream_team()
     },
     {
-      id: "country",
-      icon: Flag,
-      tint: "bg-destructive/12 text-destructive",
-      title: m.login_benefit_country_title(),
-      text: m.login_benefit_country()
-    },
-    {
-      id: "team-card",
-      icon: ShieldHalf,
-      tint: "bg-chart-away/15 text-chart-away",
-      title: m.login_benefit_team_card_title(),
-      text: m.login_benefit_team_card()
-    },
-    {
-      id: "birthday",
-      icon: Cake,
-      tint: "bg-github-star/15 text-github-star",
-      title: m.login_benefit_birthday_title(),
-      text: m.login_benefit_birthday()
+      id: "league",
+      icon: Trophy,
+      tint: "bg-chart-home/15 text-chart-home",
+      title: m.league_title(),
+      text: m.login_benefit_league()
     }
   ]
 
   return (
-    // Kartlar akışın dışında, sağ üstte: yazı sütununu daraltmaz, geniş ekranda kapsayıcının dışına taşar.
-    <div className="relative flex flex-col gap-8 md:block">
-      <div className="order-2 flex flex-col gap-6 md:max-w-sm lg:max-w-md xl:max-w-lg">
-        <div className="flex flex-col gap-3">
-          <Heading className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            {title}
-          </Heading>
+    <div className="grid items-center gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,24rem)_1fr]">
+      {/* The heading spans both columns so it stays on one line above the text and the cards. */}
+      <Heading className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:col-span-2">
+        {title}
+      </Heading>
+
+      <div className="flex flex-col gap-8 self-start">
+        <div className="flex flex-col gap-4">
           <p className="font-mono text-pretty text-muted-foreground">{lead}</p>
-        </div>
 
-        {showError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {errorText(start.error, m.login_failed)}
-          </p>
-        ) : null}
+          {showError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {errorText(start.error, m.login_failed)}
+            </p>
+          ) : null}
 
-        {/* Asıl eylem açıklamanın hemen altında: sayfa açılır açılmaz görünür, maddeler onun gerekçesi olur. */}
-        <div>
           {viewer ? (
             <Link
               to="/{-$lang}/u/$username"
@@ -232,29 +276,25 @@ export function SignInPanel({
               {m.login_continue_github()}
             </Button>
           )}
+
+          <VerifiedProof />
         </div>
 
-        <div className="@container flex flex-col gap-3">
-          <p className="text-sm font-semibold">{m.login_benefits_heading()}</p>
-          <ul className="grid gap-x-6 gap-y-4 @md:grid-cols-2">
-            {benefits.map(({ id, icon: Icon, tint, title: benefitTitle, text }) => (
-              <li key={id} className="flex items-start gap-3 text-sm">
-                <span
-                  className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-md",
-                    tint
-                  )}
-                >
-                  <Icon aria-hidden className="size-4" />
-                </span>
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-medium">{benefitTitle}</span>
-                  <span className="text-pretty text-muted-foreground">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-4">
+          {benefits.map(({ id, icon: Icon, tint, title: benefitTitle, text }) => (
+            <li key={id} className="flex items-center gap-3 text-sm">
+              <span
+                className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", tint)}
+              >
+                <Icon aria-hidden className="size-4" />
+              </span>
+              <span className="flex flex-col">
+                <span className="font-medium">{benefitTitle}</span>
+                <span className="text-xs text-pretty text-muted-foreground">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
         {/* Both notes share one layout: icon, then text, balanced so no line ends with a lone word. */}
         <ul className="flex flex-col gap-2.5 border-t pt-5 text-xs text-muted-foreground">
@@ -273,13 +313,7 @@ export function SignInPanel({
         </ul>
       </div>
 
-      {/* Telefonda yazının üstünde yelpaze; masaüstünde sağ sütuna dağılmış kartlar, yazının boyunca. */}
-      <div className="pointer-events-none order-1 flex [zoom:0.41] justify-center md:hidden">
-        <CardFan />
-      </div>
-      <div className="pointer-events-none absolute -top-6 right-0 hidden md:block md:[zoom:0.36] lg:[zoom:0.45] xl:-right-16 xl:[zoom:0.48]">
-        <ScatteredCards />
-      </div>
+      {sample ? <BeforeAfterCards player={sample} /> : null}
     </div>
   )
 }
