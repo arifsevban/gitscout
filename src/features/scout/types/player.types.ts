@@ -414,6 +414,8 @@ export type HomeData = {
    * Optional because a response cached before this field existed can still reach a new page.
    */
   topCountries?: TopEntry[]
+  /** Languages with their own top page, biggest first; optional for the same reason. */
+  topLanguages?: TopEntry[]
   recent: RecentEntry[]
   /** The most common countries (most players first) and how many countries the leaderboard spans. */
   countries: { top: CountryCode[]; total: number }

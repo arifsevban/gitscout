@@ -113,7 +113,7 @@ export function ScoutHome() {
         player={data.specialSample?.[getLocale() === "tr" ? "tr" : "world"] ?? null}
       />
 
-      <HomeTopCountries entries={data.topCountries ?? []} />
+      <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
     </main>
   )
 }

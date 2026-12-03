@@ -237,8 +237,8 @@ const HOME_TOP_LIMIT = 10
 const HOME_RECENT_LIMIT = 8
 /** Featured cards sent with the page; "Another card" cycles through them. */
 const HOME_FEATURED_LIMIT = 12
-/** Country cards in the home page's "top by country" section; two rows of three. */
-const HOME_TOP_COUNTRIES = 6
+/** Cards per tab in the home page's "top by country / language" section; two rows of three. */
+const HOME_TOP_ENTRIES = 6
 /** Flags in the hero's proof line. */
 const HOME_COUNTRY_FLAGS = 5
 
@@ -273,7 +273,8 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       world: specialSample(players, seed + 1, "world", featured.world[0]?.login),
       tr: specialSample(players, seed + 1, "tr", featured.tr[0]?.login)
     },
-    topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_COUNTRIES),
+    topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_ENTRIES),
+    topLanguages: topEntries(languageGroups(players)).slice(0, HOME_TOP_ENTRIES),
     recent: latest
       .flatMap((entry) => {
         const player = byLogin.get(entry.login.toLowerCase())
