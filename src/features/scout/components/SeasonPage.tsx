@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, Check, ChevronDown, Download, Play, Swords } from "lucide-react"
 import { cn } from "cn"
 
+import { trackEventOnce } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -99,7 +100,20 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
   const slides = seasonStorySlides(data)
+  const recapEvent = { login: player.login, year: season.year }
+  const recapKey = `${player.login}:${season.year}`
+  const saveImage = (source: "page" | "story") => {
+    void saveStoryImage().then(() => {
+      trackEventOnce(
+        { name: "recap_image_downloaded", ...recapEvent, source, image: "share_image" },
+        `recap_image:${recapKey}:${source}:share_image`
+      )
+    })
+  }
   const video = useSeasonVideo({
+    onDone: () => {
+      trackEventOnce({ name: "recap_video_downloaded", ...recapEvent }, `recap_video:${recapKey}`)
+    },
     login: player.login,
     year: season.year,
     tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
@@ -133,7 +147,11 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     report.querySelector("summary")?.focus({ preventScroll: true })
   }, [storyOpen])
 
-  const openStory = (index: number) => {
+  const openStory = (index: number, from: "button" | "preview") => {
+    trackEventOnce(
+      { name: "recap_story_opened", ...recapEvent, from, own: voice === "own" },
+      `recap_story:${recapKey}`
+    )
     setStoryStart(index)
     setStoryOpen(true)
   }
@@ -158,7 +176,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           initialIndex={storyStart}
           onClose={() => closeStory("play")}
           onOpenReport={() => closeStory("report")}
-          onSaveStory={saveStoryImage}
+          onSaveStory={() => saveImage("story")}
           storyBusy={storyImageBusy}
           videoAction={
             videoSupported === false ? undefined : (
@@ -217,7 +235,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             <button
               ref={playRef}
               type="button"
-              onClick={() => openStory(0)}
+              onClick={() => openStory(0, "button")}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
             >
               <Play aria-hidden className="size-4 fill-current" />
@@ -227,7 +245,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               <Button
                 variant="secondary"
                 className="w-full"
-                onClick={saveStoryImage}
+                onClick={() => saveImage("page")}
                 disabled={storyImageBusy}
               >
                 <Download aria-hidden />
@@ -252,7 +270,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             slides={slides}
             voice={voice}
             occasion={SEASON_FACE}
-            onOpen={openStory}
+            onOpen={(index) => openStory(index, "preview")}
           />
         ) : null}
 

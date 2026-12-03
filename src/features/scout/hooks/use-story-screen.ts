@@ -50,13 +50,18 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   })
 }
 
-type StoryScreenOptions = { login: string; year: number }
+type StoryScreenOptions = {
+  login: string
+  year: number
+  /** Called once a screen has been shared or downloaded. */
+  onSaved?: (kind: SeasonStoryKind) => void
+}
 
 /**
  * Saves the story screen on show as a 1080×1920 PNG: the screen is drawn still off-screen, captured, then
  * offered to the phone's share sheet where it can take files, or downloaded.
  */
-export function useStoryScreen({ login, year }: StoryScreenOptions) {
+export function useStoryScreen({ login, year, onSaved }: StoryScreenOptions) {
   // The screen being captured; its still copy is on the page only while this is set.
   const [capturing, setCapturing] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
@@ -79,6 +84,7 @@ export function useStoryScreen({ login, year }: StoryScreenOptions) {
       if (shouldShareScreen(canShareFile, coarse)) {
         try {
           await navigator.share({ files: [file] })
+          onSaved?.(kind)
           return
         } catch (error) {
           // Closing the share sheet is a choice; anything else falls back to a download.
@@ -91,6 +97,7 @@ export function useStoryScreen({ login, year }: StoryScreenOptions) {
       link.download = file.name
       link.click()
       URL.revokeObjectURL(url)
+      onSaved?.(kind)
     } catch (error) {
       setFailed(true)
       // Reported, not swallowed: the button says it failed, the console keeps the cause.

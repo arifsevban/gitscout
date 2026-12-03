@@ -28,6 +28,8 @@ type SeasonVideoOptions = {
   year: number
   /** Each screen's tone, in order; the progress bars darken on the filled screens. */
   tones: readonly SeasonStoryTone[]
+  /** Called once a video has been made and handed over. */
+  onDone?: () => void
 }
 
 /**
@@ -36,7 +38,7 @@ type SeasonVideoOptions = {
  * Browsers that can't record MP4 get `supported: false`; a hidden tab stops the recording, because
  * hidden tabs stop drawing.
  */
-export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
+export function useSeasonVideo({ login, year, tones, onDone }: SeasonVideoOptions) {
   const type = useSyncExternalStore(noSubscribe, detectVideoType, () => undefined)
   const [state, setState] = useState<SeasonVideoState>({ status: "idle" })
   const stillsRef = useRef<HTMLDivElement>(null)
@@ -95,6 +97,7 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
       link.download = fileName
       link.click()
       setState({ status: "ready", url, file })
+      onDone?.()
     } catch (error) {
       if (error instanceof VideoCancelled) setState({ status: "idle" })
       else if (error instanceof VideoHidden) setState({ status: "error", reason: "hidden" })

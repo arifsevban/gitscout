@@ -16,6 +16,8 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
+import { trackEventOnce } from "@/lib/analytics"
+
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import {
   SeasonStorySlide,
@@ -101,7 +103,22 @@ export function SeasonStory({
     failed: screenFailed,
     stillRef: screenStillRef,
     save: saveScreen
-  } = useStoryScreen({ login: report.card.login, year: report.season.year })
+  } = useStoryScreen({
+    login: report.card.login,
+    year: report.season.year,
+    onSaved: (kind) => {
+      trackEventOnce(
+        {
+          name: "recap_image_downloaded",
+          login: report.card.login,
+          year: report.season.year,
+          source: "story",
+          image: kind
+        },
+        `recap_image:${report.card.login}:${report.season.year}:story:${kind}`
+      )
+    }
+  })
   const savingSlide = savingScreen === null ? undefined : slides[savingScreen]
   // A screen being saved holds the story where it is.
   const stopped = paused || held || hidden || savingScreen !== null
@@ -122,7 +139,12 @@ export function SeasonStory({
 
   // Reaching the last screen counts as having watched the recap: the page then shows its previews.
   useEffect(() => {
-    if (atEnd) markRecapWatched(report.card.login, report.season.year)
+    if (!atEnd) return
+    markRecapWatched(report.card.login, report.season.year)
+    trackEventOnce(
+      { name: "recap_finale_reached", login: report.card.login, year: report.season.year },
+      `recap_finale:${report.card.login}:${report.season.year}`
+    )
   }, [atEnd, report.card.login, report.season.year])
 
   // The page under the story stays still. Where focus goes once it closes is the page's call.
