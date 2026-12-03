@@ -591,6 +591,8 @@
   "dream_team_lead": "{name} picked these developers for their dream team.",
   "dream_team_empty_own": "Your dream team is empty. Pick up to five developers and they'll show here on your profile.",
   "dream_team_setup": "Build your dream team",
+  "dream_team_league_lead": "Start a monthly contribution race with your friends or team. It resets on the 1st of every month.",
+  "dream_team_league_cta": "Explore the league",
   "profile_save_failed": "Couldn't save. Try again.",
   "womens_day_chip": "Women's Day",
   "womens_day_wish": "Happy International Women's Day!",

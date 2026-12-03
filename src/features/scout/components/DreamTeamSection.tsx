@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Trophy } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -58,16 +58,38 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
           ))}
         </ol>
       ) : (
-        <div className="surface flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-pretty text-muted-foreground">{m.dream_team_empty_own()}</p>
-          <Link
-            to="/{-$lang}/settings"
-            params={{ lang: getLangParam() }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            {m.dream_team_setup()}
-            <ArrowRight aria-hidden />
-          </Link>
+        // Empty: the prompt takes half the row and the other half introduces the friend league.
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="surface flex flex-col items-start justify-between gap-3 p-5">
+            <p className="text-sm text-pretty text-muted-foreground">{m.dream_team_empty_own()}</p>
+            <Link
+              to="/{-$lang}/settings"
+              params={{ lang: getLangParam() }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              {m.dream_team_setup()}
+              <ArrowRight aria-hidden />
+            </Link>
+          </div>
+          <div className="surface flex flex-col items-start justify-between gap-3 p-5">
+            <div className="flex flex-col gap-1">
+              <p className="flex items-center gap-2 text-sm font-semibold">
+                <Trophy aria-hidden className="size-4 text-muted-foreground" />
+                {m.league_title()}
+              </p>
+              <p className="text-sm text-pretty text-muted-foreground">
+                {m.dream_team_league_lead()}
+              </p>
+            </div>
+            <Link
+              to="/{-$lang}/league"
+              params={{ lang: getLangParam() }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              {m.dream_team_league_cta()}
+              <ArrowRight aria-hidden />
+            </Link>
+          </div>
         </div>
       )}
     </section>
