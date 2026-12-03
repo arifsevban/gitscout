@@ -8,7 +8,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { buttonVariants } from "@/components/ui/button"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
-import { pickShowcaseDuel } from "@/features/scout/helpers/duel"
+import { computeDuel, pickShowcaseDuel } from "@/features/scout/helpers/duel"
 import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
 import { statLabel, statShort } from "@/features/scout/helpers/player-text"
 import { statTier } from "@/features/scout/helpers/stat-tier"
@@ -18,14 +18,18 @@ import * as m from "@/paraglide/messages.js"
 type HomeDuelProps = {
   /** The top of the list; the sample duel is picked from it, so the section needs no request of its own. */
   players: ListPlayer[]
+  /** A fixed pair to show instead, left then right; used only when it has both players. */
+  pair?: ListPlayer[]
 }
 
 /**
  * The home page's invitation to a duel: a sample duel from the top of the list that plays its six
  * rounds out, and a button to the duel page. Hidden when the list has fewer than two players.
  */
-export function HomeDuel({ players }: HomeDuelProps) {
-  const showcase = pickShowcaseDuel(players)
+export function HomeDuel({ players, pair }: HomeDuelProps) {
+  const [left, right] = pair ?? []
+  const showcase =
+    left && right ? { left, right, duel: computeDuel(left, right) } : pickShowcaseDuel(players)
   if (!showcase) return null
 
   return (

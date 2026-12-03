@@ -38,7 +38,10 @@ import {
   UPCOMING_LIMIT,
   UPCOMING_MIN
 } from "@/features/scout/constants/country-pages.constants"
-import { EXAMPLE_LOGINS } from "@/features/scout/constants/example-players.constants"
+import {
+  EXAMPLE_LOGINS,
+  TR_DUEL_SAMPLE_LOGINS
+} from "@/features/scout/constants/example-players.constants"
 import { LANGUAGE_PAGE_MIN, LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
 import { COUNTRIES } from "@/features/scout/constants/player-country.constants"
 import { SPECIAL_CARDS_SAMPLE_LOGIN } from "@/features/scout/constants/profile.constants"
@@ -273,6 +276,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       world: specialSample(players, seed + 1, "world", featured.world[0]?.login),
       tr: specialSample(players, seed + 1, "tr", featured.tr[0]?.login)
     },
+    duelSample: { tr: TR_DUEL_SAMPLE_LOGINS.flatMap((login) => byLogin.get(login) ?? []) },
     topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_ENTRIES),
     topLanguages: topEntries(languageGroups(players)).slice(0, HOME_TOP_ENTRIES),
     recent: latest

@@ -410,6 +410,11 @@ export type HomeData = {
    */
   specialSample?: { world: ListPlayer | null; tr: ListPlayer | null }
   /**
+   * The Turkish page's sample duel pair, when both are on the list; the English page picks one from
+   * its top 10. Optional because a response cached before this field existed can still reach a new page.
+   */
+  duelSample?: { tr: ListPlayer[] }
+  /**
    * Countries with their own top page, biggest first, each with its number one.
    * Optional because a response cached before this field existed can still reach a new page.
    */

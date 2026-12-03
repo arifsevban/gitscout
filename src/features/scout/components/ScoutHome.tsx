@@ -116,7 +116,10 @@ export function ScoutHome() {
       <div className="flex flex-col gap-16 pt-4 sm:gap-20 sm:pt-8">
         {/* Right after the top 10, the two ways to measure yourself against others, side by side. */}
         <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
-          <HomeDuel players={data.top.world} />
+          <HomeDuel
+            players={data.top.world}
+            pair={getLocale() === "tr" ? data.duelSample?.tr : undefined}
+          />
           <HomeLeague />
         </div>
 
