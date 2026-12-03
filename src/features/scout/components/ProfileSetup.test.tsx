@@ -161,7 +161,7 @@ describe("ProfileSetup", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Woman" }))
     expect(screen.getByRole("radio", { name: "Woman" })).toHaveAttribute("aria-checked", "true")
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    expect(await screen.findByText("Your card is ready")).toBeInTheDocument()
+    expect(await screen.findByText("Thanks, your profile is complete")).toBeInTheDocument()
     expect(updateDetails).toHaveBeenCalledWith({ gender: "female" })
   })
 })
