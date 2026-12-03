@@ -1,13 +1,18 @@
+import { isNotFound } from "@tanstack/react-router"
+
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
 import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findTop } from "@/features/scout/api/players.functions"
+import { findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
 import { OgDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
+import { OgRecapImage } from "@/features/scout/components/OgRecapImage"
 import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
-import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
+import { ogVersion, recapOgVersion, weekStamp } from "@/features/scout/helpers/og-version"
+import { SEASON_YEAR } from "@/features/scout/helpers/season"
+import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -100,6 +105,52 @@ export async function playerOgResponse(username: string, url: URL): Promise<Resp
     }
   )
   return pngResponse(image)
+}
+
+/**
+ * The link preview of a player's recap: the story's summary on its side. Its address carries the card's refresh
+ * time like the profile's, and the stored copy is keyed by the card alone, so a stored picture costs no more
+ * than the profile preview; the season is read only when the picture is drawn. Its place in the field can
+ * therefore be up to a week old.
+ */
+export async function recapOgResponse(username: string, url: URL): Promise<Response> {
+  const parsed = usernameSchema.safeParse(username)
+  if (!parsed.success) return notFound()
+  const player = await getScoredPlayer(parsed.data)
+  if (!player) return notFound()
+  const canonical = canonicalUrl(
+    url,
+    { v: recapOgVersion(player.fetchedAt) },
+    withLogins(url, [player.login])
+  )
+  if (canonical) return redirectTo(canonical)
+
+  const locale = getLocale()
+  try {
+    const image = await cachedImage(
+      { name: "recap", locale, data: [drawnCard(player), SEASON_YEAR] },
+      async () => {
+        const report = await loadSeasonReport({ username: player.login, locale })
+        const finale = seasonStorySlides(report).at(-1)
+        const facts = finale?.kind === "finale" ? finale.facts : []
+        const avatar = await loadAvatar(report.card.avatarUrl)
+        const png = await renderOgPng(
+          <OgRecapImage
+            card={report.card}
+            avatar={avatar}
+            year={report.season.year}
+            facts={facts}
+          />
+        )
+        return { png, complete: avatar !== null }
+      }
+    )
+    return pngResponse(image)
+  } catch (error) {
+    // A player without a season (no calendar yet) has no recap page either.
+    if (isNotFound(error)) return notFound()
+    throw error
+  }
 }
 
 /** Düello sayfasının link önizleme görseli; oyunculardan biri yoksa 404 döner. */

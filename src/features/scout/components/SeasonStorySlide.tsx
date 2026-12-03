@@ -25,6 +25,13 @@ import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
+import {
+  capitalize,
+  monthName,
+  summaryLabel,
+  summaryValue,
+  weekdayName
+} from "@/features/scout/helpers/season-summary-text"
 import { turkishLocativeAdjective } from "@/features/scout/helpers/turkish-locative"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -61,25 +68,12 @@ const dayMonth = (date: string) =>
 const SECONDARY_ACTION =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white/12 px-3 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
 
-const monthName = (month: number, year: number) =>
-  new Intl.DateTimeFormat(getLocale(), { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month, 1))
-  )
-
 /** A month's short name under its bar (Oca, Şub / Jan, Feb), at most three letters to fit 375px. */
 const monthShort = (month: number, year: number) =>
   new Intl.DateTimeFormat(getLocale(), { month: "short", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month, 1)))
     .replace(".", "")
     .slice(0, 3)
-
-/** A weekday's name, Monday first (0); 5 January 2026 was a Monday. */
-const weekdayName = (day: number, width: "long" | "short") =>
-  new Intl.DateTimeFormat(getLocale(), { weekday: width, timeZone: "UTC" }).format(
-    new Date(Date.UTC(2026, 0, 5 + day))
-  )
-
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1)
 
 /** Staggers a child's entrance; the slide's CSS reads `--i`. */
 const step = (index: number) => ({ "--i": index }) as CSSProperties
@@ -613,46 +607,11 @@ export function SeasonStorySlide({
   }
 }
 
-function summaryLabel(fact: SummaryFact): string {
-  switch (fact.kind) {
-    case "contributions":
-      return m.season_summary_contributions()
-    case "streak":
-      return m.season_summary_streak()
-    case "month":
-      return m.season_story_month_eyebrow()
-    case "weekday":
-      return m.season_summary_weekday()
-    case "languages":
-      return m.season_summary_languages()
-    case "place":
-      // The flag beside the number says where; the label stays short enough for one line.
-      return m.season_summary_place_world({ position: fact.position })
-  }
-}
-
 /** The country of a field place, as a small flag beside the number. */
 function SummaryFlag({ fact }: { fact: SummaryFact }) {
   if (fact.kind !== "place" || !fact.country) return null
   const Flag = COUNTRY_FLAGS[fact.country]
   return <Flag aria-hidden className="inline-block size-auto h-[0.8em] shrink-0 rounded-[3px]" />
-}
-
-function summaryValue(fact: SummaryFact, year: number): string {
-  switch (fact.kind) {
-    case "contributions":
-      return number(fact.value)
-    case "streak":
-      return m.season_summary_streak_value({ days: number(fact.value) })
-    case "month":
-      return capitalize(monthName(fact.month, year))
-    case "weekday":
-      return capitalize(weekdayName(fact.day, "long"))
-    case "languages":
-      return fact.names.join(" · ")
-    case "place":
-      return `#${number(fact.rank)}`
-  }
 }
 
 /** Where a field place is counted: among the field's developers in the country, or on Gitscout. */

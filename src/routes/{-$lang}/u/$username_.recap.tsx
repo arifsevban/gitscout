@@ -7,6 +7,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 import { seasonQueryOptions } from "@/features/scout/api/players.queries"
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
+import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { seasonSearchSchema } from "@/features/scout/schemas/season-search.schema"
 import * as m from "@/paraglide/messages.js"
@@ -25,6 +26,11 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
     const title = m.season_meta_title({ name, year })
     const prefix = params.lang ? `/${params.lang}` : ""
     const description = m.season_meta_description({ name, year })
+    // The preview draws the current season; another year's page keeps the site's own image.
+    const image =
+      loaderData && year === SEASON_YEAR
+        ? `${siteConfig.url}${prefix}${recapOgPath(loaderData.player.login)}?v=${recapOgVersion(loaderData.player.fetchedAt)}`
+        : null
     return {
       meta: [
         { title },
@@ -36,7 +42,18 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
         {
           property: "og:url",
           content: `${siteConfig.url}${prefix}/u/${params.username}/recap`
-        }
+        },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { property: "og:image:width", content: "1200" },
+              { property: "og:image:height", content: "630" },
+              { name: "twitter:card", content: "summary_large_image" },
+              { name: "twitter:title", content: title },
+              { name: "twitter:description", content: description },
+              { name: "twitter:image", content: image }
+            ]
+          : [])
       ],
       links: hreflangLinks(`/u/${params.username}/recap`)
     }

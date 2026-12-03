@@ -174,7 +174,14 @@ export const getSeason = createServerFn({ method: "GET" })
       locale: z.enum(["en", "tr"]).default("en")
     })
   )
-  .handler(async ({ data }): Promise<SeasonReport> => {
+  .handler(({ data }) => loadSeasonReport(data))
+
+/**
+ * One player's season report, for the page and for its link preview. Throws `notFound` when the player or
+ * the season can't be shown.
+ */
+export const loadSeasonReport = createServerOnlyFn(
+  async (data: { username: string; year?: number; locale: "en" | "tr" }): Promise<SeasonReport> => {
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
     const year = data.year ?? SEASON_YEAR
@@ -220,7 +227,8 @@ export const getSeason = createServerFn({ method: "GET" })
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all)
     }
-  })
+  }
+)
 
 /** Rows in each home page top list. */
 const HOME_TOP_LIMIT = 10
