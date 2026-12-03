@@ -1,6 +1,7 @@
 import { Info } from "lucide-react"
+import { cn } from "cn"
 
-import { parseRichText } from "@/features/scout/helpers/rich-text"
+import { parseInline, parseRichText } from "@/features/scout/helpers/rich-text"
 import type { RichInline } from "@/features/scout/helpers/rich-text"
 
 function Inline({ parts }: { parts: RichInline[] }) {
@@ -29,10 +30,15 @@ function Inline({ parts }: { parts: RichInline[] }) {
   })
 }
 
-/** Renders a translated answer written with the light markup described in `parseRichText`. */
-export function RichText({ text }: { text: string }) {
+/** Renders one line's bold, italic and code marks without a wrapper, for text that sits next to other inline content. */
+export function RichInlineText({ text }: { text: string }) {
+  return <Inline parts={parseInline(text)} />
+}
+
+/** Renders a translated text written with the light markup described in `parseRichText`. */
+export function RichText({ text, className }: { text: string; className?: string }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", className)}>
       {parseRichText(text).map((block, index) => {
         if (block.kind === "list") {
           return (
