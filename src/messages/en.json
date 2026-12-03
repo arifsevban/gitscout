@@ -55,9 +55,8 @@
   "home_countries_title": "Top developers by country",
   "home_countries_lead": "Every country has its own ranking. The countries with the most cards and their number ones:",
   "home_countries_all": "All countries and languages",
-  "home_special_lead": "On some days your card turns into a celebration card. Your score and rank stay the same.",
+  "home_special_lead": "On some days your card turns into a celebration card. The developer in the examples is picked at random every hour.",
   "home_special_all": "All special cards",
-  "home_special_random_note": "The developer in the examples is picked at random every hour.",
   "home_special_programmers_when": "The 256th day of the year, all day.",
   "recent_title": "Recently added",
   "recent_last_day": {

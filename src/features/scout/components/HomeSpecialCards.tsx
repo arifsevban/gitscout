@@ -66,7 +66,6 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
           )
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">{m.home_special_random_note()}</p>
     </section>
   )
 }
