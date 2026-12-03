@@ -11,6 +11,7 @@ import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HomeSpecialCards } from "@/features/scout/components/HomeSpecialCards"
+import { HomeTopCountries } from "@/features/scout/components/HomeTopCountries"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RecentlyAdded } from "@/features/scout/components/RecentlyAdded"
@@ -111,6 +112,8 @@ export function ScoutHome() {
       <HomeSpecialCards
         player={data.specialSample?.[getLocale() === "tr" ? "tr" : "world"] ?? null}
       />
+
+      <HomeTopCountries entries={data.topCountries ?? []} />
     </main>
   )
 }

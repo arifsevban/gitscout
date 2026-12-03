@@ -237,6 +237,8 @@ const HOME_TOP_LIMIT = 10
 const HOME_RECENT_LIMIT = 8
 /** Featured cards sent with the page; "Another card" cycles through them. */
 const HOME_FEATURED_LIMIT = 12
+/** Country cards in the home page's "top by country" section; two rows of three. */
+const HOME_TOP_COUNTRIES = 6
 /** Flags in the hero's proof line. */
 const HOME_COUNTRY_FLAGS = 5
 
@@ -271,6 +273,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
       world: specialSample(players, seed + 1, "world", featured.world[0]?.login),
       tr: specialSample(players, seed + 1, "tr", featured.tr[0]?.login)
     },
+    topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_COUNTRIES),
     recent: latest
       .flatMap((entry) => {
         const player = byLogin.get(entry.login.toLowerCase())
@@ -312,16 +315,18 @@ const openGroups = (groups: TopGroup[]): TopGroup[] =>
     .filter((group) => group.players.length >= group.min)
     .sort((a, b) => b.players.length - a.players.length)
 
+/** Open groups as hub entries: name, size and the number one. */
+const topEntries = (groups: TopGroup[]): TopEntry[] =>
+  openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
+    const [leader] = group
+    return leader ? [{ ...rest, total: group.length, leader }] : []
+  })
+
 /** Countries and languages with their own page, each with those closest to one, for the "top developers" hub. */
 export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Promise<TopHub> => {
   const players = await cachedPlayers()
   const countries = countryGroups(players)
   const languages = languageGroups(players)
-  const entries = (groups: TopGroup[]): TopEntry[] =>
-    openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
-      const [leader] = group
-      return leader ? [{ ...rest, total: group.length, leader }] : []
-    })
   const upcoming = (groups: TopGroup[]): TopProgress[] =>
     groups
       .filter((group) => group.players.length < group.min && group.players.length >= UPCOMING_MIN)
@@ -329,8 +334,8 @@ export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Pro
       .slice(0, UPCOMING_LIMIT)
       .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
   return {
-    countries: entries(countries),
-    languages: entries(languages),
+    countries: topEntries(countries),
+    languages: topEntries(languages),
     upcomingCountries: upcoming(countries),
     upcomingLanguages: upcoming(languages),
     countryMin: COUNTRY_PAGE_MIN,
