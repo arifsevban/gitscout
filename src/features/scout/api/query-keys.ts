@@ -20,3 +20,8 @@ export const playerKeys = {
   details: () => [...playerKeys.all, "detail"] as const,
   detail: (login: string) => [...playerKeys.details(), login.toLowerCase()] as const
 }
+
+export const yearCardKeys = {
+  all: ["year-cards"] as const,
+  mine: () => [...yearCardKeys.all, "mine"] as const
+}

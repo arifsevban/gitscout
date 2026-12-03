@@ -979,5 +979,12 @@
   "thanks_supporters_description": "Buy Me a Coffee'de kahve ısmarlayanlar. Gizli destekçiler listelenmez.",
   "thanks_join_title": "Bu sayfada sen de olmak ister misin?",
   "thanks_join_body": "Bir PR aç, issue ile fikir öner ya da bir kahve ısmarla. Her katkı burada listelenir.",
-  "thanks_join_issue": "Fikir öner"
+  "thanks_join_issue": "Fikir öner",
+  "history_title": "Kart geçmişi",
+  "history_lead": "Her yıl biterken kartın o anki hâliyle burada saklanır ve bir daha değişmez. Yıllar geçtikçe kartların yan yana dizilir.",
+  "history_slot_pending": "Kartının {year} hâli 31 Aralık gece yarısı burada saklanacak.",
+  "history_rank": "#{rank}",
+  "history_signed_out": "Kart geçmişini görmek için giriş yap.",
+  "meta_history": "Kart geçmişi · Gitscout",
+  "meta_history_description": "Her yılın sonunda saklanan Gitscout kartların."
 }

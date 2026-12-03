@@ -1007,5 +1007,12 @@
   "thanks_supporters_description": "People who bought a coffee on Buy Me a Coffee. Private supporters are not listed.",
   "thanks_join_title": "Want to be on this page?",
   "thanks_join_body": "Open a pull request, suggest an idea in an issue or buy a coffee. Every contribution gets listed here.",
-  "thanks_join_issue": "Suggest an idea"
+  "thanks_join_issue": "Suggest an idea",
+  "history_title": "Card history",
+  "history_lead": "Each year, as it ends, your card is kept here exactly as it stands and never changes again. Year after year, your cards line up side by side.",
+  "history_slot_pending": "Your {year} card will be kept here at midnight on 31 December.",
+  "history_rank": "#{rank}",
+  "history_signed_out": "Sign in to see your card history.",
+  "meta_history": "Card history · Gitscout",
+  "meta_history_description": "Your Gitscout cards, kept at the end of each year."
 }

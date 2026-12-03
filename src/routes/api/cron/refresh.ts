@@ -4,6 +4,7 @@ import { isAuthorizedCron, refreshStalePlayers } from "@/features/scout/api/refr
 import { rescoreOutdatedPlayers } from "@/features/scout/api/rescore-players.api"
 import { freezeClosedSeasons } from "@/features/scout/api/season-freeze.api"
 import { snapshotPlayers } from "@/features/scout/api/snapshot-players.api"
+import { captureYearEndCards } from "@/features/scout/api/year-end-cards.api"
 import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/api/cron/refresh")({
         const rescore = await rescoreOutdatedPlayers()
         // Geçmiş kaydı kısa sürer; yenilemenin süre bütçesini kullanmasın diye önce yazılır.
         const snapshot = await snapshotPlayers()
+        // The year's cards are kept before the refresh can change any of them.
+        const yearEnd = await captureYearEndCards()
         // Freezing the closed season comes before the refresh, which overwrites the rolling calendar.
         const seasons = await freezeClosedSeasons(SEASON_YEAR)
         // The steps above spend part of the refresh's budget, so the whole run stays as long as before.
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/api/cron/refresh")({
           REFRESH.timeBudgetMs - (Date.now() - startedAt)
         )
         return Response.json(
-          { ...refresh, rescore, snapshot, seasons },
+          { ...refresh, rescore, snapshot, yearEnd, seasons },
           {
             headers: { "Cache-Control": "no-store" }
           }

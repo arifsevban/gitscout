@@ -19,6 +19,7 @@ import { Route as BadgeChar123usernameChar125DotpngRouteImport } from './routes/
 import { Route as BadgeChar123usernameChar125DotsvgRouteImport } from './routes/badge/{$username}[.]svg'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as Char123LangChar125AboutRouteImport } from './routes/{-$lang}/about'
+import { Route as Char123LangChar125HistoryRouteImport } from './routes/{-$lang}/history'
 import { Route as Char123LangChar125LeaderboardRouteImport } from './routes/{-$lang}/leaderboard'
 import { Route as Char123LangChar125LoginRouteImport } from './routes/{-$lang}/login'
 import { Route as Char123LangChar125SeasonRouteImport } from './routes/{-$lang}/season'
@@ -91,6 +92,12 @@ const Char123LangChar125AboutRoute = Char123LangChar125AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => Char123LangChar125Route,
 } as any)
+const Char123LangChar125HistoryRoute =
+  Char123LangChar125HistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
 const Char123LangChar125LeaderboardRoute =
   Char123LangChar125LeaderboardRouteImport.update({
     id: '/leaderboard',
@@ -214,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/badge/{$username}.png': typeof BadgeChar123usernameChar125DotpngRoute
   '/badge/{$username}.svg': typeof BadgeChar123usernameChar125DotsvgRoute
   '/{-$lang}/about': typeof Char123LangChar125AboutRoute
+  '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -244,6 +252,7 @@ export interface FileRoutesByTo {
   '/badge/{$username}.png': typeof BadgeChar123usernameChar125DotpngRoute
   '/badge/{$username}.svg': typeof BadgeChar123usernameChar125DotsvgRoute
   '/{-$lang}/about': typeof Char123LangChar125AboutRoute
+  '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -276,6 +285,7 @@ export interface FileRoutesById {
   '/badge/{$username}.png': typeof BadgeChar123usernameChar125DotpngRoute
   '/badge/{$username}.svg': typeof BadgeChar123usernameChar125DotsvgRoute
   '/{-$lang}/about': typeof Char123LangChar125AboutRoute
+  '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/badge/{$username}.png'
     | '/badge/{$username}.svg'
     | '/{-$lang}/about'
+    | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
     | '/{-$lang}/season'
@@ -339,6 +350,7 @@ export interface FileRouteTypes {
     | '/badge/{$username}.png'
     | '/badge/{$username}.svg'
     | '/{-$lang}/about'
+    | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
     | '/{-$lang}/season'
@@ -370,6 +382,7 @@ export interface FileRouteTypes {
     | '/badge/{$username}.png'
     | '/badge/{$username}.svg'
     | '/{-$lang}/about'
+    | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
     | '/{-$lang}/season'
@@ -474,6 +487,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/{-$lang}/about'
       preLoaderRoute: typeof Char123LangChar125AboutRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/history': {
+      id: '/{-$lang}/history'
+      path: '/history'
+      fullPath: '/{-$lang}/history'
+      preLoaderRoute: typeof Char123LangChar125HistoryRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
     '/{-$lang}/leaderboard': {
@@ -614,6 +634,7 @@ declare module '@tanstack/react-router' {
 
 interface Char123LangChar125RouteChildren {
   Char123LangChar125AboutRoute: typeof Char123LangChar125AboutRoute
+  Char123LangChar125HistoryRoute: typeof Char123LangChar125HistoryRoute
   Char123LangChar125LeaderboardRoute: typeof Char123LangChar125LeaderboardRoute
   Char123LangChar125LoginRoute: typeof Char123LangChar125LoginRoute
   Char123LangChar125SeasonRoute: typeof Char123LangChar125SeasonRoute
@@ -637,6 +658,7 @@ interface Char123LangChar125RouteChildren {
 
 const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
   Char123LangChar125AboutRoute: Char123LangChar125AboutRoute,
+  Char123LangChar125HistoryRoute: Char123LangChar125HistoryRoute,
   Char123LangChar125LeaderboardRoute: Char123LangChar125LeaderboardRoute,
   Char123LangChar125LoginRoute: Char123LangChar125LoginRoute,
   Char123LangChar125SeasonRoute: Char123LangChar125SeasonRoute,
