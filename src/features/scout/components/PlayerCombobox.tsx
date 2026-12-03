@@ -1,4 +1,5 @@
 import { useRef, useState } from "react"
+import type { ReactNode } from "react"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 
@@ -32,6 +33,8 @@ type PlayerComboboxProps = {
   inputClassName?: string
   /** Liste kutudan genişse hangi kenara hizalansın; sağdaki seçicide `end`, liste ekrandan taşmasın. */
   align?: "start" | "end"
+  /** What to say when nobody matches; the duel's "no developer by this name" when missing. */
+  noMatch?: ReactNode
 }
 
 /** Searches registered players by name or login on the server, so the page never holds the full list. */
@@ -45,7 +48,8 @@ export function PlayerCombobox({
   isCreating = false,
   contentClassName,
   inputClassName,
-  align = "start"
+  align = "start",
+  noMatch
 }: PlayerComboboxProps) {
   const [query, setQuery] = useState("")
   // Liste yalnızca yazı alanına değil, ok ve temizle butonlarıyla bütün kutuya hizalanır;
@@ -109,7 +113,7 @@ export function PlayerCombobox({
               ? createButton
               : isTypedExcluded
                 ? m.duel_already_picked()
-                : m.duel_no_match()}
+                : (noMatch ?? m.duel_no_match())}
         </ComboboxEmpty>
         <ComboboxList>
           {(player: ListPlayer) => (

@@ -974,11 +974,14 @@
   "league_preview_name": "Company League",
   "league_preview_label": "Example",
   "recap_landing_title": "Your {year} recap is ready",
-  "recap_landing_lead": "Type your GitHub username: your year's contributions, busiest month, longest streak, languages and card in one short story.",
-  "recap_landing_submit": "Show my recap",
+  "recap_landing_lead": "Find your card and watch your year on GitHub as one short story: your contributions, busiest month, longest streak, languages and card.",
   "recap_landing_or": "or",
   "recap_landing_preview_label": "A sample year recap",
   "recap_landing_preview_caption": "Sample recap · {name}",
   "recap_landing_meta_title": "Your GitHub {year} recap · Gitscout",
-  "recap_landing_meta_description": "See your {year} on GitHub in one short story: contributions, busiest month, longest streak, languages, your rank and your card. Just type your username."
+  "recap_landing_meta_description": "See your {year} on GitHub in one short story: contributions, busiest month, longest streak, languages, your rank and your card. Just type your username.",
+  "recap_landing_search_label": "Find your card",
+  "recap_landing_search_placeholder": "Name or GitHub username",
+  "recap_landing_no_card": "There's no card for this name.",
+  "recap_landing_create": "Create your card first"
 }

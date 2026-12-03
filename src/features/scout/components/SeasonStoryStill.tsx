@@ -20,6 +20,8 @@ type SeasonStoryStillProps = {
   slide: Slide
   voice: "own" | "other"
   occasion: CardOccasion | null
+  /** False for a sample with no recap of its own, so no address leads nowhere. */
+  showAddress?: boolean
 }
 
 /**
@@ -27,7 +29,13 @@ type SeasonStoryStillProps = {
  * buttons. A saved screen captures it; the recap link's landing page shows a sample scaled down. The progress bars are
  * left as an empty row.
  */
-export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
+export function SeasonStoryStill({
+  report,
+  slide,
+  voice,
+  occasion,
+  showAddress
+}: SeasonStoryStillProps) {
   const style = {
     width: STORY_FRAME.width,
     height: STORY_FRAME.height,
@@ -53,6 +61,7 @@ export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStory
           voice={voice}
           occasion={occasion}
           cardScale={CARD_SCALE}
+          showAddress={showAddress}
         />
       </div>
     </div>

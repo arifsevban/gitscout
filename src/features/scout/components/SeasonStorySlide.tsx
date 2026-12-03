@@ -57,6 +57,8 @@ type SeasonStorySlideProps = {
    * no buttons or hints, and the season's address on the last screen.
    */
   actions?: SeasonStoryActions
+  /** False for a sample with no recap of its own: the still summary then leaves its address out. */
+  showAddress?: boolean
 }
 
 const dayMonth = (date: string) =>
@@ -88,7 +90,8 @@ export function SeasonStorySlide({
   voice,
   occasion,
   cardScale,
-  actions
+  actions,
+  showAddress = true
 }: SeasonStorySlideProps) {
   const still = !actions
   const own = voice === "own"
@@ -592,7 +595,7 @@ export function SeasonStorySlide({
                 {m.season_story_details()}
               </button>
             </div>
-          ) : (
+          ) : showAddress ? (
             <p
               style={step(3)}
               className="mt-auto flex items-center gap-2 font-mono text-base font-bold text-(--accent)"
@@ -600,7 +603,7 @@ export function SeasonStorySlide({
               <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
               {seasonAddress(card.login)}
             </p>
-          )}
+          ) : null}
         </Screen>
       )
     }

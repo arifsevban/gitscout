@@ -38,15 +38,12 @@ type AddPlayerFormProps = {
   compact?: boolean
   /** `command`: ana sayfa hero'su; `github.com/` önekli tek parça çubuk, buton alanın içinde. */
   variant?: "default" | "command"
-  /** Where the card opens: its profile, or its year recap (the recap link's landing page). */
-  destination?: "profile" | "recap"
 }
 
 export function AddPlayerForm({
   defaultUsername = "",
   compact = false,
-  variant = "default",
-  destination = "profile"
+  variant = "default"
 }: AddPlayerFormProps) {
   const navigate = useNavigate()
   const [progress, setProgress] = useState<Progress>({ step: 0, profile: null })
@@ -73,14 +70,6 @@ export function AddPlayerForm({
       const player = await addPlayer.mutateAsync(values.username)
       trackEvent({ name: "card_requested", login: player.login })
       form.reset()
-      if (destination === "recap") {
-        await navigate({
-          to: "/{-$lang}/u/$username/recap",
-          params: { lang: getLangParam(), username: player.login },
-          search: {}
-        })
-        return
-      }
       await navigate({
         to: "/{-$lang}/u/$username",
         params: { lang: getLangParam(), username: player.login },
@@ -156,7 +145,7 @@ export function AddPlayerForm({
                     </>
                   ) : (
                     <>
-                      {destination === "recap" ? m.recap_landing_submit() : m.add_submit()}
+                      {m.add_submit()}
                       <kbd
                         aria-hidden
                         className="hidden size-5 place-items-center rounded-sm bg-primary-foreground/10 sm:grid"
