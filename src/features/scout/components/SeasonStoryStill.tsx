@@ -24,7 +24,7 @@ type SeasonStoryStillProps = {
 
 /**
  * One story screen at its own size (540×960), still and in its final state: no entrance, no counting, no
- * buttons. A saved screen captures it; the recap page shows it scaled down as a preview. The progress bars are
+ * buttons. A saved screen captures it; the recap link's landing page shows a sample scaled down. The progress bars are
  * left as an empty row.
  */
 export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {

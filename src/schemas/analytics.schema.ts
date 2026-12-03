@@ -110,10 +110,10 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("recap_story_opened"),
     login,
     year: recapYear,
-    from: z.enum(["button", "preview"])
+    // Only the page's button opens the story now; kept so the events stay comparable over time.
+    from: z.literal("button")
   }),
-  // The story reached its last screen after starting from its first; skipping ahead with the arrows
-  // counts, opening the last preview directly doesn't.
+  // The story reached its last screen; skipping ahead with the arrows counts.
   z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
   z.object({
     name: z.literal("recap_image_downloaded"),

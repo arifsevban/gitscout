@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
@@ -18,7 +18,6 @@ import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { fieldPlaceText } from "@/features/scout/components/SeasonStorySlide"
-import { SeasonStoryStrip } from "@/features/scout/components/SeasonStoryStrip"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
@@ -26,7 +25,6 @@ import {
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
-import { isRecapWatched, subscribeRecapWatched } from "@/features/scout/helpers/recap-watched"
 import {
   CAREER_CHART_YEARS,
   careerRecord,
@@ -35,7 +33,6 @@ import {
   standingTop
 } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
-import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { useSeason } from "@/features/scout/hooks/use-season"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -88,15 +85,8 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--tier": SEASON_SHARE_TIER[data.card.rarity],
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
-  const slides = seasonStorySlides(data)
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
-  const watched = useSyncExternalStore(
-    subscribeRecapWatched,
-    () => isRecapWatched(player.login, season.year),
-    () => false
-  )
   const [storyOpen, setStoryOpen] = useState(false)
-  const [storyStart, setStoryStart] = useState(0)
   const playRef = useRef<HTMLButtonElement>(null)
   const reportRef = useRef<HTMLDetailsElement>(null)
   // Where focus goes once the story has closed and the page is interactive again.
@@ -118,9 +108,12 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     report.querySelector("summary")?.focus({ preventScroll: true })
   }, [storyOpen])
 
-  const openStory = (index: number, from: "button" | "preview") => {
-    trackRecapEventOnce(season.year, { name: "recap_story_opened", login: player.login, from })
-    setStoryStart(index)
+  const openStory = () => {
+    trackRecapEventOnce(season.year, {
+      name: "recap_story_opened",
+      login: player.login,
+      from: "button"
+    })
     setStoryOpen(true)
   }
 
@@ -141,7 +134,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           report={data}
           voice={voice}
           occasion={SEASON_FACE}
-          initialIndex={storyStart}
           onClose={() => closeStory("play")}
           onOpenReport={() => closeStory("report")}
           shareInput={shareInput}
@@ -197,7 +189,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             <button
               ref={playRef}
               type="button"
-              onClick={() => openStory(0, "button")}
+              onClick={openStory}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
             >
               <Play aria-hidden className="size-4 fill-current" />
@@ -209,21 +201,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             </p>
           </div>
         </section>
-
-        {/*
-          The previews would give the story away, so they appear only once this browser has watched it to
-          the end. Before that nothing stands in their place: a locked row would only point at what is hidden.
-          The server never draws them; the row sits at the bottom, so its late arrival moves nothing above it.
-        */}
-        {watched ? (
-          <SeasonStoryStrip
-            report={data}
-            slides={slides}
-            voice={voice}
-            occasion={SEASON_FACE}
-            onOpen={(index) => openStory(index, "preview")}
-          />
-        ) : null}
 
         {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
         <details

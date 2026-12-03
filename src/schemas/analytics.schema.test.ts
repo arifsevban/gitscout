@@ -80,7 +80,6 @@ describe("recap events", () => {
   it("accepts the recap events with a login and a year", () => {
     for (const event of [
       { name: "recap_story_opened", ...base, from: "button" },
-      { name: "recap_story_opened", ...base, from: "preview" },
       { name: "recap_finale_reached", ...base },
       { name: "recap_image_downloaded", ...base, source: "story", image: "place" },
       { name: "recap_image_downloaded", ...base, source: "story", image: "languages" }

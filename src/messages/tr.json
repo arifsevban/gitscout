@@ -781,8 +781,6 @@
   "season_share_x_text": "{intro}\n\n⭐ {ovr} · {rarity} · {role}\n📅 {active}/{weeks} hafta · 🔥 {contributions} katkı\n\nSenin {year} yılın nasıldı? @gitscoutio\n{url}",
   "season_story_play": "Özetini izle",
   "recap_share": "Paylaş",
-  "season_strip_label": "Hikâyenin ekranları",
-  "season_strip_open": "Hikâyeyi {current}. ekrandan aç: {title}",
   "season_story_label": "{year} özeti",
   "season_story_close": "Kapat",
   "season_story_previous": "Önceki",

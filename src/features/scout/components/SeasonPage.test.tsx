@@ -58,9 +58,6 @@ vi.mock("@/lib/analytics", () => ({
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
-vi.mock("@/features/scout/components/SeasonStoryStrip", () => ({
-  SeasonStoryStrip: () => <ol aria-label="previews" />
-}))
 vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
 vi.mock("@/features/scout/components/SeasonStory", () => ({
   SeasonStory: ({ onClose, onOpenReport }: { onClose: () => void; onOpenReport: () => void }) => (
@@ -124,28 +121,13 @@ describe("SeasonPage", () => {
     expect(report?.querySelector("summary")).toHaveFocus()
   })
 
-  it("keeps the story previews hidden until the story has been watched", async () => {
+  it("shows no story previews: the story opens only from its button", async () => {
     renderPage()
     await screen.findByRole("button", { name: "Watch the recap" })
-    expect(screen.queryByRole("list", { name: "previews" })).toBeNull()
+    expect(screen.queryAllByRole("list")).toHaveLength(0)
   })
 
-  it("shows the previews once this browser has watched the story to the end", async () => {
-    localStorage.setItem("gitscout-recap-watched", JSON.stringify({ "octocat:2026": true }))
-    renderPage()
-    expect(await screen.findByRole("list", { name: "previews" })).toBeInTheDocument()
-  })
-
-  it("treats blocked storage as not watched", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked")
-    })
-    renderPage()
-    await screen.findByRole("button", { name: "Watch the recap" })
-    expect(screen.queryByRole("list", { name: "previews" })).toBeNull()
-  })
-
-  it("records the story's opening once, with where it was opened from", async () => {
+  it("records the story's opening once", async () => {
     trackRecapEventOnce.mockClear()
     const user = userEvent.setup()
     renderPage()

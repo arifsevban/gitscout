@@ -15,6 +15,11 @@ const screenSaver = {
   save: vi.fn(),
   share: vi.fn()
 }
+const trackRecapEventOnce = vi.fn()
+vi.mock("@/lib/analytics", () => ({
+  trackEvent: vi.fn(),
+  trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
+}))
 vi.mock("@/features/scout/hooks/use-story-screen", () => ({
   useStoryScreen: () => ({ ...screenSaver, stillRef: { current: null } })
 }))
@@ -86,10 +91,9 @@ function mockReducedMotion(reduced: boolean) {
   )
 }
 
-function renderStory(onClose = vi.fn(), initialIndex?: number) {
+function renderStory(onClose = vi.fn()) {
   const rendered = render(
     <SeasonStory
-      initialIndex={initialIndex}
       report={REPORT}
       voice="own"
       occasion={null}
@@ -180,11 +184,6 @@ describe("SeasonStory", () => {
     expect(tr.season_story_career_record_other).not.toBe(tr.season_story_career_record_own)
   })
 
-  it("opens on the screen a preview asked for", () => {
-    renderStory(vi.fn(), 2)
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 3 of 5:/)
-  })
-
   it("saves the screen on show, holding the story while it does", async () => {
     const user = userEvent.setup()
     const { unmount } = renderStory()
@@ -200,20 +199,17 @@ describe("SeasonStory", () => {
     screenSaver.capturing = null
   })
 
-  it("remembers the recap as watched once the last screen is reached", async () => {
-    localStorage.clear()
+  it("counts the recap as watched once the last screen is reached", async () => {
     const user = userEvent.setup()
     renderStory()
-    expect(localStorage.getItem("gitscout-recap-watched")).toBeNull()
+    expect(trackRecapEventOnce).not.toHaveBeenCalledWith(
+      2026,
+      expect.objectContaining({ name: "recap_finale_reached" })
+    )
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
-    expect(JSON.parse(localStorage.getItem("gitscout-recap-watched") ?? "{}")).toEqual({
-      "octocat:2026": true
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
+      name: "recap_finale_reached",
+      login: "octocat"
     })
-  })
-
-  it("doesn't count a story opened on its last preview as watched", () => {
-    localStorage.clear()
-    renderStory(vi.fn(), 4)
-    expect(localStorage.getItem("gitscout-recap-watched")).toBeNull()
   })
 })

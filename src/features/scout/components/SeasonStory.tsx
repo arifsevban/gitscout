@@ -33,7 +33,6 @@ import {
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
-import { markRecapWatched } from "@/features/scout/helpers/recap-watched"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import {
   seasonStorySlideMs,
@@ -61,8 +60,6 @@ type SeasonStoryProps = {
   onOpenReport: () => void
   /** What the finale's share button shares. */
   shareInput: SeasonShareInput
-  /** The screen to open on; the first when missing. */
-  initialIndex?: number
 }
 
 /**
@@ -77,13 +74,10 @@ export function SeasonStory({
   occasion,
   onClose,
   onOpenReport,
-  shareInput,
-  initialIndex = 0
+  shareInput
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
-  const [index, setIndex] = useState(initialIndex)
-  // Only a story watched from its first screen counts as watched; opening the last preview doesn't.
-  const [fromStart, setFromStart] = useState(initialIndex === 0)
+  const [index, setIndex] = useState(0)
   // Bumped to restart the current screen's timer, as when going back from the first screen.
   const [run, setRun] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -136,23 +130,19 @@ export function SeasonStory({
     else setRun(run + 1)
   }
   const replay = () => {
-    setFromStart(true)
     setIndex(0)
     setRun(run + 1)
     setPaused(false)
   }
 
-  // Reaching the last screen of a story started from its first screen counts as having watched the recap:
-  // the page then shows its previews. Skipping ahead with the arrows still counts; opening the last
-  // preview directly doesn't.
+  // Reaching the last screen counts as having watched the recap; skipping ahead with the arrows counts too.
   useEffect(() => {
-    if (!atEnd || !fromStart) return
-    markRecapWatched(report.card.login, report.season.year)
+    if (!atEnd) return
     trackRecapEventOnce(report.season.year, {
       name: "recap_finale_reached",
       login: report.card.login
     })
-  }, [atEnd, fromStart, report.card.login, report.season.year])
+  }, [atEnd, report.card.login, report.season.year])
 
   // The page under the story stays still. Where focus goes once it closes is the page's call.
   useEffect(() => {
