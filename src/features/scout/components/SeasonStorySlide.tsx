@@ -665,7 +665,11 @@ export function SeasonStorySlide({
               </dl>
             ) : null}
             {actions ? (
-              <div style={step(3)} className="season-story-action mt-auto grid w-full gap-2">
+              // Full width under the thumb on a phone; beside the card it keeps to its label, under the text.
+              <div
+                style={step(3)}
+                className={cn("season-story-action mt-auto grid gap-2", wide ? "w-56" : "w-full")}
+              >
                 {actions.share}
               </div>
             ) : (

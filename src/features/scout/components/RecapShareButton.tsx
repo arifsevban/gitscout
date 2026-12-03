@@ -171,7 +171,7 @@ export function RecapShareButton({
           id={listId}
           className={cn(
             "absolute z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
-            // In the story the button is half the row; the list keeps its own width.
+            // In the story the list may be wider than the button; it keeps its own width.
             story ? "bottom-full left-0 mb-2 w-max min-w-full" : "inset-x-0 top-full mt-2"
           )}
         >
