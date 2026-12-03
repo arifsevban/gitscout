@@ -1,13 +1,15 @@
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
 import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
+import { findLeague } from "@/features/scout/api/league.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop } from "@/features/scout/api/players.functions"
 import { OgDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
+import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/scout/components/OgLeagueImage"
 import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
-import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
+import { dayStamp, ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -158,6 +160,43 @@ export async function topOgResponse(slug: string, url: URL): Promise<Response> {
         shown.map((player, index) => loadAvatar(player.avatarUrl, ogTopAvatarSize(index)))
       )
       const png = await renderOgPng(<OgTopImage top={top} avatars={avatars} />)
+      const missing = avatars.filter((avatar) => avatar === null).length
+      return { png, complete: missing <= MAX_MISSING_FACES }
+    }
+  )
+  return pngResponse(image)
+}
+
+/**
+ * A friend league's link preview, drawn once a day: the address carries the day (`v`), so the points can be
+ * up to a day old. Shared links are invites, so the image shows only what the league page shows anyone.
+ */
+export async function leagueOgResponse(code: string, url: URL): Promise<Response> {
+  const league = await findLeague(code)
+  if (!league) return notFound()
+  const day = dayStamp()
+  const canonical = canonicalUrl(url, { v: ogVersion(day) })
+  if (canonical) return redirectTo(canonical)
+
+  const image = await cachedImage(
+    {
+      name: "league",
+      locale: getLocale(),
+      data: [
+        league.code,
+        league.name,
+        league.full,
+        day,
+        league.members.map(({ login, points, player }) => [login, points, player.avatarUrl])
+      ]
+    },
+    async () => {
+      const avatars = await Promise.all(
+        league.members.map((member, index) =>
+          loadAvatar(member.player.avatarUrl, ogLeagueAvatarSize(index))
+        )
+      )
+      const png = await renderOgPng(<OgLeagueImage league={league} avatars={avatars} />)
       const missing = avatars.filter((avatar) => avatar === null).length
       return { png, complete: missing <= MAX_MISSING_FACES }
     }

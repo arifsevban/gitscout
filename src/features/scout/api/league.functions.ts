@@ -78,40 +78,50 @@ const loadPoints = createServerOnlyFn(
   }
 )
 
+/**
+ * A league for anyone with its link, or null when the code is malformed or unknown. The result never
+ * depends on who is looking; the page and its preview image both read it.
+ */
+export const findLeague = createServerOnlyFn(async (input: string): Promise<League | null> => {
+  const code = leagueCodeSchema.safeParse(input)
+  const row = code.success ? await getLeagueRow(code.data) : null
+  if (!code.success || !row) return null
+  const now = new Date()
+  const month = monthStart(now)
+  const lastMonth = monthStart(now, -1)
+  // Only people who were already members last month compete for its title.
+  const veterans = row.members.filter((member) => member.joinedAt < monthEnd(lastMonth))
+  // One after the other: the pooler connection can't take overlapping queries.
+  const points = await loadPoints(row.members, month, now)
+  const lastPoints = await loadPoints(veterans, lastMonth, now)
+  const players = await findListPlayers(row.members.map((member) => member.login))
+  const nameOf = (login: string) => players.get(login)?.name ?? login
+  return {
+    code: code.data,
+    name: row.name,
+    ownerLogin: row.ownerLogin ?? "",
+    month,
+    daysLeft: daysLeft(month, now),
+    full: row.members.length >= LEAGUE_LIMITS.members,
+    members: rankMembers(
+      row.members.flatMap(({ githubId, login }) => {
+        const player = players.get(login)
+        return player ? [{ login, player, points: points.get(githubId) ?? null }] : []
+      })
+    ),
+    champions: champions(
+      veterans.map(({ githubId, login }) => ({ login, points: lastPoints.get(githubId) ?? null }))
+    ).map(({ login }) => nameOf(login))
+  }
+})
+
 /** A league for anyone with its link. The result never depends on who is looking. */
 export const getLeague = createServerFn({ method: "GET" })
   .validator(codeInput)
   .handler(async ({ data }): Promise<League> => {
-    const code = leagueCodeSchema.safeParse(data.code)
-    const row = code.success ? await getLeagueRow(code.data) : null
-    if (!code.success || !row) throw notFound()
-    const now = new Date()
-    const month = monthStart(now)
-    const lastMonth = monthStart(now, -1)
-    // Only people who were already members last month compete for its title.
-    const veterans = row.members.filter((member) => member.joinedAt < monthEnd(lastMonth))
-    // One after the other: the pooler connection can't take overlapping queries.
-    const points = await loadPoints(row.members, month, now)
-    const lastPoints = await loadPoints(veterans, lastMonth, now)
-    const players = await findListPlayers(row.members.map((member) => member.login))
-    const nameOf = (login: string) => players.get(login)?.name ?? login
-    return {
-      code: code.data,
-      name: row.name,
-      ownerLogin: row.ownerLogin ?? "",
-      month,
-      daysLeft: daysLeft(month, now),
-      full: row.members.length >= LEAGUE_LIMITS.members,
-      members: rankMembers(
-        row.members.flatMap(({ githubId, login }) => {
-          const player = players.get(login)
-          return player ? [{ login, player, points: points.get(githubId) ?? null }] : []
-        })
-      ),
-      champions: champions(
-        veterans.map(({ githubId, login }) => ({ login, points: lastPoints.get(githubId) ?? null }))
-      ).map(({ login }) => nameOf(login))
-    }
+    const league = await findLeague(data.code)
+    if (!league) throw notFound()
+    return league
   })
 
 /** The signed-in person's own leagues; never cached between people. */

@@ -19,3 +19,10 @@ const WEEK_MS = 7 * 24 * 60 * 60_000
 export function weekStamp(now = Date.now()): number {
   return Math.floor(now / WEEK_MS)
 }
+
+const DAY_MS = 24 * 60 * 60_000
+
+/** League previews change once a day (UTC), however often their points do. */
+export function dayStamp(now = Date.now()): number {
+  return Math.floor(now / DAY_MS)
+}
