@@ -3,7 +3,7 @@ import { LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
-import type { SeasonWeek } from "@/features/scout/helpers/season"
+import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
 import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
@@ -90,7 +90,17 @@ export type SeasonStorySlide =
     }
   | { kind: "month"; monthly: number[]; best: number }
   | { kind: "weekday"; weekdays: number[]; best: number }
-  | { kind: "rhythm"; streak: number; activeDays: number; daysCounted: number }
+  | {
+      kind: "rhythm"
+      streak: number
+      span: SeasonSpan | null
+      peakDay: { date: string; count: number } | null
+      /** Contributions per day from 1 January; the daily calendar on a landscape screen. */
+      daily: number[]
+      year: number
+      activeDays: number
+      daysCounted: number
+    }
   | {
       kind: "career"
       years: YearlyTotal[]
@@ -236,6 +246,10 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     slides.push({
       kind: "rhythm",
       streak: season.longestStreak,
+      span: season.streakSpan,
+      peakDay: season.peakDay,
+      daily: season.daily,
+      year: season.year,
       activeDays: season.activeDays,
       daysCounted: season.daysCounted
     })
@@ -302,4 +316,29 @@ export function storyCardScale(frame: { width: number; height: number }, chrome:
     (frame.width - STORY_SIDE_PADDING) / PLAYER_CARD_SIZE.width
   )
   return Math.max(MIN_CARD_SCALE, scale)
+}
+
+/** Shades of the daily calendar past "none": a quiet active day is 1, the busiest days are 4. */
+const DAILY_LEVELS = 4
+
+/**
+ * A shade per day for the daily calendar: 0 for a day without contributions, then 1 to 4 by where the day
+ * falls among the year's active days, so one huge day doesn't wash every other day out.
+ */
+export function dailyLevels(daily: readonly number[]): number[] {
+  const active = daily.filter((count) => count > 0).sort((a, b) => a - b)
+  if (active.length === 0) return daily.map(() => 0)
+  const cuts = Array.from(
+    { length: DAILY_LEVELS - 1 },
+    (_, index) => active[Math.floor(((index + 1) * active.length) / DAILY_LEVELS)] ?? 0
+  )
+  return daily.map((count) => (count === 0 ? 0 : 1 + cuts.filter((cut) => count > cut).length))
+}
+
+/** Where a day of the year sits in a Monday-first calendar: its week column and weekday row, from 0. */
+export function dailyCell(dayOfYear: number, year: number): { column: number; row: number } {
+  // getUTCDay counts from Sunday; the calendar's rows start on Monday.
+  const offset = (new Date(Date.UTC(year, 0, 1)).getUTCDay() + 6) % 7
+  const slot = offset + dayOfYear
+  return { column: Math.floor(slot / 7), row: slot % 7 }
 }

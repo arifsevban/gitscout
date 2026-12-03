@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import type { Season } from "@/features/scout/helpers/season"
 import {
+  dailyCell,
+  dailyLevels,
   readsAsAchievement,
   seasonStorySlideMs,
   seasonStorySlides,
@@ -53,6 +55,9 @@ const SEASON: Season = {
   weeks: weeks(44),
   activeWeeks: 44,
   longestStreak: 25,
+  streakSpan: { start: "2026-10-01", end: "2026-10-25" },
+  peakDay: { date: "2026-11-12", count: 40 },
+  daily: [],
   longestBreak: 6,
   weekendShare: 0.2,
   peakWeek: { start: "2026-11-01", count: 180 },
@@ -347,5 +352,24 @@ describe("place and weekday thresholds", () => {
         { name: "JavaScript", share: 0.32 }
       ]
     })
+  })
+})
+
+describe("dailyLevels", () => {
+  it("keeps quiet days blank and shades active days by their place among the active ones", () => {
+    expect(dailyLevels([0, 1, 2, 3, 4, 0, 300])).toEqual([0, 1, 1, 2, 3, 0, 4])
+  })
+
+  it("leaves a year without contributions blank", () => {
+    expect(dailyLevels([0, 0, 0])).toEqual([0, 0, 0])
+  })
+})
+
+describe("dailyCell", () => {
+  it("puts days in Monday-first rows, one column a week", () => {
+    // 1 January 2026 is a Thursday.
+    expect(dailyCell(0, 2026)).toEqual({ column: 0, row: 3 })
+    expect(dailyCell(4, 2026)).toEqual({ column: 1, row: 0 })
+    expect(dailyCell(364, 2026)).toEqual({ column: 52, row: 3 })
   })
 })

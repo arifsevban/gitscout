@@ -23,7 +23,7 @@ import { number, percent, rarityLabel } from "@/features/scout/helpers/player-te
 import { careerYearLabel } from "@/features/scout/helpers/season"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
-import { storyFigureSize } from "@/features/scout/helpers/season-story"
+import { dailyCell, dailyLevels, storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
 import {
   capitalize,
@@ -298,35 +298,51 @@ export function SeasonStorySlide({
               <Count still={still} value={slide.streak} format={plain} />
             </BigNumber>
             <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
+            {slide.span ? (
+              <p style={step(3)} className="font-mono text-base text-(--ink-soft)">
+                {m.season_story_rhythm_span({
+                  start: dayMonth(slide.span.start),
+                  end: dayMonth(slide.span.end)
+                })}
+              </p>
+            ) : null}
           </Part>
           <Part kind="visual">
-            {/* One square a week, seven to a row: the year at a glance, large enough to fill the frame. */}
-            <ol
-              aria-label={m.season_story_rhythm_label({
-                active: season.activeWeeks,
-                total: season.weeks.length
-              })}
-              // As wide as the screen allows but never taller than the room left: seven rows of squares.
-              // A landscape screen lays the year out in two-week rows instead, wide and short.
-              className={cn(
-                "mx-auto my-auto grid gap-2",
-                wide ? "w-full grid-cols-14" : "w-[min(100%,40cqh)] grid-cols-7"
-              )}
-            >
-              {season.weeks.map((week, index) => (
-                <li
-                  key={week.start}
-                  style={step(index)}
-                  className={cn(
-                    "season-story-dot aspect-square rounded-md",
-                    week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
-                  )}
-                />
-              ))}
-            </ol>
+            {wide ? (
+              <DailyCalendar daily={slide.daily} year={slide.year} />
+            ) : (
+              // One square a week, seven to a row: the year at a glance, large enough to fill the frame.
+              <ol
+                aria-label={m.season_story_rhythm_label({
+                  active: season.activeWeeks,
+                  total: season.weeks.length
+                })}
+                // As wide as the screen allows but never taller than the room left: seven rows of squares.
+                className="mx-auto my-auto grid w-[min(100%,40cqh)] grid-cols-7 gap-2"
+              >
+                {season.weeks.map((week, index) => (
+                  <li
+                    key={week.start}
+                    style={step(index)}
+                    className={cn(
+                      "season-story-dot aspect-square rounded-md",
+                      week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
+                    )}
+                  />
+                ))}
+              </ol>
+            )}
           </Part>
           <Part kind="tail">
-            <Facts index={3}>
+            <Facts index={4}>
+              {slide.peakDay ? (
+                <li>
+                  {m.season_story_rhythm_peak_day({
+                    date: dayMonth(slide.peakDay.date),
+                    count: number(slide.peakDay.count)
+                  })}
+                </li>
+              ) : null}
               <li>
                 {m.season_story_rhythm_days({
                   days: number(slide.activeDays),
@@ -901,6 +917,33 @@ function Facts({ children, index }: { children: ReactNode; index: number }) {
     <ul style={step(index)} className="flex flex-col gap-1 text-[17px] text-(--ink-soft)">
       {children}
     </ul>
+  )
+}
+
+/** Week columns in a year's calendar: 365 or 366 days from a Monday-first start never need more. */
+const CALENDAR_WEEKS = 53
+
+/** Every day of the year as a square, weeks in columns and Monday on top, shaded by how busy it was. */
+function DailyCalendar({ daily, year }: { daily: number[]; year: number }) {
+  const levels = dailyLevels(daily)
+  return (
+    <ol
+      aria-label={m.season_story_rhythm_calendar_label({ year })}
+      style={{ gridTemplateColumns: `repeat(${CALENDAR_WEEKS}, minmax(0, 1fr))` }}
+      className="my-auto grid w-full grid-rows-7 gap-[3px]"
+    >
+      {levels.map((level, day) => {
+        const { column, row } = dailyCell(day, year)
+        return (
+          <li
+            key={day}
+            data-level={level}
+            style={{ ...step(column), gridColumn: column + 1, gridRow: row + 1 }}
+            className="season-story-dot season-story-day aspect-square rounded-[2px]"
+          />
+        )
+      })}
+    </ol>
   )
 }
 

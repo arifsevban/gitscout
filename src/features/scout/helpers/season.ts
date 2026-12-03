@@ -19,6 +19,9 @@ const WEEKS_PER_YEAR = 52
 
 type Day = { date: string; count: number }
 
+/** A stretch of calendar days, both ends included (YYYY-MM-DD). */
+export type SeasonSpan = { start: string; end: string }
+
 export type SeasonWeek = {
   /** First day of the seven-day week (YYYY-MM-DD). */
   start: string
@@ -44,6 +47,12 @@ export type Season = {
   /** Weeks with at least one contribution. */
   activeWeeks: number
   longestStreak: number
+  /** The days of the longest streak; the earliest one when two are as long. Null without contributions. */
+  streakSpan: SeasonSpan | null
+  /** The single day with the most contributions; the earliest one on a tie. Null without contributions. */
+  peakDay: Day | null
+  /** Contributions per calendar day from 1 January up to `through`; the daily calendar's squares. */
+  daily: number[]
   /** Most days in a row without a contribution, between the first and the last active day. */
   longestBreak: number
   /** Share of contributions made on Saturday or Sunday (0-1), or null without contributions. */
@@ -86,14 +95,35 @@ function weekendShare(days: readonly Day[]): number | null {
   return weekend / total
 }
 
-function longestRun(days: readonly Day[]): number {
+/** The longest run of active days and where it lies; the earliest run wins a tie. */
+function longestRun(days: readonly Day[]): { length: number; span: SeasonSpan | null } {
   let best = 0
+  let span: SeasonSpan | null = null
   let run = 0
+  let start = ""
   for (const day of days) {
-    run = day.count > 0 ? run + 1 : 0
-    best = Math.max(best, run)
+    if (day.count > 0) {
+      if (run === 0) start = day.date
+      run += 1
+      if (run > best) {
+        best = run
+        span = { start, end: day.date }
+      }
+    } else {
+      run = 0
+    }
   }
-  return best
+  return { length: best, span }
+}
+
+/** Counts by day of the year from 1 January through `through`; a day missing from the calendar is 0. */
+function dailyCounts(days: readonly Day[], year: number, through: string): number[] {
+  const yearStart = Date.UTC(year, 0, 1)
+  const dayOf = (date: string) =>
+    Math.round((Date.parse(`${date}T00:00:00Z`) - yearStart) / 86_400_000)
+  const counts = Array.from({ length: dayOf(through) + 1 }, () => 0)
+  for (const day of days) counts[dayOf(day.date)] = day.count
+  return counts
 }
 
 /** The season's numbers, or null when the calendar has no day of that year. */
@@ -142,6 +172,11 @@ export function computeSeason(
     (best, week) => (week.count > (best?.count ?? 0) ? week : best),
     null
   )
+  const peakDay = days.reduce<Day | null>(
+    (best, day) => (day.count > (best?.count ?? 0) ? day : best),
+    null
+  )
+  const streak = longestRun(days)
   const thisYear = facts.yearly.find((entry) => entry.year === year)
   const lastYear = facts.yearly.find((entry) => entry.year === year - 1)
 
@@ -155,7 +190,10 @@ export function computeSeason(
     daysCounted: days.length,
     weeks,
     activeWeeks: weeks.filter((week) => week.count > 0).length,
-    longestStreak: longestRun(days),
+    longestStreak: streak.length,
+    streakSpan: streak.span,
+    peakDay: peakDay ? { date: peakDay.date, count: peakDay.count } : null,
+    daily: dailyCounts(days, year, last.date),
     longestBreak: longestGap(days),
     weekendShare: weekendShare(days),
     peakWeek,

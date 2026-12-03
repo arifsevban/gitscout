@@ -59,6 +59,18 @@ describe("computeSeason", () => {
     expect(season?.monthly.slice(0, 3)).toEqual([25, 7, 0])
   })
 
+  it("dates the longest streak and the busiest single day", () => {
+    const season = computeSeason({ calendar, yearly }, 2026)
+    expect(season?.streakSpan).toEqual({ start: "2026-01-04", end: "2026-01-06" })
+    expect(season?.peakDay).toEqual({ date: "2026-01-15", count: 10 })
+  })
+
+  it("keeps a count for every day from 1 January, with missing days as zero", () => {
+    const gappy = [day("2026-01-01", 2), day("2026-01-04", 5)]
+    const season = computeSeason({ calendar: gappy, yearly }, 2026)
+    expect(season?.daily).toEqual([2, 0, 0, 5])
+  })
+
   it("returns null without any day in the year", () => {
     expect(computeSeason({ calendar: days("2025-01-01", [1]), yearly: [] }, 2026)).toBeNull()
   })
