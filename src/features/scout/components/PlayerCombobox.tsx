@@ -32,6 +32,8 @@ type PlayerComboboxProps = {
   inputClassName?: string
   /** Liste kutudan genişse hangi kenara hizalansın; sağdaki seçicide `end`, liste ekrandan taşmasın. */
   align?: "start" | "end"
+  /** Hides the dropdown arrow where the box should read as a search, not a select. */
+  showTrigger?: boolean
 }
 
 /** Searches registered players by name or login on the server, so the page never holds the full list. */
@@ -45,7 +47,8 @@ export function PlayerCombobox({
   isCreating = false,
   contentClassName,
   inputClassName,
-  align = "start"
+  align = "start",
+  showTrigger = true
 }: PlayerComboboxProps) {
   const [query, setQuery] = useState("")
   // Liste yalnızca yazı alanına değil, ok ve temizle butonlarıyla bütün kutuya hizalanır;
@@ -99,7 +102,13 @@ export function PlayerCombobox({
       filter={null}
     >
       <div ref={anchorRef}>
-        <ComboboxInput id={id} placeholder={placeholder} showClear className={inputClassName} />
+        <ComboboxInput
+          id={id}
+          placeholder={placeholder}
+          showClear
+          showTrigger={showTrigger}
+          className={inputClassName}
+        />
       </div>
       <ComboboxContent anchor={anchorRef} align={align} className={contentClassName}>
         <ComboboxEmpty>
