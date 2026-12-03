@@ -9,7 +9,7 @@ import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/thanks")({
   head: () => ({
-    meta: pageMeta(m.meta_thanks(), m.meta_thanks_description()),
+    meta: pageMeta(m.meta_thanks(), m.meta_thanks_description(), "thanks"),
     links: hreflangLinks("/thanks")
   }),
   component: ThanksPage
