@@ -48,7 +48,7 @@ export function ScoutHome() {
         {/* The featured card's rarity tints the hero, the same light the season share images use. */}
         <div aria-hidden className="home-hero-bg" />
         <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.home_title()}
           </h1>
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
