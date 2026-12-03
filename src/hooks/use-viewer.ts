@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useRouter } from "@tanstack/react-router"
 
 import type { LoginReturn } from "@/constants/account.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
 import { logout, startGithubLogin } from "@/lib/auth.functions"
-import { viewerKeys, viewerQueryOptions } from "@/lib/auth.queries"
+import { viewerQueryOptions } from "@/lib/auth.queries"
 import { rememberSignedIn } from "@/helpers/signed-in-hint"
 
 import { getLocale } from "@/paraglide/runtime.js"
@@ -32,10 +33,19 @@ export function useStartGithubLogin(placement: SignInPlacement, returnTo?: Login
   })
 }
 
+/**
+ * Signs out without reloading the page. Everything drawn for the signed-in person is refreshed in place: every
+ * query (the viewer, their leagues, their settings) and every route's loader, as the recap page picks its version
+ * there. Signing in needs no such step: it leaves for GitHub and comes back with a full page load.
+ */
 export function useLogout() {
   const queryClient = useQueryClient()
+  const router = useRouter()
   return useMutation({
     mutationFn: () => logout(),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: viewerKeys.all })
+    onSettled: async () => {
+      await queryClient.invalidateQueries()
+      await router.invalidate()
+    }
   })
 }
