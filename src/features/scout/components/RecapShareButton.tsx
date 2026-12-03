@@ -1,0 +1,151 @@
+import { useEffect, useRef, useState } from "react"
+
+import { Copy, Share2 } from "lucide-react"
+import { cn } from "cn"
+import { toast } from "sonner"
+
+import { trackEvent } from "@/lib/analytics"
+
+import { Button } from "@/components/ui/button"
+import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { XDark } from "@/components/ui/svgs/xDark"
+import { SHARE_TARGETS } from "@/features/scout/constants/share.constants"
+import { seasonRecapUrl, seasonShareText } from "@/features/scout/helpers/season-share-text"
+import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
+import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
+
+type RecapShareButtonProps = {
+  input: SeasonShareInput
+  /** "page" uses the site's buttons and opens downwards; "story" is the finale's own button, opening up. */
+  variant: "page" | "story"
+  className?: string
+}
+
+const linkedInTarget = SHARE_TARGETS.find((target) => target.id === "linkedin")
+
+/**
+ * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
+ * elsewhere a small list offers X, LinkedIn (the longer text is copied, since LinkedIn takes only a link)
+ * and copying the text.
+ */
+export function RecapShareButton({ input, variant, className }: RecapShareButtonProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const locale = getLocale()
+  const login = input.card.login
+
+  // The list closes on a click anywhere else.
+  useEffect(() => {
+    if (!open) return
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener("pointerdown", close)
+    return () => document.removeEventListener("pointerdown", close)
+  }, [open])
+
+  const copy = (text: string) =>
+    navigator.clipboard.writeText(text).then(
+      () => toast.success(m.share_copied()),
+      () => toast.error(m.share_copy_failed())
+    )
+
+  const share = async () => {
+    const native = matchMedia("(pointer: coarse)").matches && "share" in navigator
+    if (!native) {
+      setOpen(!open)
+      return
+    }
+    try {
+      await navigator.share({ text: seasonShareText(input, "x", locale) })
+      trackEvent({ name: "card_shared", login, target: "native" })
+    } catch (error) {
+      // Closing the sheet is a choice; anything else falls back to the list.
+      if (error instanceof DOMException && error.name === "AbortError") return
+      setOpen(true)
+    }
+  }
+
+  const onX = () => {
+    const text = seasonShareText(input, "x", locale)
+    window.open(
+      `https://twitter.com/intent/tweet?${new URLSearchParams({ text }).toString()}`,
+      "_blank",
+      "noopener,noreferrer"
+    )
+    trackEvent({ name: "card_shared", login, target: "x" })
+    setOpen(false)
+  }
+
+  const onLinkedIn = () => {
+    // LinkedIn's share page takes only a link, so the post's text goes to the clipboard to paste there.
+    void copy(seasonShareText(input, "linkedin", locale))
+    if (linkedInTarget) {
+      window.open(
+        linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale)),
+        "_blank",
+        "noopener,noreferrer"
+      )
+    }
+    trackEvent({ name: "card_shared", login, target: "linkedin" })
+    setOpen(false)
+  }
+
+  const onCopy = () => {
+    void copy(seasonShareText(input, "linkedin", locale))
+    trackEvent({ name: "card_shared", login, target: "copy_linkedin" })
+    setOpen(false)
+  }
+
+  const story = variant === "story"
+  const item =
+    "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
+  return (
+    <div ref={rootRef} className={cn("relative", className)}>
+      {story ? (
+        <button
+          type="button"
+          onClick={() => void share()}
+          aria-expanded={open}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+        >
+          <Share2 aria-hidden className="size-4" />
+          {m.recap_share()}
+        </button>
+      ) : (
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() => void share()}
+          aria-expanded={open}
+        >
+          <Share2 aria-hidden />
+          {m.recap_share()}
+        </Button>
+      )}
+      {open ? (
+        <div
+          className={cn(
+            "absolute inset-x-0 z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
+            story ? "bottom-full mb-2" : "top-full mt-2"
+          )}
+        >
+          <button type="button" className={item} onClick={onX}>
+            <XDark aria-hidden className="size-4" />
+            {m.share_on_x()}
+          </button>
+          <button type="button" className={item} onClick={onLinkedIn}>
+            <Linkedin aria-hidden className="size-4" />
+            {m.share_on_linkedin()}
+          </button>
+          <button type="button" className={item} onClick={onCopy}>
+            <Copy aria-hidden className="size-4" />
+            {m.share_copy()}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}

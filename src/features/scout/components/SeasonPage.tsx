@@ -13,9 +13,9 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
-import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { PRIMARY_ACTION } from "@/features/scout/components/SeasonStorySlide"
@@ -100,6 +100,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
   const slides = seasonStorySlides(data)
+  const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
   const [imageFailed, setImageFailed] = useState(false)
   const saveImage = (source: "page" | "story") => {
     setImageFailed(false)
@@ -258,6 +259,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
                 {m.season_story_save_story()}
               </Button>
               <SeasonVideoButton video={video} variant="page" />
+              <RecapShareButton input={shareInput} variant="page" className="sm:col-span-2" />
             </div>
             <p role="alert" className={imageFailed ? "text-sm text-destructive" : "sr-only"}>
               {imageFailed ? m.season_image_failed() : null}
@@ -306,12 +308,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             <CareerChart season={season} career={data.career} final={data.final} />
             <ScoutReport season={season} career={data.career} voice={voice} />
             <Rival report={data} voice={voice} />
-            <SeasonShareSection
-              card={data.card}
-              season={season}
-              standing={data.standing}
-              final={data.final}
-            />
           </div>
         </details>
       </div>
