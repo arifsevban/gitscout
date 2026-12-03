@@ -1,10 +1,9 @@
--- The year recap moved to /recap and records its own events. Not applied automatically: run it with the
--- project's migration flow.
+-- The year recap moved to /recap and records its own events. Applied to the live database on 2026-12-03.
 -- 1. `record_page_view` accepts `/u/<login>/recap` only for registered players, like profiles, so made-up
 --    names can't add rows. It is counted as a page path, never as a profile view.
 -- 2. `record_event` accepts the four recap events: `recap_story_opened`, `recap_finale_reached`,
---    `recap_image_downloaded` and `recap_video_downloaded`. Until this runs, the function rejects them as
---    unknown and the events are lost (the app logs the failure; Vercel Analytics still gets them).
+--    `recap_image_downloaded` and `recap_video_downloaded`. Before this ran, the function rejected them as
+--    unknown.
 -- Everything else is unchanged.
 
 create or replace function gitscout.record_page_view(p_path text, p_ip text, p_ua text)
