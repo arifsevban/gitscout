@@ -43,7 +43,7 @@ const REPORT = {
   generatedAt: "2026-12-02T00:00:00Z",
   career: [{ year: 2026, total: 900 }],
   standing: { pool: { scope: "all" }, size: 0, aheadShare: 0 },
-  ranking: { overall: 900, total: 1000, country: null },
+  fieldRank: { position: "Backend", rank: 900, total: 1000, country: null },
   rival: null,
   languageRank: null
 } as unknown as SeasonReport

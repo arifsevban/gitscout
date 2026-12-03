@@ -17,6 +17,7 @@ import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { fieldPlaceText } from "@/features/scout/components/SeasonStorySlide"
 import { SeasonStoryStrip } from "@/features/scout/components/SeasonStoryStrip"
 import {
   SEASON_SHARE_ACCENT,
@@ -239,15 +240,21 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             />
           </summary>
           <div className="grid gap-4 pt-4 md:grid-cols-2">
-            {top === null ? null : (
-              <p className="season-panel flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-4 md:col-span-2">
-                <span className="season-share-headline season-hero-title text-3xl text-(--season-accent)">
-                  {m.season_standing_value({ pct: top })}
+            {/* The same place the story shows, in the player's field; the active-days standing follows. */}
+            <div className="season-panel flex flex-col gap-1.5 px-5 py-4 md:col-span-2">
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="season-share-headline season-hero-title text-4xl text-(--season-accent) tabular-nums">
+                  #{number(data.fieldRank.rank)}
                 </span>
-                <span className="font-semibold">{poolName(data.standing)}</span>
-                <span className="text-sm text-muted-foreground">({m.season_standing_basis()})</span>
+                <span className="font-semibold">{fieldPlaceText(data.fieldRank)}</span>
               </p>
-            )}
+              {top === null ? null : (
+                <p className="text-sm text-muted-foreground">
+                  {m.season_standing_value({ pct: top })} · {poolName(data.standing)} (
+                  {m.season_standing_basis()})
+                </p>
+              )}
+            </div>
             <SeasonStats season={season} />
             <FormChart season={season} />
             <CareerChart season={season} career={data.career} final={data.final} />

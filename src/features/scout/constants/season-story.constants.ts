@@ -15,7 +15,6 @@ export const SEASON_STORY_TONE: Record<SeasonStoryKind, SeasonStoryTone> = {
   career: "bottom",
   languages: "center",
   place: "fill",
-  languageRank: "top",
   rival: "bottom",
   finale: "full"
 }

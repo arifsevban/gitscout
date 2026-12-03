@@ -75,7 +75,7 @@ import {
   isFreezeWindow,
   isSeasonClosed
 } from "@/features/scout/helpers/season-freeze"
-import { seasonLanguageRank, seasonRanking } from "@/features/scout/helpers/season-highlight"
+import { seasonFieldRank, seasonLanguageRank } from "@/features/scout/helpers/season-highlight"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
 import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
 import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
@@ -198,7 +198,7 @@ export const getSeason = createServerFn({ method: "GET" })
       generatedAt: now.toISOString(),
       career: source.yearly.filter((entry) => entry.year <= year).sort((a, b) => a.year - b.year),
       standing: seasonStanding(self ?? player, all),
-      ranking: seasonRanking(self ?? toListPlayer(player), all),
+      fieldRank: seasonFieldRank(self ?? toListPlayer(player), all),
       rival: similarPlayers(player, all, 1)[0] ?? null,
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all)

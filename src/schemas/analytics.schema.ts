@@ -82,7 +82,6 @@ export const RECAP_IMAGES = [
   "career",
   "languages",
   "place",
-  "languageRank",
   "rival",
   "finale"
 ] as const

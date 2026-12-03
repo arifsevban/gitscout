@@ -3,9 +3,9 @@ import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
-import { seasonBrag, seasonHeadline } from "@/features/scout/helpers/season-highlight"
+import { seasonHeadline } from "@/features/scout/helpers/season-highlight"
 import type { SeasonHeadline } from "@/features/scout/helpers/season-highlight"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
 /** Below this many contributions a count reads as a boast about very little; the story leaves it out. */
@@ -15,9 +15,12 @@ const MIN_ACTIVE_MONTHS = 2
 /** Languages under this share of the code are noise next to the main ones. */
 const MIN_LANGUAGE_SHARE = 0.05
 const MAX_LANGUAGES = 3
-/** A language place reads as an achievement up to this rank, or within this share of its developers. */
-const LANGUAGE_RANK_AS_PLACE = 100
-const LANGUAGE_RANK_TOP_SHARE = 0.25
+/** A place reads as an achievement up to this rank, or within this share of its pool. */
+const RANK_AS_PLACE = 100
+const RANK_TOP_SHARE = 0.25
+
+const readsAsAchievement = (place: { rank: number; total: number }) =>
+  place.rank <= RANK_AS_PLACE || place.rank / place.total <= RANK_TOP_SHARE
 /** A streak this short or this few active days aren't worth a whole screen. */
 const MIN_STREAK = 3
 const MIN_ACTIVE_DAYS = 10
@@ -28,7 +31,8 @@ export type StoryLanguage = { name: string; share: number }
 /**
  * One screen of the recap story. Every screen shows something the page or the card can back up. The year's
  * screens (volume, month, weekday, rhythm, career) count the calendar year; languages describe the player's
- * public code, and place, language rank and rival the card as it is now.
+ * public code, and the place (in the player's field, with the language's as a second line) and the rival
+ * the card as it is now.
  */
 export type SeasonStorySlide =
   | { kind: "open" }
@@ -53,8 +57,16 @@ export type SeasonStorySlide =
       nth: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
-  | { kind: "place"; rank: number; total: number; country: CountryCode | null }
-  | { kind: "languageRank"; language: Language; rank: number; total: number }
+  | {
+      kind: "place"
+      position: Position
+      rank: number
+      total: number
+      /** The country the place is counted in; null among everyone in the field. */
+      country: CountryCode | null
+      /** The place among the main language's developers, as a second line when it reads well. */
+      language: { name: Language; rank: number } | null
+    }
   | { kind: "rival"; rival: ListPlayer }
   | { kind: "finale"; headline: SeasonHeadline }
 
@@ -63,7 +75,7 @@ export type SeasonStoryKind = SeasonStorySlide["kind"]
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
 const READING_SLIDE_MS = 8000
-const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "languageRank", "rival"]
+const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "rival"]
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
   return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
@@ -92,7 +104,7 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
  * gets a short story that is still all good news; it always opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, ranking, rival, final, player, languageRank } = report
+  const { season, career, fieldRank, rival, final, player, languageRank } = report
   const busy = season.contributions >= MIN_VOLUME
   // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
@@ -146,23 +158,15 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     .map(({ name, share }) => ({ name, share }))
   if (languages.length > 0) slides.push({ kind: "languages", languages })
 
-  const brag = seasonBrag(ranking)
-  if (brag) {
-    // The same pool the brag picked: the country when it reads better there, else every card.
-    const local = brag.country ? ranking.country : null
-    slides.push(
-      local
-        ? { kind: "place", rank: local.rank, total: local.total, country: local.code }
-        : { kind: "place", rank: ranking.overall, total: ranking.total, country: null }
-    )
-  }
-
-  if (
-    languageRank &&
-    (languageRank.rank <= LANGUAGE_RANK_AS_PLACE ||
-      languageRank.rank / languageRank.total <= LANGUAGE_RANK_TOP_SHARE)
-  ) {
-    slides.push({ kind: "languageRank", ...languageRank })
+  if (readsAsAchievement(fieldRank)) {
+    slides.push({
+      kind: "place",
+      ...fieldRank,
+      language:
+        languageRank && readsAsAchievement(languageRank)
+          ? { name: languageRank.language, rank: languageRank.rank }
+          : null
+    })
   }
 
   if (rival) slides.push({ kind: "rival", rival })

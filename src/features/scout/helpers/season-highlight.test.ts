@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { Season } from "@/features/scout/helpers/season"
-import {
-  seasonBrag,
-  seasonHeadline,
-  seasonRanking
-} from "@/features/scout/helpers/season-highlight"
+import { seasonFieldRank, seasonHeadline } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 const weeks = (active: number, total = 48) =>
@@ -83,49 +79,37 @@ describe("seasonHeadline", () => {
   })
 })
 
-const card = (login: string, ovr: number, country?: string) =>
-  ({ login, ovr, country }) as unknown as ListPlayer
+const card = (login: string, ovr: number, country?: string, position = "Frontend") =>
+  ({ login, ovr, country, position }) as unknown as ListPlayer
 
-describe("seasonRanking", () => {
-  it("ranks by rating overall and inside the card's country, ties sharing a place", () => {
-    const all = [
-      card("a", 90, "TR"),
-      card("b", 80, "US"),
-      card("c", 80, "TR"),
-      card("me", 80, "TR")
-    ]
-    expect(seasonRanking(card("me", 80, "TR"), all)).toEqual({
-      overall: 2,
-      total: 4,
-      country: { code: "TR", rank: 2, total: 3 }
+describe("seasonFieldRank", () => {
+  // 30 Turkish Frontend developers rated 60-89, so the country has enough of them to rank in.
+  const turkish = Array.from({ length: 30 }, (_, index) => card(`tr${index}`, 60 + index, "TR"))
+
+  it("ranks among the field's developers in the player's country, ties sharing a place", () => {
+    const me = card("me", 85, "TR")
+    const all = [...turkish, me, card("us", 99, "US"), card("be", 95, "TR", "Backend")]
+    expect(seasonFieldRank(me, all)).toEqual({
+      position: "Frontend",
+      rank: 5,
+      total: 31,
+      country: "TR"
     })
   })
-})
 
-describe("seasonBrag", () => {
-  it("shows a place while it is a small number", () => {
-    expect(seasonBrag({ overall: 27, total: 1620, country: null })).toEqual({
-      kind: "place",
-      rank: 27,
+  it("falls back to the whole field when the country has too few developers in it", () => {
+    const me = card("me", 85, "IS")
+    const all = [...turkish, me, card("is2", 70, "IS")]
+    expect(seasonFieldRank(me, all)).toEqual({
+      position: "Frontend",
+      rank: 5,
+      total: 32,
       country: null
     })
-    expect(
-      seasonBrag({ overall: 415, total: 1620, country: { code: "TR", rank: 45, total: 469 } })
-    ).toEqual({ kind: "place", rank: 45, country: "TR" })
   })
 
-  it("falls back to the better percentage, and hides a weak one", () => {
-    expect(
-      seasonBrag({ overall: 623, total: 1620, country: { code: "TR", rank: 102, total: 469 } })
-    ).toEqual({ kind: "top", percent: 22, country: "TR" })
-    expect(
-      seasonBrag({ overall: 954, total: 1620, country: { code: "TR", rank: 189, total: 469 } })
-    ).toBeNull()
-  })
-
-  it("ignores a country too small to rank in", () => {
-    expect(
-      seasonBrag({ overall: 700, total: 1620, country: { code: "RU", rank: 1, total: 2 } })
-    ).toBeNull()
+  it("ranks without a country among the whole field", () => {
+    const me = card("me", 85)
+    expect(seasonFieldRank(me, [...turkish, me])).toMatchObject({ country: null, total: 31 })
   })
 })

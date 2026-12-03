@@ -19,8 +19,9 @@ import {
   LANGUAGE_COLORS
 } from "@/features/scout/constants/language-colors.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent, rarityLabel, titleText } from "@/features/scout/helpers/player-text"
+import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
+import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
@@ -417,27 +418,6 @@ export function SeasonStorySlide({
         </Screen>
       )
 
-    case "languageRank":
-      return (
-        <Screen>
-          <Eyebrow index={0}>
-            {m.season_story_language_rank_eyebrow({ language: slide.language })}
-          </Eyebrow>
-          <div style={step(1)} className="my-auto flex flex-col gap-6">
-            <LanguageIcon name={slide.language} className="size-[min(4.5rem,18cqw)] self-start" />
-            <BigNumber index={1} text={`#${plain(slide.rank)}`}>
-              <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
-            </BigNumber>
-          </div>
-          <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
-            {m.season_story_language_rank_caption({
-              total: number(slide.total),
-              language: slide.language
-            })}
-          </p>
-        </Screen>
-      )
-
     case "place": {
       const Flag = slide.country ? COUNTRY_FLAGS[slide.country] : undefined
       return (
@@ -456,20 +436,21 @@ export function SeasonStorySlide({
               <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
             </BigNumber>
           </div>
-          <p style={step(2)} className="max-w-[18ch] text-2xl font-bold text-balance">
-            {slide.country
-              ? m.season_story_place_country({
-                  total: number(slide.total),
-                  country: countryName(slide.country)
-                })
-              : m.season_story_place_world({ total: number(slide.total) })}
+          <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
+            {fieldPlaceText(slide)}
           </p>
-          <div style={step(3)} className="flex items-center gap-3">
-            <RarityChip ovr={card.ovr} rarity={card.rarity} />
-            <span className="truncate text-base text-(--ink-soft)">
-              {card.name} · {titleText(card.title)}
-            </span>
-          </div>
+          {slide.language ? (
+            <p
+              style={step(3)}
+              className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
+            >
+              <LanguageIcon name={slide.language.name} className="size-5" />
+              {m.season_story_place_language({
+                rank: number(slide.language.rank),
+                language: slide.language.name
+              })}
+            </p>
+          ) : null}
         </Screen>
       )
     }
@@ -557,6 +538,19 @@ export function SeasonStorySlide({
   }
 }
 
+/** Where a field place is counted: among the field's developers in the country, or on Gitscout. */
+export function fieldPlaceText(
+  slide: Pick<SeasonFieldRank, "total" | "position" | "country">
+): string {
+  return slide.country
+    ? m.season_story_place_country({
+        total: number(slide.total),
+        position: slide.position,
+        country: countryName(slide.country)
+      })
+    : m.season_story_place_world({ total: number(slide.total), position: slide.position })
+}
+
 /** A record first, then growth, then simply which year on GitHub this is. */
 function careerTitle(slide: Extract<Slide, { kind: "career" }>, own: boolean): string {
   if (slide.record) {
@@ -605,20 +599,8 @@ export function seasonStorySlideTitle(
       return slide.languages
         .map((language) => `${language.name} ${percent(Math.round(language.share * 100))}`)
         .join(", ")
-    case "languageRank":
-      return `#${number(slide.rank)} ${m.season_story_language_rank_caption({
-        total: number(slide.total),
-        language: slide.language
-      })}`
     case "place":
-      return `#${number(slide.rank)} ${
-        slide.country
-          ? m.season_story_place_country({
-              total: number(slide.total),
-              country: countryName(slide.country)
-            })
-          : m.season_story_place_world({ total: number(slide.total) })
-      }`
+      return `#${number(slide.rank)} ${fieldPlaceText(slide)}`
     case "rival":
       return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
     case "finale":

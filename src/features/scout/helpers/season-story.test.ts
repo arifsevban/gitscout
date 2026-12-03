@@ -72,7 +72,7 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
       { year: 2026, total: 2051 }
     ],
     standing: { pool: { scope: "all" }, size: 100, aheadShare: 0.9 },
-    ranking: { overall: 27, total: 1620, country: { code: "TR", rank: 4, total: 469 } },
+    fieldRank: { position: "Frontend", rank: 7, total: 210, country: "TR" },
     rival: { ...CARD, login: "rival", name: "Rival" },
     languageRank: { language: "TypeScript", rank: 12, total: 480 },
     ...overrides
@@ -89,7 +89,6 @@ describe("seasonStorySlides", () => {
       "career",
       "languages",
       "place",
-      "languageRank",
       "rival",
       "finale"
     ])
@@ -108,13 +107,20 @@ describe("seasonStorySlides", () => {
     })
   })
 
-  it("shows a language place only when it reads as an achievement", () => {
-    const kinds = (languageRank: SeasonReport["languageRank"]) =>
-      seasonStorySlides(report({ languageRank })).map((slide) => slide.kind)
-    expect(kinds({ language: "TypeScript", rank: 90, total: 120 })).toContain("languageRank")
-    expect(kinds({ language: "TypeScript", rank: 150, total: 1000 })).toContain("languageRank")
-    expect(kinds({ language: "TypeScript", rank: 400, total: 1000 })).not.toContain("languageRank")
-    expect(kinds(null)).not.toContain("languageRank")
+  it("adds the language place as a second line only when it reads as an achievement", () => {
+    const language = (languageRank: SeasonReport["languageRank"]) => {
+      const place = seasonStorySlides(report({ languageRank })).find(
+        (slide) => slide.kind === "place"
+      )
+      return place?.kind === "place" ? place.language : undefined
+    }
+    expect(language({ language: "TypeScript", rank: 90, total: 120 })).toEqual({
+      name: "TypeScript",
+      rank: 90
+    })
+    expect(language({ language: "TypeScript", rank: 150, total: 1000 })).not.toBeNull()
+    expect(language({ language: "TypeScript", rank: 400, total: 1000 })).toBeNull()
+    expect(language(null)).toBeNull()
   })
 
   it("calls a record year a record and counts the years from the first active one", () => {
@@ -141,13 +147,13 @@ describe("seasonStorySlides", () => {
     })
   })
 
-  it("ranks in the pool the brag picked", () => {
-    const place = seasonStorySlides(
-      report({
-        ranking: { overall: 415, total: 1620, country: { code: "TR", rank: 45, total: 469 } }
-      })
-    ).find((slide) => slide.kind === "place")
-    expect(place).toEqual({ kind: "place", rank: 45, total: 469, country: "TR" })
+  it("shows the place in the player's field, and leaves out one that isn't worth showing", () => {
+    const place = seasonStorySlides(report()).find((slide) => slide.kind === "place")
+    expect(place).toMatchObject({ position: "Frontend", rank: 7, total: 210, country: "TR" })
+    const low = report({
+      fieldRank: { position: "Frontend", rank: 800, total: 1000, country: null }
+    })
+    expect(seasonStorySlides(low).map((slide) => slide.kind)).not.toContain("place")
   })
 
   it("keeps a quiet year short and positive", () => {
@@ -162,7 +168,7 @@ describe("seasonStorySlides", () => {
         peakWeek: { start: "2026-01-01", count: 5 }
       },
       career: [{ year: 2026, total: 12 }],
-      ranking: { overall: 1500, total: 1620, country: null },
+      fieldRank: { position: "Frontend", rank: 900, total: 1000, country: null },
       rival: null,
       languageRank: null,
       player: { ...CARD, positionBreakdown: { languages: [] } } as unknown as SeasonReport["player"]
@@ -178,7 +184,6 @@ describe("seasonStorySlideMs", () => {
     expect(seasonStorySlideMs("volume")).toBe(6000)
     expect(seasonStorySlideMs("rhythm")).toBe(6000)
     expect(seasonStorySlideMs("languages")).toBe(8000)
-    expect(seasonStorySlideMs("languageRank")).toBe(8000)
     expect(seasonStorySlideMs("place")).toBe(8000)
     expect(seasonStorySlideMs("rival")).toBe(8000)
   })
