@@ -1,10 +1,9 @@
 import { useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Check, ChevronDown, MapPin, Trophy, X } from "lucide-react"
+import { ArrowLeft, Ban, Check, ChevronDown, MapPin, Mars, Trophy, Venus, X } from "lucide-react"
 import { cn } from "cn"
 
-import { GENDERS } from "@/constants/account.constants"
 import type { Gender } from "@/constants/account.constants"
 import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team, TeamCountry } from "@/constants/team.constants"
@@ -68,7 +67,34 @@ const GENDER_LABELS = {
   male: m.gender_male
 } as const satisfies Record<Gender, () => string>
 
-/** A tile in the team and gender choices. */
+/** The gender toggles, with "rather not say" last. */
+const GENDER_CHOICES = [
+  {
+    value: "female",
+    Icon: Venus,
+    label: m.gender_female,
+    tone: "text-rose-500 data-checked:border-rose-500 data-checked:bg-rose-500/15"
+  },
+  {
+    value: "male",
+    Icon: Mars,
+    label: m.gender_male,
+    tone: "text-sky-500 data-checked:border-sky-500 data-checked:bg-sky-500/15"
+  },
+  {
+    value: null,
+    Icon: Ban,
+    label: m.gender_unset,
+    tone: "text-muted-foreground data-checked:border-foreground data-checked:bg-muted data-checked:text-foreground"
+  }
+] as const satisfies readonly {
+  value: Gender | null
+  Icon: unknown
+  label: () => string
+  tone: string
+}[]
+
+/** A tile in the team choice. */
 const CHOICE_CLASS =
   "flex min-h-12 items-center rounded-lg border px-3 py-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
 const CHOICE_SELECTED_CLASS = "border-foreground bg-muted font-medium"
@@ -82,6 +108,19 @@ const formatDate = (value: string) =>
   )
 
 type Save = () => Promise<unknown>
+
+/** The server refuses profile saves closer than three seconds apart; a quick next step waits that out once. */
+const RATE_LIMIT_RETRY_MS = 3200
+
+async function withRateLimitRetry(save: Save): Promise<unknown> {
+  try {
+    return await save()
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== "account:rate-limit") throw error
+    await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS))
+    return save()
+  }
+}
 
 type ProfileSetupProps = {
   player: ListPlayer
@@ -120,7 +159,10 @@ export function ProfileSetup({
   const [team, setTeam] = useState<Team | null>(viewer?.favoriteTeam ?? null)
   // The team card is offered, not forced: someone can name their team and keep the usual card.
   const [teamCard, setTeamCard] = useState(true)
-  const [teamCountry, setTeamCountry] = useState<TeamCountry>("turkey")
+  // Opens on the first tab of the page language's alphabetical order, the same for everyone.
+  const [teamCountry, setTeamCountry] = useState<TeamCountry>(
+    () => sortedTeamCountries()[0] ?? "turkey"
+  )
   const [country, setCountry] = useState<CountryCode | null>(savedCountry)
   const [city, setCity] = useState(viewer?.city ?? "")
   const [cityError, setCityError] = useState<string | null>(null)
@@ -134,6 +176,11 @@ export function ProfileSetup({
   // "From GitHub" still counts as Türkiye when the GitHub location says so.
   const inTurkey = (country ?? playerCountry(player)) === "TR"
   const birthSaved = Boolean(viewer?.birthDate) || viewer?.birthDateChangesLeft === 0
+
+  const back = () => {
+    setError(null)
+    setStep(PROFILE_SETUP_STEPS[stepIndex - 1] ?? "team")
+  }
 
   const next = () => {
     setError(null)
@@ -159,7 +206,7 @@ export function ProfileSetup({
     setError(null)
     try {
       if (!preview) {
-        for (const save of saves) await save()
+        for (const save of saves) await withRateLimitRetry(save)
       }
       next()
     } catch {
@@ -333,16 +380,6 @@ export function ProfileSetup({
               {/* CountryField names itself from this id. */}
               <Label id="country-label">{m.owner_country_label()}</Label>
               <CountryField value={country} onChange={pickCountry} disabled={saving} />
-              {country ? (
-                <Link
-                  to="/{-$lang}/leaderboard"
-                  params={{ lang: getLangParam() }}
-                  search={{ country: country.toLowerCase() }}
-                  className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline"
-                >
-                  {m.setup_country_rank_link()}
-                </Link>
-              ) : null}
             </div>
             <div className="flex flex-col gap-2">
               {inTurkey ? (
@@ -377,38 +414,45 @@ export function ProfileSetup({
       {step === "personal" ? (
         <div className="flex flex-col gap-3">
           <StepHeading title={m.setup_personal_title()} body={m.setup_personal_body()} />
-          <div className="flex flex-col gap-4">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label id="setup-gender-label">{m.gender_label()}</Label>
-              {/* Same choice tiles as the team step: one tap, a large target, the pick plainly marked. */}
-              <div
-                role="radiogroup"
-                aria-labelledby="setup-gender-label"
-                className="grid gap-2 sm:grid-cols-3"
-              >
-                {[...GENDERS, null].map((item) => {
-                  const selected = item === gender
-                  return (
-                    <button
-                      key={item ?? NONE}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      disabled={saving}
-                      onClick={() => setGender(item)}
-                      className={cn(
-                        CHOICE_CLASS,
-                        "justify-center text-center",
-                        selected && CHOICE_SELECTED_CLASS
-                      )}
-                    >
-                      {item ? GENDER_LABELS[item]() : m.gender_unset()}
-                    </button>
-                  )
-                })}
+              {/* Small icon toggles; the picked one's name is written beside them, so the icons never stand alone. */}
+              <div className="flex min-h-9 items-center gap-3">
+                <div
+                  role="radiogroup"
+                  aria-labelledby="setup-gender-label"
+                  className="flex items-center gap-1.5"
+                >
+                  {GENDER_CHOICES.map(({ value, Icon, label, tone }) => {
+                    const selected = value === gender
+                    return (
+                      <button
+                        key={value ?? NONE}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        data-checked={selected ? "" : undefined}
+                        aria-label={label()}
+                        title={label()}
+                        disabled={saving}
+                        onClick={() => setGender(value)}
+                        className={cn(
+                          "flex size-9 items-center justify-center rounded-md border transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+                          tone
+                        )}
+                      >
+                        <Icon aria-hidden className="size-4" />
+                      </button>
+                    )
+                  })}
+                </div>
+                <span aria-hidden className="text-sm text-muted-foreground">
+                  {gender ? GENDER_LABELS[gender]() : m.gender_unset()}
+                </span>
               </div>
             </div>
-            <div className="flex flex-col gap-2 sm:max-w-xs">
+            <div className="flex flex-col gap-2">
               <Label id="birth-label">{m.birth_date_label()}</Label>
               {birthSaved ? (
                 <p className="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
@@ -450,17 +494,32 @@ export function ProfileSetup({
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-          {/* The footer's empty left side holds the team card choice; an error takes its place when a save fails. */}
-          {error ? (
-            <p role="alert" className="me-auto text-sm text-destructive">
-              {error}
-            </p>
-          ) : step === "team" && team ? (
-            <Label className="me-auto flex items-center gap-2 text-sm font-normal">
-              <Checkbox checked={teamCard} onCheckedChange={toggleTeamCard} disabled={saving} />
-              {m.setup_team_card({ team: TEAM_NAMES[team] })}
-            </Label>
-          ) : null}
+          {/* The footer's empty left side holds Back, or on the first step the team card choice. */}
+          <div className="me-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+            {step !== "team" ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={back}
+                disabled={saving}
+                className="-ms-2"
+              >
+                <ArrowLeft aria-hidden />
+                {m.setup_back()}
+              </Button>
+            ) : team ? (
+              <Label className="flex items-center gap-2 text-sm font-normal">
+                <Checkbox checked={teamCard} onCheckedChange={toggleTeamCard} disabled={saving} />
+                {m.setup_team_card({ team: TEAM_NAMES[team] })}
+              </Label>
+            ) : null}
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+          </div>
           <Button type="button" size="sm" variant="ghost" onClick={skip} disabled={saving}>
             {m.setup_skip()}
           </Button>

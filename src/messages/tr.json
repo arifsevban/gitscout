@@ -1013,7 +1013,6 @@
   "setup_team_countries": "Ülkeler",
   "setup_place_title": "Nerelisin?",
   "setup_place_body": "Ülken seni ülke sıralamasına yerleştirir. Şehrin gizli kalır.",
-  "setup_country_rank_link": "Ülke sıralamasını gör",
   "setup_personal_title": "Son adım: seni biraz tanıyalım",
   "setup_personal_body": "İkisi de isteğe bağlı ve profilinde görünmez. Yalnızca doğum günü ile Kadınlar Günü kartları ve isimsiz toplu istatistikler için kullanılır.",
   "setup_birth_saved": "Kayıtlı",
@@ -1022,5 +1021,6 @@
   "setup_done_league": "Arkadaş ligi kur",
   "setup_done_close": "Tamam",
   "setup_city_pick": "İl seç",
-  "setup_team_card": "Kartımı {team} kartına çevir"
+  "setup_team_card": "Kartımı {team} kartına çevir",
+  "setup_back": "Geri"
 }

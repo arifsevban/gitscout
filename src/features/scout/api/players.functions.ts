@@ -20,6 +20,7 @@ import { createLookupGuard } from "@/features/scout/api/lookup-guard"
 import type { LookupFailure } from "@/features/scout/api/lookup-guard"
 import {
   countRecentPlayers,
+  dismissAccountProfileSetup,
   getFrozenSeason,
   getProfile,
   getScoredPlayer,
@@ -771,6 +772,15 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
     if (result === "rate-limit") throw new Error("account:rate-limit")
     markListStale()
   })
+
+/** Closes the profile setup box for the signed-in owner on every device. */
+export const dismissProfileSetup = createServerFn({ method: "POST" }).handler(
+  async (): Promise<void> => {
+    const viewer = await getCurrentViewer()
+    if (!viewer) throw new Error("account:signed-out")
+    await dismissAccountProfileSetup(viewer.githubId)
+  }
+)
 
 /** Social proof on the login page: how many accounts signed in, and a few of their avatars. */
 export type VerifiedProof = { count: number; avatars: { login: string; avatarUrl: string }[] }

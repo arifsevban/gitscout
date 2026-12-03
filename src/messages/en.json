@@ -1048,7 +1048,6 @@
   "setup_team_countries": "Countries",
   "setup_place_title": "Where are you from?",
   "setup_place_body": "Your country puts you in your country's ranking. Your city stays private.",
-  "setup_country_rank_link": "See the country ranking",
   "setup_personal_title": "Last step: a little about you",
   "setup_personal_body": "Both are optional and never shown on your profile. They're only used for the birthday and Women's Day cards and for anonymous overall statistics.",
   "setup_birth_saved": "Saved",
@@ -1057,5 +1056,6 @@
   "setup_done_league": "Start a friends league",
   "setup_done_close": "Done",
   "setup_city_pick": "Pick a province",
-  "setup_team_card": "Turn my card into a {team} card"
+  "setup_team_card": "Turn my card into a {team} card",
+  "setup_back": "Back"
 }

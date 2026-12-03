@@ -395,6 +395,15 @@ export async function updateAccountCountry(
 /** Profil bilgileri kayıtları arasında en az bu kadar saniye geçer; art arda yazmayı keser. */
 const PROFILE_UPDATE_INTERVAL_SECONDS = 3
 
+/** Remembers that the owner closed the profile setup box; the first close is kept. */
+export async function dismissAccountProfileSetup(githubId: number): Promise<void> {
+  const sql = getDb()
+  await sql`
+    update accounts set profile_setup_dismissed_at = now()
+    where github_id = ${githubId} and profile_setup_dismissed_at is null
+  `
+}
+
 export type AccountProfileDetails = {
   city?: string | null
   gender?: Gender | null

@@ -41,6 +41,8 @@ export type Viewer = {
   favoriteTeam: Team | null
   /** Profilde varsayılan kart yüzü; boşsa gerçek kart. */
   cardFace: CardFace | null
+  /** Whether the owner closed the profile setup box for good. */
+  profileSetupDismissed: boolean
   /**
    * Private contributions GitHub reported in the last year of the stored card; `null` without a card. Zero
    * usually means the GitHub setting that counts them is off. Only shown to the person themselves.
@@ -98,6 +100,7 @@ const viewerRowSchema = z.object({
   dream_team: z.array(z.string()),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   card_face: z.enum(CARD_FACES).nullable().catch(null),
+  profile_setup_dismissed: z.boolean(),
   private_contributions: z.number().nullable()
 })
 
@@ -110,7 +113,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
       select a.github_id, a.login, a.avatar_url, a.eligible,
         (select p.country from players p where p.github_id = a.github_id limit 1) as country, a.verified_at,
         to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.birth_date_changes, a.city, a.gender,
-        a.favorite_team, a.card_face,
+        a.favorite_team, a.card_face, a.profile_setup_dismissed_at is not null as profile_setup_dismissed,
         (select (p.facts -> 'lastYear' ->> 'restricted')::int from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
         coalesce(
@@ -137,6 +140,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     dreamTeam: row.dream_team,
     favoriteTeam: row.favorite_team,
     cardFace: row.card_face,
+    profileSetupDismissed: row.profile_setup_dismissed,
     privateContributions: row.private_contributions
   }
 }

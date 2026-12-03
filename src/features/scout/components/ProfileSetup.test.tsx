@@ -67,18 +67,18 @@ describe("ProfileSetup", () => {
     updateDetails.mockResolvedValue(undefined)
     const { onPreviewFace } = renderSetup()
 
-    fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
-    expect(onPreviewFace).toHaveBeenCalledWith("besiktas")
+    fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
+    expect(onPreviewFace).toHaveBeenCalledWith("arsenal")
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     expect(await screen.findByText("Where are you from?")).toBeInTheDocument()
-    expect(updateDetails).toHaveBeenCalledWith({ favoriteTeam: "besiktas", cardFace: "team" })
+    expect(updateDetails).toHaveBeenCalledWith({ favoriteTeam: "arsenal", cardFace: "team" })
   })
 
   it("drops an unsaved pick from the card when the team step is skipped", () => {
     const { onPreviewFace } = renderSetup()
 
-    fireEvent.click(screen.getByRole("radio", { name: /Trabzonspor/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /Chelsea/ }))
     fireEvent.click(screen.getByRole("button", { name: "Skip" }))
 
     expect(onPreviewFace).toHaveBeenLastCalledWith(null)
@@ -90,7 +90,7 @@ describe("ProfileSetup", () => {
     updateDetails.mockRejectedValue(new Error("down"))
     renderSetup()
 
-    fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
 
     expect(await screen.findByRole("alert")).toBeInTheDocument()
@@ -100,7 +100,7 @@ describe("ProfileSetup", () => {
   it("walks every step in the preview without saving anything", async () => {
     const { onClose } = renderSetup(true)
 
-    fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
@@ -136,12 +136,32 @@ describe("ProfileSetup", () => {
     updateDetails.mockResolvedValue(undefined)
     const { onPreviewFace } = renderSetup()
 
-    fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
-    fireEvent.click(screen.getByRole("checkbox", { name: /Beşiktaş card/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
+    fireEvent.click(screen.getByRole("checkbox", { name: /Arsenal card/ }))
     expect(onPreviewFace).toHaveBeenLastCalledWith(null)
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     expect(await screen.findByText("Where are you from?")).toBeInTheDocument()
-    expect(updateDetails).toHaveBeenCalledWith({ favoriteTeam: "besiktas" })
+    expect(updateDetails).toHaveBeenCalledWith({ favoriteTeam: "arsenal" })
+  })
+
+  it("goes back to the previous step with the pick kept", async () => {
+    renderSetup()
+    fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Back" }))
+    expect(screen.getByText("Which team do you support?")).toBeInTheDocument()
+  })
+
+  it("picks a gender with the icon toggles", async () => {
+    updateDetails.mockResolvedValue(undefined)
+    renderSetup()
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("radio", { name: "Woman" }))
+    expect(screen.getByRole("radio", { name: "Woman" })).toHaveAttribute("aria-checked", "true")
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    expect(await screen.findByText("Your card is ready")).toBeInTheDocument()
+    expect(updateDetails).toHaveBeenCalledWith({ gender: "female" })
   })
 })
