@@ -13,6 +13,7 @@ import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkel
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityFilterChips } from "@/features/scout/components/RarityFilterChips"
+import { RoleFilterMenu } from "@/features/scout/components/RoleFilterMenu"
 import { number } from "@/features/scout/helpers/player-text"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import { useLeaderboardSlice } from "@/features/scout/hooks/use-leaderboard-slice"
@@ -53,9 +54,9 @@ export function LeaderboardPage() {
 
       {facets.total > 0 ? (
         <div className="flex flex-col gap-3">
-          {/* Dar ekranda arama tek satırı kaplar; ülke ve filtre butonları alt satırda yan yana durur. */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="relative w-full sm:w-64">
+          {/* On narrow screens search takes its own line and the filters scroll sideways in one row below it. */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <div className="relative w-full sm:w-64 sm:shrink-0">
               <Search
                 aria-hidden
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -69,11 +70,11 @@ export function LeaderboardPage() {
                 className="h-8 ps-8"
               />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="-mx-4 -my-1 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <RoleFilterMenu facets={facets} />
               <CountryFilterMenu facets={facets} />
               <LanguageFilterMenu facets={facets} />
               <LeaderboardFilters facets={facets} />
-              <LeaderboardColumnsMenu />
               {hasFilters ? (
                 <Button
                   variant="link"
@@ -93,6 +94,10 @@ export function LeaderboardPage() {
                   {m.filter_clear()}
                 </Button>
               ) : null}
+              {/* A view setting, not a filter: kept apart at the far end. */}
+              <div className="ms-auto shrink-0">
+                <LeaderboardColumnsMenu />
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

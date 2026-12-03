@@ -112,7 +112,7 @@
   "leaderboard_title": "Leaderboard",
   "players_count": "{count} developers",
   "players_count_filtered": "{shown} / {total} developers",
-  "filter_button": "Filter",
+  "filter_more": "More",
   "filter_selected": "filters selected",
   "filter_position": "Role",
   "filter_card": "Card",

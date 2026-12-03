@@ -91,7 +91,7 @@
   "leaderboard_title": "Liderlik tablosu",
   "players_count": "{count} geliştirici",
   "players_count_filtered": "{shown} / {total} geliştirici",
-  "filter_button": "Filtrele",
+  "filter_more": "Diğer",
   "filter_selected": "filtre seçili",
   "filter_position": "Rol",
   "filter_card": "Kart",

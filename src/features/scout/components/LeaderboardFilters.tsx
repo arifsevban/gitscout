@@ -5,13 +5,6 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
@@ -19,29 +12,27 @@ import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 type LeaderboardFiltersProps = {
-  facets: Pick<LeaderboardFacets, "positions" | "hasStars" | "hasVerified">
+  facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified">
 }
-
-/** Radyo grubunda "hepsi" seçeneğinin değeri; filtreyi kaldırır. */
-const ALL = "all"
 
 /** Öğenin odak stili alt öğelerin hepsini boyar; simge çizgileri beyaza dönmesin diye svg'nin rengini miras alırlar. */
 const KEEP_ICON_COLOR = "focus:**:text-inherit"
 
 /**
- * Mevki alt menüsü ile tek tıkla açılıp kapanan GitHub Star ve onaylı hesap filtreleri (kart türü ayrı
- * çiplerde); yalnızca tabloda gerçekten bulunan seçenekler listelenir.
+ * The less used on/off filters (GitHub Star, verified) behind one "More" menu; role, country and language
+ * have their own menus. Only options that exist in the table are listed, and nothing renders without any.
  */
 export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
   const { filters, setFilters } = useLeaderboardSearch()
-  const { positions, hasStars, hasVerified } = facets
-  const activeCount = filters.positions.length + (filters.star ? 1 : 0) + (filters.verified ? 1 : 0)
+  const { hasStars, hasVerified } = facets
+  if (!hasStars && !hasVerified) return null
+  const activeCount = (filters.star ? 1 : 0) + (filters.verified ? 1 : 0)
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
         <ListFilter aria-hidden />
-        {m.filter_button()}
+        {m.filter_more()}
         {activeCount > 0 ? (
           <span className="rounded-sm bg-foreground px-1.5 text-xs text-background">
             {activeCount}
@@ -50,31 +41,6 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-44 overscroll-contain">
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>{m.filter_position()}</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-48">
-            <DropdownMenuRadioGroup
-              value={filters.positions[0] ?? ALL}
-              onValueChange={(value) => {
-                const position = positions.find((item) => item === value)
-                setFilters({ positions: position ? [position] : [] })
-              }}
-            >
-              <DropdownMenuRadioItem value={ALL}>{m.filter_all_positions()}</DropdownMenuRadioItem>
-              {positions.map((position) => (
-                <DropdownMenuRadioItem key={position} value={position} lang="en">
-                  <span
-                    aria-hidden
-                    data-role={position}
-                    className="role-fill size-2 rounded-full"
-                  />
-                  {position}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        {hasStars || hasVerified ? <DropdownMenuSeparator /> : null}
         {hasStars ? (
           <DropdownMenuCheckboxItem
             className={KEEP_ICON_COLOR}
@@ -94,16 +60,6 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
             <BadgeCheck aria-hidden className="size-3.5 text-verified!" />
             {m.filter_verified()}
           </DropdownMenuCheckboxItem>
-        ) : null}
-        {activeCount > 0 ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => setFilters({ positions: [], star: false, verified: false })}
-            >
-              {m.filter_clear()}
-            </DropdownMenuItem>
-          </>
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>

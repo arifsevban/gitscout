@@ -36,7 +36,8 @@ export function LeaderboardColumnsMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
         <Columns3 aria-hidden />
-        {m.columns_button()}
+        {/* Icon only on phones, where the table scrolls sideways anyway. */}
+        <span className="max-sm:sr-only">{m.columns_button()}</span>
         {/* The count marks the reader's own choice, not the columns the table opens with. */}
         {extraColumns.length > 0 && !isDefaultExtraColumns(extraColumns) ? (
           <span className="rounded-sm bg-foreground px-1.5 text-xs text-background">
