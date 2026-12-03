@@ -54,12 +54,16 @@ export function LeaguesPage() {
 }
 
 /**
- * Beside the list: the person's first league as it stands, or for anyone without one (and while the
- * session is still loading, which is most visitors) the made-up story of how a league works.
+ * Beside the list: the person's first league as it stands, or for anyone without one the made-up story
+ * of how a league works. Until the session and the list are known it shows neither, so a signed-in
+ * person never sees the story start and then jump to their own league.
  */
 function LeagueAside() {
-  const { data: viewer } = useViewer()
-  const { data: leagues } = useMyLeagues()
+  const { data: viewer, isPending: isViewerPending } = useViewer()
+  const { data: leagues, isPending: isLeaguesPending } = useMyLeagues()
+  if (isViewerPending || (viewer && isLeaguesPending)) {
+    return <Skeleton className="mx-auto h-72 w-full max-w-sm rounded-xl" />
+  }
   const first = leagues?.[0]
   if (viewer && first) {
     return <LeagueSnapshot code={first.code} viewerLogin={viewer.login} className="mx-auto" />
@@ -144,7 +148,7 @@ function MyLeagues() {
                 </li>
               ))
             : null}
-          {isDrafting ? <LeagueDraftRow onCancel={() => setIsDrafting(false)} /> : null}
+          {isDrafting ? <LeagueDraftRow onClose={() => setIsDrafting(false)} /> : null}
         </ul>
       ) : null}
       {!canCreate ? (

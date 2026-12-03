@@ -24,6 +24,8 @@ export function LeagueForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const { code } = await create.mutateAsync(values)
+      // The page stays up while the league's page loads; an empty box shows the name was taken in.
+      form.reset()
       await navigate({ to: "/{-$lang}/league/$code", params: { lang: getLangParam(), code } })
     } catch (error) {
       form.setError("root.server", { message: errorText(error) })

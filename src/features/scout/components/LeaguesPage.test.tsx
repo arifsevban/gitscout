@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { getLeague, getMyLeagues } from "@/features/scout/api/league.functions"
+import { createLeague, getLeague, getMyLeagues } from "@/features/scout/api/league.functions"
 import { LeaguesPage } from "@/features/scout/components/LeaguesPage"
 import type { MyLeague } from "@/features/scout/types/league.types"
 import { renderWithProviders } from "@/test/render"
@@ -106,5 +106,28 @@ describe("LeaguesPage", () => {
 
     expect(await screen.findAllByRole("link", { name: /lig/i })).toHaveLength(3)
     expect(screen.queryByRole("button", { name: /create a league/i })).not.toBeInTheDocument()
+  })
+
+  it("while the session loads, shows neither the story nor a league", () => {
+    vi.mocked(useViewer).mockReturnValue({
+      data: undefined,
+      isPending: true
+    } as unknown as ReturnType<typeof useViewer>)
+    renderPage()
+
+    expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+  })
+
+  it("closes the new row once the league is created", async () => {
+    vi.mocked(getMyLeagues).mockResolvedValue([league, { ...league, code: "b", name: "Ekip" }])
+    vi.mocked(createLeague).mockResolvedValue({ code: "c46lvhr1wc" })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: /create a league/i }))
+    await user.type(screen.getByLabelText(/league name/i), "Yeni Ekip{Enter}")
+
+    await vi.waitFor(() => expect(screen.queryByLabelText(/league name/i)).not.toBeInTheDocument())
+    expect(createLeague).toHaveBeenCalledWith({ data: { name: "Yeni Ekip" } })
   })
 })

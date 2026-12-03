@@ -14,9 +14,9 @@ import * as m from "@/paraglide/messages.js"
 
 /**
  * A new league written straight into the list: a row like the others, with the name typed where the
- * league's name will stand. Enter creates it and opens its page; Escape or the cross drops the row.
+ * league's name will stand. Enter creates it and opens its page; Escape or the cross drops the row (`onClose`), as does creating it.
  */
-export function LeagueDraftRow({ onCancel }: { onCancel: () => void }) {
+export function LeagueDraftRow({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const create = useCreateLeague()
   const form = useForm({
@@ -28,6 +28,8 @@ export function LeagueDraftRow({ onCancel }: { onCancel: () => void }) {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const { code } = await create.mutateAsync(values)
+      // The new league joins the list above at once; the row and its text go before the page changes.
+      onClose()
       await navigate({ to: "/{-$lang}/league/$code", params: { lang: getLangParam(), code } })
     } catch (error) {
       form.setError("root.server", { message: errorText(error) })
@@ -42,7 +44,7 @@ export function LeagueDraftRow({ onCancel }: { onCancel: () => void }) {
         onSubmit={onSubmit}
         noValidate
         onKeyDown={(event) => {
-          if (event.key === "Escape") onCancel()
+          if (event.key === "Escape") onClose()
         }}
         className="flex flex-col gap-1.5 px-4 py-2.5"
       >
@@ -77,7 +79,7 @@ export function LeagueDraftRow({ onCancel }: { onCancel: () => void }) {
             variant="ghost"
             size="icon"
             className="size-8"
-            onClick={onCancel}
+            onClick={onClose}
             aria-label={m.league_draft_cancel()}
           >
             <X aria-hidden />
