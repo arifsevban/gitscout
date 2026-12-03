@@ -1960,7 +1960,6 @@
  * Home page friend league story, one 14s loop: the league is set up (0–16%), friends join from the
  * invite link (16–36%), the month's race grows the bars and reorders the table (36–76%) and the leader
  * gets the crown (78%+). The base styles are the last frame, so reduced motion shows how it ends.
- * The steps beside the card share the timing through `--league-story-duration`.
  */
 :root {
   --league-story-duration: 14s;
@@ -2063,24 +2062,6 @@
   .league-story-moral {
     animation: league-story-crown var(--league-story-duration) var(--ease-out) infinite;
   }
-  .league-story-step-1 {
-    animation: league-story-step-1 var(--league-story-duration) ease-in-out infinite;
-  }
-  .league-story-step-2 {
-    animation: league-story-step-2 var(--league-story-duration) ease-in-out infinite;
-  }
-  .league-story-step-3 {
-    animation: league-story-step-3 var(--league-story-duration) ease-in-out infinite;
-  }
-  .league-story-step-1 .league-story-badge {
-    animation: league-story-badge-1 var(--league-story-duration) ease-in-out infinite;
-  }
-  .league-story-step-2 .league-story-badge {
-    animation: league-story-badge-2 var(--league-story-duration) ease-in-out infinite;
-  }
-  .league-story-step-3 .league-story-badge {
-    animation: league-story-badge-3 var(--league-story-duration) ease-in-out infinite;
-  }
 }
 
 /* Only the table fades between loops; the card and its header stay put. */
@@ -2096,7 +2077,10 @@
 }
 
 @keyframes league-story-new {
-  0%,
+  0% {
+    opacity: 0;
+  }
+  3%,
   13% {
     opacity: 1;
   }
@@ -2218,7 +2202,10 @@
 }
 
 @keyframes league-story-seat-1 {
-  0%,
+  0% {
+    opacity: 0;
+  }
+  3%,
   20% {
     opacity: 1;
   }
@@ -2229,7 +2216,10 @@
 }
 
 @keyframes league-story-seat-2 {
-  0%,
+  0% {
+    opacity: 0;
+  }
+  3%,
   25% {
     opacity: 1;
   }
@@ -2240,7 +2230,10 @@
 }
 
 @keyframes league-story-seat-3 {
-  0%,
+  0% {
+    opacity: 0;
+  }
+  3%,
   30% {
     opacity: 1;
   }
@@ -2306,116 +2299,47 @@
   }
 }
 
-@keyframes league-story-step-1 {
-  0%,
-  14% {
-    opacity: 1;
-  }
-  17%,
-  100% {
-    opacity: 0.7;
-  }
-}
-
-@keyframes league-story-step-2 {
-  0%,
-  14% {
-    opacity: 0.7;
-  }
-  17%,
-  34% {
-    opacity: 1;
-  }
-  37%,
-  100% {
-    opacity: 0.7;
-  }
-}
-
-@keyframes league-story-step-3 {
-  0%,
-  34% {
-    opacity: 0.7;
-  }
-  37%,
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes league-story-badge-1 {
-  0%,
-  14% {
-    background-color: var(--foreground);
-    color: var(--background);
-  }
-  17%,
-  100% {
-    background-color: transparent;
-    color: inherit;
-  }
-}
-
-@keyframes league-story-badge-2 {
-  0%,
-  14% {
-    background-color: transparent;
-    color: inherit;
-  }
-  17%,
-  34% {
-    background-color: var(--foreground);
-    color: var(--background);
-  }
-  37%,
-  100% {
-    background-color: transparent;
-    color: inherit;
-  }
-}
-
-@keyframes league-story-badge-3 {
-  0%,
-  34% {
-    background-color: transparent;
-    color: inherit;
-  }
-  37%,
-  100% {
-    background-color: var(--foreground);
-    color: var(--background);
-  }
-}
-
 /*
- * Home page sample duel, one 10s loop: the six rounds come in one by one, then the score and the
- * winner's ring, and everything holds before it starts over. The base styles are the last frame, so
- * reduced motion shows the result.
+ * Home page sample duel, one 10s loop on a single clock (`--duel-t`, seconds) that the box runs and its
+ * parts read: round N comes in at 0.4s + N × 0.45s, the score and the winner's ring at 3.4s, and all
+ * of them fade out together from 8.6s, so a new loop never starts over the old one. Without motion the
+ * clock stands at 5s, which is the finished duel.
  */
-@media (prefers-reduced-motion: no-preference) {
-  .home-duel-round {
-    animation: home-duel-reveal 10s calc(0.4s + var(--round) * 0.45s) infinite backwards;
-  }
+@property --duel-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 5;
+}
 
-  .home-duel-score,
-  .home-duel-winner {
-    animation: home-duel-reveal 10s 3.4s infinite backwards;
+.home-duel-round,
+.home-duel-score,
+.home-duel-winner {
+  --duel-in: clamp(0, (var(--duel-t) - var(--duel-start)) / 0.4, 1);
+  --duel-out: clamp(0, (9.2 - var(--duel-t)) / 0.6, 1);
+  opacity: calc(var(--duel-in) * var(--duel-out));
+  translate: 0 calc((1 - var(--duel-in)) * 4px);
+}
+
+.home-duel-round {
+  --duel-start: calc(0.4 + var(--round, 0) * 0.45);
+}
+
+.home-duel-score,
+.home-duel-winner {
+  --duel-start: 3.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-duel-clock {
+    animation: home-duel-clock 10s linear infinite;
   }
 }
 
-@keyframes home-duel-reveal {
-  0% {
-    opacity: 0;
-    translate: 0 4px;
+@keyframes home-duel-clock {
+  from {
+    --duel-t: 0;
   }
-  5%,
-  80% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  88%,
-  100% {
-    opacity: 0;
-    translate: 0 0;
+  to {
+    --duel-t: 10;
   }
 }

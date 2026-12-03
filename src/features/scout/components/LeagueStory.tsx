@@ -87,7 +87,7 @@ function dayParts() {
 /**
  * A made-up league told as a short loop, in CSS only (see `.league-story` in the stylesheet): it is set
  * up, friends join from the invite link, a month of points reorders the table and the leader is crowned.
- * Decorative; the steps beside it say the same in words.
+ * Decorative; the heading and lead beside it say what a league is.
  */
 type LeagueStoryProps = {
   className?: string

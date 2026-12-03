@@ -128,8 +128,9 @@ function RivalSearch() {
 type SampleDuelProps = { left: ListPlayer; right: ListPlayer; duel: Duel }
 
 /**
- * Rounds come in one by one on a loop (see `.home-duel-round`); the base styles are the last frame, so
- * reduced motion shows the result. The whole box opens this duel.
+ * Rounds come in one by one on a loop driven by one clock on the box (see `.home-duel-clock`), so
+ * every part fades out together before the next loop. Reduced motion shows the result. The whole box
+ * opens this duel.
  */
 function SampleDuel({ left, right, duel }: SampleDuelProps) {
   return (
@@ -137,7 +138,7 @@ function SampleDuel({ left, right, duel }: SampleDuelProps) {
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       aria-label={m.home_duel_sample_label({ left: left.name, right: right.name })}
-      className="surface flex h-full w-full flex-col justify-center gap-4 p-5 transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="home-duel-clock surface flex h-full w-full flex-col justify-center gap-4 p-5 transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <div
         aria-hidden
@@ -181,17 +182,20 @@ function Side({ player, side, wins }: { player: ListPlayer; side: DuelSide; wins
         side === "right" && "flex-row-reverse text-right"
       )}
     >
-      <img
-        src={avatarSrc(player.avatarUrl, 36)}
-        alt=""
-        width={36}
-        height={36}
-        loading="lazy"
-        className={cn(
-          "size-9 shrink-0 rounded-full bg-muted",
-          wins && "home-duel-winner ring-2 ring-foreground ring-offset-2 ring-offset-card"
-        )}
-      />
+      <span className="relative shrink-0">
+        <img
+          src={avatarSrc(player.avatarUrl, 36)}
+          alt=""
+          width={36}
+          height={36}
+          loading="lazy"
+          className="size-9 rounded-full bg-muted"
+        />
+        {/* Only the ring comes and goes; the avatar itself stays for the whole loop. */}
+        {wins ? (
+          <span className="home-duel-winner absolute inset-0 rounded-full ring-2 ring-foreground ring-offset-2 ring-offset-card" />
+        ) : null}
+      </span>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-sm font-medium">{player.name}</span>
         <span className={cn("flex", side === "right" && "justify-end")}>
