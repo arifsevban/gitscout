@@ -39,18 +39,25 @@ describe("monthPoints", () => {
 })
 
 describe("rankMembers", () => {
-  it("shares ranks on equal points and puts unknown points last", () => {
+  it("ranks 1 to N, puts the lower overall first on equal points and unknown points last", () => {
+    const member = (login: string, points: number | null, ovrExact: number) => ({
+      login,
+      points,
+      player: { ovrExact }
+    })
     const ranked = rankMembers([
-      { login: "c", points: null },
-      { login: "b", points: 10 },
-      { login: "a", points: 10 },
-      { login: "d", points: 0 }
+      member("c", null, 50),
+      member("b", 10, 80),
+      member("a", 10, 90),
+      member("e", 10, 80),
+      member("d", 0, 70)
     ])
     expect(ranked.map(({ login, rank }) => [login, rank])).toEqual([
-      ["a", 1],
       ["b", 1],
-      ["d", 3],
-      ["c", 4]
+      ["e", 2],
+      ["a", 3],
+      ["d", 4],
+      ["c", 5]
     ])
   })
 })
