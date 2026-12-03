@@ -1,11 +1,8 @@
-import type { ReactNode } from "react"
-
-import { act, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
-import { useSeasonOpenedStore } from "@/features/scout/stores/season-opened.store"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import { renderWithProviders } from "@/test/render"
@@ -63,18 +60,6 @@ vi.mock("@/features/scout/components/SeasonShareSection", () => ({
   SeasonShareSection: () => null
 }))
 vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
-vi.mock("@/features/scout/components/SeasonCeremony", () => ({
-  SeasonCeremony: ({ onClose }: { onClose: (how: "landed" | "skipped") => void }) => (
-    <div role="dialog" aria-label="pack">
-      <button type="button" onClick={() => onClose("landed")}>
-        land
-      </button>
-      <button type="button" onClick={() => onClose("skipped")}>
-        skip
-      </button>
-    </div>
-  )
-}))
 vi.mock("@/features/scout/components/SeasonStory", () => ({
   SeasonStory: ({ onClose, onOpenReport }: { onClose: () => void; onOpenReport: () => void }) => (
     <div role="dialog" aria-label="story">
@@ -87,10 +72,7 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
     </div>
   )
 }))
-vi.mock("@/features/scout/components/SeasonCardPanel", () => ({
-  SeasonCardPanel: ({ children, waiting }: { children: ReactNode; waiting: boolean }) =>
-    waiting ? null : children
-}))
+vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel: () => null }))
 
 function renderPage() {
   return renderWithProviders(<SeasonPage username="octocat" />, {
@@ -101,47 +83,24 @@ function renderPage() {
 
 describe("SeasonPage", () => {
   beforeEach(() => {
-    localStorage.clear()
-    // The store lives across tests; a pack opened in one would skip the ceremony in the next.
-    useSeasonOpenedStore.setState({ opened: {} })
     window.scrollTo = () => {}
   })
 
-  it("goes on to the story a moment after the card lands", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  it("opens on the page itself; the story waits for the button", async () => {
+    const user = userEvent.setup()
     renderPage()
 
-    await user.click(await screen.findByRole("button", { name: "land" }))
-    expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
+    const play = await screen.findByRole("button", { name: "Watch the season story" })
+    expect(screen.queryByRole("dialog")).toBeNull()
 
-    act(() => {
-      vi.advanceTimersByTime(900)
-    })
+    await user.click(play)
     expect(screen.getByRole("dialog", { name: "story" })).toBeInTheDocument()
-
     await user.click(screen.getByRole("button", { name: "close story" }))
     expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
-    expect(screen.getByRole("button", { name: "Watch the season story" })).toHaveFocus()
+    expect(play).toHaveFocus()
     // jsdom can't record MP4, so the page offers only the story image.
     expect(screen.queryByRole("button", { name: /download video/i })).toBeNull()
     expect(screen.getByRole("button", { name: "Save story image" })).toBeInTheDocument()
-    vi.useRealTimers()
-  })
-
-  it("goes straight to the report when the pack is skipped", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    renderPage()
-
-    await user.click(await screen.findByRole("button", { name: "skip" }))
-    act(() => {
-      vi.advanceTimersByTime(2000)
-    })
-    expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
-    expect(screen.queryByRole("dialog", { name: "pack" })).toBeNull()
-    expect(screen.getByRole("button", { name: "Watch the season story" })).toHaveFocus()
-    vi.useRealTimers()
   })
 
   it("opens the folded report from the story and moves focus to it", async () => {
@@ -149,13 +108,13 @@ describe("SeasonPage", () => {
     const user = userEvent.setup()
     const { container } = renderPage()
 
-    await user.click(await screen.findByRole("button", { name: "skip" }))
+    const play = await screen.findByRole("button", { name: "Watch the season story" })
     const report = container.querySelector("details")
+    await user.click(play)
     expect(report?.open).toBe(false)
     // The numbers are in the page even while folded.
     expect(report).toHaveTextContent("All the numbers")
 
-    await user.click(screen.getByRole("button", { name: "Watch the season story" }))
     await user.click(screen.getByRole("button", { name: "open report" }))
     expect(report?.open).toBe(true)
     expect(report?.querySelector("summary")).toHaveFocus()

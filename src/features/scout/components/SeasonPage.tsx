@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Check, ChevronDown, Download, Play, RotateCcw, Swords } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Download, Play, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -13,8 +13,6 @@ import { useViewer } from "@/hooks/use-viewer"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
-import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
-import type { CeremonyFact } from "@/features/scout/components/SeasonCeremony"
 import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
@@ -43,7 +41,6 @@ import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import { useSeason } from "@/features/scout/hooks/use-season"
 import { useSeasonVideo } from "@/features/scout/hooks/use-season-video"
-import { seasonPackKey, useSeasonOpenedStore } from "@/features/scout/stores/season-opened.store"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -52,16 +49,11 @@ import { getLocale } from "@/paraglide/runtime.js"
 /** Every season image shows the New Year face: it is the season's own card. */
 const SEASON_FACE: CardOccasion = "new-year"
 
-/** After a first opening, the story waits for the card to settle and the snow to pick up. */
-const STORY_DELAY_MS = 900
-
 /** Below this many quiet days in a row, a break isn't worth a line in the report. */
 const MIN_BREAK_DAYS = 3
 
-/** Flakes on screen normally and once the card has landed, and how long that flurry lasts. */
-const LIGHT_FLAKES = 220
-const FLURRY_FLAKES = 650
-const FLURRY_MS = 6000
+/** Light snow for the New Year, clearly visible but never in the way. */
+const SNOW_FLAKES = 220
 
 type SeasonPageProps = {
   username: string
@@ -112,61 +104,16 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
   })
   const { stillsRef: videoStillsRef, capturing: videoCapturing, supported: videoSupported } = video
-  // Light snow all the time; a flurry while the pack opens, then it settles back.
-  const [flurry, setFlurry] = useState(false)
-  useEffect(() => {
-    if (!flurry) return
-    const timer = window.setTimeout(() => setFlurry(false), FLURRY_MS)
-    return () => window.clearTimeout(timer)
-  }, [flurry])
-  // The pack ceremony covers the page until the card has landed. The server always renders it, so a first
-  // visit never shows the report before the pack; it lifts at once for reduced motion and for a pack
-  // already opened in this browser.
-  const packKey = seasonPackKey(player.login, season.year)
-  const [ceremony, setCeremony] = useState<"on" | "off">("on")
-  const [landed, setLanded] = useState(false)
   const [storyOpen, setStoryOpen] = useState(false)
   const [storyStart, setStoryStart] = useState(0)
-  const [storyDue, setStoryDue] = useState(false)
   const playRef = useRef<HTMLButtonElement>(null)
   const reportRef = useRef<HTMLDetailsElement>(null)
-  // Where focus goes once the page is interactive again: the story button, or the opened report.
+  // Where focus goes once the story has closed and the page is interactive again.
   const focusNext = useRef<"play" | "report" | null>(null)
-  const slotRef = useRef<HTMLDivElement>(null)
-  const markOpened = useSeasonOpenedStore((state) => state.markOpened)
 
+  // The page owns focus around the story: it moves once the story no longer covers the page.
   useEffect(() => {
-    const reduced = prefersReducedMotion()
-    void Promise.resolve(useSeasonOpenedStore.persist.rehydrate()).then(() => {
-      if (reduced || useSeasonOpenedStore.getState().opened[packKey]) setCeremony("off")
-    })
-  }, [packKey])
-
-  // The page stays still under the ceremony, from the top, so the card's place is where it lands.
-  useEffect(() => {
-    if (ceremony !== "on") return
-    window.scrollTo(0, 0)
-    const root = document.documentElement
-    const previous = root.style.overflow
-    root.style.overflow = "hidden"
-    return () => {
-      root.style.overflow = previous
-    }
-  }, [ceremony])
-
-  useEffect(() => {
-    if (!storyDue) return
-    const timer = window.setTimeout(() => {
-      setStoryDue(false)
-      setStoryStart(0)
-      setStoryOpen(true)
-    }, STORY_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [storyDue])
-
-  // The page owns focus around the pack and the story: it moves once nothing covers the page any more.
-  useEffect(() => {
-    if (storyOpen || ceremony === "on" || !focusNext.current) return
+    if (storyOpen || !focusNext.current) return
     const next = focusNext.current
     focusNext.current = null
     if (next === "play") {
@@ -178,7 +125,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     report.open = true
     report.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
     report.querySelector("summary")?.focus({ preventScroll: true })
-  }, [storyOpen, ceremony])
+  }, [storyOpen])
 
   const openStory = (index: number) => {
     setStoryStart(index)
@@ -190,45 +137,13 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     setStoryOpen(false)
   }
 
-  const closeCeremony = useCallback(
-    (how: "landed" | "skipped") => {
-      markOpened(packKey)
-      setLanded(how === "landed")
-      // The card is home: the snow picks up at once to celebrate it, and a first opening goes on to the
-      // story a moment later; a skipped pack leaves the viewer on the story button.
-      if (how === "landed") {
-        setFlurry(true)
-        setStoryDue(true)
-      } else {
-        focusNext.current = "play"
-      }
-      setCeremony("off")
-    },
-    [markOpened, packKey]
-  )
-
-  const reopen = () => {
-    setLanded(false)
-    setCeremony("on")
-  }
-
   return (
     <main
       id="main-content"
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:gap-6 sm:px-6"
     >
-      <SeasonSnow count={flurry ? FLURRY_FLAKES : LIGHT_FLAKES} flurry={flurry} />
-      {ceremony === "on" ? (
-        <SeasonCeremony
-          player={data.card}
-          year={season.year}
-          voice={voice}
-          facts={ceremonyFacts(season, top, data.standing)}
-          target={slotRef}
-          onClose={closeCeremony}
-        />
-      ) : null}
+      <SeasonSnow count={SNOW_FLAKES} />
       {storyOpen ? (
         <SeasonStory
           report={data}
@@ -267,7 +182,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           button fit before any scrolling. The numbers wait below, folded.
         */}
         <section
-          inert={ceremony === "on"}
           style={heroStyle}
           className="grid grid-cols-1 gap-4 md:grid-cols-[20rem_1fr] md:grid-rows-[1fr_auto] md:gap-x-10 md:gap-y-0"
         >
@@ -286,53 +200,33 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               {player.name}&nbsp;· {m.season_heading({ year: season.year })}
             </h1>
           </div>
-          <SeasonCardPanel
-            player={data.card}
-            waiting={ceremony === "on"}
-            arrived={landed}
-            slotRef={slotRef}
-            className="row-start-2 md:col-start-1 md:row-[1/3]"
-          />
-          {ceremony === "on" ? null : (
-            <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
-              <button
-                ref={playRef}
-                type="button"
-                onClick={() => openStory(0)}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
+          <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-1 md:row-[1/3]" />
+          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
+            <button
+              ref={playRef}
+              type="button"
+              onClick={() => openStory(0)}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
+            >
+              <Play aria-hidden className="size-4 fill-current" />
+              {m.season_story_play()}
+            </button>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Button
+                variant="secondary"
+                className="w-full"
+                onClick={saveStoryImage}
+                disabled={storyImageBusy}
               >
-                <Play aria-hidden className="size-4 fill-current" />
-                {m.season_story_play()}
-              </button>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Button
-                  variant="secondary"
-                  className="w-full"
-                  onClick={saveStoryImage}
-                  disabled={storyImageBusy}
-                >
-                  <Download aria-hidden />
-                  {m.season_story_save_story()}
-                </Button>
-                <SeasonVideoButton video={video} variant="page" />
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-x-3 text-xs text-muted-foreground md:justify-start md:text-white/70">
-                <span className="text-pretty">
-                  {data.final
-                    ? m.season_final()
-                    : m.season_through({ date: dayMonth(season.through) })}
-                </span>
-                <button
-                  type="button"
-                  onClick={reopen}
-                  className="inline-flex min-h-8 items-center gap-1 underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <RotateCcw aria-hidden className="size-3.5" />
-                  {m.season_ceremony_reopen()}
-                </button>
-              </div>
+                <Download aria-hidden />
+                {m.season_story_save_story()}
+              </Button>
+              <SeasonVideoButton video={video} variant="page" />
             </div>
-          )}
+            <p className="text-center text-xs text-pretty text-muted-foreground md:text-start md:text-white/70">
+              {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
+            </p>
+          </div>
         </section>
 
         <SeasonStoryStrip
@@ -671,33 +565,6 @@ function poolName(standing: SeasonStanding): string {
     case "all":
       return m.season_pool_all()
   }
-}
-
-/** The season's headline numbers, counted up under the card once it turns over. */
-function ceremonyFacts(
-  season: Season,
-  top: number | null,
-  standing: SeasonStanding
-): CeremonyFact[] {
-  const plain = (value: number) => number(value)
-  return [
-    {
-      label: m.season_weeks(),
-      value: season.activeWeeks,
-      format: (value) => `${value}/${season.weeks.length}`
-    },
-    { label: m.season_contributions(), value: season.contributions, format: plain },
-    { label: m.season_streak(), value: season.longestStreak, format: plain },
-    ...(top === null
-      ? []
-      : [
-          {
-            label: poolName(standing),
-            value: top,
-            format: (value: number) => m.season_standing_value({ pct: Math.max(1, value) })
-          }
-        ])
-  ]
 }
 
 function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
