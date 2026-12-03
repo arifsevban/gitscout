@@ -225,21 +225,27 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         ) : null}
 
         {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
-        <details ref={reportRef} id="season-report" className="group w-full scroll-mt-6">
-          <summary className="surface flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <details
+          ref={reportRef}
+          id="season-report"
+          style={heroStyle}
+          className="group w-full scroll-mt-6"
+        >
+          <summary className="season-panel season-hero-title flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-lg font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             {m.season_report_toggle()}
             <ChevronDown
               aria-hidden
               className="size-4 shrink-0 transition-transform group-open:rotate-180"
             />
           </summary>
-          <div className="flex flex-col gap-6 pt-6">
+          <div className="grid gap-4 pt-4 md:grid-cols-2">
             {top === null ? null : (
-              <p className="text-sm">
-                <span className="font-semibold">
-                  {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
-                </span>{" "}
-                <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+              <p className="season-panel flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-4 md:col-span-2">
+                <span className="season-share-headline season-hero-title text-3xl text-(--season-accent)">
+                  {m.season_standing_value({ pct: top })}
+                </span>
+                <span className="font-semibold">{poolName(data.standing)}</span>
+                <span className="text-sm text-muted-foreground">({m.season_standing_basis()})</span>
               </p>
             )}
             <SeasonStats season={season} />
@@ -281,15 +287,21 @@ function SeasonStats({ season }: { season: Season }) {
   ]
 
   return (
-    <section aria-labelledby="season-stats-heading" className="surface flex flex-col gap-4 p-4">
-      <h2 id="season-stats-heading" className="text-sm font-medium">
+    <section
+      aria-labelledby="season-stats-heading"
+      className="season-panel flex flex-col gap-5 p-5 md:col-span-2"
+    >
+      <h2
+        id="season-stats-heading"
+        className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+      >
         {m.season_stats_title()}
       </h2>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className="font-mono text-2xl leading-tight font-semibold tabular-nums">
+            <dd className="season-share-headline season-hero-title text-4xl tabular-nums">
               {item.value}
             </dd>
             <dd className="text-xs text-muted-foreground">{item.hint}</dd>
@@ -305,9 +317,15 @@ function FormChart({ season }: { season: Season }) {
   const peak = season.peakWeek
 
   return (
-    <section aria-labelledby="season-form-heading" className="surface flex flex-col gap-4 p-4">
+    <section
+      aria-labelledby="season-form-heading"
+      className="season-panel flex flex-col gap-4 p-5 md:col-span-2"
+    >
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-        <h2 id="season-form-heading" className="text-sm font-medium">
+        <h2
+          id="season-form-heading"
+          className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+        >
           {m.season_form_title()}
         </h2>
         <p className="text-xs text-muted-foreground">{m.season_form_caption()}</p>
@@ -323,7 +341,7 @@ function FormChart({ season }: { season: Season }) {
               key={week.start}
               className={cn(
                 "min-h-px flex-1 rounded-t-[2px]",
-                week.start === peak?.start ? "bg-chart-home" : "bg-muted-foreground/35"
+                week.start === peak?.start ? "bg-(--season-accent)" : "bg-white/20"
               )}
               style={{ height: `${(week.count / max) * 100}%` }}
             />
@@ -352,7 +370,7 @@ function FormChart({ season }: { season: Season }) {
         {peak ? (
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{m.season_best_week()}</dt>
-            <dd className="text-sm font-medium">
+            <dd className="text-lg font-semibold">
               {m.season_best_week_value({ date: dayMonth(peak.start), count: number(peak.count) })}
             </dd>
           </div>
@@ -360,7 +378,7 @@ function FormChart({ season }: { season: Season }) {
         {season.bestMonth === null ? null : (
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{m.season_best_month()}</dt>
-            <dd className="text-sm font-medium capitalize">
+            <dd className="text-lg font-semibold capitalize">
               {monthName(season.bestMonth, season.year)} ·{" "}
               {number(season.monthly[season.bestMonth] ?? 0)}
             </dd>
@@ -413,14 +431,20 @@ function ScoutReport({
   if (lines.length === 0) return null
 
   return (
-    <section aria-labelledby="season-report-heading" className="surface flex flex-col gap-3 p-4">
-      <h2 id="season-report-heading" className="text-sm font-medium">
+    <section
+      aria-labelledby="season-report-heading"
+      className="season-panel flex flex-col gap-3 p-5"
+    >
+      <h2
+        id="season-report-heading"
+        className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+      >
         {m.season_report_title()}
       </h2>
       <ul className="flex flex-col gap-2 text-sm">
         {lines.map((line) => (
           <li key={line} className="flex items-start gap-2">
-            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-(--season-accent)" />
             {line}
           </li>
         ))}
@@ -448,10 +472,16 @@ function CareerChart({
   const last = years.at(-1)
 
   return (
-    <section aria-labelledby="season-career-heading" className="surface flex flex-col gap-3 p-4">
+    <section
+      aria-labelledby="season-career-heading"
+      className="season-panel flex flex-col gap-3 p-5"
+    >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
         <div className="flex flex-col gap-0.5">
-          <h2 id="season-career-heading" className="text-sm font-medium">
+          <h2
+            id="season-career-heading"
+            className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+          >
             {m.season_career_title()}
           </h2>
           <p className="text-xs text-muted-foreground">
@@ -462,7 +492,7 @@ function CareerChart({
           <span
             className={cn(
               "shrink-0 font-mono text-sm font-semibold tabular-nums",
-              growth > 0 && "text-chart-home"
+              growth > 0 && "text-(--season-accent)"
             )}
           >
             {growth === 0
@@ -489,7 +519,7 @@ function CareerChart({
                 <span
                   className={cn(
                     "block min-h-px w-full rounded-t-[3px]",
-                    current ? "bg-chart-home" : "bg-muted-foreground/35"
+                    current ? "bg-(--season-accent)" : "bg-white/20"
                   )}
                   style={{ height: `${(entry.total / max) * 100}%` }}
                 />
@@ -535,7 +565,7 @@ function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
   return (
     <section
       aria-labelledby="season-rival-heading"
-      className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="season-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between md:col-span-2"
     >
       <div className="flex min-w-0 items-center gap-3">
         <img

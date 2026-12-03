@@ -850,8 +850,6 @@
   "season_story_career_nth": "Year *{nth}*\non GitHub.",
   "season_story_career_caption": "Every year from {from} to {to}",
   "season_story_place_eyebrow": "Ranked by rating, right now",
-  "season_story_card_eyebrow_final_own": "Your year-end card",
-  "season_story_card_eyebrow_final_other": "Their year-end card",
   "season_story_place_eyebrow_final": "Ranked by rating",
   "season_story_place_world": "out of {total} cards on Gitscout",
   "season_story_place_country": "out of {total} cards in {country}",

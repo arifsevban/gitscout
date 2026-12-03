@@ -1337,6 +1337,19 @@
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2), #000);
 }
 
+/* The folded report's panels: the hero's dark ground and a faint rarity glow, so they read as one page. */
+.season-panel {
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(
+      80% 120% at 100% 0%,
+      color-mix(in srgb, var(--tier) 12%, transparent),
+      transparent 70%
+    ),
+    #0d0d0d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
 .season-hero-title {
   font-family: "Bricolage Grotesque Variable", var(--font-sans);
 }
