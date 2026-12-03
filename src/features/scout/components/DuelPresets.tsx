@@ -17,11 +17,19 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 type PresetView = "tr" | "world"
 
+type DuelPresetsProps = {
+  /** Shows only the first few pairs, for places with less room such as the home page. */
+  limit?: number
+  /** The home page nests this list under its own duel heading. */
+  headingLevel?: "h2" | "h3"
+  className?: string
+}
+
 /**
  * Popüler kapışmalar: aynı alan ve kart türünden eşleşmeler arasından iki tarafının profiline en çok
  * bakılan altısı. Tek tıkla kapışmayı açar.
  */
-export function DuelPresets() {
+export function DuelPresets({ limit, headingLevel = "h2", className }: DuelPresetsProps) {
   // Undefined is this hour's set, prefetched by the route; "shuffle" asks the server for a new random one.
   const [seed, setSeed] = useState<number | undefined>(undefined)
   const [selectedView, setSelectedView] = useState<PresetView>("tr")
@@ -31,20 +39,21 @@ export function DuelPresets() {
   // Like the home page's top 10: Türkiye by default in Turkish, the mixed list in English.
   const canSwitch = getLocale() === "tr" && data.tr.length > 0
   const view: PresetView = canSwitch ? selectedView : "world"
-  const presets = data[view]
+  const presets = data[view].slice(0, limit)
   if (presets.length === 0) return null
 
+  const Heading = headingLevel
   const reshuffle = () => setSeed(Math.floor(Math.random() * 2 ** 31))
 
   return (
     <section
-      className="mx-auto flex w-full max-w-240 flex-col gap-3"
+      className={cn("mx-auto flex w-full max-w-240 flex-col gap-3", className)}
       aria-labelledby="duel-presets-heading"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="duel-presets-heading" className="text-base font-semibold">
+        <Heading id="duel-presets-heading" className="text-base font-semibold">
           {m.duel_presets_title()}
-        </h2>
+        </Heading>
         <div className="flex items-center gap-1">
           {canSwitch ? (
             <div

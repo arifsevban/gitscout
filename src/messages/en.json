@@ -53,6 +53,9 @@
   "home_top_switch_label": "Top 10 list",
   "home_full_table": "Full table ({count})",
   "home_full_table_tr": "Turkish developers ({count})",
+  "home_duel_lead": "Put your card next to a friend's, or a developer you look up to. Two cards, six rounds.",
+  "home_duel_search_label": "First developer in the duel",
+  "home_duel_open": "Open duels",
   "recent_title": "Recently added",
   "recent_last_day": {
     "declarations": ["input count", "local countPlural = count: plural"],

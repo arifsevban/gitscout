@@ -10,6 +10,7 @@ import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
 import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroProof } from "@/features/scout/components/HeroProof"
+import { HomeDuel } from "@/features/scout/components/HomeDuel"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RecentlyAdded } from "@/features/scout/components/RecentlyAdded"
@@ -106,6 +107,8 @@ export function ScoutHome() {
           </>
         )}
       </section>
+
+      <HomeDuel />
     </main>
   )
 }
