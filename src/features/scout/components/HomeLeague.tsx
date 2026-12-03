@@ -5,7 +5,7 @@ import { cn } from "cn"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
-import { HomeLeagueStory } from "@/features/scout/components/HomeLeagueStory"
+import { LeagueStory } from "@/features/scout/components/LeagueStory"
 import * as m from "@/paraglide/messages.js"
 
 /** Each step lights up while the story beside it plays that part (see `.league-story-step-*`). */
@@ -63,7 +63,7 @@ export function HomeLeague() {
           <ArrowRight aria-hidden />
         </Link>
       </div>
-      <HomeLeagueStory className="mx-auto" />
+      <LeagueStory className="mx-auto" />
     </section>
   )
 }

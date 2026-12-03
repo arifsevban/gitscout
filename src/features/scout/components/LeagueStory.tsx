@@ -89,7 +89,7 @@ function dayParts() {
  * up, friends join from the invite link, a month of points reorders the table and the leader is crowned.
  * Decorative; the steps beside it say the same in words.
  */
-export function HomeLeagueStory({ className }: { className?: string }) {
+export function LeagueStory({ className }: { className?: string }) {
   const names = NAMES[getLocale()]
   const day = dayParts()
   return (

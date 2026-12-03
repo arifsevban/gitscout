@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { LeagueForm } from "@/features/scout/components/LeagueForm"
-import { LeaguePreview } from "@/features/scout/components/LeaguePreview"
+import { LeagueSnapshot } from "@/features/scout/components/LeagueSnapshot"
+import { LeagueStory } from "@/features/scout/components/LeagueStory"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
@@ -51,10 +52,24 @@ export function LeaguesPage() {
             <SignIn />
           )}
         </div>
-        <LeaguePreview className="mx-auto" />
+        <LeagueAside />
       </div>
     </main>
   )
+}
+
+/**
+ * Beside the list: the person's first league as it stands, or for anyone without one (and while the
+ * session is still loading, which is most visitors) the made-up story of how a league works.
+ */
+function LeagueAside() {
+  const { data: viewer } = useViewer()
+  const { data: leagues } = useMyLeagues()
+  const first = leagues?.[0]
+  if (viewer && first) {
+    return <LeagueSnapshot code={first.code} viewerLogin={viewer.login} className="mx-auto" />
+  }
+  return <LeagueStory className="mx-auto" />
 }
 
 function SignIn() {
