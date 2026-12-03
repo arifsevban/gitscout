@@ -8,6 +8,11 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import en from "@/messages/en.json"
 import tr from "@/messages/tr.json"
 
+const screenSaver = { capturing: null as number | null, failed: false, save: vi.fn() }
+vi.mock("@/features/scout/hooks/use-story-screen", () => ({
+  useStoryScreen: () => ({ ...screenSaver, stillRef: { current: null } })
+}))
+
 const stat = (key: string, value: number) => ({ key, value })
 
 const CARD = {
@@ -164,5 +169,20 @@ describe("SeasonStory", () => {
   it("opens on the screen a preview asked for", () => {
     renderStory(vi.fn(), 2)
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 3 of 5:/)
+  })
+
+  it("saves the screen on show, holding the story while it does", async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderStory()
+    await user.click(screen.getByRole("button", { name: "Save this screen" }))
+    expect(screenSaver.save).toHaveBeenCalledWith(0, "open")
+    unmount()
+
+    screenSaver.capturing = 0
+    const saving = renderStory()
+    expect(screen.getByRole("button", { name: "Saving this screen…" })).toBeDisabled()
+    const bar = saving.container.querySelector<HTMLElement>(".season-story-progress")
+    expect(bar?.style.animationPlayState).toBe("paused")
+    screenSaver.capturing = null
   })
 })

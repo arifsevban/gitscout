@@ -68,3 +68,13 @@ export function videoMoment(
 export function videoFileName(login: string, year: number): string {
   return `gitscout-${login.toLowerCase()}-${year}.mp4`
 }
+
+/** A single story screen's file name: the player, the year and which screen it is. */
+export function storyScreenFileName(login: string, year: number, kind: string): string {
+  return `gitscout-${login.toLowerCase()}-${year}-${kind}.png`
+}
+
+/** Phones that can share files get the share sheet; everything else downloads the screen. */
+export function shouldShareScreen(canShareFiles: boolean, coarsePointer: boolean): boolean {
+  return canShareFiles && coarsePointer
+}

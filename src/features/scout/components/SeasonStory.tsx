@@ -3,7 +3,17 @@ import "@fontsource-variable/bricolage-grotesque/index.css"
 import { useEffect, useRef, useState } from "react"
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react"
 
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from "lucide-react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  LoaderCircle,
+  Pause,
+  Play,
+  RotateCcw,
+  TriangleAlert,
+  X
+} from "lucide-react"
 import { cn } from "cn"
 
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
@@ -12,6 +22,7 @@ import {
   seasonStorySlideTitle
 } from "@/features/scout/components/SeasonStorySlide"
 import type { SeasonStoryActions } from "@/features/scout/components/SeasonStorySlide"
+import { SeasonStoryStill } from "@/features/scout/components/SeasonStoryStill"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
@@ -25,6 +36,7 @@ import {
   STORY_FINALE_CHROME,
   storyCardScale
 } from "@/features/scout/helpers/season-story"
+import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -83,7 +95,15 @@ export function SeasonStory({
   const last = slides.length - 1
   const slide = slides[Math.min(index, last)]
   const atEnd = index >= last
-  const stopped = paused || held || hidden
+  const {
+    capturing: savingScreen,
+    failed: screenFailed,
+    stillRef: screenStillRef,
+    save: saveScreen
+  } = useStoryScreen({ login: report.card.login, year: report.season.year })
+  const savingSlide = savingScreen === null ? undefined : slides[savingScreen]
+  // A screen being saved holds the story where it is.
+  const stopped = paused || held || hidden || savingScreen !== null
   const autoplay = !reduced && !atEnd
 
   const next = () => {
@@ -249,6 +269,29 @@ export function SeasonStory({
           <div className="flex items-center justify-between gap-2">
             <SeasonStoryBrand login={report.card.login} year={report.season.year} />
             <div className="flex shrink-0 items-center">
+              {slide ? (
+                <button
+                  type="button"
+                  onClick={() => void saveScreen(index, slide.kind)}
+                  disabled={savingScreen !== null}
+                  aria-label={
+                    savingScreen !== null
+                      ? m.season_story_save_screen_busy()
+                      : screenFailed
+                        ? m.season_story_save_screen_failed()
+                        : m.season_story_save_screen()
+                  }
+                  className="season-story-icon disabled:opacity-80"
+                >
+                  {savingScreen !== null ? (
+                    <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+                  ) : screenFailed ? (
+                    <TriangleAlert aria-hidden />
+                  ) : (
+                    <Download aria-hidden />
+                  )}
+                </button>
+              ) : null}
               {atEnd ? (
                 <button
                   type="button"
@@ -281,6 +324,9 @@ export function SeasonStory({
           </div>
         </div>
 
+        <p role="alert" className="sr-only">
+          {screenFailed ? m.season_story_save_screen_failed() : null}
+        </p>
         <p role="status" className="sr-only">
           {slide
             ? m.season_story_status({
@@ -313,6 +359,18 @@ export function SeasonStory({
             </div>
           ) : null}
         </div>
+      </div>
+
+      {/* The still copy of the screen being saved, off-screen while it is captured. */}
+      <div
+        ref={screenStillRef}
+        aria-hidden
+        inert
+        className="pointer-events-none fixed top-0 -left-[10000px]"
+      >
+        {savingSlide ? (
+          <SeasonStoryStill report={report} slide={savingSlide} voice="other" occasion={occasion} />
+        ) : null}
       </div>
 
       <button

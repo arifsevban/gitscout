@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
-import { getFontEmbedCSS, toCanvas } from "html-to-image"
+import { getFontEmbedCSS } from "html-to-image"
 import { flushSync } from "react-dom"
 
 import type { SeasonStoryTone } from "@/features/scout/constants/season-story.constants"
-import {
-  SEASON_VIDEO_FRAME,
-  SEASON_VIDEO_SIZE,
-  videoFileName
-} from "@/features/scout/helpers/season-video"
+import { videoFileName } from "@/features/scout/helpers/season-video"
 import {
   assertVisible,
   detectVideoType,
@@ -16,7 +12,7 @@ import {
   VideoCancelled,
   VideoHidden
 } from "@/features/scout/helpers/season-video-recorder"
-import { freezeForCapture } from "@/features/scout/hooks/use-card-download"
+import { captureStoryFrame, imagesReady } from "@/features/scout/hooks/use-story-screen"
 
 export type SeasonVideoState =
   | { status: "idle" }
@@ -26,13 +22,6 @@ export type SeasonVideoState =
   | { status: "error"; reason: "hidden" | "failed" }
 
 const noSubscribe = () => () => {}
-
-/** Every image inside the stills, loaded and decoded, so no frame is captured with a blank avatar. */
-async function imagesReady(root: HTMLElement) {
-  await Promise.all(
-    Array.from(root.querySelectorAll("img")).map((image) => image.decode().catch(() => undefined))
-  )
-}
 
 type SeasonVideoOptions = {
   login: string
@@ -77,22 +66,7 @@ export function useSeasonVideo({ login, year, tones }: SeasonVideoOptions) {
     const frames: HTMLCanvasElement[] = []
     for (const [index, screen] of screens.entries()) {
       if (signal.aborted) throw new VideoCancelled()
-      // A hidden tab never finishes drawing a screen; stop at once instead of waiting at 0%.
-      assertVisible()
-      const restore = freezeForCapture(screen)
-      try {
-        frames.push(
-          await toCanvas(screen, {
-            pixelRatio: SEASON_VIDEO_SIZE.width / SEASON_VIDEO_FRAME.width,
-            width: SEASON_VIDEO_FRAME.width,
-            height: SEASON_VIDEO_FRAME.height,
-            fontEmbedCSS,
-            cacheBust: true
-          })
-        )
-      } finally {
-        restore()
-      }
+      frames.push(await captureStoryFrame(screen, fontEmbedCSS))
       setState({ status: "preparing", progress: (index + 1) / screens.length })
     }
     return frames
