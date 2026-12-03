@@ -10,6 +10,7 @@ import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
 import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroProof } from "@/features/scout/components/HeroProof"
+import { HomeLeague } from "@/features/scout/components/HomeLeague"
 import { HomeSpecialCards } from "@/features/scout/components/HomeSpecialCards"
 import { HomeTopCountries } from "@/features/scout/components/HomeTopCountries"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
@@ -114,6 +115,8 @@ export function ScoutHome() {
       />
 
       <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
+
+      <HomeLeague />
     </main>
   )
 }
