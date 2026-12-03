@@ -89,38 +89,9 @@ describe("RecapShareButton", () => {
     expect(outer).not.toHaveBeenCalled()
   })
 
-  it("copies the text before opening LinkedIn's share page straight away", async () => {
+  it("opens LinkedIn's composer with the longer text and link filled in", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    const calls: string[] = []
-    vi.spyOn(navigator.clipboard, "writeText").mockImplementation(() => {
-      calls.push("copy")
-      return Promise.resolve()
-    })
-    const open = vi.spyOn(window, "open").mockImplementation(() => {
-      calls.push("open")
-      return null
-    })
-    const user = userEvent.setup()
-    render(<RecapShareButton input={INPUT} variant="page" />)
-
-    await user.click(screen.getByRole("button", { name: "Share" }))
-    await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
-    expect(calls).toEqual(["copy", "open"])
-    expect(open).toHaveBeenCalledWith(
-      expect.stringContaining("https://www.linkedin.com/sharing/share-offsite/"),
-      "_blank",
-      "noopener,noreferrer"
-    )
-    expect(trackEvent).toHaveBeenCalledWith({
-      name: "card_shared",
-      login: "octocat",
-      target: "linkedin"
-    })
-  })
-
-  it("still opens LinkedIn when the text can't be copied", async () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"))
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
     const open = vi.spyOn(window, "open").mockReturnValue(null)
     const user = userEvent.setup()
     render(<RecapShareButton input={INPUT} variant="page" />)
@@ -128,6 +99,18 @@ describe("RecapShareButton", () => {
     await user.click(screen.getByRole("button", { name: "Share" }))
     await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
     expect(open).toHaveBeenCalledOnce()
+    const [url, target, features] = open.mock.calls[0] ?? []
+    const shareUrl = new URL(String(url))
+    expect(shareUrl.origin + shareUrl.pathname).toBe("https://www.linkedin.com/feed/")
+    expect(shareUrl.searchParams.get("shareActive")).toBe("true")
+    expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
+    expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
+    expect(writeText).not.toHaveBeenCalled()
+    expect(trackEvent).toHaveBeenCalledWith({
+      name: "card_shared",
+      login: "octocat",
+      target: "linkedin"
+    })
   })
 
   it("does nothing more when the phone's share sheet is closed", async () => {

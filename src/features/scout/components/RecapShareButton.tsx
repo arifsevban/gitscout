@@ -9,8 +9,7 @@ import { trackEvent } from "@/lib/analytics"
 import { Button } from "@/components/ui/button"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { XDark } from "@/components/ui/svgs/xDark"
-import { SHARE_TARGETS } from "@/features/scout/constants/share.constants"
-import { seasonRecapUrl, seasonShareText } from "@/features/scout/helpers/season-share-text"
+import { seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -24,12 +23,9 @@ type RecapShareButtonProps = {
   className?: string
 }
 
-const linkedInTarget = SHARE_TARGETS.find((target) => target.id === "linkedin")
-
 /**
  * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
- * elsewhere a small list offers X, LinkedIn (the longer text is copied, since LinkedIn takes only a link)
- * and copying the text.
+ * elsewhere a small list offers X, LinkedIn (with the longer text) and copying the text.
  */
 export function RecapShareButton({
   input,
@@ -107,13 +103,11 @@ export function RecapShareButton({
 
   const onLinkedIn = () => {
     close(true)
-    if (!linkedInTarget) return
-    // LinkedIn's share page takes only a link, so the post's text goes to the clipboard to paste there.
-    // The copy starts before the tab opens: once the new tab takes focus, browsers refuse clipboard
-    // writes. Neither waits for the other, so LinkedIn opens within the tap like X does.
-    void copy(seasonShareText(input, "linkedin", locale), m.share_linkedin_copied())
+    // The composer link fills in the post's text, link included. The older share-offsite link takes only
+    // a URL and now leaves an empty page.
+    const text = seasonShareText(input, "linkedin", locale)
     window.open(
-      linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale)),
+      `https://www.linkedin.com/feed/?${new URLSearchParams({ shareActive: "true", text }).toString()}`,
       "_blank",
       "noopener,noreferrer"
     )
