@@ -27,7 +27,8 @@ export const Route = createFileRoute("/{-$lang}/recap")({
   head: () => ({
     meta: pageMeta(
       m.recap_landing_meta_title({ year: SEASON_YEAR }),
-      m.recap_landing_meta_description({ year: SEASON_YEAR })
+      m.recap_landing_meta_description({ year: SEASON_YEAR }),
+      "recap"
     ),
     links: hreflangLinks("/recap")
   }),
