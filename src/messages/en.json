@@ -772,8 +772,6 @@
   "season_links_label": "Year recaps",
   "season_past": "Year recaps:",
   "nav_season": "2026 Recap",
-  "season_entry_title": "Your 2026",
-  "season_entry_redirecting": "Taking you to GitHub to sign in. You'll come back to your recap.",
   "snow_stop": "Stop the snow",
   "snow_start": "Let it snow",
   "season_weeks": "Active weeks",
@@ -976,5 +974,13 @@
   "login_benefit_league": "Compete with friends and teammates every month.",
   "league_create_hint": "Name it after your company, your team or your friends.",
   "league_preview_name": "Company League",
-  "league_preview_label": "Example"
+  "league_preview_label": "Example",
+  "recap_landing_title": "Your {year} recap is ready",
+  "recap_landing_lead": "Type your GitHub username: your year's contributions, busiest month, longest streak, languages and card in one short story.",
+  "recap_landing_submit": "Show my recap",
+  "recap_landing_or": "or",
+  "recap_landing_preview_label": "A sample year recap",
+  "recap_landing_preview_caption": "Sample recap · {name}",
+  "recap_landing_meta_title": "Your GitHub {year} recap · Gitscout",
+  "recap_landing_meta_description": "See your {year} on GitHub in one short story: contributions, busiest month, longest streak, languages, your rank and your card. Just type your username."
 }

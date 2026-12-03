@@ -751,8 +751,6 @@
   "season_links_label": "Yıl özetleri",
   "season_past": "Yıl özetleri:",
   "nav_season": "2026 Özeti",
-  "season_entry_title": "2026 Özetin",
-  "season_entry_redirecting": "Giriş için GitHub'a yönlendiriliyorsun. Ardından yıl özetine döneceksin.",
   "snow_stop": "Karı durdur",
   "snow_start": "Kar yağsın",
   "season_weeks": "Aktif hafta",
@@ -948,5 +946,13 @@
   "login_benefit_league": "Arkadaşlarınla ve ekibinle her ay yarışırsın.",
   "league_create_hint": "Şirketinin, ekibinin ya da arkadaş grubunun adını ver.",
   "league_preview_name": "Şirket Ligi",
-  "league_preview_label": "Örnek"
+  "league_preview_label": "Örnek",
+  "recap_landing_title": "{year} özetin hazır",
+  "recap_landing_lead": "GitHub kullanıcı adını yaz: yılın katkıları, en verimli ayın, en uzun serin, dillerin ve kartın kısa bir hikâyede.",
+  "recap_landing_submit": "Özetimi göster",
+  "recap_landing_or": "ya da",
+  "recap_landing_preview_label": "Örnek bir yıl özeti",
+  "recap_landing_preview_caption": "Örnek özet · {name}",
+  "recap_landing_meta_title": "GitHub {year} özetin · Gitscout",
+  "recap_landing_meta_description": "GitHub'daki {year} yılını kısa bir hikâyede gör: katkılar, en verimli ay, en uzun seri, diller, sıran ve kartın. Kullanıcı adını yazman yeterli."
 }

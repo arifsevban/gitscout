@@ -13,6 +13,7 @@ import {
   searchPlayers
 } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
+import { getRecapPreview } from "@/features/scout/api/recap-preview.functions"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -105,6 +106,14 @@ export const specialCardsSampleQueryOptions = () =>
   queryOptions({
     queryKey: playerKeys.specialSample(),
     queryFn: ({ signal }) => getSpecialCardsSample({ signal }),
+    staleTime: DAY_MS
+  })
+
+/** The sample recap the recap link's landing page shows; made up in code, so kept for a day. */
+export const recapPreviewQueryOptions = () =>
+  queryOptions({
+    queryKey: playerKeys.recapPreview(),
+    queryFn: ({ signal }) => getRecapPreview({ signal }),
     staleTime: DAY_MS
   })
 
