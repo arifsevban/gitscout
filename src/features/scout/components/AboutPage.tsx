@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import type { ReactNode } from "react"
 
 import { useLocation } from "@tanstack/react-router"
-import { ExternalLink } from "lucide-react"
+import { Bot, Building2, ExternalLink, Flag, RefreshCw, Shapes, TrendingDown } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/accordion"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
+import { RichText } from "@/features/scout/components/RichText"
 import {
   ACT,
   COM,
@@ -43,9 +44,10 @@ const STAT_DESCRIPTIONS: Record<StatKey, () => string> = {
 function faqItems() {
   // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
   return [
-    { id: "low", question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
+    { id: "low", icon: TrendingDown, question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
     {
       id: "org",
+      icon: Building2,
       question: m.about_faq_org_q(),
       answer: m.about_faq_org_a({
         share: percent(IMP.maintainerShare * 100),
@@ -54,6 +56,7 @@ function faqItems() {
     },
     {
       id: "bots",
+      icon: Bot,
       question: m.about_faq_bots_q(),
       answer: m.about_faq_bots_a({
         daily: number(ACT.dailyCap),
@@ -62,16 +65,19 @@ function faqItems() {
     },
     {
       id: "refresh",
+      icon: RefreshCw,
       question: m.about_faq_refresh_q(),
       answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays })
     },
     {
       id: "role",
+      icon: Shapes,
       question: m.about_faq_role_q(),
       answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) })
     },
     {
       id: "flag",
+      icon: Flag,
       question: m.about_faq_flag_q(),
       answer: m.about_faq_flag_a()
     }
@@ -148,10 +154,19 @@ export function AboutPage() {
         <Accordion className="surface px-4">
           {faqItems().map((item) => (
             <AccordionItem key={item.id} value={item.id}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin. */}
-              <AccordionContent className="text-sm/6 text-pretty text-foreground/80">
-                {item.answer}
+              <AccordionTrigger className="gap-3">
+                <span className="flex items-start gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                    <item.icon aria-hidden className="size-3.5" />
+                  </span>
+                  <span className="pt-0.5">{item.question}</span>
+                </span>
+              </AccordionTrigger>
+              {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
+                  Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
+                  Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
+              <AccordionContent className="pl-9 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
+                <RichText text={item.answer} />
               </AccordionContent>
             </AccordionItem>
           ))}
