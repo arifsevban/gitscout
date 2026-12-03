@@ -659,6 +659,15 @@
     animation: duel-fade 220ms ease both;
   }
 
+  /* The off-screen copy behind "Copy as image" is drawn at once: no entry animations replaying. */
+  [data-export-clone] *,
+  [data-export-clone] *::before,
+  [data-export-clone] *::after {
+    animation: none !important;
+    transition: none !important;
+    view-transition-name: none !important;
+  }
+
   .score-result {
     opacity: 0;
     transition: opacity 300ms var(--ease-out);

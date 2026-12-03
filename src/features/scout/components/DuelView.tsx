@@ -52,8 +52,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     ref: contentRef,
     copy,
     isCopying,
-    excludeProps,
-    trailingExcludeProps
+    excludeProps
   } = useImageCopy(`gitscout-${leftLogin}-vs-${rightLogin}`)
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
@@ -207,7 +206,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           <DuelRadar left={left} right={right} />
           <Rounds duel={duel} />
           <Receipts left={left} right={right} />
-          <div {...trailingExcludeProps} className="flex flex-wrap justify-center gap-2">
+          <div {...excludeProps} className="flex flex-wrap justify-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
                 <Share2 aria-hidden />
@@ -252,7 +251,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         />
       </div>
 
-      <div {...trailingExcludeProps}>
+      <div {...excludeProps}>
         <GetYourCard />
       </div>
     </main>
