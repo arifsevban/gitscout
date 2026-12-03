@@ -42,7 +42,7 @@ function renderLanding(entry: Parameters<typeof RecapLanding>[0]["entry"]) {
 describe("RecapLanding", () => {
   it("signed out: offers the GitHub sign-in and shows the card of the hour", async () => {
     renderLanding(null)
-    expect(await screen.findByRole("button", { name: /Log in with GitHub/ })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: /Sign in with GitHub/ })).toBeInTheDocument()
     expect(screen.getByTestId("card")).toHaveTextContent("Card Of The Hour")
     expect(screen.getByText("No card yet?")).toBeInTheDocument()
     expect(screen.getByLabelText("Find your card")).toBeInTheDocument()
@@ -53,7 +53,7 @@ describe("RecapLanding", () => {
     const watch = await screen.findByRole("link", { name: "Watch my recap" })
     expect(watch).toHaveAttribute("href", "/u/octocat/recap")
     expect(screen.getByTestId("card")).toHaveTextContent("The Octocat")
-    expect(screen.queryByRole("button", { name: /Log in with GitHub/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: /Sign in with GitHub/ })).toBeNull()
     expect(screen.getByLabelText("Find someone else's recap")).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your 2026 recap is ready")
     // The featured card is still one "Another card" away, without the person's own card twice.
@@ -64,7 +64,7 @@ describe("RecapLanding", () => {
     renderLanding({ login: "newdev", card: null })
     const create = await screen.findByRole("link", { name: "Create your card" })
     expect(create).toHaveAttribute("href", "/")
-    expect(screen.queryByRole("button", { name: /Log in with GitHub/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: /Sign in with GitHub/ })).toBeNull()
     expect(screen.queryByText("No card yet?")).toBeNull()
     expect(screen.getByTestId("card")).toHaveTextContent("Card Of The Hour")
   })

@@ -162,7 +162,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         className="max-lg:sr-only"
         title={
           <>
-            {left.name} <span className="text-muted-foreground">vs</span> {right.name}
+            {left.name} <span className="text-muted-foreground">{m.duel_vs()}</span> {right.name}
           </>
         }
         align="center"

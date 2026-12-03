@@ -141,7 +141,11 @@ export function PlayerCard({ player, ref, occasion }: PlayerCardProps) {
               className="card-float-in size-16 shrink-0 drop-shadow-[0_2px_6px_rgb(0_0_0/0.35)]"
             />
           ) : special ? (
-            <span className="scout-card-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase">
+            // The GitHub Star name is English; without this, Turkish uppercase turns it into "GİTHUB".
+            <span
+              lang={occasion === "github-star" ? "en" : undefined}
+              className="scout-card-chip inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase"
+            >
               <special.icon aria-hidden className="size-3.5" />
               {special.chip()}
             </span>

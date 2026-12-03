@@ -9,7 +9,7 @@ import * as m from "@/paraglide/messages.js"
 export function NotFound() {
   const lang = getLangParam()
   return (
-    <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-4 py-16 sm:px-6 md:grid-cols-[auto_1fr] md:gap-16 md:py-24">
+    <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-4 py-16 sm:px-6 md:grid-cols-[auto_1fr] md:gap-16 md:py-24">
       {/* React 19 bu etiketi <head> içine taşır; 404 sayfaları dizine girmez. */}
       <meta name="robots" content="noindex" />
       <div className="flex justify-center">
@@ -36,6 +36,6 @@ export function NotFound() {
           </Button>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

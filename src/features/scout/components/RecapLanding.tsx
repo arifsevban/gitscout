@@ -246,7 +246,7 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
           params={{ lang, username: player.login }}
           search={{}}
           aria-live="polite"
-          className="min-w-0 truncate text-sm font-medium underline-offset-4 hover:underline"
+          className="min-w-0 text-sm font-medium text-pretty underline-offset-4 hover:underline"
         >
           {m.recap_landing_watch({ name: player.name })}
         </Link>

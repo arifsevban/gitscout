@@ -83,7 +83,7 @@ describe("RecapLanding after signing out", () => {
     expect(await screen.findByRole("link", { name: "Watch my recap" })).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole("button", { name: "Sign out" }))
 
-    expect(await screen.findByRole("button", { name: /Log in with GitHub/ })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: /Sign in with GitHub/ })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
   })
 })

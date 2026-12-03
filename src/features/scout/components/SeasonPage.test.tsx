@@ -144,7 +144,7 @@ describe("SeasonPage", () => {
 
   it("leads back to the recap's home page, not the profile", async () => {
     renderPage()
-    const back = await screen.findByRole("link", { name: "2026 Recap" })
+    const back = await screen.findByRole("link", { name: "2026 recap" })
     expect(back).toHaveAttribute("href", "/recap")
   })
 

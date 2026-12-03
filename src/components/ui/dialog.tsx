@@ -4,6 +4,8 @@ import { XIcon } from "lucide-react"
 import { Dialog as BaseDialog } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
+import * as m from "@/paraglide/messages.js"
+
 export function Dialog(props: ComponentProps<typeof BaseDialog.Root>) {
   return <BaseDialog.Root data-slot="dialog" {...props} />
 }
@@ -54,7 +56,7 @@ export function DialogContent({
             )}
           >
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{m.dialog_close()}</span>
           </BaseDialog.Close>
         )}
       </BaseDialog.Popup>
