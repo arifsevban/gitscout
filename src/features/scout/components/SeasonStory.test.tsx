@@ -8,7 +8,13 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import en from "@/messages/en.json"
 import tr from "@/messages/tr.json"
 
-const screenSaver = { capturing: null as number | null, failed: false, save: vi.fn() }
+const screenSaver = {
+  capturing: null as number | null,
+  failed: false,
+  shareReady: false,
+  save: vi.fn(),
+  share: vi.fn()
+}
 vi.mock("@/features/scout/hooks/use-story-screen", () => ({
   useStoryScreen: () => ({ ...screenSaver, stillRef: { current: null } })
 }))
@@ -195,5 +201,11 @@ describe("SeasonStory", () => {
     expect(JSON.parse(localStorage.getItem("gitscout-recap-watched") ?? "{}")).toEqual({
       "octocat:2026": true
     })
+  })
+
+  it("doesn't count a story opened on its last preview as watched", () => {
+    localStorage.clear()
+    renderStory(vi.fn(), 4)
+    expect(localStorage.getItem("gitscout-recap-watched")).toBeNull()
   })
 })

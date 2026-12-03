@@ -79,8 +79,8 @@ describe("recap events", () => {
 
   it("accepts the four recap events with a login and a year", () => {
     for (const event of [
-      { name: "recap_story_opened", ...base, from: "button", own: true },
-      { name: "recap_story_opened", ...base, from: "preview", own: false },
+      { name: "recap_story_opened", ...base, from: "button" },
+      { name: "recap_story_opened", ...base, from: "preview" },
       { name: "recap_finale_reached", ...base },
       { name: "recap_image_downloaded", ...base, source: "page", image: "share_image" },
       { name: "recap_image_downloaded", ...base, source: "story", image: "place" },
@@ -94,8 +94,9 @@ describe("recap events", () => {
     for (const event of [
       { name: "recap_finale_reached", login: "not a login!", year: 2026 },
       { name: "recap_finale_reached", login: "shadcn", year: 1999 },
+      { name: "recap_finale_reached", login: "shadcn", year: 2025 },
       { name: "recap_finale_reached", login: "shadcn" },
-      { name: "recap_story_opened", ...base, from: "email", own: true },
+      { name: "recap_story_opened", ...base, from: "email" },
       { name: "recap_image_downloaded", ...base, source: "page", image: "anything" }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)

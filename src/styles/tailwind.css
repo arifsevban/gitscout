@@ -1357,8 +1357,8 @@
   user-select: none;
 }
 
-/* The season page's card on short phones: drawn smaller, so the story button stays in the first screen. The
-   pack ceremony measures this box, so the card still lands exactly in it. */
+/* The recap page's card on short phones: drawn smaller, so the green "watch" button stays in the first
+   screen. */
 @media (max-width: 767px) and (max-height: 860px) {
   .season-card-slot {
     zoom: 0.88;

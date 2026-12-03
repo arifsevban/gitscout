@@ -11,12 +11,13 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Share2,
   TriangleAlert,
   X
 } from "lucide-react"
 import { cn } from "cn"
 
-import { trackEventOnce } from "@/lib/analytics"
+import { trackRecapEventOnce } from "@/lib/analytics"
 
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import {
@@ -56,6 +57,8 @@ type SeasonStoryProps = {
   onClose: () => void
   onSaveStory: () => void
   storyBusy: boolean
+  /** The last story image download failed. */
+  storyFailed?: boolean
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
   /** The video download, which leads the finale when given. */
@@ -77,12 +80,15 @@ export function SeasonStory({
   onClose,
   onSaveStory,
   storyBusy,
+  storyFailed = false,
   onOpenReport,
   videoAction,
   initialIndex = 0
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
   const [index, setIndex] = useState(initialIndex)
+  // Only a story watched from its first screen counts as watched; opening the last preview doesn't.
+  const [fromStart, setFromStart] = useState(initialIndex === 0)
   // Bumped to restart the current screen's timer, as when going back from the first screen.
   const [run, setRun] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -101,27 +107,25 @@ export function SeasonStory({
   const {
     capturing: savingScreen,
     failed: screenFailed,
+    shareReady,
     stillRef: screenStillRef,
-    save: saveScreen
+    save: saveScreen,
+    share: shareScreen
   } = useStoryScreen({
     login: report.card.login,
     year: report.season.year,
+    current: index,
     onSaved: (kind) => {
-      trackEventOnce(
-        {
-          name: "recap_image_downloaded",
-          login: report.card.login,
-          year: report.season.year,
-          source: "story",
-          image: kind
-        },
-        `recap_image:${report.card.login}:${report.season.year}:story:${kind}`
+      trackRecapEventOnce(
+        report.season.year,
+        { name: "recap_image_downloaded", login: report.card.login, source: "story", image: kind },
+        `story:${kind}`
       )
     }
   })
   const savingSlide = savingScreen === null ? undefined : slides[savingScreen]
-  // A screen being saved holds the story where it is.
-  const stopped = paused || held || hidden || savingScreen !== null
+  // A screen being saved, or waiting for its share tap, holds the story where it is.
+  const stopped = paused || held || hidden || savingScreen !== null || shareReady
   const autoplay = !reduced && !atEnd
 
   const next = () => {
@@ -132,20 +136,23 @@ export function SeasonStory({
     else setRun(run + 1)
   }
   const replay = () => {
+    setFromStart(true)
     setIndex(0)
     setRun(run + 1)
     setPaused(false)
   }
 
-  // Reaching the last screen counts as having watched the recap: the page then shows its previews.
+  // Reaching the last screen of a story started from its first screen counts as having watched the recap:
+  // the page then shows its previews. Skipping ahead with the arrows still counts; opening the last
+  // preview directly doesn't.
   useEffect(() => {
-    if (!atEnd) return
+    if (!atEnd || !fromStart) return
     markRecapWatched(report.card.login, report.season.year)
-    trackEventOnce(
-      { name: "recap_finale_reached", login: report.card.login, year: report.season.year },
-      `recap_finale:${report.card.login}:${report.season.year}`
-    )
-  }, [atEnd, report.card.login, report.season.year])
+    trackRecapEventOnce(report.season.year, {
+      name: "recap_finale_reached",
+      login: report.card.login
+    })
+  }, [atEnd, fromStart, report.card.login, report.season.year])
 
   // The page under the story stays still. Where focus goes once it closes is the page's call.
   useEffect(() => {
@@ -232,6 +239,7 @@ export function SeasonStory({
   const actions: SeasonStoryActions = {
     onSaveStory,
     storyBusy,
+    storyFailed,
     onOpenReport,
     video: videoAction
   }
@@ -297,7 +305,17 @@ export function SeasonStory({
           <div className="flex items-center justify-between gap-2">
             <SeasonStoryBrand login={report.card.login} year={report.season.year} />
             <div className="flex shrink-0 items-center">
-              {slide ? (
+              {shareReady ? (
+                // A fresh tap, so the share sheet opens: drawing the file took longer than the first one lasts.
+                <button
+                  type="button"
+                  onClick={() => void shareScreen()}
+                  aria-label={m.season_story_share_screen()}
+                  className="season-story-icon"
+                >
+                  <Share2 aria-hidden />
+                </button>
+              ) : slide ? (
                 <button
                   type="button"
                   onClick={() => void saveScreen(index, slide.kind)}

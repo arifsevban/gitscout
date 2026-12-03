@@ -27,6 +27,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 export type SeasonStoryActions = {
   onSaveStory: () => void
   storyBusy: boolean
+  /** The last story image download failed; the finale says so. */
+  storyFailed: boolean
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
   /** The video download, when the browser can record one; it leads the finale. */
@@ -403,6 +405,9 @@ export function SeasonStorySlide({
                   {m.season_story_details()}
                 </button>
               </div>
+              <p role="alert" className={actions.storyFailed ? "text-sm text-white/85" : "sr-only"}>
+                {actions.storyFailed ? m.season_image_failed() : null}
+              </p>
             </div>
           ) : (
             <p style={step(3)} className="font-mono text-lg font-bold text-(--accent)">

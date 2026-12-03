@@ -1,5 +1,6 @@
 import { track } from "@vercel/analytics"
 
+import { RECAP_YEAR } from "@/constants/recap.constants"
 import type { AnalyticsEvent } from "@/schemas/analytics.schema"
 
 import { recordEvent } from "@/lib/site-analytics.functions"
@@ -55,4 +56,18 @@ export function firstTimeThisSession(key: string, storage: Storage | null): bool
     // Unreadable storage: the in-memory set has already let this one through once.
     return true
   }
+}
+
+type RecapEvent = Extract<AnalyticsEvent, { year: number }>
+type WithoutYear<T> = T extends unknown ? Omit<T, "year"> : never
+
+/**
+ * Sends a recap event once per session for this login, year and `detail` (which image, for example). Only
+ * the current recap counts: a past year's page sends nothing.
+ */
+export function trackRecapEventOnce(year: number, event: WithoutYear<RecapEvent>, detail = "") {
+  if (year !== RECAP_YEAR) return
+  // The union loses its link to `name` through the spread; every member takes the same `year`.
+  const full = { ...event, year: RECAP_YEAR } as RecapEvent
+  trackEventOnce(full, [event.name, event.login.toLowerCase(), year, detail].join(":"))
 }

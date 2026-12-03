@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowLeft, Check, ChevronDown, Download, Play, Swords } from "lucide-react"
 import { cn } from "cn"
 
-import { trackEventOnce } from "@/lib/analytics"
+import { trackRecapEventOnce } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -100,19 +100,27 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
   const slides = seasonStorySlides(data)
-  const recapEvent = { login: player.login, year: season.year }
-  const recapKey = `${player.login}:${season.year}`
+  const [imageFailed, setImageFailed] = useState(false)
   const saveImage = (source: "page" | "story") => {
-    void saveStoryImage().then(() => {
-      trackEventOnce(
-        { name: "recap_image_downloaded", ...recapEvent, source, image: "share_image" },
-        `recap_image:${recapKey}:${source}:share_image`
-      )
-    })
+    setImageFailed(false)
+    saveStoryImage().then(
+      () => {
+        trackRecapEventOnce(
+          season.year,
+          { name: "recap_image_downloaded", login: player.login, source, image: "share_image" },
+          `${source}:share_image`
+        )
+      },
+      (error: unknown) => {
+        setImageFailed(true)
+        // Reported, not swallowed: the page says it failed, the console keeps the cause.
+        console.error(error)
+      }
+    )
   }
   const video = useSeasonVideo({
     onDone: () => {
-      trackEventOnce({ name: "recap_video_downloaded", ...recapEvent }, `recap_video:${recapKey}`)
+      trackRecapEventOnce(season.year, { name: "recap_video_downloaded", login: player.login })
     },
     login: player.login,
     year: season.year,
@@ -148,10 +156,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   }, [storyOpen])
 
   const openStory = (index: number, from: "button" | "preview") => {
-    trackEventOnce(
-      { name: "recap_story_opened", ...recapEvent, from, own: voice === "own" },
-      `recap_story:${recapKey}`
-    )
+    trackRecapEventOnce(season.year, { name: "recap_story_opened", login: player.login, from })
     setStoryStart(index)
     setStoryOpen(true)
   }
@@ -178,6 +183,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           onOpenReport={() => closeStory("report")}
           onSaveStory={() => saveImage("story")}
           storyBusy={storyImageBusy}
+          storyFailed={imageFailed}
           videoAction={
             videoSupported === false ? undefined : (
               <SeasonVideoButton video={video} variant="story" storyClassName={PRIMARY_ACTION} />
@@ -253,6 +259,9 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               </Button>
               <SeasonVideoButton video={video} variant="page" />
             </div>
+            <p role="alert" className={imageFailed ? "text-sm text-destructive" : "sr-only"}>
+              {imageFailed ? m.season_image_failed() : null}
+            </p>
             <p className="text-center text-xs text-pretty text-muted-foreground md:text-start md:text-white/70">
               {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
             </p>

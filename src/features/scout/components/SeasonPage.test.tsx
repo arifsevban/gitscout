@@ -49,9 +49,9 @@ const REPORT = {
 vi.mock("@/features/scout/hooks/use-season", () => ({
   useSeason: () => ({ data: REPORT })
 }))
-const trackEventOnce = vi.fn()
+const trackRecapEventOnce = vi.fn()
 vi.mock("@/lib/analytics", () => ({
-  trackEventOnce: (...args: unknown[]) => trackEventOnce(...args)
+  trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/scout/hooks/use-card-download", () => ({
@@ -150,13 +150,14 @@ describe("SeasonPage", () => {
   })
 
   it("records the story's opening once, with where it was opened from", async () => {
-    trackEventOnce.mockClear()
+    trackRecapEventOnce.mockClear()
     const user = userEvent.setup()
     renderPage()
     await user.click(await screen.findByRole("button", { name: "Watch the recap" }))
-    expect(trackEventOnce).toHaveBeenCalledWith(
-      { name: "recap_story_opened", login: "octocat", year: 2026, from: "button", own: false },
-      "recap_story:octocat:2026"
-    )
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
+      name: "recap_story_opened",
+      login: "octocat",
+      from: "button"
+    })
   })
 })

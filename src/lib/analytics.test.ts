@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest"
 import { firstTimeThisSession } from "@/lib/analytics"
 
 vi.mock("@vercel/analytics", () => ({ track: vi.fn() }))
-vi.mock("@/lib/site-analytics.functions", () => ({ recordEvent: vi.fn() }))
+vi.mock("@/lib/site-analytics.functions", () => ({
+  recordEvent: vi.fn(() => Promise.resolve())
+}))
 
 describe("firstTimeThisSession", () => {
   it("lets an event through once per session for the same key", () => {
@@ -31,5 +33,19 @@ describe("firstTimeThisSession", () => {
     } as unknown as Storage
     expect(firstTimeThisSession("recap_image:octocat:2026:page:share_image", broken)).toBe(true)
     expect(firstTimeThisSession("recap_image:octocat:2026:page:share_image", broken)).toBe(false)
+  })
+})
+
+describe("trackRecapEventOnce", () => {
+  it("sends nothing for a past year's recap", async () => {
+    const { track } = await import("@vercel/analytics")
+    const { trackRecapEventOnce } = await import("@/lib/analytics")
+    vi.mocked(track).mockClear()
+    trackRecapEventOnce(2025, { name: "recap_video_downloaded", login: "octocat" })
+    expect(track).not.toHaveBeenCalled()
+    trackRecapEventOnce(2026, { name: "recap_video_downloaded", login: "octocat" })
+    trackRecapEventOnce(2026, { name: "recap_video_downloaded", login: "octocat" })
+    expect(track).toHaveBeenCalledOnce()
+    expect(track).toHaveBeenCalledWith("recap_video_downloaded", { login: "octocat", year: 2026 })
   })
 })

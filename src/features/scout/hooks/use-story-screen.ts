@@ -20,14 +20,21 @@ export async function imagesReady(root: HTMLElement) {
   )
 }
 
-/**
- * Draws one still story screen (540×960 on the page) as a 1080×1920 canvas. `fontEmbedCSS` can be passed
- * in when several screens are drawn, since embedding the fonts is the slow part.
- */
-export async function captureStoryFrame(
-  screen: HTMLElement,
-  fontEmbedCSS?: string
-): Promise<HTMLCanvasElement> {
+/** The page's fonts as embeddable CSS; the same for every screen, so it is worked out once per page. */
+let fontEmbedCSS: Promise<string> | null = null
+
+/** Embedding the fonts is the slow part of a capture; every screen and the video share one copy. */
+export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
+  fontEmbedCSS ??= getFontEmbedCSS(node).catch((error: unknown) => {
+    // A failed attempt isn't kept, so the next capture tries again.
+    fontEmbedCSS = null
+    throw new Error("The story's fonts could not be embedded", { cause: error })
+  })
+  return fontEmbedCSS
+}
+
+/** Draws one still story screen (540×960 on the page) as a 1080×1920 canvas. */
+export async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
   // A hidden tab never finishes drawing a screen; stop at once instead of waiting forever.
   assertVisible()
   const restore = freezeForCapture(screen)
@@ -36,7 +43,9 @@ export async function captureStoryFrame(
       pixelRatio: SEASON_VIDEO_SIZE.width / SEASON_VIDEO_FRAME.width,
       width: SEASON_VIDEO_FRAME.width,
       height: SEASON_VIDEO_FRAME.height,
-      fontEmbedCSS: fontEmbedCSS ?? (await getFontEmbedCSS(screen)),
+      fontEmbedCSS: await storyFontEmbedCSS(screen),
+      // The avatars are already in the browser's cache from the page's <img>, fetched without CORS; a fresh
+      // address makes the capture fetch them again with CORS, or the canvas could not read them.
       cacheBust: true
     })
   } finally {
@@ -50,31 +59,57 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   })
 }
 
+/** Hands a file to the browser as a download; the address is freed once the download has started. */
+function downloadFile(file: File) {
+  const url = URL.createObjectURL(file)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = file.name
+  link.click()
+  // Freed right away, some browsers cancel the download before it starts.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 type StoryScreenOptions = {
   login: string
   year: number
+  /** The screen on show; a ready file or a failure belongs to the screen it was made for. */
+  current: number
   /** Called once a screen has been shared or downloaded. */
   onSaved?: (kind: SeasonStoryKind) => void
 }
 
+type ReadyScreen = { index: number; kind: SeasonStoryKind; file: File }
+
 /**
- * Saves the story screen on show as a 1080×1920 PNG: the screen is drawn still off-screen, captured, then
- * offered to the phone's share sheet where it can take files, or downloaded.
+ * Saves the story screen on show as a 1080×1920 PNG: the screen is drawn still off-screen and captured.
+ * Phones that share files get it in two steps, because drawing takes longer than a tap stays "fresh" and
+ * the share sheet then refuses to open: first the file is made, then a "share" button opens the sheet
+ * with a new tap. Everywhere else the file downloads at once.
  */
-export function useStoryScreen({ login, year, onSaved }: StoryScreenOptions) {
+export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOptions) {
   // The screen being captured; its still copy is on the page only while this is set.
   const [capturing, setCapturing] = useState<number | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [failedAt, setFailedAt] = useState<number | null>(null)
+  const [ready, setReady] = useState<ReadyScreen | null>(null)
   const stillRef = useRef<HTMLDivElement>(null)
+
+  const fail = (index: number, error: unknown) => {
+    setFailedAt(index)
+    // Reported, not swallowed: the button says it failed, the console keeps the cause.
+    console.error(new Error("The story screen could not be saved", { cause: error }))
+  }
 
   const save = async (index: number, kind: SeasonStoryKind) => {
     if (capturing !== null) return
-    setFailed(false)
+    setFailedAt(null)
+    setReady(null)
     flushSync(() => setCapturing(index))
     try {
       const root = stillRef.current?.firstElementChild
-      if (!(root instanceof HTMLElement))
+      if (!(root instanceof HTMLElement)) {
         throw new Error("The screen's still copy is not on the page")
+      }
       await document.fonts.ready
       await imagesReady(root)
       const png = await canvasToPng(await captureStoryFrame(root))
@@ -82,30 +117,49 @@ export function useStoryScreen({ login, year, onSaved }: StoryScreenOptions) {
       const coarse = matchMedia("(pointer: coarse)").matches
       const canShareFile = "canShare" in navigator && navigator.canShare({ files: [file] })
       if (shouldShareScreen(canShareFile, coarse)) {
-        try {
-          await navigator.share({ files: [file] })
-          onSaved?.(kind)
-          return
-        } catch (error) {
-          // Closing the share sheet is a choice; anything else falls back to a download.
-          if (error instanceof DOMException && error.name === "AbortError") return
-        }
+        setReady({ index, kind, file })
+        return
       }
-      const url = URL.createObjectURL(file)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = file.name
-      link.click()
-      URL.revokeObjectURL(url)
+      downloadFile(file)
       onSaved?.(kind)
     } catch (error) {
-      setFailed(true)
-      // Reported, not swallowed: the button says it failed, the console keeps the cause.
-      console.error(new Error("The story screen could not be saved", { cause: error }))
+      fail(index, error)
     } finally {
       setCapturing(null)
     }
   }
 
-  return { capturing, failed, stillRef, save }
+  /** Opens the share sheet for the file made last; called from its own tap. */
+  const share = async () => {
+    if (!ready) return
+    try {
+      await navigator.share({ files: [ready.file] })
+      setReady(null)
+      onSaved?.(ready.kind)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        // Closing the sheet is a choice: the file stays ready for another try.
+        return
+      }
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        // The browser still refuses the sheet; the file is saved instead of being lost.
+        setReady(null)
+        downloadFile(ready.file)
+        onSaved?.(ready.kind)
+        return
+      }
+      setReady(null)
+      fail(ready.index, error)
+    }
+  }
+
+  return {
+    capturing,
+    failed: failedAt === current,
+    /** Whether the screen on show has a file waiting for its share tap. */
+    shareReady: ready?.index === current,
+    stillRef,
+    save,
+    share
+  }
 }

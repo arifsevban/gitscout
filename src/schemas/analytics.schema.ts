@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { RECAP_YEAR } from "@/constants/recap.constants"
+
 /** GitHub kullanıcı adı biçimi; harf farkını veritabanı fonksiyonu birleştirir. */
 const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"
 
@@ -67,8 +69,8 @@ export const SIGN_IN_PLACEMENTS = [
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
-/** A recap's year; only real seasons, never free numbers. */
-const recapYear = z.number().int().min(2020).max(2100)
+/** A recap's year: only the current one, so made-up years can't add rows. */
+const recapYear = z.literal(RECAP_YEAR)
 
 /** The recap story's screens, plus the share image the page and the story's last screen save. */
 export const RECAP_IMAGES = [
@@ -107,10 +109,10 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("recap_story_opened"),
     login,
     year: recapYear,
-    from: z.enum(["button", "preview"]),
-    // Whether the person watching is the recap's own player.
-    own: z.boolean()
+    from: z.enum(["button", "preview"])
   }),
+  // The story reached its last screen after starting from its first; skipping ahead with the arrows
+  // counts, opening the last preview directly doesn't.
   z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
   z.object({
     name: z.literal("recap_image_downloaded"),

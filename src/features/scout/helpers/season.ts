@@ -1,9 +1,11 @@
+import { RECAP_YEAR } from "@/constants/recap.constants"
+
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { ListPlayer, PlayerFacts, Position } from "@/features/scout/types/player.types"
 
 /** The season the year-in-review page shows. */
-export const SEASON_YEAR = 2026
+export const SEASON_YEAR = RECAP_YEAR
 
 /** Years on the career chart, the season included; older years still count for the career record. */
 export const CAREER_CHART_YEARS = 10

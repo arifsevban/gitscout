@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
-import { getFontEmbedCSS } from "html-to-image"
 import { flushSync } from "react-dom"
 
 import type { SeasonStoryTone } from "@/features/scout/constants/season-story.constants"
@@ -12,7 +11,11 @@ import {
   VideoCancelled,
   VideoHidden
 } from "@/features/scout/helpers/season-video-recorder"
-import { captureStoryFrame, imagesReady } from "@/features/scout/hooks/use-story-screen"
+import {
+  captureStoryFrame,
+  imagesReady,
+  storyFontEmbedCSS
+} from "@/features/scout/hooks/use-story-screen"
 
 export type SeasonVideoState =
   | { status: "idle" }
@@ -64,11 +67,11 @@ export function useSeasonVideo({ login, year, tones, onDone }: SeasonVideoOption
       (child): child is HTMLElement => child instanceof HTMLElement
     )
     // Embedding the fonts is the slow part; done once, it serves every screen.
-    const fontEmbedCSS = await getFontEmbedCSS(root)
+    await storyFontEmbedCSS(root)
     const frames: HTMLCanvasElement[] = []
     for (const [index, screen] of screens.entries()) {
       if (signal.aborted) throw new VideoCancelled()
-      frames.push(await captureStoryFrame(screen, fontEmbedCSS))
+      frames.push(await captureStoryFrame(screen))
       setState({ status: "preparing", progress: (index + 1) / screens.length })
     }
     return frames
