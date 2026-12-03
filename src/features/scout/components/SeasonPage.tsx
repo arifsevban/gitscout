@@ -46,7 +46,7 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Every season image shows the New Year face: it is the season's own card. */
+/** Every recap image shows the New Year face: it is the year's own card. */
 const SEASON_FACE: CardOccasion = "new-year"
 
 /** Below this many quiet days in a row, a break isn't worth a line in the report. */
@@ -197,7 +197,13 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               {m.season_eyebrow()}
             </p>
             <h1 className="season-share-headline season-hero-title text-3xl text-balance text-white sm:text-4xl lg:text-5xl">
-              {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+              {voice === "own" ? (
+                m.season_heading_own({ year: season.year })
+              ) : (
+                <>
+                  {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+                </>
+              )}
             </h1>
           </div>
           <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-1 md:row-[1/3]" />

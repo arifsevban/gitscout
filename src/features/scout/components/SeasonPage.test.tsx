@@ -90,7 +90,7 @@ describe("SeasonPage", () => {
     const user = userEvent.setup()
     renderPage()
 
-    const play = await screen.findByRole("button", { name: "Watch the season story" })
+    const play = await screen.findByRole("button", { name: "Watch the recap" })
     expect(screen.queryByRole("dialog")).toBeNull()
 
     await user.click(play)
@@ -108,7 +108,7 @@ describe("SeasonPage", () => {
     const user = userEvent.setup()
     const { container } = renderPage()
 
-    const play = await screen.findByRole("button", { name: "Watch the season story" })
+    const play = await screen.findByRole("button", { name: "Watch the recap" })
     const report = container.querySelector("details")
     await user.click(play)
     expect(report?.open).toBe(false)
