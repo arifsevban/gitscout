@@ -4,7 +4,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { recapPreviewQueryOptions } from "@/features/scout/api/players.queries"
+import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import { getSeasonEntry } from "@/features/scout/api/season-entry.functions"
 import { RecapLanding } from "@/features/scout/components/RecapLanding"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
@@ -29,8 +29,8 @@ export const Route = createFileRoute("/{-$lang}/recap")({
           params: { lang: params.lang, username: entry.login }
         })
   },
-  // The showcase recap comes from the server's shared cache, not a fresh database read.
-  loader: ({ context }) => context.queryClient.ensureQueryData(recapPreviewQueryOptions()),
+  // Showcase recaps and counts come from the server's shared cache, not a fresh database read.
+  loader: ({ context }) => context.queryClient.ensureQueryData(recapLandingQueryOptions()),
   head: () => ({
     meta: pageMeta(
       m.recap_landing_meta_title({ year: SEASON_YEAR }),

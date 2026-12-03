@@ -13,7 +13,7 @@ import {
   searchPlayers
 } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
-import { getRecapPreview } from "@/features/scout/api/recap-preview.functions"
+import { getRecapLanding } from "@/features/scout/api/recap-landing.functions"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -109,11 +109,11 @@ export const specialCardsSampleQueryOptions = () =>
     staleTime: DAY_MS
   })
 
-/** The showcase recap the recap link's landing page shows; cached on the server, kept here for a day. */
-export const recapPreviewQueryOptions = () =>
+/** The recap link's landing page: showcase recaps and counts, cached on the server, kept here for a day. */
+export const recapLandingQueryOptions = () =>
   queryOptions({
-    queryKey: playerKeys.recapPreview(),
-    queryFn: ({ signal }) => getRecapPreview({ signal }),
+    queryKey: playerKeys.recapLanding(),
+    queryFn: ({ signal }) => getRecapLanding({ signal }),
     staleTime: DAY_MS
   })
 
