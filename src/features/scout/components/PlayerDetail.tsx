@@ -189,14 +189,15 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             {/* Üstte radar ve repolar eşit yükseklikte; altındakiler tam genişlikte, içerik kadar uzar. */}
             <div className="flex flex-col gap-6">
               <div className="grid gap-6 lg:grid-cols-2">
-                <StatRadar
-                  stats={player.stats}
-                  strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
-                />
+                <StatRadar stats={player.stats} />
                 <TopRepos repos={player.topRepos} />
               </div>
               <div className="surface flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-                <ScoutNote archetype={player.archetype} stats={player.stats} />
+                <ScoutNote
+                  archetype={player.archetype}
+                  stats={player.stats}
+                  strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
+                />
                 <YearSummary year={player.year} />
               </div>
               <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />

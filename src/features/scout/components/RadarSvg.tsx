@@ -29,8 +29,6 @@ type RadarSvgProps = {
   geometry: RadarGeometry
   /** Tooltip body for the axis under the pointer. */
   tooltip: (index: number) => ReactNode
-  /** Replaces one axis label with HTML content, anchored where the label would sit. */
-  highlight?: { index: number; content: ReactNode }
   className?: string
 }
 
@@ -57,14 +55,7 @@ const polygon = (points: readonly { x: number; y: number }[]) =>
  * A dependency-free radar chart: hexagon grid, axis labels, one filled shape per series and a tooltip for
  * the axis nearest the pointer. Replaces Recharts, which cost ~95 KB gzip for these two charts.
  */
-export function RadarSvg({
-  labels,
-  series,
-  geometry,
-  tooltip,
-  highlight,
-  className
-}: RadarSvgProps) {
+export function RadarSvg({ labels, series, geometry, tooltip, className }: RadarSvgProps) {
   const { height, outerRatio, margin, fallbackWidth } = geometry
   const boxRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
@@ -89,13 +80,6 @@ export function RadarSvg({
   const cy = height / 2
   const count = labels.length
   const angles = labels.map((_, index) => axisAngle(index, count))
-  const labelPlacement = (angle: number) => {
-    const { x, y } = point(cx, cy, radius + LABEL_GAP, angle)
-    const cos = Math.cos(angle)
-    const anchor = Math.abs(cos) < 1e-6 ? "middle" : cos > 0 ? "start" : "end"
-    return { x, y, anchor } as const
-  }
-  const highlightAngle = highlight ? angles[highlight.index] : undefined
 
   // The nearest axis by angle from the centre, like Recharts' radar tooltip.
   const handlePointer = (event: PointerEvent<SVGSVGElement>) => {
@@ -164,8 +148,9 @@ export function RadarSvg({
 
         <g fontSize={12} fill="var(--muted-foreground)">
           {angles.map((angle, index) => {
-            if (index === highlight?.index) return null
-            const { x, y, anchor } = labelPlacement(angle)
+            const { x, y } = point(cx, cy, radius + LABEL_GAP, angle)
+            const cos = Math.cos(angle)
+            const anchor = Math.abs(cos) < 1e-6 ? "middle" : cos > 0 ? "start" : "end"
             // Same baseline shifts Recharts uses: top label sits above, bottom below, sides centred.
             const dy = anchor !== "middle" ? "0.355em" : y < cy ? "0em" : "0.71em"
             return (
@@ -196,12 +181,6 @@ export function RadarSvg({
         })}
       </svg>
 
-      {highlight && highlightAngle !== undefined ? (
-        <HighlightedLabel {...labelPlacement(highlightAngle)} above={cy}>
-          {highlight.content}
-        </HighlightedLabel>
-      ) : null}
-
       {active ? (
         <div
           ref={tooltipRef}
@@ -210,29 +189,6 @@ export function RadarSvg({
           {tooltip(active.index)}
         </div>
       ) : null}
-    </div>
-  )
-}
-
-type HighlightedLabelProps = {
-  x: number
-  y: number
-  anchor: "start" | "middle" | "end"
-  /** The centre's y: a middle label above it grows upwards, one below it grows downwards. */
-  above: number
-  children: ReactNode
-}
-
-/** An HTML axis label, aligned the same way as the SVG ones. */
-function HighlightedLabel({ x, y, anchor, above, children }: HighlightedLabelProps) {
-  const shiftX = anchor === "start" ? "0%" : anchor === "end" ? "-100%" : "-50%"
-  const shiftY = anchor !== "middle" ? "-50%" : y < above ? "-100%" : "0%"
-  return (
-    <div
-      className="pointer-events-none absolute top-0 left-0"
-      style={{ transform: `translate(${x}px, ${y}px) translate(${shiftX}, ${shiftY})` }}
-    >
-      {children}
     </div>
   )
 }
