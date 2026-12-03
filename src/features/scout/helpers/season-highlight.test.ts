@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { seasonFieldRank, seasonRival } from "@/features/scout/helpers/season-highlight"
+import {
+  seasonFieldRank,
+  seasonLanguageRank,
+  seasonRival
+} from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 const card = (login: string, ovr: number, country?: string, position = "Frontend") =>
@@ -42,8 +46,16 @@ describe("seasonRival", () => {
   const me = card("me", 80, "TR")
   const all = [me, card("trClose", 76, "TR"), card("usCloser", 80.5, "US"), card("de", 79, "DE")]
 
-  it("picks a rival in Türkiye on a Turkish page for a player there", () => {
+  it("picks a rival in Türkiye on a Turkish page", () => {
     expect(seasonRival(me, all, "tr")).toEqual({ player: all[1], local: true })
+  })
+
+  it("picks in Türkiye on a Turkish page for players elsewhere or without a country too", () => {
+    // In the Turkish pool both are closest to "me", the Turkish 80.
+    const de = card("de2", 79, "DE")
+    expect(seasonRival(de, [...all, de], "tr")).toEqual({ player: me, local: true })
+    const nowhere = card("nowhere", 78)
+    expect(seasonRival(nowhere, [...all, nowhere], "tr")).toEqual({ player: me, local: true })
   })
 
   it("picks among everyone on an English page", () => {
@@ -51,14 +63,39 @@ describe("seasonRival", () => {
     expect(seasonRival(me, all, "en")?.player.login).not.toBe("trClose")
   })
 
-  it("keeps the global pick for players outside Türkiye, whatever the language", () => {
+  it("keeps the global pick on an English page, wherever the player is", () => {
     const de = card("de2", 79, "DE")
-    expect(seasonRival(de, [...all, de], "tr")).toMatchObject({ local: false })
+    expect(seasonRival(de, [...all, de], "en")).toMatchObject({ local: false })
   })
 
   it("falls back to everyone when Türkiye has nobody else in the field", () => {
     const lonely = card("lonely", 70, "TR", "Data")
     const other = card("dataUs", 71, "US", "Data")
     expect(seasonRival(lonely, [lonely, other], "tr")).toEqual({ player: other, local: false })
+  })
+})
+
+describe("seasonLanguageRank", () => {
+  const dev = (login: string, ovr: number, languages = ["TypeScript"]) =>
+    ({ login, ovr, ovrExact: ovr, position: "Frontend", languages }) as unknown as ListPlayer
+  const others = Array.from({ length: 24 }, (_, index) => dev(`ts${index}`, 60 + index))
+
+  it("ranks among the main language's developers, ties sharing a place", () => {
+    const me = dev("me", 80)
+    // 81, 82 and 83 are rated higher; the other 80 shares the place.
+    expect(seasonLanguageRank(me, [...others, me])).toEqual({
+      language: "TypeScript",
+      rank: 4,
+      total: 25
+    })
+  })
+
+  it("counts the player once even when the cached list doesn't have them yet", () => {
+    expect(seasonLanguageRank(dev("me", 80), others)).toMatchObject({ total: 25 })
+  })
+
+  it("says nothing for too few developers or without a listed language", () => {
+    expect(seasonLanguageRank(dev("me", 80), others.slice(0, 5))).toBeNull()
+    expect(seasonLanguageRank(dev("me", 80, ["HTML"]), others)).toBeNull()
   })
 })

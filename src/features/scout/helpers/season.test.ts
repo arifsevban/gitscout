@@ -185,3 +185,18 @@ describe("careerYearLabel", () => {
     expect(careerYearLabel(2015, 2026)).toBe("'15")
   })
 })
+
+describe("weekdays", () => {
+  it("counts UTC calendar days into a Monday-first week", () => {
+    const season = computeSeason({
+      calendar: [
+        // 4 January 2026 was a Sunday, 5 January a Monday.
+        { date: "2026-01-04", count: 1 },
+        { date: "2026-01-05", count: 2 },
+        { date: "2026-01-08", count: 4 }
+      ],
+      yearly: []
+    })
+    expect(season?.weekdays).toEqual([2, 0, 0, 4, 0, 0, 1])
+  })
+})

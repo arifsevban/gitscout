@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { Copy, ImageDown, Share2 } from "lucide-react"
 import { cn } from "cn"
@@ -39,6 +39,9 @@ export function RecapShareButton({
 }: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
   const locale = getLocale()
   const login = input.card.login
 
@@ -52,10 +55,27 @@ export function RecapShareButton({
     return () => document.removeEventListener("pointerdown", close)
   }, [open])
 
-  const copy = (text: string) =>
+  // The list takes focus as it opens, so the keyboard lands on its first choice.
+  useEffect(() => {
+    if (open) listRef.current?.querySelector("button")?.focus()
+  }, [open])
+
+  const close = (returnFocus: boolean) => {
+    setOpen(false)
+    if (returnFocus) buttonRef.current?.focus()
+  }
+
+  /** Copies the text; resolves to whether it worked, having said so either way. */
+  const copy = (text: string, done: string) =>
     navigator.clipboard.writeText(text).then(
-      () => toast.success(m.share_copied()),
-      () => toast.error(m.share_copy_failed())
+      () => {
+        toast.success(done)
+        return true
+      },
+      () => {
+        toast.error(m.share_copy_failed())
+        return false
+      }
     )
 
   const share = async () => {
@@ -82,27 +102,31 @@ export function RecapShareButton({
       "noopener,noreferrer"
     )
     trackEvent({ name: "card_shared", login, target: "x" })
-    setOpen(false)
+    close(true)
   }
 
-  const onLinkedIn = () => {
+  const onLinkedIn = async () => {
+    close(true)
     // LinkedIn's share page takes only a link, so the post's text goes to the clipboard to paste there.
-    void copy(seasonShareText(input, "linkedin", locale))
-    if (linkedInTarget) {
-      window.open(
-        linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale)),
-        "_blank",
-        "noopener,noreferrer"
-      )
+    // The tab opens within the tap (later, browsers block it) and closes again if the copy fails.
+    const tab = window.open("", "_blank")
+    if (tab) tab.opener = null
+    const copied = await copy(seasonShareText(input, "linkedin", locale), m.share_linkedin_copied())
+    if (!copied || !linkedInTarget) {
+      tab?.close()
+      return
     }
+    const url = linkedInTarget.buildUrl(seasonRecapUrl(login, input.season.year, locale))
+    if (tab) tab.location.href = url
+    else window.open(url, "_blank", "noopener,noreferrer")
     trackEvent({ name: "card_shared", login, target: "linkedin" })
-    setOpen(false)
   }
 
-  const onCopy = () => {
-    void copy(seasonShareText(input, "linkedin", locale))
-    trackEvent({ name: "card_shared", login, target: "copy_linkedin" })
-    setOpen(false)
+  const onCopy = async () => {
+    close(true)
+    if (await copy(seasonShareText(input, "linkedin", locale), m.share_copied())) {
+      trackEvent({ name: "card_shared", login, target: "copy_linkedin" })
+    }
   }
 
   const story = variant === "story"
@@ -110,12 +134,27 @@ export function RecapShareButton({
     "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
   return (
-    <div ref={rootRef} className={cn("relative", className)}>
+    <div
+      ref={rootRef}
+      className={cn("relative", className)}
+      onKeyDown={(event) => {
+        // Esc closes the list, not the story around it.
+        if (event.key !== "Escape" || !open) return
+        event.stopPropagation()
+        event.preventDefault()
+        close(true)
+      }}
+      onBlur={(event) => {
+        if (open && !rootRef.current?.contains(event.relatedTarget)) setOpen(false)
+      }}
+    >
       {story ? (
         <button
+          ref={buttonRef}
           type="button"
           onClick={() => void share()}
           aria-expanded={open}
+          aria-controls={listId}
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
         >
           <Share2 aria-hidden className="size-4" />
@@ -123,10 +162,12 @@ export function RecapShareButton({
         </button>
       ) : (
         <Button
+          ref={buttonRef}
           variant="secondary"
           className="w-full"
           onClick={() => void share()}
           aria-expanded={open}
+          aria-controls={listId}
         >
           <Share2 aria-hidden />
           {m.recap_share()}
@@ -134,6 +175,8 @@ export function RecapShareButton({
       )}
       {open ? (
         <div
+          ref={listRef}
+          id={listId}
           className={cn(
             "absolute z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
             // In the story the button is half the row; the list keeps its own width.
@@ -144,11 +187,11 @@ export function RecapShareButton({
             <XDark aria-hidden className="size-4" />
             {m.share_on_x()}
           </button>
-          <button type="button" className={item} onClick={onLinkedIn}>
+          <button type="button" className={item} onClick={() => void onLinkedIn()}>
             <Linkedin aria-hidden className="size-4" />
             {m.share_on_linkedin()}
           </button>
-          <button type="button" className={item} onClick={onCopy}>
+          <button type="button" className={item} onClick={() => void onCopy()}>
             <Copy aria-hidden className="size-4" />
             {m.share_copy()}
           </button>
@@ -157,7 +200,7 @@ export function RecapShareButton({
               type="button"
               className={item}
               onClick={() => {
-                setOpen(false)
+                close(true)
                 onSaveSummary()
               }}
             >

@@ -24,7 +24,7 @@ type SeasonStoryStillProps = {
 
 /**
  * One story screen at its own size (540×960), still and in its final state: no entrance, no counting, no
- * buttons. The video captures it; the season page shows it scaled down as a preview. The progress bars are
+ * buttons. A saved screen captures it; the recap page shows it scaled down as a preview. The progress bars are
  * left as an empty row.
  */
 export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
@@ -46,7 +46,7 @@ export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStory
         <div className="h-[3px]" />
         <SeasonStoryBrand login={report.card.login} year={report.season.year} />
       </div>
-      <div className="[container-type:size] relative min-h-0 flex-1 px-6 pt-6 pb-8">
+      <div className="[container-type:size] relative min-h-0 flex-1 overflow-clip px-6 pt-6 pb-8">
         <SeasonStorySlide
           slide={slide}
           report={report}

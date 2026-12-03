@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { Season } from "@/features/scout/helpers/season"
 import {
+  readsAsAchievement,
   seasonStorySlideMs,
   seasonStorySlides,
   storyFigureSize,
@@ -116,10 +117,11 @@ describe("seasonStorySlides", () => {
       )
       return place?.kind === "place" ? place.language : undefined
     }
-    expect(language({ language: "TypeScript", rank: 90, total: 120 })).toEqual({
+    expect(language({ language: "TypeScript", rank: 9, total: 120 })).toEqual({
       name: "TypeScript",
-      rank: 90
+      rank: 9
     })
+    expect(language({ language: "TypeScript", rank: 90, total: 120 })).toBeNull()
     expect(language({ language: "TypeScript", rank: 150, total: 1000 })).not.toBeNull()
     expect(language({ language: "TypeScript", rank: 400, total: 1000 })).toBeNull()
     expect(language(null)).toBeNull()
@@ -218,5 +220,30 @@ describe("summary", () => {
     ])
     expect(storyScreenName("finale")).toBe("summary")
     expect(storyScreenName("place")).toBe("place")
+  })
+})
+
+describe("place and weekday thresholds", () => {
+  it("shows a place within the top quarter, or within the top ten of a small pool", () => {
+    expect(readsAsAchievement({ rank: 250, total: 1000 })).toBe(true)
+    expect(readsAsAchievement({ rank: 251, total: 1000 })).toBe(false)
+    expect(readsAsAchievement({ rank: 9, total: 20 })).toBe(true)
+    expect(readsAsAchievement({ rank: 11, total: 30 })).toBe(false)
+  })
+
+  it("leaves out a weekday that doesn't stand out from the rest", () => {
+    const flat = report({ season: { ...SEASON, weekdays: [100, 100, 100, 105, 100, 100, 100] } })
+    expect(seasonStorySlides(flat).map((slide) => slide.kind)).not.toContain("weekday")
+  })
+
+  it("lists only languages the site ranks, leaving file types out", () => {
+    const languages = seasonStorySlides(report()).find((slide) => slide.kind === "languages")
+    expect(languages).toEqual({
+      kind: "languages",
+      languages: [
+        { name: "TypeScript", share: 0.61 },
+        { name: "JavaScript", share: 0.32 }
+      ]
+    })
   })
 })

@@ -23,15 +23,19 @@ export type SeasonFieldRank = {
  * developers in that field. Ties share a place: one more than the number of cards rated strictly higher.
  */
 export function seasonFieldRank(player: ListPlayer, all: readonly ListPlayer[]): SeasonFieldRank {
-  const field = all.filter((other) => other.position === player.position)
+  // The player counts once, whether or not the cached list has them yet.
+  const self = player.login.toLowerCase()
+  const field = all.filter(
+    (other) => other.position === player.position && other.login.toLowerCase() !== self
+  )
   const country = playerCountry(player)
   const local = country ? field.filter((other) => playerCountry(other) === country) : []
-  const inCountry = country !== undefined && local.length >= MIN_FIELD_POOL
+  const inCountry = country !== undefined && local.length + 1 >= MIN_FIELD_POOL
   const pool = inCountry ? local : field
   return {
     position: player.position,
     rank: pool.filter((other) => other.ovr > player.ovr).length + 1,
-    total: Math.max(pool.length, 1),
+    total: pool.length + 1,
     country: inCountry ? country : null
   }
 }
@@ -49,12 +53,17 @@ export function seasonLanguageRank(
 ): SeasonLanguageRank | null {
   const language = rankedLanguages(player)[0]
   if (!language) return null
-  const group = all.filter((other) => playerLanguages(other).includes(language))
-  if (group.length < LANGUAGE_PAGE_MIN) return null
+  // The player counts once, whether or not the cached list has them yet.
+  const self = player.login.toLowerCase()
+  const others = all.filter(
+    (other) => other.login.toLowerCase() !== self && playerLanguages(other).includes(language)
+  )
+  const total = others.length + 1
+  if (total < LANGUAGE_PAGE_MIN) return null
   return {
     language,
-    rank: group.filter((other) => other.ovr > player.ovr).length + 1,
-    total: group.length
+    rank: others.filter((other) => other.ovr > player.ovr).length + 1,
+    total
   }
 }
 
@@ -62,16 +71,16 @@ export function seasonLanguageRank(
 export type SeasonRival = { player: ListPlayer; local: boolean }
 
 /**
- * The developer in the same field with the closest overall score. A Turkish page for a player in Türkiye
- * picks among Turkish players, so the rival is someone nearby; every other page picks among everyone. A
- * country with nobody in the field falls back to everyone.
+ * The developer in the same field with the closest overall score. A Turkish page always picks among
+ * players in Türkiye, whatever the player's own country, so its readers see someone nearby; an English page
+ * picks among everyone. When Türkiye has nobody else in the field, the pick falls back to everyone.
  */
 export function seasonRival(
   player: ListPlayer,
   all: readonly ListPlayer[],
   locale: "en" | "tr"
 ): SeasonRival | null {
-  if (locale === "tr" && playerCountry(player) === "TR") {
+  if (locale === "tr") {
     const local = similarPlayers(
       player,
       all.filter((other) => playerCountry(other) === "TR"),

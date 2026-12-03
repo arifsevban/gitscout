@@ -44,8 +44,8 @@ export type SeasonReport = {
   /** The card's place by rating in its own field, in its country when that country has enough of them. */
   fieldRank: SeasonFieldRank
   /**
-   * The closest same-position developer by overall score; the season's suggested duel. Picked among the
-   * player's own country on a Turkish page for a player in Türkiye (`rivalLocal`), among everyone otherwise.
+   * The closest same-position developer by overall score; the season's suggested duel. Picked among players
+   * in Türkiye on a Turkish page (`rivalLocal`), among everyone otherwise.
    */
   rival: ListPlayer | null
   rivalLocal: boolean

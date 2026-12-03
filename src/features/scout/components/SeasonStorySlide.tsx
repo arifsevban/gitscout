@@ -25,6 +25,7 @@ import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
+import { turkishLocativeAdjective } from "@/features/scout/helpers/turkish-locative"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -45,7 +46,7 @@ type SeasonStorySlideProps = {
   /** The last screen's card scale, measured from the frame. */
   cardScale: number
   /**
-   * The buttons of a live story. Without them the screen is drawn still, as a video frame: final numbers,
+   * The buttons of a live story. Without them the screen is drawn still, as a saved screen: final numbers,
    * no buttons or hints, and the season's address on the last screen.
    */
   actions?: SeasonStoryActions
@@ -65,11 +66,12 @@ const monthName = (month: number, year: number) =>
     new Date(Date.UTC(year, month, 1))
   )
 
-/** One letter a month, under the month bars. */
-const monthInitial = (month: number, year: number) =>
-  new Intl.DateTimeFormat(getLocale(), { month: "narrow", timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month, 1))
-  )
+/** A month's short name under its bar (Oca, Şub / Jan, Feb), at most three letters to fit 375px. */
+const monthShort = (month: number, year: number) =>
+  new Intl.DateTimeFormat(getLocale(), { month: "short", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month, 1)))
+    .replace(".", "")
+    .slice(0, 3)
 
 /** A weekday's name, Monday first (0); 5 January 2026 was a Monday. */
 const weekdayName = (day: number, width: "long" | "short") =>
@@ -216,11 +218,11 @@ export function SeasonStorySlide({
                 </span>
                 <span
                   className={cn(
-                    "text-center font-mono text-[11px] uppercase",
+                    "truncate text-center font-mono text-[10px]",
                     month === slide.best ? "font-bold" : "text-(--ink-soft)"
                   )}
                 >
-                  {monthInitial(month, season.year)}
+                  {monthShort(month, season.year)}
                 </span>
               </li>
             ))}
@@ -246,25 +248,26 @@ export function SeasonStorySlide({
               day: capitalize(weekdayName(slide.best, "long"))
             })}
           </p>
-          <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-2.5">
+          {/* Bars lie down here, so the week reads apart from the month's columns. */}
+          <ol aria-hidden className="mt-auto flex flex-col gap-2.5">
             {slide.weekdays.map((count, day) => (
-              <li key={day} className="flex h-full min-w-0 flex-1 flex-col gap-2">
-                <span className="flex flex-1 flex-col justify-end">
-                  <span
-                    style={{ ...step(day * 3), height: `${(count / max) * 100}%` }}
-                    className={cn(
-                      "season-story-bar block min-h-0.5 rounded-t-md",
-                      day === slide.best ? "bg-(--mark)" : "bg-(--track)"
-                    )}
-                  />
-                </span>
+              <li key={day} className="grid grid-cols-[2.75rem_1fr] items-center gap-3">
                 <span
                   className={cn(
-                    "text-center font-mono text-xs",
+                    "font-mono text-sm",
                     day === slide.best ? "font-bold" : "text-(--ink-soft)"
                   )}
                 >
                   {weekdayName(day, "short")}
+                </span>
+                <span className="h-[min(1.75rem,6cqh)] overflow-hidden rounded-md bg-(--track)/40">
+                  <span
+                    style={{ ...step(day * 2), width: `${(count / max) * 100}%` }}
+                    className={cn(
+                      "season-story-fill-x block h-full rounded-md",
+                      day === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                    )}
+                  />
                 </span>
               </li>
             ))}
@@ -281,13 +284,14 @@ export function SeasonStorySlide({
             <Count still={still} value={slide.streak} format={plain} />
           </BigNumber>
           <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
-          {/* One square a week, eight to a row: the year at a glance, large enough to fill the frame. */}
+          {/* One square a week, seven to a row: the year at a glance, large enough to fill the frame. */}
           <ol
             aria-label={m.season_story_rhythm_label({
               active: season.activeWeeks,
               total: season.weeks.length
             })}
-            className="my-auto grid grid-cols-8 gap-2"
+            // As wide as the screen allows but never taller than the room left: seven rows of squares.
+            className="mx-auto my-auto grid w-[min(100%,40cqh)] grid-cols-7 gap-2"
           >
             {season.weeks.map((week, index) => (
               <li
@@ -343,6 +347,7 @@ export function SeasonStorySlide({
                     />
                   </span>
                   <span
+                    aria-hidden
                     className={cn(
                       "text-center font-mono text-xs tabular-nums",
                       current ? "font-bold" : "text-(--ink-soft)"
@@ -377,43 +382,52 @@ export function SeasonStorySlide({
               ? m.season_story_languages_eyebrow_own()
               : m.season_story_languages_eyebrow_other()}
           </Eyebrow>
-          <ol className="my-auto flex flex-col gap-7">
+          {/* The top language large right under the heading, the others close beneath it. */}
+          <ol className="mt-[4cqh] flex flex-col gap-6">
             {slide.languages.map((language, index) => {
               const share = Math.round(language.share * 100)
               const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
+              const top = index === 0
               return (
-                <li key={language.name} style={step(index + 1)} className="flex flex-col gap-2.5">
-                  <div className="flex items-baseline justify-between gap-3">
+                <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
+                  <span
+                    className={cn(
+                      "season-share-headline flex min-w-0 items-center gap-3",
+                      top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
+                    )}
+                  >
+                    <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
+                    <span className="truncate">{language.name}</span>
+                  </span>
+                  <div className="flex items-center gap-3">
                     <span
                       className={cn(
-                        "season-share-headline flex min-w-0 items-center gap-3",
-                        index === 0
-                          ? "text-[clamp(2.5rem,13cqw,4.5rem)]"
-                          : "text-[clamp(1.75rem,8cqw,2.75rem)]"
+                        "flex-1 overflow-hidden rounded-full bg-(--track)",
+                        top ? "h-7" : "h-5"
                       )}
                     >
-                      <LanguageIcon
-                        name={language.name}
-                        className={index === 0 ? "size-[0.8em]" : "size-[0.75em]"}
+                      <span
+                        style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
+                        className="season-story-fill-x block h-full rounded-full"
                       />
-                      <span className="truncate">{language.name}</span>
                     </span>
-                    <span className="season-share-headline shrink-0 text-[clamp(1.5rem,7cqw,2.5rem)] tabular-nums">
+                    <span
+                      className={cn(
+                        "season-share-headline shrink-0 tabular-nums",
+                        top
+                          ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
+                          : "text-[clamp(1.25rem,6cqw,2rem)]"
+                      )}
+                    >
                       {percent(share)}
                     </span>
                   </div>
-                  <span className="h-3 overflow-hidden rounded-full bg-(--track)">
-                    <span
-                      style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
-                      className="season-story-fill-x block h-full rounded-full"
-                    />
-                  </span>
                 </li>
               )
             })}
           </ol>
           <Facts index={5}>
-            <li>{m.season_story_languages_caption()}</li>
+            <li className="mt-2">{m.season_story_languages_caption()}</li>
           </Facts>
         </Screen>
       )
@@ -532,7 +546,23 @@ export function SeasonStorySlide({
                     {summaryLabel(fact)}
                   </dt>
                   <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
-                    <span className="truncate">{summaryValue(fact, season.year)}</span>
+                    {fact.kind === "languages" ? (
+                      // Logos only, the names would not fit; each says its name to screen readers and on hover.
+                      // A language without a logo shows its initial.
+                      <span className="flex items-center gap-2">
+                        {fact.names.map((name) => (
+                          <span key={name} role="img" aria-label={name} title={name}>
+                            <LanguageIcon
+                              name={name}
+                              loading="eager"
+                              className="size-[1.1em] text-[0.7em]"
+                            />
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="truncate">{summaryValue(fact, season.year)}</span>
+                    )}
                     <SummaryFlag fact={fact} />
                   </dd>
                 </div>
@@ -619,7 +649,9 @@ export function fieldPlaceText(
     ? m.season_story_place_country({
         total: number(slide.total),
         position: slide.position,
-        country: countryName(slide.country)
+        country: countryName(slide.country),
+        // Turkish puts the country into the locative ("Türkiye'deki"); English uses it as is.
+        countryIn: turkishLocativeAdjective(countryName(slide.country))
       })
     : m.season_story_place_world({ total: number(slide.total), position: slide.position })
 }
@@ -737,7 +769,7 @@ function Count({
 }: {
   value: number
   format: (value: number) => string
-  /** A video frame shows the final number at once. */
+  /** A saved screen shows the final number at once. */
   still: boolean
 }) {
   if (still) return format(value)
@@ -791,8 +823,12 @@ function Facts({ children, index }: { children: ReactNode; index: number }) {
 /** The season's year as a large outline behind the screen, as on the share images. */
 function Outline({ year }: { year: number }) {
   return (
-    <span aria-hidden className="season-story-outline">
-      {year}
+    // Its own clipped layer, so the turned year never makes the screen taller than the frame.
+    <span
+      aria-hidden
+      className="season-story-outline-layer pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <span className="season-story-outline">{year}</span>
     </span>
   )
 }

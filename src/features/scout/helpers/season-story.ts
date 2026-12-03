@@ -1,4 +1,5 @@
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
+import { LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
@@ -13,12 +14,16 @@ const MIN_ACTIVE_MONTHS = 2
 /** Languages under this share of the code are noise next to the main ones. */
 const MIN_LANGUAGE_SHARE = 0.05
 const MAX_LANGUAGES = 3
-/** A place reads as an achievement up to this rank, or within this share of its pool. */
-const RANK_AS_PLACE = 100
+/** A place reads as an achievement within this share of its pool, or in a small pool within its top ten. */
 const RANK_TOP_SHARE = 0.25
+const RANK_TOP_PLACES = 10
 
-const readsAsAchievement = (place: { rank: number; total: number }) =>
-  place.rank <= RANK_AS_PLACE || place.rank / place.total <= RANK_TOP_SHARE
+/** Whether a place is worth a screen or a line: shared by the field place and the language place. */
+export const readsAsAchievement = (place: { rank: number; total: number }) =>
+  place.rank / place.total <= RANK_TOP_SHARE || place.rank <= RANK_TOP_PLACES
+
+/** The busiest weekday needs to stand this far above the average day to be a finding. */
+const WEEKDAY_PEAK_RATIO = 1.15
 /** A streak this short or this few active days aren't worth a whole screen. */
 const MIN_STREAK = 3
 const MIN_ACTIVE_DAYS = 10
@@ -68,7 +73,7 @@ export type SeasonStorySlide =
   | {
       kind: "rival"
       rival: ListPlayer
-      /** Picked among the player's country (Türkiye on a Turkish page) rather than everyone. */
+      /** Picked among players in Türkiye (on a Turkish page) rather than everyone. */
       local: boolean
     }
   | { kind: "finale"; facts: SummaryFact[] }
@@ -94,8 +99,8 @@ export function storyScreenName(
   return kind === "finale" ? "summary" : kind
 }
 
-/** Two languages fit one summary line; more would crowd it. */
-const SUMMARY_LANGUAGES = 2
+/** The summary shows languages as logos, so the top three fit one line. */
+const SUMMARY_LANGUAGES = 3
 
 function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
   return slides.flatMap((slide): SummaryFact[] => {
@@ -177,9 +182,14 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     slides.push({ kind: "month", monthly: season.monthly, best: season.bestMonth })
   }
 
-  if (busy) {
-    const best = season.weekdays.indexOf(Math.max(...season.weekdays))
-    slides.push({ kind: "weekday", weekdays: season.weekdays, best })
+  const peakDay = Math.max(...season.weekdays)
+  const averageDay = season.weekdays.reduce((sum, count) => sum + count, 0) / 7
+  if (busy && season.activeDays >= MIN_ACTIVE_DAYS && peakDay >= averageDay * WEEKDAY_PEAK_RATIO) {
+    slides.push({
+      kind: "weekday",
+      weekdays: season.weekdays,
+      best: season.weekdays.indexOf(peakDay)
+    })
   }
 
   if (season.longestStreak >= MIN_STREAK && season.activeDays >= MIN_ACTIVE_DAYS) {
@@ -205,8 +215,9 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
+  // Only languages the site lists and ranks; markup and file types (HTML, Dockerfile) stay out.
   const languages = player.positionBreakdown.languages
-    .filter((language) => language.share >= MIN_LANGUAGE_SHARE)
+    .filter((language) => language.name in LANGUAGE_SLUGS && language.share >= MIN_LANGUAGE_SHARE)
     .slice(0, MAX_LANGUAGES)
     .map(({ name, share }) => ({ name, share }))
   if (languages.length > 0) slides.push({ kind: "languages", languages })

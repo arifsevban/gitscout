@@ -35,8 +35,11 @@ export function CountUp({
       },
       reduce ? 0 : delay
     )
+    // Animation frames stop in background tabs and throttled panes; the number still lands on its value.
+    const settle = window.setTimeout(() => setShown(value), (reduce ? 0 : delay) + COUNT_MS + 100)
     return () => {
       window.clearTimeout(timer)
+      window.clearTimeout(settle)
       window.cancelAnimationFrame(frame)
     }
   }, [value, delay])

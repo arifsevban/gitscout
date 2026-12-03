@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -29,6 +29,7 @@ const INPUT: SeasonShareInput = {
 describe("RecapShareButton", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     trackEvent.mockClear()
   })
 
@@ -44,6 +45,7 @@ describe("RecapShareButton", () => {
 
     await user.click(screen.getByRole("button", { name: "Copy text" }))
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/u/octocat/recap"))
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledOnce())
     expect(trackEvent).toHaveBeenCalledWith({
       name: "card_shared",
       login: "octocat",
@@ -65,6 +67,54 @@ describe("RecapShareButton", () => {
       login: "octocat",
       target: "native"
     })
+    expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
+  })
+
+  it("focuses the first choice, and closes on Esc without closing what is around it", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    const user = userEvent.setup()
+    const outer = vi.fn()
+    render(
+      <div onKeyDown={outer}>
+        <RecapShareButton input={INPUT} variant="story" />
+      </div>
+    )
+    const button = screen.getByRole("button", { name: "Share" })
+    await user.click(button)
+    expect(screen.getByRole("button", { name: "Share on X" })).toHaveFocus()
+
+    fireEvent.keyDown(screen.getByRole("button", { name: "Share on X" }), { key: "Escape" })
+    expect(screen.queryByRole("button", { name: "Share on X" })).toBeNull()
+    expect(button).toHaveFocus()
+    expect(outer).not.toHaveBeenCalled()
+  })
+
+  it("doesn't open LinkedIn or count a share when the text can't be copied", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"))
+    const tab = { opener: {}, close: vi.fn(), location: { href: "" } }
+    const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window)
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} variant="page" />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
+    await waitFor(() => expect(tab.close).toHaveBeenCalledOnce())
+    expect(tab.location.href).toBe("")
+    expect(open).toHaveBeenCalledOnce()
+    expect(trackEvent).not.toHaveBeenCalled()
+  })
+
+  it("does nothing more when the phone's share sheet is closed", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }))
+    const share = vi.fn().mockRejectedValue(new DOMException("closed", "AbortError"))
+    Object.defineProperty(navigator, "share", { configurable: true, value: share })
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} variant="story" />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    expect(share).toHaveBeenCalledOnce()
+    expect(trackEvent).not.toHaveBeenCalled()
     expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
   })
 })

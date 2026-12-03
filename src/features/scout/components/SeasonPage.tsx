@@ -532,6 +532,7 @@ function CareerChart({
                 />
               </span>
               <span
+                aria-hidden
                 className={cn(
                   "font-mono text-[11px] whitespace-nowrap tabular-nums",
                   current ? "font-semibold text-foreground" : "text-muted-foreground"

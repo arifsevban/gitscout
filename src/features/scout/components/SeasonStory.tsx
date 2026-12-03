@@ -66,8 +66,8 @@ type SeasonStoryProps = {
 }
 
 /**
- * The season as a full-screen story over the report: one large fact per screen, the card's own colour behind
- * it, ending on the card with its share image. Screens move on by themselves; a tap on the right goes on, on
+ * The recap as a full-screen story over the report: one large fact per screen, the card's own colour behind
+ * it, ending on the summary around the card; any screen can be saved as an image. Screens move on by themselves; a tap on the right goes on, on
  * the left goes back, a press holds. Arrow keys, Space and Esc do the same from a keyboard, and the report
  * stays underneath for the details.
  */
@@ -273,7 +273,7 @@ export function SeasonStory({
         ref={frameRef}
         data-rarity={report.card.rarity}
         data-tone={slide ? SEASON_STORY_TONE[slide.kind] : undefined}
-        className="season-share season-story-frame relative flex h-dvh w-full flex-col overflow-hidden sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
+        className="season-share season-story-frame relative flex h-dvh w-full flex-col overflow-clip sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
@@ -390,7 +390,7 @@ export function SeasonStory({
           onPointerLeave={pointerCancel}
           onContextMenu={(event) => event.preventDefault()}
           // Sized by the frame, not its content, so a screen can size its type and charts to it.
-          className="[container-type:size] relative min-h-0 flex-1 touch-manipulation px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none"
+          className="[container-type:size] relative min-h-0 flex-1 touch-manipulation overflow-clip px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none"
         >
           {slide ? (
             <div key={`${index}-${run}`} className="h-full">
