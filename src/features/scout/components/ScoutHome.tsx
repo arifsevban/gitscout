@@ -12,6 +12,7 @@ import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HomeLeague } from "@/features/scout/components/HomeLeague"
 import { HomeSpecialCards } from "@/features/scout/components/HomeSpecialCards"
+import { HomeSupport } from "@/features/scout/components/HomeSupport"
 import { HomeTopCountries } from "@/features/scout/components/HomeTopCountries"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
@@ -117,6 +118,8 @@ export function ScoutHome() {
       <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
 
       <HomeLeague />
+
+      <HomeSupport />
     </main>
   )
 }
