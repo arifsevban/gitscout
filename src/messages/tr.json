@@ -39,8 +39,6 @@
   "home_full_table": "Tüm tablo ({count} kişi)",
   "home_full_table_tr": "Türk geliştiriciler ({count} kişi)",
   "home_duel_lead": "Kartını bir arkadaşınınkiyle karşılaştır. Altı istatistik, altı raunt, tek kazanan.",
-  "home_duel_you": "@sen",
-  "home_duel_you_label": "GitHub kullanıcı adın",
   "home_duel_sample_label": "Örnek kapışma: {left} ve {right}",
   "home_duel_find_rival": "Rakip bul",
   "home_countries_title": "Ülkelere göre en iyiler",

@@ -15,20 +15,20 @@ export function HomeLeague() {
   return (
     // A panel of the home "play" pair: the animated league tells the steps, so only the action is left.
     <section
-      className="row-span-3 grid grid-rows-subgrid gap-4"
+      className="row-span-3 grid grid-rows-subgrid gap-5 text-center"
       aria-labelledby="home-league-heading"
     >
-      <LeagueStory fill className="h-full max-w-none" />
       <div className="flex flex-col gap-1">
         <h2 id="home-league-heading" className="text-xl font-semibold">
           {m.league_title()}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{m.league_lead()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.league_lead()}</p>
       </div>
+      <LeagueStory fill className="h-full max-w-none text-start" />
       <Link
         to="/{-$lang}/league"
         params={{ lang: getLangParam() }}
-        className={buttonVariants({ size: "lg", className: "self-end justify-self-start" })}
+        className={buttonVariants({ size: "lg", className: "justify-self-center" })}
       >
         {m.home_league_cta()}
         <ArrowRight aria-hidden />

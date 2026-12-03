@@ -53,8 +53,6 @@
   "home_full_table": "Full table ({count})",
   "home_full_table_tr": "Turkish developers ({count})",
   "home_duel_lead": "Put your card next to a friend's. Six stats, six rounds, one winner.",
-  "home_duel_you": "@you",
-  "home_duel_you_label": "Your GitHub username",
   "home_duel_sample_label": "Sample duel: {left} vs {right}",
   "home_duel_find_rival": "Find a rival",
   "home_countries_title": "Top developers by country",
