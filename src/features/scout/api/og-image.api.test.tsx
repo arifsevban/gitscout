@@ -8,6 +8,7 @@ import {
   duelOgResponse,
   leagueOgResponse,
   loadAvatar,
+  openDuelOgResponse,
   playerOgResponse,
   topOgResponse
 } from "@/features/scout/api/og-image.api"
@@ -215,6 +216,26 @@ describe("OG image responses", () => {
     expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
   })
 
+  it("handles 404, version redirect, and 200 PNG in openDuelOgResponse", async () => {
+    vi.mocked(getScoredPlayer).mockResolvedValue(null)
+    expect((await openDuelOgResponse("a", new URL("https://gitscout.io/og/vs/a"))).status).toBe(404)
+
+    const fetchedAt = "2026-11-29T00:00:00Z"
+    const version = ogVersion(Date.parse(fetchedAt))
+    vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Ada", fetchedAt))
+
+    const redirect = await openDuelOgResponse("ada", new URL("https://gitscout.io/tr/og/vs/ada"))
+    expect(redirect.status).toBe(308)
+    expect(redirect.headers.get("Location")).toBe(`/tr/og/vs/Ada?v=${version}`)
+
+    const ok = await openDuelOgResponse(
+      "Ada",
+      new URL(`https://gitscout.io/og/vs/Ada?v=${version}`)
+    )
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
+  })
+
   it("handles 404, slug/version redirect, and 200 PNG in topOgResponse", async () => {
     vi.mocked(findTop).mockResolvedValue(null)
     expect(
@@ -345,6 +366,15 @@ describe("stored OG images", () => {
     serveAvatars(5)
     await topOgResponse("turkey", topUrl)
     expect(store.size).toBe(1)
+  })
+
+  it("stores a one-sided duel preview once", async () => {
+    serveAvatars(0)
+    const url = new URL(`https://gitscout.io/og/vs/Octocat?v=${ogVersion(Date.parse(fetchedAt))}`)
+    await openDuelOgResponse("Octocat", url)
+    const second = await openDuelOgResponse("Octocat", url)
+    expect(second.headers.get("X-Image-Cache")).toBe("HIT")
+    expect(renderOgPng).toHaveBeenCalledTimes(1)
   })
 
   it("does not store duels", async () => {

@@ -6,7 +6,7 @@ import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/i
 import { findLeague } from "@/features/scout/api/league.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
-import { OgDuelImage } from "@/features/scout/components/OgDuelImage"
+import { OgDuelImage, OgOpenDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
 import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/scout/components/OgLeagueImage"
 import { OgRecapImage } from "@/features/scout/components/OgRecapImage"
@@ -153,6 +153,33 @@ export async function recapOgResponse(username: string, url: URL): Promise<Respo
     if (isNotFound(error)) return notFound()
     throw error
   }
+}
+
+/**
+ * Preview for a duel with one side picked: the player's card against a question mark. One picture per player,
+ * so unlike full duels it is stored like a profile preview.
+ */
+export async function openDuelOgResponse(leftName: string, url: URL): Promise<Response> {
+  const parsed = usernameSchema.safeParse(leftName)
+  if (!parsed.success) return notFound()
+  const left = await getScoredPlayer(parsed.data)
+  if (!left) return notFound()
+  const canonical = canonicalUrl(
+    url,
+    { v: ogVersion(Date.parse(left.fetchedAt)) },
+    withLogins(url, [left.login])
+  )
+  if (canonical) return redirectTo(canonical)
+
+  const image = await cachedImage(
+    { name: "open-duel", locale: getLocale(), data: drawnCard(left) },
+    async () => {
+      const avatar = await loadAvatar(left.avatarUrl)
+      const png = await renderOgPng(<OgOpenDuelImage left={left} leftAvatar={avatar} />)
+      return { png, complete: avatar !== null }
+    }
+  )
+  return pngResponse(image)
 }
 
 /** Düello sayfasının link önizleme görseli; oyunculardan biri yoksa 404 döner. */

@@ -4,6 +4,7 @@ import { OG_FONT_FAMILY } from "@/lib/og-image"
 
 import { OgLink } from "@/features/scout/components/OgLink"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
+import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { computeDuel } from "@/features/scout/helpers/duel"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
@@ -34,27 +35,10 @@ export function OgDuelImage({ left, right, leftAvatar, rightAvatar }: OgDuelImag
   const winnerName = winnerPlayer ? drawableName(winnerPlayer.name, winnerPlayer.login) : null
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        backgroundColor: "#0b0b0c",
-        backgroundImage: "radial-gradient(circle at 600px 300px, #1c1c22, #0b0b0c 520px)",
-        color: "#fafafa",
-        fontFamily: OG_FONT_FAMILY
-      }}
+    <Stage
+      left={<OgPlayerCard player={left} avatar={leftAvatar} />}
+      right={<OgPlayerCard player={right} avatar={rightAvatar} />}
     >
-      <Absolute left={72} top={56}>
-        <Brand />
-      </Absolute>
-      <Absolute left={96} top={100} rotate={8} scale={CARD_SCALE}>
-        <OgPlayerCard player={left} avatar={leftAvatar} />
-      </Absolute>
-      <Absolute left={804} top={100} rotate={-8} scale={CARD_SCALE}>
-        <OgPlayerCard player={right} avatar={rightAvatar} />
-      </Absolute>
       <Absolute left={400} top={150} width={400} center>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
           <SwordsBadge />
@@ -90,6 +74,121 @@ export function OgDuelImage({ left, right, leftAvatar, rightAvatar }: OgDuelImag
           </div>
         </div>
       </Absolute>
+    </Stage>
+  )
+}
+
+type OgOpenDuelImageProps = {
+  left: ScoredPlayer
+  leftAvatar: string | null
+}
+
+/**
+ * Preview for a duel with only one side picked (`/vs?left=…`): the player's card faces a mystery card, so the
+ * link reads as an open challenge instead of a finished result.
+ */
+export function OgOpenDuelImage({ left, leftAvatar }: OgOpenDuelImageProps) {
+  return (
+    <Stage left={<OgPlayerCard player={left} avatar={leftAvatar} />} right={<MysteryCard />}>
+      <Absolute left={400} top={190} width={400} center>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <SwordsBadge />
+          <div
+            style={{
+              display: "flex",
+              marginTop: 32,
+              maxWidth: 340,
+              textAlign: "center",
+              justifyContent: "center",
+              fontSize: 34,
+              fontWeight: 800,
+              lineHeight: 1.2,
+              color: "#fafafa"
+            }}
+          >
+            {m.duel_open_question({ name: drawableName(left.name, left.login) })}
+          </div>
+          <div style={{ display: "flex", marginTop: 40 }}>
+            <OgLink />
+          </div>
+        </div>
+      </Absolute>
+    </Stage>
+  )
+}
+
+type StageProps = {
+  left: ReactNode
+  right: ReactNode
+  children: ReactNode
+}
+
+/** The shared backdrop: brand in the corner and two cards leaning towards the middle. */
+function Stage({ left, right, children }: StageProps) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        backgroundColor: "#0b0b0c",
+        backgroundImage: "radial-gradient(circle at 600px 300px, #1c1c22, #0b0b0c 520px)",
+        color: "#fafafa",
+        fontFamily: OG_FONT_FAMILY
+      }}
+    >
+      <Absolute left={72} top={56}>
+        <Brand />
+      </Absolute>
+      <Absolute left={96} top={100} rotate={8} scale={CARD_SCALE}>
+        {left}
+      </Absolute>
+      <Absolute left={804} top={100} rotate={-8} scale={CARD_SCALE}>
+        {right}
+      </Absolute>
+      {children}
+    </div>
+  )
+}
+
+/** The empty opponent: same 320×480 frame as a player card, dark, with a gold question mark. */
+function MysteryCard() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: BADGE_CARD_SIZES.full.width - 16,
+        height: BADGE_CARD_SIZES.full.height - 16,
+        flexShrink: 0,
+        padding: 8,
+        borderRadius: 26,
+        backgroundImage: "linear-gradient(145deg, #4a4a52, #1a1a1f)"
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 19,
+          backgroundImage: "linear-gradient(135deg, #222228, #0d0d10)"
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            fontSize: 220,
+            fontWeight: 800,
+            lineHeight: 1,
+            color: GOLD,
+            textShadow: "0 0 40px rgba(246,215,124,0.35)"
+          }}
+        >
+          ?
+        </div>
+      </div>
     </div>
   )
 }

@@ -359,6 +359,7 @@
   "duel_score": "Skor {left}-{right}",
   "duel_winner": "Kazanan: {name}",
   "duel_draw": "Berabere",
+  "duel_open_question": "{name} ile kim kapışacak?",
   "duel_overtime_note": "Uzatma · genel puan {left} – {right}",
   "duel_rounds": "İstatistik karşılaştırması",
   "duel_left_won": "sol kazandı",
