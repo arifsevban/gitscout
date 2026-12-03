@@ -156,12 +156,12 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
 
         {/*
           The first screen, laid out like the home page's hero: on wide screens a story-style panel with the
-          title and the green "watch" button on the left and the card on the right. Phones stack the title, the card and the buttons, so the card and the
+          title and the green "watch" button at the top left, leaving the outlined year room at the bottom, and the card on the right. Phones stack the title, the card and the buttons, so the card and the
           button fit before any scrolling. The numbers wait below, folded.
         */}
         <section
           style={heroStyle}
-          className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_20rem] md:grid-rows-[1fr_auto] md:gap-x-10 md:gap-y-0"
+          className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_20rem] md:grid-rows-[auto_1fr] md:gap-x-10 md:gap-y-0"
         >
           <div
             aria-hidden
@@ -170,7 +170,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           >
             <span className="season-hero-year">{season.year}</span>
           </div>
-          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:self-end md:px-10 md:pt-10 md:pb-6 md:text-start">
+          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:px-10 md:pt-10 md:pb-6 md:text-start">
             <p className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase">
               {m.season_eyebrow()}
             </p>
@@ -185,7 +185,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             </h1>
           </div>
           <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-2 md:row-[1/3]" />
-          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-1 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
+          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-1 md:row-start-2 md:mx-0 md:max-w-md md:self-start md:px-10 md:pb-10">
             <button
               ref={playRef}
               type="button"
