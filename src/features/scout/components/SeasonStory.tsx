@@ -1,7 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque/index.css"
 
 import { useEffect, useRef, useState } from "react"
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react"
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react"
 
 import {
   ChevronLeft,
@@ -19,6 +19,7 @@ import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 
+import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import {
   SeasonStorySlide,
@@ -33,11 +34,13 @@ import {
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { markRecapWatched } from "@/features/scout/helpers/recap-watched"
+import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import {
   seasonStorySlideMs,
   seasonStorySlides,
   STORY_FINALE_CHROME,
-  storyCardScale
+  storyCardScale,
+  storyScreenName
 } from "@/features/scout/helpers/season-story"
 import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
@@ -56,8 +59,8 @@ type SeasonStoryProps = {
   onClose: () => void
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
-  /** The share button that leads the finale. */
-  shareAction: ReactNode
+  /** What the finale's share button shares. */
+  shareInput: SeasonShareInput
   /** The screen to open on; the first when missing. */
   initialIndex?: number
 }
@@ -74,7 +77,7 @@ export function SeasonStory({
   occasion,
   onClose,
   onOpenReport,
-  shareAction,
+  shareInput,
   initialIndex = 0
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
@@ -110,8 +113,13 @@ export function SeasonStory({
     onSaved: (kind) => {
       trackRecapEventOnce(
         report.season.year,
-        { name: "recap_image_downloaded", login: report.card.login, source: "story", image: kind },
-        `story:${kind}`
+        {
+          name: "recap_image_downloaded",
+          login: report.card.login,
+          source: "story",
+          image: storyScreenName(kind)
+        },
+        `story:${storyScreenName(kind)}`
       )
     }
   })
@@ -227,7 +235,13 @@ export function SeasonStory({
 
   const actions: SeasonStoryActions = {
     onOpenReport,
-    share: shareAction
+    share: (
+      <RecapShareButton
+        input={shareInput}
+        variant="story"
+        onSaveSummary={() => void saveScreen(last, "finale")}
+      />
+    )
   }
 
   const style = {

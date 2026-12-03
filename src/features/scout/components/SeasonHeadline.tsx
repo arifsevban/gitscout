@@ -2,36 +2,6 @@ import { Fragment } from "react"
 
 import { cn } from "cn"
 
-import { number } from "@/features/scout/helpers/player-text"
-import type { SeasonHeadline as Headline } from "@/features/scout/helpers/season-highlight"
-import * as m from "@/paraglide/messages.js"
-
-/** The share headline's message for one season, with its `*accent*` marks and line break. */
-export function seasonHeadlineText(headline: Headline): string {
-  switch (headline.kind) {
-    case "years":
-      return m.season_share_hl_years({ years: headline.years })
-    case "first":
-      return m.season_share_hl_first()
-    case "best":
-      return m.season_share_hl_best()
-    case "bigger":
-      return m.season_share_hl_bigger()
-    case "streak":
-      return m.season_share_hl_streak({ days: number(headline.days) })
-    case "every-week":
-      return m.season_share_hl_every_week()
-    case "active-days":
-      return m.season_share_hl_active_days({ days: number(headline.days) })
-    case "weeks":
-      return m.season_share_hl_weeks({ weeks: headline.weeks, total: headline.total })
-    case "peak-week":
-      return m.season_share_hl_peak_week({ count: number(headline.count) })
-    case "contributions":
-      return m.season_share_hl_contributions({ count: number(headline.count) })
-  }
-}
-
 type SeasonHeadlineProps = {
   text: string
   className: string

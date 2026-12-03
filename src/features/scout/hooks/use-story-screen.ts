@@ -3,6 +3,7 @@ import { useRef, useState } from "react"
 import { getFontEmbedCSS, toCanvas } from "html-to-image"
 import { flushSync } from "react-dom"
 
+import { storyScreenName } from "@/features/scout/helpers/season-story"
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import {
   assertVisible,
@@ -113,7 +114,9 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
       await document.fonts.ready
       await imagesReady(root)
       const png = await canvasToPng(await captureStoryFrame(root))
-      const file = new File([png], storyScreenFileName(login, year, kind), { type: "image/png" })
+      const file = new File([png], storyScreenFileName(login, year, storyScreenName(kind)), {
+        type: "image/png"
+      })
       const coarse = matchMedia("(pointer: coarse)").matches
       const canShareFile = "canShare" in navigator && navigator.canShare({ files: [file] })
       if (shouldShareScreen(canShareFile, coarse)) {

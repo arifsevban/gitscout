@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
-import { Copy, Share2 } from "lucide-react"
+import { Copy, ImageDown, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -19,6 +19,8 @@ type RecapShareButtonProps = {
   input: SeasonShareInput
   /** "page" uses the site's buttons and opens downwards; "story" is the finale's own button, opening up. */
   variant: "page" | "story"
+  /** The story's finale offers its summary image in the list too; saving reuses the per-screen path. */
+  onSaveSummary?: () => void
   className?: string
 }
 
@@ -29,7 +31,12 @@ const linkedInTarget = SHARE_TARGETS.find((target) => target.id === "linkedin")
  * elsewhere a small list offers X, LinkedIn (the longer text is copied, since LinkedIn takes only a link)
  * and copying the text.
  */
-export function RecapShareButton({ input, variant, className }: RecapShareButtonProps) {
+export function RecapShareButton({
+  input,
+  variant,
+  onSaveSummary,
+  className
+}: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const locale = getLocale()
@@ -128,8 +135,9 @@ export function RecapShareButton({ input, variant, className }: RecapShareButton
       {open ? (
         <div
           className={cn(
-            "absolute inset-x-0 z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
-            story ? "bottom-full mb-2" : "top-full mt-2"
+            "absolute z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
+            // In the story the button is half the row; the list keeps its own width.
+            story ? "bottom-full left-0 mb-2 w-max min-w-full" : "inset-x-0 top-full mt-2"
           )}
         >
           <button type="button" className={item} onClick={onX}>
@@ -144,6 +152,19 @@ export function RecapShareButton({ input, variant, className }: RecapShareButton
             <Copy aria-hidden className="size-4" />
             {m.share_copy()}
           </button>
+          {onSaveSummary ? (
+            <button
+              type="button"
+              className={item}
+              onClick={() => {
+                setOpen(false)
+                onSaveSummary()
+              }}
+            >
+              <ImageDown aria-hidden className="size-4" />
+              {m.season_story_share_summary()}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

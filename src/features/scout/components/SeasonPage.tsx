@@ -144,7 +144,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           initialIndex={storyStart}
           onClose={() => closeStory("play")}
           onOpenReport={() => closeStory("report")}
-          shareAction={<RecapShareButton input={shareInput} variant="story" />}
+          shareInput={shareInput}
         />
       ) : null}
       {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}

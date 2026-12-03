@@ -94,7 +94,12 @@ function renderStory(onClose = vi.fn(), initialIndex?: number) {
       voice="own"
       occasion={null}
       onClose={onClose}
-      shareAction={<button type="button">Share</button>}
+      shareInput={{
+        card: CARD,
+        season: REPORT.season,
+        standing: REPORT.standing,
+        final: false
+      }}
       onOpenReport={vi.fn()}
     />
   )

@@ -4,7 +4,8 @@ import type { Season } from "@/features/scout/helpers/season"
 import {
   seasonStorySlideMs,
   seasonStorySlides,
-  storyFigureSize
+  storyFigureSize,
+  storyScreenName
 } from "@/features/scout/helpers/season-story"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -176,7 +177,8 @@ describe("seasonStorySlides", () => {
     })
     const slides = seasonStorySlides(quiet)
     expect(slides.map((slide) => slide.kind)).toEqual(["open", "finale"])
-    expect(slides.at(-1)).toMatchObject({ headline: { kind: "years", years: 1 } })
+    // The summary then has nothing to list but still shows the card.
+    expect(slides.at(-1)).toEqual({ kind: "finale", facts: [] })
   })
 })
 
@@ -200,5 +202,21 @@ describe("storyFigureSize", () => {
     for (const text of ["24", "1,855", "#1,234", "12,345,678", "#1,234,567"]) {
       expect(fits(text)).toBe(true)
     }
+  })
+})
+
+describe("summary", () => {
+  it("lists only what the story showed, and names the closing screen 'summary'", () => {
+    const finale = seasonStorySlides(report()).at(-1)
+    expect(finale?.kind === "finale" ? finale.facts.map((fact) => fact.kind) : []).toEqual([
+      "contributions",
+      "month",
+      "weekday",
+      "streak",
+      "languages",
+      "place"
+    ])
+    expect(storyScreenName("finale")).toBe("summary")
+    expect(storyScreenName("place")).toBe("place")
   })
 })

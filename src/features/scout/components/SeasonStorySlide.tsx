@@ -11,7 +11,7 @@ import { CountUp } from "@/features/scout/components/CountUp"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
-import { SeasonHeadline, seasonHeadlineText } from "@/features/scout/components/SeasonHeadline"
+import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
 import {
@@ -24,7 +24,7 @@ import { careerYearLabel } from "@/features/scout/helpers/season"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
-import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
+import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -502,47 +502,112 @@ export function SeasonStorySlide({
     }
 
     case "finale": {
+      // The recap in one picture, the one people share most: the card at its centre, the year's lines
+      // under it in plain type, the address at the foot when saved.
       return (
-        <Screen className="items-center text-center">
-          <Outline year={season.year} />
-          <div style={step(0)}>
-            <SeasonHeadline
-              as="p"
-              text={
-                own
-                  ? seasonHeadlineText(slide.headline)
-                  : m.season_story_finale_other({ name: card.name, year: season.year })
-              }
-              className="text-[clamp(2rem,10cqw,3.25rem)]"
-            />
+        <Screen className="items-center gap-3 text-center">
+          <div style={step(0)} className="flex flex-col items-center gap-1">
+            <p className="font-mono text-sm font-semibold text-(--mark)">
+              {rarityLabel(card.rarity)} · {card.ovr}
+            </p>
+            <p className="season-share-headline line-clamp-2 text-[clamp(1.75rem,9cqw,2.75rem)] text-balance">
+              {own
+                ? m.season_heading_own({ year: season.year })
+                : m.season_story_summary_other({ name: card.name, year: season.year })}
+            </p>
           </div>
-          <p
-            style={step(1)}
-            className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
-          >
-            <RarityChip ovr={card.ovr} rarity={card.rarity} />
-            {rarityLabel(card.rarity)} · {card.ovr}
-          </p>
           <ScaledCard
-            index={2}
+            index={1}
             scale={cardScale}
             card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
           />
+          {slide.facts.length > 0 ? (
+            <dl style={step(2)} className="grid w-full grid-cols-2 gap-x-5 text-start">
+              {slide.facts.map((fact) => (
+                <div
+                  key={fact.kind}
+                  className="flex min-w-0 flex-col gap-0.5 border-t border-(--track) py-1.5"
+                >
+                  <dt className="truncate font-mono text-xs text-(--ink-soft)">
+                    {summaryLabel(fact)}
+                  </dt>
+                  <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
+                    <span className="truncate">{summaryValue(fact, season.year)}</span>
+                    <SummaryFlag fact={fact} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           {actions ? (
-            <div style={step(3)} className="season-story-action flex w-full flex-col gap-2">
+            // Side by side, so the card keeps its size on short screens.
+            <div
+              style={step(3)}
+              className="season-story-action mt-auto grid w-full grid-cols-2 gap-2"
+            >
               {actions.share}
-              <button type="button" onClick={actions.onOpenReport} className={SECONDARY_ACTION}>
+              <button
+                type="button"
+                onClick={actions.onOpenReport}
+                className={cn(SECONDARY_ACTION, "h-12")}
+              >
                 {m.season_story_details()}
               </button>
             </div>
           ) : (
-            <p style={step(3)} className="font-mono text-lg font-bold text-(--accent)">
+            <p
+              style={step(3)}
+              className="mt-auto flex items-center gap-2 font-mono text-base font-bold text-(--accent)"
+            >
+              <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
               {seasonAddress(card.login)}
             </p>
           )}
         </Screen>
       )
     }
+  }
+}
+
+function summaryLabel(fact: SummaryFact): string {
+  switch (fact.kind) {
+    case "contributions":
+      return m.season_summary_contributions()
+    case "streak":
+      return m.season_summary_streak()
+    case "month":
+      return m.season_story_month_eyebrow()
+    case "weekday":
+      return m.season_summary_weekday()
+    case "languages":
+      return m.season_summary_languages()
+    case "place":
+      // The flag beside the number says where; the label stays short enough for one line.
+      return m.season_summary_place_world({ position: fact.position })
+  }
+}
+
+/** The country of a field place, as a small flag beside the number. */
+function SummaryFlag({ fact }: { fact: SummaryFact }) {
+  if (fact.kind !== "place" || !fact.country) return null
+  const Flag = COUNTRY_FLAGS[fact.country]
+  return <Flag aria-hidden className="inline-block size-auto h-[0.8em] shrink-0 rounded-[3px]" />
+}
+
+function summaryValue(fact: SummaryFact, year: number): string {
+  switch (fact.kind) {
+    case "contributions":
+      return number(fact.value)
+    case "streak":
+      return m.season_summary_streak_value({ days: number(fact.value) })
+    case "month":
+      return capitalize(monthName(fact.month, year))
+    case "weekday":
+      return capitalize(weekdayName(fact.day, "long"))
+    case "languages":
+      return fact.names.join(" · ")
+    case "place":
+      return `#${number(fact.rank)}`
   }
 }
 
@@ -612,11 +677,16 @@ export function seasonStorySlideTitle(
     case "rival":
       return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
     case "finale":
-      return plainText(
+      return [
         own
-          ? seasonHeadlineText(slide.headline)
-          : m.season_story_finale_other({ name: card.name, year: season.year })
-      )
+          ? m.season_heading_own({ year: season.year })
+          : m.season_story_summary_other({ name: card.name, year: season.year }),
+        ...slide.facts.map((fact) => {
+          const where =
+            fact.kind === "place" && fact.country ? ` (${countryName(fact.country)})` : ""
+          return `${summaryLabel(fact)}: ${summaryValue(fact, season.year)}${where}`
+        })
+      ].join(". ")
   }
 }
 

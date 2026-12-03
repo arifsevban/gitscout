@@ -3,8 +3,6 @@ import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
-import { seasonHeadline } from "@/features/scout/helpers/season-highlight"
-import type { SeasonHeadline } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
@@ -73,9 +71,59 @@ export type SeasonStorySlide =
       /** Picked among the player's country (Türkiye on a Turkish page) rather than everyone. */
       local: boolean
     }
-  | { kind: "finale"; headline: SeasonHeadline }
+  | { kind: "finale"; facts: SummaryFact[] }
 
 export type SeasonStoryKind = SeasonStorySlide["kind"]
+
+/**
+ * One line of the closing summary, taken from a screen the story really shows; a screen that was left out
+ * leaves its line out too.
+ */
+export type SummaryFact =
+  | { kind: "contributions"; value: number }
+  | { kind: "streak"; value: number }
+  | { kind: "month"; month: number }
+  | { kind: "weekday"; day: number }
+  | { kind: "languages"; names: string[] }
+  | { kind: "place"; rank: number; position: Position; country: CountryCode | null }
+
+/** The closing screen is the recap's summary; saved, it is named and counted as such. */
+export function storyScreenName(
+  kind: SeasonStoryKind
+): Exclude<SeasonStoryKind, "finale"> | "summary" {
+  return kind === "finale" ? "summary" : kind
+}
+
+/** Two languages fit one summary line; more would crowd it. */
+const SUMMARY_LANGUAGES = 2
+
+function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
+  return slides.flatMap((slide): SummaryFact[] => {
+    switch (slide.kind) {
+      case "volume":
+        return [{ kind: "contributions", value: slide.contributions }]
+      case "rhythm":
+        return [{ kind: "streak", value: slide.streak }]
+      case "month":
+        return [{ kind: "month", month: slide.best }]
+      case "weekday":
+        return [{ kind: "weekday", day: slide.best }]
+      case "languages":
+        return [
+          {
+            kind: "languages",
+            names: slide.languages.slice(0, SUMMARY_LANGUAGES).map((language) => language.name)
+          }
+        ]
+      case "place":
+        return [
+          { kind: "place", rank: slide.rank, position: slide.position, country: slide.country }
+        ]
+      default:
+        return []
+    }
+  })
+}
 
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
@@ -176,16 +224,19 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
 
-  slides.push({ kind: "finale", headline: seasonHeadline(season, career) })
+  slides.push({
+    kind: "finale",
+    facts: summaryFacts(slides)
+  })
   return slides
 }
 
 /**
- * Room the last screen keeps around the card: the top bar, the headline, the rarity line and the buttons
- * in the live story, the address instead of the buttons in a still copy.
+ * Room the summary keeps around the card: the top bar, the title, the summary's lines and the buttons in
+ * the live story, the address and the logo instead of the buttons in a still copy.
  */
-export const STORY_FINALE_CHROME = 400
-export const STORY_STILL_FINALE_CHROME = 330
+export const STORY_FINALE_CHROME = 500
+export const STORY_STILL_FINALE_CHROME = 560
 /** Side padding of a screen; the card never gets wider than the frame minus it. */
 const STORY_SIDE_PADDING = 48
 /** Below this the card's text gets too small to read; the finale's buttons give way first. */
