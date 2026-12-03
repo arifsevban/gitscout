@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Check, ChevronDown, Download, Play, Swords } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Play, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
@@ -11,22 +11,17 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
-import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
-import { PRIMARY_ACTION } from "@/features/scout/components/SeasonStorySlide"
-import { SeasonStoryStills } from "@/features/scout/components/SeasonStoryStills"
 import { SeasonStoryStrip } from "@/features/scout/components/SeasonStoryStrip"
-import { SeasonVideoButton } from "@/features/scout/components/SeasonVideoButton"
 import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
-import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -40,9 +35,7 @@ import {
 } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
 import { seasonStorySlides } from "@/features/scout/helpers/season-story"
-import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import { useSeason } from "@/features/scout/hooks/use-season"
-import { useSeasonVideo } from "@/features/scout/hooks/use-season-video"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
@@ -88,11 +81,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the report reads in the third person.
   const voice: Voice = viewer?.login.toLowerCase() === player.login.toLowerCase() ? "own" : "other"
-  const {
-    cardRef: storyImageRef,
-    download: saveStoryImage,
-    isDownloading: storyImageBusy
-  } = useCardDownload(`gitscout-${player.login.toLowerCase()}-${season.year}-story`)
   const top = standingTop(data.standing)
   // The first screen's panel takes the card's rarity colour and the story's green, like the share image.
   const heroStyle = {
@@ -101,33 +89,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   } as CSSProperties
   const slides = seasonStorySlides(data)
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
-  const [imageFailed, setImageFailed] = useState(false)
-  const saveImage = (source: "page" | "story") => {
-    setImageFailed(false)
-    saveStoryImage().then(
-      () => {
-        trackRecapEventOnce(
-          season.year,
-          { name: "recap_image_downloaded", login: player.login, source, image: "share_image" },
-          `${source}:share_image`
-        )
-      },
-      (error: unknown) => {
-        setImageFailed(true)
-        // Reported, not swallowed: the page says it failed, the console keeps the cause.
-        console.error(error)
-      }
-    )
-  }
-  const video = useSeasonVideo({
-    onDone: () => {
-      trackRecapEventOnce(season.year, { name: "recap_video_downloaded", login: player.login })
-    },
-    login: player.login,
-    year: season.year,
-    tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
-  })
-  const { stillsRef: videoStillsRef, capturing: videoCapturing, supported: videoSupported } = video
   const watched = useSyncExternalStore(
     subscribeRecapWatched,
     () => isRecapWatched(player.login, season.year),
@@ -182,14 +143,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           initialIndex={storyStart}
           onClose={() => closeStory("play")}
           onOpenReport={() => closeStory("report")}
-          onSaveStory={() => saveImage("story")}
-          storyBusy={storyImageBusy}
-          storyFailed={imageFailed}
-          videoAction={
-            videoSupported === false ? undefined : (
-              <SeasonVideoButton video={video} variant="story" storyClassName={PRIMARY_ACTION} />
-            )
-          }
+          shareAction={<RecapShareButton input={shareInput} variant="story" />}
         />
       ) : null}
       {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
@@ -248,22 +202,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               <Play aria-hidden className="size-4 fill-current" />
               {m.season_story_play()}
             </button>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button
-                variant="secondary"
-                className="w-full"
-                onClick={() => saveImage("page")}
-                disabled={storyImageBusy}
-              >
-                <Download aria-hidden />
-                {m.season_story_save_story()}
-              </Button>
-              <SeasonVideoButton video={video} variant="page" />
-              <RecapShareButton input={shareInput} variant="page" className="sm:col-span-2" />
-            </div>
-            <p role="alert" className={imageFailed ? "text-sm text-destructive" : "sr-only"}>
-              {imageFailed ? m.season_image_failed() : null}
-            </p>
+            <RecapShareButton input={shareInput} variant="page" />
             <p className="text-center text-xs text-pretty text-muted-foreground md:text-start md:text-white/70">
               {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
             </p>
@@ -310,27 +249,6 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
             <Rival report={data} voice={voice} />
           </div>
         </details>
-      </div>
-
-      {/* Off-screen copies the downloads capture: the story image, and the video's screens while it is made. */}
-      <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
-        <SeasonShareImage
-          ref={storyImageRef}
-          card={data.card}
-          season={season}
-          career={data.career}
-          ranking={data.ranking}
-          language={player.positionBreakdown.languages[0] ?? null}
-          occasion={SEASON_FACE}
-        />
-        {videoCapturing ? (
-          <SeasonStoryStills
-            ref={videoStillsRef}
-            report={data}
-            slides={slides}
-            occasion={SEASON_FACE}
-          />
-        ) : null}
       </div>
     </main>
   )

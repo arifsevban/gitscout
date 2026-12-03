@@ -5,12 +5,12 @@ import { flushSync } from "react-dom"
 
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import {
-  SEASON_VIDEO_FRAME,
-  SEASON_VIDEO_SIZE,
+  assertVisible,
   shouldShareScreen,
+  STORY_FRAME,
+  STORY_IMAGE_SIZE,
   storyScreenFileName
-} from "@/features/scout/helpers/season-video"
-import { assertVisible } from "@/features/scout/helpers/season-video-recorder"
+} from "@/features/scout/helpers/story-frame"
 import { freezeForCapture } from "@/features/scout/hooks/use-card-download"
 
 /** Every image inside `root`, loaded and decoded, so no frame is captured with a blank avatar. */
@@ -23,7 +23,7 @@ export async function imagesReady(root: HTMLElement) {
 /** The page's fonts as embeddable CSS; the same for every screen, so it is worked out once per page. */
 let fontEmbedCSS: Promise<string> | null = null
 
-/** Embedding the fonts is the slow part of a capture; every screen and the video share one copy. */
+/** Embedding the fonts is the slow part of a capture; every saved screen shares one copy. */
 export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
   fontEmbedCSS ??= getFontEmbedCSS(node).catch((error: unknown) => {
     // A failed attempt isn't kept, so the next capture tries again.
@@ -40,9 +40,9 @@ export async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvas
   const restore = freezeForCapture(screen)
   try {
     return await toCanvas(screen, {
-      pixelRatio: SEASON_VIDEO_SIZE.width / SEASON_VIDEO_FRAME.width,
-      width: SEASON_VIDEO_FRAME.width,
-      height: SEASON_VIDEO_FRAME.height,
+      pixelRatio: STORY_IMAGE_SIZE.width / STORY_FRAME.width,
+      width: STORY_FRAME.width,
+      height: STORY_FRAME.height,
       fontEmbedCSS: await storyFontEmbedCSS(screen),
       // The avatars are already in the browser's cache from the page's <img>, fetched without CORS; a fresh
       // address makes the capture fetch them again with CORS, or the canvas could not read them.

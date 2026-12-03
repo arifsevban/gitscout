@@ -3,15 +3,15 @@ import { useEffect, useRef, useState } from "react"
 import { seasonStorySlideTitle } from "@/features/scout/components/SeasonStorySlide"
 import { SeasonStoryStill } from "@/features/scout/components/SeasonStoryStill"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
-import { SEASON_VIDEO_FRAME } from "@/features/scout/helpers/season-video"
+import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
 /** A preview's width on the page; its height follows the story's 9:16. */
 const THUMB_WIDTH = 112
-const THUMB_SCALE = THUMB_WIDTH / SEASON_VIDEO_FRAME.width
-const THUMB_HEIGHT = Math.round(SEASON_VIDEO_FRAME.height * THUMB_SCALE)
+const THUMB_SCALE = THUMB_WIDTH / STORY_FRAME.width
+const THUMB_HEIGHT = Math.round(STORY_FRAME.height * THUMB_SCALE)
 
 type SeasonStoryStripProps = {
   report: SeasonReport

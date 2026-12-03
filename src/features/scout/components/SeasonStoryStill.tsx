@@ -9,11 +9,11 @@ import {
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { STORY_STILL_FINALE_CHROME, storyCardScale } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
-import { SEASON_VIDEO_FRAME } from "@/features/scout/helpers/season-video"
+import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
-const CARD_SCALE = storyCardScale(SEASON_VIDEO_FRAME, STORY_STILL_FINALE_CHROME)
+const CARD_SCALE = storyCardScale(STORY_FRAME, STORY_STILL_FINALE_CHROME)
 
 type SeasonStoryStillProps = {
   report: SeasonReport
@@ -29,8 +29,8 @@ type SeasonStoryStillProps = {
  */
 export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
   const style = {
-    width: SEASON_VIDEO_FRAME.width,
-    height: SEASON_VIDEO_FRAME.height,
+    width: STORY_FRAME.width,
+    height: STORY_FRAME.height,
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
     "--accent": SEASON_SHARE_ACCENT
   } as CSSProperties

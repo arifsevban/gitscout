@@ -56,16 +56,9 @@ vi.mock("@/lib/analytics", () => ({
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
-vi.mock("@/features/scout/hooks/use-card-download", () => ({
-  useCardDownload: () => ({ cardRef: { current: null }, download: vi.fn(), isDownloading: false })
-}))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/SeasonStoryStrip", () => ({
   SeasonStoryStrip: () => <ol aria-label="previews" />
-}))
-vi.mock("@/features/scout/components/SeasonShareImage", () => ({ SeasonShareImage: () => null }))
-vi.mock("@/features/scout/components/SeasonShareSection", () => ({
-  SeasonShareSection: () => null
 }))
 vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
 vi.mock("@/features/scout/components/SeasonStory", () => ({
@@ -108,9 +101,9 @@ describe("SeasonPage", () => {
     await user.click(screen.getByRole("button", { name: "close story" }))
     expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
     expect(play).toHaveFocus()
-    // jsdom can't record MP4, so the page offers only the story image.
-    expect(screen.queryByRole("button", { name: /download video/i })).toBeNull()
-    expect(screen.getByRole("button", { name: "Save story image" })).toBeInTheDocument()
+    // The page offers watching and sharing; saving happens screen by screen inside the story.
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /download|save/i })).toBeNull()
   })
 
   it("opens the folded report from the story and moves focus to it", async () => {

@@ -93,8 +93,7 @@ function renderStory(onClose = vi.fn(), initialIndex?: number) {
       voice="own"
       occasion={null}
       onClose={onClose}
-      onSaveStory={vi.fn()}
-      storyBusy={false}
+      shareAction={<button type="button">Share</button>}
       onOpenReport={vi.fn()}
     />
   )

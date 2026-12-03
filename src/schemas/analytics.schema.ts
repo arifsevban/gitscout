@@ -72,9 +72,8 @@ export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 /** A recap's year: only the current one, so made-up years can't add rows. */
 const recapYear = z.literal(RECAP_YEAR)
 
-/** The recap story's screens, plus the share image the page and the story's last screen save. */
+/** The recap story's screens, each of which can be saved as an image from inside the story. */
 export const RECAP_IMAGES = [
-  "share_image",
   "open",
   "volume",
   "month",
@@ -121,10 +120,9 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("recap_image_downloaded"),
     login,
     year: recapYear,
-    source: z.enum(["page", "story"]),
+    source: z.literal("story"),
     image: z.enum(RECAP_IMAGES)
   }),
-  z.object({ name: z.literal("recap_video_downloaded"), login, year: recapYear }),
   z.object({
     name: z.literal("readme_badge_copied"),
     login,

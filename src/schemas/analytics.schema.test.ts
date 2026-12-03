@@ -77,14 +77,13 @@ describe("analyticsEventSchema", () => {
 describe("recap events", () => {
   const base = { login: "shadcn", year: 2026 }
 
-  it("accepts the four recap events with a login and a year", () => {
+  it("accepts the recap events with a login and a year", () => {
     for (const event of [
       { name: "recap_story_opened", ...base, from: "button" },
       { name: "recap_story_opened", ...base, from: "preview" },
       { name: "recap_finale_reached", ...base },
-      { name: "recap_image_downloaded", ...base, source: "page", image: "share_image" },
       { name: "recap_image_downloaded", ...base, source: "story", image: "place" },
-      { name: "recap_video_downloaded", ...base }
+      { name: "recap_image_downloaded", ...base, source: "story", image: "languageRank" }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(true)
     }
@@ -97,7 +96,10 @@ describe("recap events", () => {
       { name: "recap_finale_reached", login: "shadcn", year: 2025 },
       { name: "recap_finale_reached", login: "shadcn" },
       { name: "recap_story_opened", ...base, from: "email" },
-      { name: "recap_image_downloaded", ...base, source: "page", image: "anything" }
+      { name: "recap_image_downloaded", ...base, source: "story", image: "anything" },
+      // Saving happens only inside the story now; the page buttons and the video are gone.
+      { name: "recap_image_downloaded", ...base, source: "page", image: "place" },
+      { name: "recap_video_downloaded", ...base }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)
     }

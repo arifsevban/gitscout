@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Download, Swords } from "lucide-react"
+import { Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -30,14 +30,10 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 export type SeasonStoryActions = {
-  onSaveStory: () => void
-  storyBusy: boolean
-  /** The last story image download failed; the finale says so. */
-  storyFailed: boolean
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
-  /** The video download, when the browser can record one; it leads the finale. */
-  video?: ReactNode
+  /** The share button that leads the finale. */
+  share: ReactNode
 }
 
 type SeasonStorySlideProps = {
@@ -59,9 +55,7 @@ const dayMonth = (date: string) =>
     new Date(`${date}T00:00:00Z`)
   )
 
-/** The finale's buttons, drawn for the story's own colours rather than the site theme. */
-export const PRIMARY_ACTION =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
+/** The finale's secondary button, drawn for the story's own colours rather than the site theme. */
 const SECONDARY_ACTION =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white/12 px-3 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
 
@@ -547,36 +541,10 @@ export function SeasonStorySlide({
           />
           {actions ? (
             <div style={step(3)} className="season-story-action flex w-full flex-col gap-2">
-              {actions.video ?? (
-                <button
-                  type="button"
-                  onClick={actions.onSaveStory}
-                  disabled={actions.storyBusy}
-                  className={PRIMARY_ACTION}
-                >
-                  <Download aria-hidden className="size-4" />
-                  {m.season_story_save_story()}
-                </button>
-              )}
-              <div className={cn("grid gap-2", actions.video && "grid-cols-2")}>
-                {actions.video ? (
-                  <button
-                    type="button"
-                    onClick={actions.onSaveStory}
-                    disabled={actions.storyBusy}
-                    className={SECONDARY_ACTION}
-                  >
-                    <Download aria-hidden className="size-4" />
-                    {m.season_story_save_image()}
-                  </button>
-                ) : null}
-                <button type="button" onClick={actions.onOpenReport} className={SECONDARY_ACTION}>
-                  {m.season_story_details()}
-                </button>
-              </div>
-              <p role="alert" className={actions.storyFailed ? "text-sm text-white/85" : "sr-only"}>
-                {actions.storyFailed ? m.season_image_failed() : null}
-              </p>
+              {actions.share}
+              <button type="button" onClick={actions.onOpenReport} className={SECONDARY_ACTION}>
+                {m.season_story_details()}
+              </button>
             </div>
           ) : (
             <p style={step(3)} className="font-mono text-lg font-bold text-(--accent)">

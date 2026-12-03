@@ -54,14 +54,10 @@ type SeasonStoryProps = {
   /** The card face the share images use, so the finale shows the same one. */
   occasion: CardOccasion | null
   onClose: () => void
-  onSaveStory: () => void
-  storyBusy: boolean
-  /** The last story image download failed. */
-  storyFailed?: boolean
   /** Closes the story and opens the folded report on the page. */
   onOpenReport: () => void
-  /** The video download, which leads the finale when given. */
-  videoAction?: ReactNode
+  /** The share button that leads the finale. */
+  shareAction: ReactNode
   /** The screen to open on; the first when missing. */
   initialIndex?: number
 }
@@ -77,11 +73,8 @@ export function SeasonStory({
   voice,
   occasion,
   onClose,
-  onSaveStory,
-  storyBusy,
-  storyFailed = false,
   onOpenReport,
-  videoAction,
+  shareAction,
   initialIndex = 0
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
@@ -233,11 +226,8 @@ export function SeasonStory({
   }
 
   const actions: SeasonStoryActions = {
-    onSaveStory,
-    storyBusy,
-    storyFailed,
     onOpenReport,
-    video: videoAction
+    share: shareAction
   }
 
   const style = {
