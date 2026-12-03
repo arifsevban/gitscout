@@ -19,6 +19,7 @@ describe("analyticsPath", () => {
       "/top",
       "/league",
       "/u/top",
+      "/u/octocat/recap",
       "/vs/top/league",
       "/vs/league/top"
     ]) {

@@ -6,6 +6,7 @@ import {
   BadgeCheck,
   Cake,
   Flag,
+  Lightbulb,
   Lock,
   ShieldHalf,
   Sparkles,
@@ -235,6 +236,13 @@ export function SignInPanel({
       tint: "bg-chart-home/15 text-chart-home",
       title: m.league_title(),
       text: m.login_benefit_league()
+    },
+    {
+      id: "score-tips",
+      icon: Lightbulb,
+      tint: "bg-muted text-foreground",
+      title: m.login_benefit_score_tips_title(),
+      text: m.login_benefit_score_tips()
     }
   ]
 

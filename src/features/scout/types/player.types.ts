@@ -404,6 +404,18 @@ export type HomeData = {
    * The Turkish page shows the `tr` pool, the English page the `world` pool.
    */
   featured: { world: ListPlayer[]; tr: ListPlayer[] }
+  /**
+   * Whose card models the special looks: a strong Turkish card on `tr`, a foreign one on `world`.
+   * Optional because a response cached before this field existed can still reach a new page.
+   */
+  specialSample?: { world: ListPlayer | null; tr: ListPlayer | null }
+  /**
+   * Countries with their own top page, biggest first, each with its number one.
+   * Optional because a response cached before this field existed can still reach a new page.
+   */
+  topCountries?: TopEntry[]
+  /** Languages with their own top page, biggest first; optional for the same reason. */
+  topLanguages?: TopEntry[]
   recent: RecentEntry[]
   /** The most common countries (most players first) and how many countries the leaderboard spans. */
   countries: { top: CountryCode[]; total: number }

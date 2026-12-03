@@ -67,12 +67,6 @@ export function SiteFooter() {
                     {m.nav_special_cards()}
                   </Link>
                 </li>
-                {/* Kept here until the season is announced; it then moves back to the header. */}
-                <li>
-                  <Link to="/{-$lang}/season" params={{ lang }} className={navLinkClass}>
-                    {m.nav_season()}
-                  </Link>
-                </li>
               </ul>
             </div>
             <div className="flex flex-col gap-3">

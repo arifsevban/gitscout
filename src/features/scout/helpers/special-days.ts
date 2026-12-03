@@ -14,9 +14,16 @@ export function isHalloween(now: Date): boolean {
   return isMonthDay(now, 10, 31)
 }
 
-/** `now` anı (UTC) yılbaşı mı? Kutlama 31 Aralık ve 1 Ocak'ı kapsar; herkes için aynı. */
+/** The New Year card's first day in December (UTC); it runs through 1 January. */
+const NEW_YEAR_FROM_DAY = 15
+
+/**
+ * Is `now` (UTC) in the New Year season? From 15 December 00:00 until 1 January ends, the same for everyone,
+ * so the season card is on show for the last weeks of the year.
+ */
 export function isNewYear(now: Date): boolean {
-  return isMonthDay(now, 12, 31) || isMonthDay(now, 1, 1)
+  const month = now.getUTCMonth() + 1
+  return (month === 12 && now.getUTCDate() >= NEW_YEAR_FROM_DAY) || isMonthDay(now, 1, 1)
 }
 
 /** `now` anı (UTC) 8 Mart mı? Kadınlar Günü kartı yalnızca cinsiyetini kadın seçenlerde çıkar. */

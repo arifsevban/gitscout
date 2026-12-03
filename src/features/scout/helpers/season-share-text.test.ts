@@ -38,11 +38,11 @@ const input = (final: boolean): SeasonShareInput => ({
 describe("seasonShareText", () => {
   it("looks back on a closed season and links to that year's report", () => {
     const text = seasonShareText(input(true), "linkedin", "tr")
-    expect(text).toContain("2025 sezonumu GitHub'da kapattım")
-    expect(text).toContain("⭐ Sezon kartı: 78 · Altın · Frontend")
+    expect(text).toContain("GitHub'da 2025 böyle geçti")
+    expect(text).toContain("⭐ Kart: 78 · Altın · Frontend")
     expect(text).toContain("📈 Geçen yıla göre %100 artış")
     expect(text).toContain("Türkiye · Frontend içinde ilk %34")
-    expect(text).toContain("/tr/u/octocat/season?year=2025")
+    expect(text).toContain("/tr/u/octocat/recap?year=2025")
   })
 
   it("names the pool in the text's own language", () => {

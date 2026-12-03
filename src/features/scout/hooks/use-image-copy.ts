@@ -5,27 +5,44 @@ import { toBlob } from "html-to-image"
 /** Görselde istenmeyen öğeler (ör. düğmeler) bu işaretle dışarıda kalır. */
 const EXCLUDE_ATTRIBUTE = "data-export-hidden"
 
-/** Marks an excluded element with nothing below it, so the image can end above it. */
-const TRAILING = "trailing"
+/** Marks the off-screen copy; CSS stops its animations so it is drawn in its final state. */
+const CLONE_ATTRIBUTE = "data-export-clone"
 
-/** Görselin alt boşluğu: dışarıda bırakılan öğelerden sonra kalan son içerikten itibaren. */
+/** Görselin alt boşluğu: son içerikten itibaren. */
 const BOTTOM_PADDING = 32
 
 /**
- * Height of the content without the excluded elements at its end. Other excluded elements don't count:
- * the copy keeps their containers' heights, so subtracting them would cut off the content below.
- * Uses layout heights, not screen positions, so scrolling and sticky cards don't change the result.
+ * An off-screen copy of the area without the excluded elements. html-to-image fixes every element's
+ * computed height in its copy, so filtering elements out there leaves their space blank (e.g. under
+ * the mobile duel cards); removing them here lets the layout close up before the image is drawn.
  */
+function createExportClone(node: HTMLElement): { clone: HTMLElement; host: HTMLElement } {
+  const host = document.createElement("div")
+  host.setAttribute(CLONE_ATTRIBUTE, "")
+  host.setAttribute("aria-hidden", "true")
+  host.inert = true
+  Object.assign(host.style, {
+    position: "fixed",
+    top: "0",
+    left: "-100000px",
+    width: `${node.offsetWidth}px`,
+    pointerEvents: "none"
+  })
+
+  const clone = node.cloneNode(true)
+  if (!(clone instanceof HTMLElement)) throw new Error("Görsel alanı kopyalanamadı")
+  clone.removeAttribute("id")
+  for (const excluded of clone.querySelectorAll(`[${EXCLUDE_ATTRIBUTE}]`)) excluded.remove()
+
+  host.append(clone)
+  document.body.append(host)
+  return { clone, host }
+}
+
+/** Height of the copy up to its last content, plus a fixed bottom margin. */
 function contentHeight(node: HTMLElement): number {
-  let height = node.offsetHeight - parseFloat(getComputedStyle(node).paddingBottom) + BOTTOM_PADDING
-  for (const excluded of node.querySelectorAll<HTMLElement>(
-    `[${EXCLUDE_ATTRIBUTE}="${TRAILING}"]`
-  )) {
-    const parent = excluded.parentElement
-    const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0
-    height -= excluded.offsetHeight + gap
-  }
-  return Math.ceil(height)
+  const paddingBottom = parseFloat(getComputedStyle(node).paddingBottom) || 0
+  return Math.ceil(node.offsetHeight - paddingBottom + BOTTOM_PADDING)
 }
 
 /**
@@ -40,16 +57,16 @@ export function useImageCopy(fileName: string) {
     const node = ref.current
     if (!node) return "skipped"
     setIsCopying(true)
+    const { clone, host } = createExportClone(node)
     try {
-      const blob = toBlob(node, {
+      const blob = toBlob(clone, {
         pixelRatio: 2,
         cacheBust: true,
         backgroundColor: getComputedStyle(document.body).backgroundColor,
-        width: node.offsetWidth,
-        height: contentHeight(node),
+        width: clone.offsetWidth,
+        height: contentHeight(clone),
         // Alan sayfada `mx-auto` ile ortalanıyor; kopyada bu boşluk içeriği sağa iter ve keser.
-        style: { margin: "0" },
-        filter: (child) => !(child instanceof HTMLElement && child.hasAttribute(EXCLUDE_ATTRIBUTE))
+        style: { margin: "0" }
       }).then((result) => {
         if (!result) throw new Error("Görsel oluşturulamadı")
         return result
@@ -69,6 +86,7 @@ export function useImageCopy(fileName: string) {
         return "downloaded"
       }
     } finally {
+      host.remove()
       setIsCopying(false)
     }
   }
@@ -77,7 +95,6 @@ export function useImageCopy(fileName: string) {
     ref,
     copy,
     isCopying,
-    excludeProps: { [EXCLUDE_ATTRIBUTE]: "" },
-    trailingExcludeProps: { [EXCLUDE_ATTRIBUTE]: TRAILING }
+    excludeProps: { [EXCLUDE_ATTRIBUTE]: "" }
   }
 }

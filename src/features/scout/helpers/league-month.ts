@@ -30,17 +30,22 @@ export function monthPoints(
     .reduce((sum, day) => sum + Math.min(day.count, LEAGUE_DAILY_CAP), 0)
 }
 
-/** Highest points first with shared ranks; members without points yet come last. */
-export function rankMembers<T extends { login: string; points: number | null }>(
-  members: readonly T[]
-): (T & { rank: number })[] {
+/**
+ * Highest points first, ranked 1 to N without repeats; members without points yet come last.
+ * On equal points the lower overall (`ovrExact`) comes first: the same output from a weaker card is the bigger feat.
+ */
+export function rankMembers<
+  T extends { login: string; points: number | null; player: { ovrExact: number } }
+>(members: readonly T[]): (T & { rank: number })[] {
   const value = (member: T) => member.points ?? -1
   return [...members]
-    .sort((a, b) => value(b) - value(a) || a.login.localeCompare(b.login))
-    .map((member) => ({
-      ...member,
-      rank: 1 + members.filter((other) => value(other) > value(member)).length
-    }))
+    .sort(
+      (a, b) =>
+        value(b) - value(a) ||
+        a.player.ovrExact - b.player.ovrExact ||
+        a.login.localeCompare(b.login)
+    )
+    .map((member, index) => ({ ...member, rank: index + 1 }))
 }
 
 /** Last month's winners: everyone with the top points, when at least two members took part. */

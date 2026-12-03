@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { RECAP_YEAR } from "@/constants/recap.constants"
+
 /** GitHub kullanıcı adı biçimi; harf farkını veritabanı fonksiyonu birleştirir. */
 const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"
 
@@ -8,7 +10,7 @@ const FIXED_PAGES = [
   "leaderboard",
   "about",
   "special-cards",
-  "season",
+  "recap",
   "login",
   "settings",
   "top",
@@ -18,12 +20,13 @@ const FIXED_PAGES = [
 ].join("|")
 
 /**
- * The site's page paths: an optional language prefix, then a fixed page, a duel or a profile. The query string is
+ * The site's page paths: an optional language prefix, then a fixed page, a duel, a profile or a profile's year
+ * recap. The query string is
  * never sent, and paths outside the list (404s, random requests) aren't recorded. A league's code is its invite
  * and a top page's segment is free text, so both arrive as placeholders (see `analyticsPath`).
  */
 const PAGE_PATH = new RegExp(
-  `^(?=/)(?:/(?:tr|en))?(?:/(?:${FIXED_PAGES}|vs(?:/${LOGIN}/${LOGIN})?|u/${LOGIN}))?/?$`
+  `^(?=/)(?:/(?:tr|en))?(?:/(?:${FIXED_PAGES}|vs(?:/${LOGIN}/${LOGIN})?|u/${LOGIN}(?:/recap)?))?/?$`
 )
 
 export const pagePathSchema = z.string().max(2048).regex(PAGE_PATH)
@@ -66,6 +69,23 @@ export const SIGN_IN_PLACEMENTS = [
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
+/** A recap's year: only the current one, so made-up years can't add rows. */
+const recapYear = z.literal(RECAP_YEAR)
+
+/** The recap story's screens, each of which can be saved as an image from inside the story. */
+export const RECAP_IMAGES = [
+  "open",
+  "volume",
+  "month",
+  "weekday",
+  "rhythm",
+  "career",
+  "languages",
+  "place",
+  "rival",
+  "summary"
+] as const
+
 /**
  * Sitenin özel olayları. Çerez ve kişisel veri yok; yalnızca zaten herkese açık GitHub kullanıcı adları,
  * hata kodları ve hangi butona basıldığı gider.
@@ -86,6 +106,22 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     placement: z.enum(["header", "hero", "card"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
+  z.object({
+    name: z.literal("recap_story_opened"),
+    login,
+    year: recapYear,
+    // Only the page's button opens the story now; kept so the events stay comparable over time.
+    from: z.literal("button")
+  }),
+  // The story reached its last screen; skipping ahead with the arrows counts.
+  z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
+  z.object({
+    name: z.literal("recap_image_downloaded"),
+    login,
+    year: recapYear,
+    source: z.literal("story"),
+    image: z.enum(RECAP_IMAGES)
+  }),
   z.object({
     name: z.literal("readme_badge_copied"),
     login,

@@ -1,18 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
-import { pageMeta } from "@/config/seo.config"
+import { recapPath } from "@/helpers/recap-path"
 
-import { hreflangLinks } from "@/helpers/localized-url"
-
-import { specialCardsSampleQueryOptions } from "@/features/scout/api/players.queries"
-import { SeasonLanding } from "@/features/scout/components/SeasonLanding"
-import * as m from "@/paraglide/messages.js"
-
+/** The old address of the recap link; it moved to /recap and sends everyone there for good, query and all. */
 export const Route = createFileRoute("/{-$lang}/season")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(specialCardsSampleQueryOptions()),
-  head: () => ({
-    meta: pageMeta(m.season_landing_meta_title(), m.season_landing_meta_description()),
-    links: hreflangLinks("/season")
-  }),
-  component: SeasonLanding
+  beforeLoad: ({ location }) => {
+    throw redirect({ href: recapPath(location.pathname, location.searchStr), statusCode: 301 })
+  }
 })

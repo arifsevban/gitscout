@@ -11,3 +11,6 @@ export const LEAGUE_FACES = 5
 
 /** Contributions counted per day: a burst of empty commits can't win a month. */
 export const LEAGUE_DAILY_CAP = 10
+
+/** Where the browser remembers the league shown on the league page, to ask for its table early. */
+export const LAST_LEAGUE_STORAGE_KEY = "gs-last-league"

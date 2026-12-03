@@ -1,3 +1,5 @@
+import { siteConfig } from "@/config/site.config"
+
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { countryName } from "@/features/scout/helpers/player-country"
@@ -32,6 +34,12 @@ function poolLabel(standing: SeasonStanding, locale: ShareLocale): string {
   }
 }
 
+/** The recap's full address in this language; a past year carries its year in the query. */
+export function seasonRecapUrl(login: string, year: number, locale: ShareLocale): string {
+  const query = year === SEASON_YEAR ? "" : `?year=${year}`
+  return `${localizedUrl(`/u/${login}/recap`, locale)}${query}`
+}
+
 /**
  * A ready-made post about the season card. It opens for the year's end while the season runs ("closing the
  * year") and as a look back once it is over; the LinkedIn version lists the season's numbers, the X version
@@ -47,8 +55,7 @@ export function seasonShareText(
   const options = { locale }
   const format = new Intl.NumberFormat(locale)
   const year = season.year
-  const query = year === SEASON_YEAR ? "" : `?year=${year}`
-  const url = `${localizedUrl(`/u/${card.login}/season`, locale)}${query}`
+  const url = seasonRecapUrl(card.login, year, locale)
   const rarity = rarityLabel(card.rarity, locale)
   const intro = final
     ? m.season_share_intro_final({ year }, options)
@@ -84,4 +91,9 @@ export function seasonShareText(
     `${m.season_share_outro({ year }, options)}\n${url}`,
     m.season_share_tags({ year }, options)
   ].join("\n\n")
+}
+
+/** The season page's address as printed on the images: the site's host and path, without the scheme. */
+export function seasonAddress(login: string): string {
+  return `${new URL(siteConfig.url).host}/u/${login.toLowerCase()}/recap`
 }

@@ -22,6 +22,7 @@ import { Route as Char123LangChar125AboutRouteImport } from './routes/{-$lang}/a
 import { Route as Char123LangChar125HistoryRouteImport } from './routes/{-$lang}/history'
 import { Route as Char123LangChar125LeaderboardRouteImport } from './routes/{-$lang}/leaderboard'
 import { Route as Char123LangChar125LoginRouteImport } from './routes/{-$lang}/login'
+import { Route as Char123LangChar125RecapRouteImport } from './routes/{-$lang}/recap'
 import { Route as Char123LangChar125SeasonRouteImport } from './routes/{-$lang}/season'
 import { Route as Char123LangChar125SettingsRouteImport } from './routes/{-$lang}/settings'
 import { Route as Char123LangChar125SpecialCardsRouteImport } from './routes/{-$lang}/special-cards'
@@ -35,7 +36,10 @@ import { Route as Char123LangChar125TopCountryRouteImport } from './routes/{-$la
 import { Route as Char123LangChar125UUsernameRouteImport } from './routes/{-$lang}/u/$username'
 import { Route as Char123LangChar125VsIndexRouteImport } from './routes/{-$lang}/vs/index'
 import { Route as Char123LangChar125OgLeagueCodeRouteImport } from './routes/{-$lang}/og/league/$code'
+import { Route as Char123LangChar125OgRecapUsernameRouteImport } from './routes/{-$lang}/og/recap/$username'
 import { Route as Char123LangChar125OgTopCountryRouteImport } from './routes/{-$lang}/og/top/$country'
+import { Route as Char123LangChar125OgVsLeftRouteImport } from './routes/{-$lang}/og/vs/$left'
+import { Route as Char123LangChar125UUsernameRecapRouteImport } from './routes/{-$lang}/u/$username_.recap'
 import { Route as Char123LangChar125UUsernameSeasonRouteImport } from './routes/{-$lang}/u/$username_.season'
 import { Route as Char123LangChar125VsLeftRightRouteImport } from './routes/{-$lang}/vs/$left.$right'
 import { Route as Char123LangChar125OgVsLeftRightRouteImport } from './routes/{-$lang}/og/vs/$left.$right'
@@ -107,6 +111,11 @@ const Char123LangChar125LeaderboardRoute =
 const Char123LangChar125LoginRoute = Char123LangChar125LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => Char123LangChar125Route,
+} as any)
+const Char123LangChar125RecapRoute = Char123LangChar125RecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
   getParentRoute: () => Char123LangChar125Route,
 } as any)
 const Char123LangChar125SeasonRoute =
@@ -186,10 +195,28 @@ const Char123LangChar125OgLeagueCodeRoute =
     path: '/og/league/$code',
     getParentRoute: () => Char123LangChar125Route,
   } as any)
+const Char123LangChar125OgRecapUsernameRoute =
+  Char123LangChar125OgRecapUsernameRouteImport.update({
+    id: '/og/recap/$username',
+    path: '/og/recap/$username',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
 const Char123LangChar125OgTopCountryRoute =
   Char123LangChar125OgTopCountryRouteImport.update({
     id: '/og/top/$country',
     path: '/og/top/$country',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
+const Char123LangChar125OgVsLeftRoute =
+  Char123LangChar125OgVsLeftRouteImport.update({
+    id: '/og/vs/$left',
+    path: '/og/vs/$left',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
+const Char123LangChar125UUsernameRecapRoute =
+  Char123LangChar125UUsernameRecapRouteImport.update({
+    id: '/u/$username_/recap',
+    path: '/u/$username/recap',
     getParentRoute: () => Char123LangChar125Route,
   } as any)
 const Char123LangChar125UUsernameSeasonRoute =
@@ -206,9 +233,9 @@ const Char123LangChar125VsLeftRightRoute =
   } as any)
 const Char123LangChar125OgVsLeftRightRoute =
   Char123LangChar125OgVsLeftRightRouteImport.update({
-    id: '/og/vs/$left/$right',
-    path: '/og/vs/$left/$right',
-    getParentRoute: () => Char123LangChar125Route,
+    id: '/$right',
+    path: '/$right',
+    getParentRoute: () => Char123LangChar125OgVsLeftRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -224,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
@@ -238,7 +266,10 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/top/': typeof Char123LangChar125TopIndexRoute
   '/{-$lang}/vs/': typeof Char123LangChar125VsIndexRoute
   '/{-$lang}/og/league/$code': typeof Char123LangChar125OgLeagueCodeRoute
+  '/{-$lang}/og/recap/$username': typeof Char123LangChar125OgRecapUsernameRoute
   '/{-$lang}/og/top/$country': typeof Char123LangChar125OgTopCountryRoute
+  '/{-$lang}/og/vs/$left': typeof Char123LangChar125OgVsLeftRouteWithChildren
+  '/{-$lang}/u/$username/recap': typeof Char123LangChar125UUsernameRecapRoute
   '/{-$lang}/u/$username/season': typeof Char123LangChar125UUsernameSeasonRoute
   '/{-$lang}/vs/$left/$right': typeof Char123LangChar125VsLeftRightRoute
   '/{-$lang}/og/vs/$left/$right': typeof Char123LangChar125OgVsLeftRightRoute
@@ -255,6 +286,7 @@ export interface FileRoutesByTo {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
@@ -269,7 +301,10 @@ export interface FileRoutesByTo {
   '/{-$lang}/top': typeof Char123LangChar125TopIndexRoute
   '/{-$lang}/vs': typeof Char123LangChar125VsIndexRoute
   '/{-$lang}/og/league/$code': typeof Char123LangChar125OgLeagueCodeRoute
+  '/{-$lang}/og/recap/$username': typeof Char123LangChar125OgRecapUsernameRoute
   '/{-$lang}/og/top/$country': typeof Char123LangChar125OgTopCountryRoute
+  '/{-$lang}/og/vs/$left': typeof Char123LangChar125OgVsLeftRouteWithChildren
+  '/{-$lang}/u/$username/recap': typeof Char123LangChar125UUsernameRecapRoute
   '/{-$lang}/u/$username/season': typeof Char123LangChar125UUsernameSeasonRoute
   '/{-$lang}/vs/$left/$right': typeof Char123LangChar125VsLeftRightRoute
   '/{-$lang}/og/vs/$left/$right': typeof Char123LangChar125OgVsLeftRightRoute
@@ -288,6 +323,7 @@ export interface FileRoutesById {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
   '/{-$lang}/settings': typeof Char123LangChar125SettingsRoute
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
@@ -302,7 +338,10 @@ export interface FileRoutesById {
   '/{-$lang}/top/': typeof Char123LangChar125TopIndexRoute
   '/{-$lang}/vs/': typeof Char123LangChar125VsIndexRoute
   '/{-$lang}/og/league/$code': typeof Char123LangChar125OgLeagueCodeRoute
+  '/{-$lang}/og/recap/$username': typeof Char123LangChar125OgRecapUsernameRoute
   '/{-$lang}/og/top/$country': typeof Char123LangChar125OgTopCountryRoute
+  '/{-$lang}/og/vs/$left': typeof Char123LangChar125OgVsLeftRouteWithChildren
+  '/{-$lang}/u/$username_/recap': typeof Char123LangChar125UUsernameRecapRoute
   '/{-$lang}/u/$username_/season': typeof Char123LangChar125UUsernameSeasonRoute
   '/{-$lang}/vs/$left/$right': typeof Char123LangChar125VsLeftRightRoute
   '/{-$lang}/og/vs/$left/$right': typeof Char123LangChar125OgVsLeftRightRoute
@@ -322,6 +361,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/recap'
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
@@ -336,7 +376,10 @@ export interface FileRouteTypes {
     | '/{-$lang}/top/'
     | '/{-$lang}/vs/'
     | '/{-$lang}/og/league/$code'
+    | '/{-$lang}/og/recap/$username'
     | '/{-$lang}/og/top/$country'
+    | '/{-$lang}/og/vs/$left'
+    | '/{-$lang}/u/$username/recap'
     | '/{-$lang}/u/$username/season'
     | '/{-$lang}/vs/$left/$right'
     | '/{-$lang}/og/vs/$left/$right'
@@ -353,6 +396,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/recap'
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
@@ -367,7 +411,10 @@ export interface FileRouteTypes {
     | '/{-$lang}/top'
     | '/{-$lang}/vs'
     | '/{-$lang}/og/league/$code'
+    | '/{-$lang}/og/recap/$username'
     | '/{-$lang}/og/top/$country'
+    | '/{-$lang}/og/vs/$left'
+    | '/{-$lang}/u/$username/recap'
     | '/{-$lang}/u/$username/season'
     | '/{-$lang}/vs/$left/$right'
     | '/{-$lang}/og/vs/$left/$right'
@@ -385,6 +432,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/recap'
     | '/{-$lang}/season'
     | '/{-$lang}/settings'
     | '/{-$lang}/special-cards'
@@ -399,7 +447,10 @@ export interface FileRouteTypes {
     | '/{-$lang}/top/'
     | '/{-$lang}/vs/'
     | '/{-$lang}/og/league/$code'
+    | '/{-$lang}/og/recap/$username'
     | '/{-$lang}/og/top/$country'
+    | '/{-$lang}/og/vs/$left'
+    | '/{-$lang}/u/$username_/recap'
     | '/{-$lang}/u/$username_/season'
     | '/{-$lang}/vs/$left/$right'
     | '/{-$lang}/og/vs/$left/$right'
@@ -510,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LangChar125LoginRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
+    '/{-$lang}/recap': {
+      id: '/{-$lang}/recap'
+      path: '/recap'
+      fullPath: '/{-$lang}/recap'
+      preLoaderRoute: typeof Char123LangChar125RecapRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
     '/{-$lang}/season': {
       id: '/{-$lang}/season'
       path: '/season'
@@ -601,11 +659,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LangChar125OgLeagueCodeRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
+    '/{-$lang}/og/recap/$username': {
+      id: '/{-$lang}/og/recap/$username'
+      path: '/og/recap/$username'
+      fullPath: '/{-$lang}/og/recap/$username'
+      preLoaderRoute: typeof Char123LangChar125OgRecapUsernameRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
     '/{-$lang}/og/top/$country': {
       id: '/{-$lang}/og/top/$country'
       path: '/og/top/$country'
       fullPath: '/{-$lang}/og/top/$country'
       preLoaderRoute: typeof Char123LangChar125OgTopCountryRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/og/vs/$left': {
+      id: '/{-$lang}/og/vs/$left'
+      path: '/og/vs/$left'
+      fullPath: '/{-$lang}/og/vs/$left'
+      preLoaderRoute: typeof Char123LangChar125OgVsLeftRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/u/$username_/recap': {
+      id: '/{-$lang}/u/$username_/recap'
+      path: '/u/$username/recap'
+      fullPath: '/{-$lang}/u/$username/recap'
+      preLoaderRoute: typeof Char123LangChar125UUsernameRecapRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
     '/{-$lang}/u/$username_/season': {
@@ -624,19 +703,34 @@ declare module '@tanstack/react-router' {
     }
     '/{-$lang}/og/vs/$left/$right': {
       id: '/{-$lang}/og/vs/$left/$right'
-      path: '/og/vs/$left/$right'
+      path: '/$right'
       fullPath: '/{-$lang}/og/vs/$left/$right'
       preLoaderRoute: typeof Char123LangChar125OgVsLeftRightRouteImport
-      parentRoute: typeof Char123LangChar125Route
+      parentRoute: typeof Char123LangChar125OgVsLeftRoute
     }
   }
 }
+
+interface Char123LangChar125OgVsLeftRouteChildren {
+  Char123LangChar125OgVsLeftRightRoute: typeof Char123LangChar125OgVsLeftRightRoute
+}
+
+const Char123LangChar125OgVsLeftRouteChildren: Char123LangChar125OgVsLeftRouteChildren =
+  {
+    Char123LangChar125OgVsLeftRightRoute: Char123LangChar125OgVsLeftRightRoute,
+  }
+
+const Char123LangChar125OgVsLeftRouteWithChildren =
+  Char123LangChar125OgVsLeftRoute._addFileChildren(
+    Char123LangChar125OgVsLeftRouteChildren,
+  )
 
 interface Char123LangChar125RouteChildren {
   Char123LangChar125AboutRoute: typeof Char123LangChar125AboutRoute
   Char123LangChar125HistoryRoute: typeof Char123LangChar125HistoryRoute
   Char123LangChar125LeaderboardRoute: typeof Char123LangChar125LeaderboardRoute
   Char123LangChar125LoginRoute: typeof Char123LangChar125LoginRoute
+  Char123LangChar125RecapRoute: typeof Char123LangChar125RecapRoute
   Char123LangChar125SeasonRoute: typeof Char123LangChar125SeasonRoute
   Char123LangChar125SettingsRoute: typeof Char123LangChar125SettingsRoute
   Char123LangChar125SpecialCardsRoute: typeof Char123LangChar125SpecialCardsRoute
@@ -650,10 +744,12 @@ interface Char123LangChar125RouteChildren {
   Char123LangChar125TopIndexRoute: typeof Char123LangChar125TopIndexRoute
   Char123LangChar125VsIndexRoute: typeof Char123LangChar125VsIndexRoute
   Char123LangChar125OgLeagueCodeRoute: typeof Char123LangChar125OgLeagueCodeRoute
+  Char123LangChar125OgRecapUsernameRoute: typeof Char123LangChar125OgRecapUsernameRoute
   Char123LangChar125OgTopCountryRoute: typeof Char123LangChar125OgTopCountryRoute
+  Char123LangChar125OgVsLeftRoute: typeof Char123LangChar125OgVsLeftRouteWithChildren
+  Char123LangChar125UUsernameRecapRoute: typeof Char123LangChar125UUsernameRecapRoute
   Char123LangChar125UUsernameSeasonRoute: typeof Char123LangChar125UUsernameSeasonRoute
   Char123LangChar125VsLeftRightRoute: typeof Char123LangChar125VsLeftRightRoute
-  Char123LangChar125OgVsLeftRightRoute: typeof Char123LangChar125OgVsLeftRightRoute
 }
 
 const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
@@ -661,6 +757,7 @@ const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
   Char123LangChar125HistoryRoute: Char123LangChar125HistoryRoute,
   Char123LangChar125LeaderboardRoute: Char123LangChar125LeaderboardRoute,
   Char123LangChar125LoginRoute: Char123LangChar125LoginRoute,
+  Char123LangChar125RecapRoute: Char123LangChar125RecapRoute,
   Char123LangChar125SeasonRoute: Char123LangChar125SeasonRoute,
   Char123LangChar125SettingsRoute: Char123LangChar125SettingsRoute,
   Char123LangChar125SpecialCardsRoute: Char123LangChar125SpecialCardsRoute,
@@ -674,11 +771,14 @@ const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
   Char123LangChar125TopIndexRoute: Char123LangChar125TopIndexRoute,
   Char123LangChar125VsIndexRoute: Char123LangChar125VsIndexRoute,
   Char123LangChar125OgLeagueCodeRoute: Char123LangChar125OgLeagueCodeRoute,
+  Char123LangChar125OgRecapUsernameRoute:
+    Char123LangChar125OgRecapUsernameRoute,
   Char123LangChar125OgTopCountryRoute: Char123LangChar125OgTopCountryRoute,
+  Char123LangChar125OgVsLeftRoute: Char123LangChar125OgVsLeftRouteWithChildren,
+  Char123LangChar125UUsernameRecapRoute: Char123LangChar125UUsernameRecapRoute,
   Char123LangChar125UUsernameSeasonRoute:
     Char123LangChar125UUsernameSeasonRoute,
   Char123LangChar125VsLeftRightRoute: Char123LangChar125VsLeftRightRoute,
-  Char123LangChar125OgVsLeftRightRoute: Char123LangChar125OgVsLeftRightRoute,
 }
 
 const Char123LangChar125RouteWithChildren =

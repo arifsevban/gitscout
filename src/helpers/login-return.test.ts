@@ -4,7 +4,7 @@ import { loginReturnPath } from "@/helpers/login-return"
 
 describe("loginReturnPath", () => {
   it("resolves a known page", () => {
-    expect(loginReturnPath("season")).toBe("/season")
+    expect(loginReturnPath("season")).toBe("/recap")
   })
 
   it("resolves a league invite by its code", () => {

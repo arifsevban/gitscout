@@ -37,5 +37,7 @@ declare module "@tanstack/react-router" {
     duelTransition?: boolean
     /** The card was just created: the profile plays its reveal once. */
     cardReveal?: boolean
+    /** Opened from "Watch my recap": the recap page starts its story at once. */
+    playRecap?: boolean
   }
 }

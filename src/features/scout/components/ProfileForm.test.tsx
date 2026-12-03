@@ -185,6 +185,8 @@ describe("ProfileForm", () => {
     await new Promise((resolve) => setTimeout(resolve, 100))
 
     expect(updateProfileDetails).not.toHaveBeenCalled()
+    // Nobody matches "zzz", so the list stays open saying so; closing it shows the form again.
+    await user.keyboard("{Escape}")
     // Form hâlâ kaydedilmemiş değişiklik taşır.
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
   })

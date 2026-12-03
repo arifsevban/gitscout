@@ -605,10 +605,13 @@
       linear-gradient(var(--card-line), var(--card-line)) border-box;
   }
 
+  /*
+   * An outline, not a box-shadow ring: Safari's image export (html-to-image through SVG foreignObject)
+   * draws an img's spread shadow shifted and clipped, leaving half a ring beside the photo.
+   */
   .scout-card-avatar {
-    box-shadow:
-      0 0 0 3px var(--bg-1),
-      0 0 0 5px var(--card-line);
+    outline: 2px solid var(--card-line);
+    outline-offset: 3px;
   }
 
   .scout-card-rule {
@@ -654,6 +657,15 @@
   .duel-enter-left,
   .duel-enter-right {
     animation: duel-fade 220ms ease both;
+  }
+
+  /* The off-screen copy behind "Copy as image" is drawn at once: no entry animations replaying. */
+  [data-export-clone] *,
+  [data-export-clone] *::before,
+  [data-export-clone] *::after {
+    animation: none !important;
+    transition: none !important;
+    view-transition-name: none !important;
   }
 
   .score-result {
@@ -1063,13 +1075,27 @@
   .card-float-in {
     animation: card-float-in-rise 1.1s var(--ease-out) both;
   }
-  /* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler. */
-  .site-nav-link[data-status="active"]::before {
-    content: "[" / "";
-  }
-  .site-nav-link[data-status="active"]::after {
-    content: "]" / "";
-  }
+}
+
+/* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler.
+   Parantezler mutlak konumda metnin dışına taşar, böylece link genişliği değişmez ve menü kaymaz. */
+.site-nav-link {
+  position: relative;
+}
+.site-nav-link[data-status="active"]::before,
+.site-nav-link[data-status="active"]::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.site-nav-link[data-status="active"]::before {
+  content: "[" / "";
+  right: 100%;
+}
+.site-nav-link[data-status="active"]::after {
+  content: "]" / "";
+  left: 100%;
 }
 
 @keyframes card-float-in-rise {
@@ -1214,367 +1240,10 @@
   }
 }
 
-/*
- * Season pack: a sealed foil bag. Layers from the bottom: foil, a faint holographic film that shifts with
- * the pointer, a glare under the pointer and a slow light sweep; crimped seals top and bottom. Pointer
- * position arrives as --mx/--my/--px/--rx/--ry from the component. Opened, it trembles like an egg about to
- * hatch while cracks lit in the tier's colour run across it, then breaks into pieces that fly off.
- */
-.season-pack-shadow {
-  filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.45));
-}
-
-.season-pack {
-  border-radius: 10px;
-  isolation: isolate;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-}
-
-.season-pack-foil {
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / 0.1), transparent 60%),
-    linear-gradient(105deg, #1b1f3a 0%, #3a4470 38%, #141731 55%, #2c3560 80%, #171a35 100%);
-}
-
-.season-pack-holo {
-  background: conic-gradient(
-    from calc(var(--px, 0.5) * 360deg) at 50% 120%,
-    #7dd3fc,
-    #c4b5fd,
-    #f0abfc,
-    #a7f3d0,
-    #7dd3fc
-  );
-  mix-blend-mode: color-dodge;
-  opacity: 0.16;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.season-pack:hover:enabled .season-pack-holo {
-  opacity: 0.3;
-}
-
-.season-pack-glare {
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 30%),
-    rgb(255 255 255 / 0.22),
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.season-pack:hover:enabled .season-pack-glare {
-  opacity: 1;
-}
-
-.season-pack-sweep {
-  background: linear-gradient(
-    100deg,
-    transparent 35%,
-    rgb(255 255 255 / 0.16) 48%,
-    rgb(255 255 255 / 0.04) 55%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-}
-
-/* The crimped seals: fine vertical ridges, a little frost on the top one. */
-.season-pack-crimp {
-  background:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.13) 0 1px, rgb(0 0 0 / 0.22) 1px 4px),
-    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.2));
-}
-
-.season-pack-crimp-top {
-  box-shadow: 0 3px 6px -2px rgb(224 242 255 / 0.5);
-}
-
-.season-pack-silhouette {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    inset 0 18px 30px -18px rgb(255 255 255 / 0.25),
-    inset 0 -20px 30px -20px rgb(0 0 0 / 0.5);
-}
-
-.season-pack-year {
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 0.55);
-}
-
-/* A crack, drawn in from one end, glowing with the light inside. */
-.season-pack-crack {
-  fill: none;
-  stroke: var(--frame-1);
-  stroke-width: 0.9;
-  stroke-opacity: 0.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 3px var(--frame-2));
-}
-
-/* The ceremony's own light: free to spread, the overlay covers the whole screen. */
-.season-ceremony-burst {
-  background: radial-gradient(closest-side, var(--frame-1), transparent 72%);
-  opacity: 0;
-}
-
-.season-ceremony-stage {
-  opacity: 0;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.season-ceremony-stage[data-ready] {
-  opacity: 1;
-}
-
-.season-ceremony {
-  transition: background-color 600ms var(--ease-out);
-}
-
-/* The card flies home over the report as the curtain lifts. */
-.season-ceremony[data-stage="fly"] {
-  background-color: transparent;
-}
-
-.season-ceremony[data-stage="fly"]
-  :is(.season-ceremony-chrome, .season-ceremony-burst, .season-ceremony-pack) {
-  opacity: 0;
-  transition: opacity 250ms var(--ease-out);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .season-pack {
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .season-pack:active:enabled {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.98);
-  }
-
-  .season-pack-root[data-pack="sealed"] .season-pack-shadow {
-    animation: season-pack-breathe 4s ease-in-out infinite;
-  }
-
-  .season-pack-root[data-pack="sealed"] .season-pack-sweep {
-    animation: season-pack-sweep 6s ease-in-out 1.2s infinite;
-  }
-
-  /* Like an egg about to hatch: it rocks on its base, steadily for a second, then faster and faster. */
-  .season-pack-root[data-pack="charge"] .season-pack-shadow {
-    transform-origin: 50% 100%;
-    animation: season-card-hatch 2000ms linear both;
-  }
-
-  /* The cracks spread out from the impact, one after another, through the second half. */
-  .season-pack-root[data-pack="charge"] .season-pack-crack {
-    animation: season-pack-crack 260ms ease-out both;
-    animation-delay: calc(700ms + var(--i, 0) * 9ms);
-  }
-
-  .season-ceremony[data-stage="shatter"] .season-card-emerge {
-    animation: season-card-emerge 700ms var(--ease-out) both;
-  }
-
-  /* The blast jolts the whole scene for a moment. */
-  .season-ceremony[data-stage="shatter"] .season-ceremony-stage {
-    animation: season-ceremony-jolt 380ms var(--ease-out);
-  }
-
-  .season-ceremony[data-stage="shatter"] .season-ceremony-burst {
-    animation: season-ceremony-burst 1100ms var(--ease-out) both;
-  }
-
-  .season-fact {
-    animation: season-fact-in 450ms var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 180ms + 150ms);
-  }
-
-  .season-card-glow-in {
-    animation: season-card-glow-in 900ms var(--ease-out) both;
-  }
-}
-
-@keyframes season-pack-breathe {
-  0%,
-  100% {
-    filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.45)) drop-shadow(0 0 18px rgb(125 211 252 / 0.2));
-  }
-  50% {
-    filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.45)) drop-shadow(0 0 28px rgb(125 211 252 / 0.4));
-  }
-}
-
-@keyframes season-pack-sweep {
-  0%,
-  70% {
-    transform: translateX(-120%);
-  }
-  85%,
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-@keyframes season-pack-crack {
-  0% {
-    stroke-dashoffset: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes season-card-emerge {
-  0% {
-    transform: scale(0.88);
-    filter: brightness(2.2) blur(2px);
-  }
-  100% {
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes season-ceremony-jolt {
-  0% {
-    transform: scale(1.04);
-  }
-  20% {
-    transform: translate(-6px, 4px) scale(1.02);
-  }
-  45% {
-    transform: translate(5px, -3px);
-  }
-  70% {
-    transform: translate(-2px, 1px);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes season-ceremony-burst {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-@keyframes season-fact-in {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.92);
-  }
-}
-
-@keyframes season-card-glow-in {
-  0% {
-    opacity: 0;
-  }
-}
-
-@keyframes season-card-hatch {
-  0.0% {
-    transform: none;
-  }
-  6.25% {
-    transform: rotate(-1.2deg);
-  }
-  12.5% {
-    transform: rotate(1.2deg);
-  }
-  18.75% {
-    transform: rotate(-1.2deg);
-  }
-  25.0% {
-    transform: rotate(1.2deg);
-  }
-  31.25% {
-    transform: rotate(-1.2deg);
-  }
-  37.5% {
-    transform: rotate(1.2deg);
-  }
-  43.75% {
-    transform: rotate(-1.2deg);
-  }
-  50.0% {
-    transform: rotate(1.2deg);
-  }
-  55.5% {
-    transform: rotate(-1.31deg);
-  }
-  60.17% {
-    transform: rotate(1.4deg);
-  }
-  64.15% {
-    transform: rotate(-1.48deg);
-  }
-  67.53% {
-    transform: rotate(1.55deg);
-  }
-  70.4% {
-    transform: rotate(-1.61deg);
-  }
-  72.84% {
-    transform: rotate(1.66deg);
-  }
-  74.91% {
-    transform: rotate(-1.7deg);
-  }
-  76.91% {
-    transform: rotate(1.74deg);
-  }
-  78.91% {
-    transform: rotate(-1.78deg);
-  }
-  80.91% {
-    transform: rotate(1.82deg);
-  }
-  82.91% {
-    transform: rotate(-1.86deg);
-  }
-  84.91% {
-    transform: rotate(1.9deg);
-  }
-  86.91% {
-    transform: rotate(-1.94deg);
-  }
-  88.91% {
-    transform: rotate(1.98deg);
-  }
-  90.91% {
-    transform: rotate(-2.02deg);
-  }
-  92.91% {
-    transform: rotate(2.06deg);
-  }
-  94.91% {
-    transform: rotate(-2.1deg);
-  }
-  96.91% {
-    transform: rotate(2.14deg);
-  }
-  100.0% {
-    transform: none;
-  }
-}
-
 /* Season share image: fixed colours so a shared image looks the same in either site theme. The rarity
    tint reaches the edges, so the bands a story app covers still look designed. */
 .season-share {
-  font-family: var(--font-display);
+  font-family: "Bricolage Grotesque Variable", var(--font-sans);
   background:
     radial-gradient(
       110% 45% at 50% 0%,
@@ -1594,27 +1263,6 @@
     #0a0a0a;
 }
 
-.season-share[data-format="wide"],
-.season-share[data-format="square"] {
-  background:
-    radial-gradient(
-      45% 80% at 0% 0%,
-      color-mix(in srgb, var(--tier) 40%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      45% 80% at 100% 100%,
-      color-mix(in srgb, var(--tier) 36%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      40% 70% at 50% 50%,
-      color-mix(in srgb, var(--tier) 20%, transparent),
-      transparent 80%
-    ),
-    #0a0a0a;
-}
-
 .season-share::before {
   content: "";
   position: absolute;
@@ -1624,35 +1272,452 @@
   mask-image: linear-gradient(#000, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.25) 65%, #000);
 }
 
-.season-share[data-format="wide"]::before,
-.season-share[data-format="square"]::before {
-  background-size: 16px 16px;
-  mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.25) 65%, #000);
-}
-
 .season-share-headline {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
 }
 
-.season-share-year {
+.season-share-card {
+  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8));
+}
+
+/* Season story: the share image's look, full screen, one fact per screen. */
+.season-story-frame {
+  --ink: #fff;
+  --ink-soft: rgb(255 255 255 / 0.84);
+  --mark: var(--accent);
+  --track: rgb(255 255 255 / 0.28);
+  font-family: "Bricolage Grotesque Variable", var(--font-sans);
+  color: var(--ink);
+}
+
+/* Each screen moves the rarity glow, so a run of screens has a rhythm instead of one backdrop. */
+.season-story-frame[data-tone="top"] {
+  background:
+    radial-gradient(
+      130% 60% at 50% 0%,
+      color-mix(in srgb, var(--tier) 55%, transparent),
+      transparent 75%
+    ),
+    #0a0a0a;
+}
+
+.season-story-frame[data-tone="bottom"] {
+  background:
+    radial-gradient(
+      130% 60% at 50% 100%,
+      color-mix(in srgb, var(--tier) 55%, transparent),
+      transparent 75%
+    ),
+    #0a0a0a;
+}
+
+.season-story-frame[data-tone="center"] {
+  background:
+    radial-gradient(
+      90% 55% at 50% 50%,
+      color-mix(in srgb, var(--tier) 50%, transparent),
+      transparent 80%
+    ),
+    #0a0a0a;
+}
+
+/* The two big-number screens fill the frame with the rarity colour and set the type dark. */
+.season-story-frame[data-tone="fill"] {
+  --ink: #0a0a0a;
+  --ink-soft: rgb(10 10 10 / 0.8);
+  --mark: #0a0a0a;
+  --track: rgb(10 10 10 / 0.22);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%), var(--tier);
+}
+
+.season-story-frame[data-tone="fill"]::before {
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.2px);
+}
+
+/* The season page's first screen: a story-style panel beside the card, in the card's rarity colour. */
+.season-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(
+      90% 70% at 100% 0%,
+      color-mix(in srgb, var(--tier) 42%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      80% 60% at 0% 100%,
+      color-mix(in srgb, var(--tier) 26%, transparent),
+      transparent 75%
+    ),
+    #0a0a0a;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.season-hero::before {
+  content: "";
   position: absolute;
-  top: 48%;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2), #000);
+}
+
+/* The folded report's panels: the hero's dark ground and a faint rarity glow, so they read as one page. */
+.season-panel {
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(
+      80% 120% at 100% 0%,
+      color-mix(in srgb, var(--tier) 12%, transparent),
+      transparent 70%
+    ),
+    #0d0d0d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.season-hero-title {
+  font-family: "Bricolage Grotesque Variable", var(--font-sans);
+}
+
+.season-hero-year {
+  position: absolute;
+  right: -0.06em;
+  bottom: -0.2em;
+  font-family: "Bricolage Grotesque Variable", var(--font-sans);
+  font-size: clamp(7rem, 22vw, 15rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--season-accent);
+  opacity: 0.22;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The recap page's card on short phones: drawn smaller, so the green "watch" button stays in the first
+   screen. */
+@media (max-width: 767px) and (max-height: 860px) {
+  .season-card-slot {
+    zoom: 0.88;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 760px) {
+  .season-card-slot {
+    zoom: 0.8;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .season-card-slot {
+    zoom: 0.7;
+  }
+}
+
+/*
+  A wide, landscape screen plays the story landscape too, over the whole screen, with the arrows side by
+  side at the bottom centre where no words or charts sit. Saved screens keep their own portrait size.
+*/
+@media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
+  .season-story-live {
+    aspect-ratio: auto;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  /*
+    Small and faint over the slide, so they never compete with it; clear on hover or keyboard focus.
+    Scoped to the story so they win over the base arrow rules further down.
+  */
+  .season-story .season-story-side {
+    position: absolute;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 20;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-color: transparent;
+    opacity: 0.4;
+    transition:
+      opacity 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .season-story .season-story-side svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .season-story .season-story-side:hover:not(:disabled),
+  .season-story .season-story-side:focus-visible {
+    opacity: 1;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .season-story .season-story-side:disabled {
+    opacity: 0.12;
+  }
+
+  /* A chevron's weight sits on its open side; a pixel towards the point looks centred. */
+  .season-story .season-story-side[data-side="previous"] {
+    left: calc(50% - 2.5rem);
+  }
+
+  .season-story .season-story-side[data-side="previous"] svg {
+    translate: -1px 0;
+  }
+
+  .season-story .season-story-side[data-side="next"] {
+    left: calc(50% + 0.25rem);
+  }
+
+  .season-story .season-story-side[data-side="next"] svg {
+    translate: 1px 0;
+  }
+}
+
+/* A portrait screen ignores its parts; a landscape one puts the words left and the picture right. */
+.season-story-part {
+  display: contents;
+}
+
+.season-story-screen[data-wide] {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 6cqw;
+  row-gap: 1rem;
+  padding-inline: 4cqw;
+  /* Room for the arrows at the bottom centre. */
+  padding-bottom: 4.5rem;
+}
+
+/* The daily calendar's shades: the track for a quiet day, the mark ever stronger for busier ones. */
+.season-story-day {
+  background: var(--track);
+}
+
+.season-story-day[data-level="1"] {
+  background: color-mix(in srgb, var(--mark) 35%, transparent);
+}
+
+.season-story-day[data-level="2"] {
+  background: color-mix(in srgb, var(--mark) 55%, transparent);
+}
+
+.season-story-day[data-level="3"] {
+  background: color-mix(in srgb, var(--mark) 78%, transparent);
+}
+
+.season-story-day[data-level="4"] {
+  background: var(--mark);
+}
+
+/* A day that hasn't come yet: only a faint outline, unlike the filled square of a day without contributions. */
+.season-story-day[data-level="future"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--track) 70%, transparent);
+}
+
+/* The year sits upright in the bottom-right corner, behind the words on the left. */
+.season-story-screen[data-wide] .season-story-outline {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: -0.12em;
+  translate: none;
+  rotate: none;
+  font-size: 48cqh;
+}
+
+.season-story-screen[data-wide] > .season-story-part {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.season-story-screen[data-wide] > [data-part="lead"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.season-story-screen[data-wide] > [data-part="lead"][data-alone] {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  justify-content: center;
+}
+
+.season-story-screen[data-wide] > [data-part="tail"] {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.season-story-screen[data-wide] > [data-part="visual"] {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  min-height: 0;
+  justify-content: center;
+  padding-block: 4cqh;
+}
+
+/* Saved screens: drawn in their final state, so a capture never catches an entrance half way. */
+.season-story-still,
+.season-story-still * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The tap hint is for touch screens; a mouse has the arrows beside the frame. */
+@media (pointer: fine) {
+  .season-story-hint {
+    display: none;
+  }
+}
+
+.season-story-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  outline: none;
+}
+
+.season-story-icon:focus-visible,
+.season-story-side:focus-visible {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.6);
+}
+
+.season-story-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+/* Display comes from utilities, so `max-sm:hidden` can hide the side arrows on phones. */
+.season-story-side {
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  color: #fff;
+  outline: none;
+}
+
+.season-story-side:disabled {
+  opacity: 0.25;
+}
+
+.season-story-outline {
+  position: absolute;
+  top: 50%;
   left: 50%;
   translate: -50% -50%;
-  font-size: 420px;
+  rotate: -90deg;
+  font-size: 60cqh;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   white-space: nowrap;
   color: transparent;
   -webkit-text-stroke: 2px var(--accent);
-  opacity: 0.3;
+  opacity: 0.22;
+  pointer-events: none;
 }
 
-.season-share-card {
-  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8));
+.season-story-progress {
+  animation: season-story-progress 6s linear both;
+}
+
+@keyframes season-story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .season-story-screen > *:not(.season-story-outline-layer, .season-story-part),
+  .season-story-part > * {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-outline {
+    animation: season-story-fade 900ms ease-out both;
+  }
+
+  .season-story-bar {
+    transform-origin: bottom;
+    animation: season-story-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i, 0) * 14ms);
+  }
+
+  .season-story-fill-x {
+    transform-origin: left;
+    animation: season-story-fill-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(400ms + var(--i, 0) * 60ms);
+  }
+
+  .season-story-dot {
+    animation: season-story-pop 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i, 0) * 16ms);
+  }
+
+  .season-story-screen .season-story-hint {
+    animation:
+      season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      season-story-nudge 1.6s ease-in-out 1.2s infinite;
+  }
+}
+
+@keyframes season-story-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes season-story-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes season-story-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes season-story-fill-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes season-story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes season-story-nudge {
+  50% {
+    translate: 0.375rem 0;
+  }
 }
 
 /* Season card ice: frosted corners on the New Year card. */
@@ -1670,24 +1735,6 @@
     inset 0 0 0 1.5px rgb(200 228 255 / 0.55),
     inset 0 -10px 24px -12px rgb(190 225 255 / 0.7);
   mix-blend-mode: screen;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .season-snow-cap {
-    animation: season-snow-cap 700ms var(--ease-out) 150ms both;
-  }
-}
-
-@keyframes season-snow-cap {
-  0% {
-    opacity: 0;
-    transform: translateY(-14px) scaleY(0.4);
-    transform-origin: top;
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /*
@@ -1852,6 +1899,13 @@
   --tier: #d9c27a;
 }
 
+/* The year recap's landing page: the same hero in a fixed winter tint, since every card there wears its white
+   New Year face whatever its rarity. Specific enough to win over the rarity rules above. */
+.home-hero.recap-hero,
+.home-hero.recap-hero:has([data-rarity]) {
+  --tier: #9cc9ff;
+}
+
 .home-hero-bg {
   position: absolute;
   z-index: -1;
@@ -1887,4 +1941,435 @@
   );
   background-size: 16px 16px;
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
+}
+
+/*
+ * Home page friend league story, one 14s loop: the league is set up (0–16%), friends join from the
+ * invite link (16–36%), the month's race grows the bars and reorders the table (36–76%) and the leader
+ * gets the crown (78%+). The base styles are the last frame, so reduced motion shows how it ends.
+ * The steps beside the card share the timing through `--league-story-duration`.
+ */
+:root {
+  --league-story-duration: 14s;
+}
+
+@property --league-pts {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --league-day {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 30;
+}
+
+.league-story-points {
+  --league-pts: var(--pts-end, 0);
+  counter-reset: league-pts var(--league-pts);
+}
+.league-story-points::after {
+  content: counter(league-pts);
+}
+
+.league-story-day {
+  --league-day: 30;
+  counter-reset: league-day var(--league-day);
+  opacity: 0;
+}
+.league-story-day::after {
+  content: attr(data-before) counter(league-day) attr(data-after);
+}
+
+.league-story-move {
+  transform: translateY(var(--move, 0));
+}
+
+.league-story-bar {
+  transform: scaleX(var(--end, 1));
+  transform-origin: left;
+}
+
+.league-story-new,
+.league-story-invite,
+.league-story-seat {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .league-story-rows {
+    animation: league-story-rows var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-new {
+    animation: league-story-new var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-invite {
+    animation: league-story-invite var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-day {
+    animation:
+      league-story-day var(--league-story-duration) linear infinite,
+      league-story-day-label var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-done {
+    animation: league-story-done var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-owner {
+    animation: league-story-owner var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-1 {
+    animation: league-story-join-1 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-2 {
+    animation: league-story-join-2 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-3 {
+    animation: league-story-join-3 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-seat-1 {
+    animation: league-story-seat-1 var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-seat-2 {
+    animation: league-story-seat-2 var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-seat-3 {
+    animation: league-story-seat-3 var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-move {
+    animation: league-story-move var(--league-story-duration) var(--ease-out) infinite;
+  }
+  /* Linear from mid-month on, so the bars cross when the numbers do and the rows move after. */
+  .league-story-bar {
+    animation: league-story-bar var(--league-story-duration) linear infinite;
+  }
+  .league-story-points {
+    animation: league-story-points var(--league-story-duration) linear infinite;
+  }
+  .league-story-crown,
+  .league-story-moral {
+    animation: league-story-crown var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-step-1 {
+    animation: league-story-step-1 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-2 {
+    animation: league-story-step-2 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-3 {
+    animation: league-story-step-3 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-1 .league-story-badge {
+    animation: league-story-badge-1 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-2 .league-story-badge {
+    animation: league-story-badge-2 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-3 .league-story-badge {
+    animation: league-story-badge-3 var(--league-story-duration) ease-in-out infinite;
+  }
+}
+
+/* Only the table fades between loops; the card and its header stay put. */
+@keyframes league-story-rows {
+  0%,
+  93% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-new {
+  0%,
+  13% {
+    opacity: 1;
+  }
+  16%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-invite {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  19%,
+  31% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes league-story-day {
+  0%,
+  37% {
+    --league-day: 1;
+  }
+  76%,
+  100% {
+    --league-day: 30;
+  }
+}
+
+@keyframes league-story-day-label {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  37%,
+  76% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-done {
+  0%,
+  77% {
+    opacity: 0;
+  }
+  80%,
+  94% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-owner {
+  0%,
+  1% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  5%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-1 {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  24%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-2 {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  29%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-3 {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  34%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-seat-1 {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  23%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-seat-2 {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-seat-3 {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-move {
+  0%,
+  64% {
+    transform: translateY(0);
+  }
+  70%,
+  100% {
+    transform: translateY(var(--move, 0));
+  }
+}
+
+@keyframes league-story-bar {
+  0%,
+  38% {
+    transform: scaleX(0);
+  }
+  56% {
+    transform: scaleX(var(--mid, 0.5));
+  }
+  76%,
+  100% {
+    transform: scaleX(var(--end, 1));
+  }
+}
+
+@keyframes league-story-points {
+  0%,
+  38% {
+    --league-pts: 0;
+  }
+  56% {
+    --league-pts: var(--pts-mid, 0);
+  }
+  76%,
+  100% {
+    --league-pts: var(--pts-end, 0);
+  }
+}
+
+@keyframes league-story-crown {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  82%,
+  93% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-step-1 {
+  0%,
+  14% {
+    opacity: 1;
+  }
+  17%,
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes league-story-step-2 {
+  0%,
+  14% {
+    opacity: 0.7;
+  }
+  17%,
+  34% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes league-story-step-3 {
+  0%,
+  34% {
+    opacity: 0.7;
+  }
+  37%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes league-story-badge-1 {
+  0%,
+  14% {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  17%,
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes league-story-badge-2 {
+  0%,
+  14% {
+    background-color: transparent;
+    color: inherit;
+  }
+  17%,
+  34% {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  37%,
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes league-story-badge-3 {
+  0%,
+  34% {
+    background-color: transparent;
+    color: inherit;
+  }
+  37%,
+  100% {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
 }

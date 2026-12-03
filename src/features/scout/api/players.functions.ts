@@ -75,8 +75,14 @@ import {
   isFreezeWindow,
   isSeasonClosed
 } from "@/features/scout/helpers/season-freeze"
-import { seasonRanking } from "@/features/scout/helpers/season-highlight"
+import {
+  seasonFieldRank,
+  seasonLanguageRank,
+  seasonRival
+} from "@/features/scout/helpers/season-highlight"
+import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
+import { specialSample } from "@/features/scout/helpers/special-sample"
 import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
 import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
 import { profileDetailsSchema } from "@/features/scout/schemas/profile.schema"
@@ -155,9 +161,28 @@ export const getPlayer = createServerFn({ method: "GET" })
  * The season page. A closed season is read from its frozen row (frozen on first view if the hourly job
  * hasn't reached the player yet); an open one is computed from the card's rolling calendar.
  */
+const rivalOf = (rival: SeasonRival | null) => ({
+  rival: rival?.player ?? null,
+  rivalLocal: rival?.local ?? false
+})
+
 export const getSeason = createServerFn({ method: "GET" })
-  .validator(z.object({ username: z.string(), year: z.number().int().optional() }))
-  .handler(async ({ data }): Promise<SeasonReport> => {
+  .validator(
+    z.object({
+      username: z.string(),
+      year: z.number().int().optional(),
+      // The page's language picks the rival's pool, so each language is its own report.
+      locale: z.enum(["en", "tr"]).default("en")
+    })
+  )
+  .handler(({ data }) => loadSeasonReport(data))
+
+/**
+ * One player's season report, for the page and for its link preview. Throws `notFound` when the player or
+ * the season can't be shown.
+ */
+export const loadSeasonReport = createServerOnlyFn(
+  async (data: { username: string; year?: number; locale: "en" | "tr" }): Promise<SeasonReport> => {
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
     const year = data.year ?? SEASON_YEAR
@@ -198,10 +223,13 @@ export const getSeason = createServerFn({ method: "GET" })
       generatedAt: now.toISOString(),
       career: source.yearly.filter((entry) => entry.year <= year).sort((a, b) => a.year - b.year),
       standing: seasonStanding(self ?? player, all),
-      ranking: seasonRanking(self ?? toListPlayer(player), all),
-      rival: similarPlayers(player, all, 1)[0] ?? null
+      fieldRank: seasonFieldRank(self ?? toListPlayer(player), all),
+      ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
+      // From the same cached list as the rest: no extra query.
+      languageRank: seasonLanguageRank(self ?? toListPlayer(player), all)
     }
-  })
+  }
+)
 
 /** Rows in each home page top list. */
 const HOME_TOP_LIMIT = 10
@@ -209,6 +237,8 @@ const HOME_TOP_LIMIT = 10
 const HOME_RECENT_LIMIT = 8
 /** Featured cards sent with the page; "Another card" cycles through them. */
 const HOME_FEATURED_LIMIT = 12
+/** Cards per tab in the home page's "top by country / language" section; two rows of three. */
+const HOME_TOP_ENTRIES = 6
 /** Flags in the hero's proof line. */
 const HOME_COUNTRY_FLAGS = 5
 
@@ -229,14 +259,22 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   const seed = Math.floor(Date.now() / HOUR_MS)
   const recentSet = new Set(recentLogins)
   const { countries } = countPlayerCountries(players)
+  const featured = {
+    world: featuredOrder(players, recentSet, seed).slice(0, HOME_FEATURED_LIMIT),
+    tr: featuredOrder(players, recentSet, seed, "TR").slice(0, HOME_FEATURED_LIMIT)
+  }
   return {
     top: { world: ranked(players, trends), tr: ranked(turkish, trends) },
     totals: { world: players.length, tr: turkish.length },
     examples: EXAMPLE_LOGINS.flatMap((login) => byLogin.get(login) ?? []),
-    featured: {
-      world: featuredOrder(players, recentSet, seed).slice(0, HOME_FEATURED_LIMIT),
-      tr: featuredOrder(players, recentSet, seed, "TR").slice(0, HOME_FEATURED_LIMIT)
+    featured,
+    // A different seed from the featured card, which is also left out, so the two never show the same person.
+    specialSample: {
+      world: specialSample(players, seed + 1, "world", featured.world[0]?.login),
+      tr: specialSample(players, seed + 1, "tr", featured.tr[0]?.login)
     },
+    topCountries: topEntries(countryGroups(players)).slice(0, HOME_TOP_ENTRIES),
+    topLanguages: topEntries(languageGroups(players)).slice(0, HOME_TOP_ENTRIES),
     recent: latest
       .flatMap((entry) => {
         const player = byLogin.get(entry.login.toLowerCase())
@@ -278,16 +316,18 @@ const openGroups = (groups: TopGroup[]): TopGroup[] =>
     .filter((group) => group.players.length >= group.min)
     .sort((a, b) => b.players.length - a.players.length)
 
+/** Open groups as hub entries: name, size and the number one. */
+const topEntries = (groups: TopGroup[]): TopEntry[] =>
+  openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
+    const [leader] = group
+    return leader ? [{ ...rest, total: group.length, leader }] : []
+  })
+
 /** Countries and languages with their own page, each with those closest to one, for the "top developers" hub. */
 export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Promise<TopHub> => {
   const players = await cachedPlayers()
   const countries = countryGroups(players)
   const languages = languageGroups(players)
-  const entries = (groups: TopGroup[]): TopEntry[] =>
-    openGroups(groups).flatMap(({ players: group, min: _min, ...rest }) => {
-      const [leader] = group
-      return leader ? [{ ...rest, total: group.length, leader }] : []
-    })
   const upcoming = (groups: TopGroup[]): TopProgress[] =>
     groups
       .filter((group) => group.players.length < group.min && group.players.length >= UPCOMING_MIN)
@@ -295,8 +335,8 @@ export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Pro
       .slice(0, UPCOMING_LIMIT)
       .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
   return {
-    countries: entries(countries),
-    languages: entries(languages),
+    countries: topEntries(countries),
+    languages: topEntries(languages),
     upcomingCountries: upcoming(countries),
     upcomingLanguages: upcoming(languages),
     countryMin: COUNTRY_PAGE_MIN,

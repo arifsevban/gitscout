@@ -11,6 +11,10 @@ import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HomeDuel } from "@/features/scout/components/HomeDuel"
+import { HomeLeague } from "@/features/scout/components/HomeLeague"
+import { HomeSpecialCards } from "@/features/scout/components/HomeSpecialCards"
+import { HomeSupport } from "@/features/scout/components/HomeSupport"
+import { HomeTopCountries } from "@/features/scout/components/HomeTopCountries"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RecentlyAdded } from "@/features/scout/components/RecentlyAdded"
@@ -108,7 +112,20 @@ export function ScoutHome() {
         )}
       </section>
 
-      <HomeDuel />
+      {/* The sections below the leaderboard get more air than the hero area above. */}
+      <div className="flex flex-col gap-16 pt-4 sm:gap-20 sm:pt-8">
+        <HomeSpecialCards
+          player={data.specialSample?.[getLocale() === "tr" ? "tr" : "world"] ?? null}
+        />
+
+        <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
+
+        <HomeDuel />
+
+        <HomeLeague />
+
+        <HomeSupport />
+      </div>
     </main>
   )
 }

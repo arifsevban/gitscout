@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { Languages, LogIn, Menu, Sparkles, Star, Trophy } from "lucide-react"
+import { Languages, LogIn, Menu, Snowflake, Sparkles, Star, Trophy } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -13,6 +13,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { AccountMenuItems } from "@/components/shared/AccountMenuItems"
 import { GithubMark } from "@/components/shared/GithubMark"
+import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +25,7 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
 /**
- * Secondary header items on narrow screens: special cards, league, language, GitHub and account share one
+ * Secondary header items on narrow screens: the season (by name; the bar shows only its snowflake), special cards, league, language, GitHub and account share one
  * menu; the main links stay visible in the header. The trigger is the avatar when signed in.
  */
 export function MobileMenu() {
@@ -52,6 +53,10 @@ export function MobileMenu() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-48">
+        <DropdownMenuItem render={<SeasonNavLink />}>
+          <Snowflake aria-hidden />
+          {m.nav_season()}
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/{-$lang}/special-cards" params={{ lang }} />}>
           <Sparkles aria-hidden />
           {m.nav_special_cards()}

@@ -1,5 +1,5 @@
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
-import type { SeasonRanking } from "@/features/scout/helpers/season-highlight"
+import type { SeasonFieldRank, SeasonLanguageRank } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
@@ -41,8 +41,14 @@ export type SeasonReport = {
   /** Totals for every year since the account opened, oldest first; the career chart's bars. */
   career: YearlyTotal[]
   standing: SeasonStanding
-  /** The card's place by rating, overall and in its country; the share images brag with it. */
-  ranking: SeasonRanking
-  /** The closest same-position developer by overall score; the season's suggested duel. */
+  /** The card's place by rating in its own field, in its country when that country has enough of them. */
+  fieldRank: SeasonFieldRank
+  /**
+   * The closest same-position developer by overall score; the season's suggested duel. Picked among players
+   * in Türkiye on a Turkish page (`rivalLocal`), among everyone otherwise.
+   */
   rival: ListPlayer | null
+  rivalLocal: boolean
+  /** The card's place among the developers of its main language; null when that says nothing. */
+  languageRank: SeasonLanguageRank | null
 }

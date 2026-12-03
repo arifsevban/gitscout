@@ -20,6 +20,16 @@ export function weekStamp(now = Date.now()): number {
   return Math.floor(now / WEEK_MS)
 }
 
+/** The `v` of a recap's preview: like the profile's, it changes when the card is refreshed. */
+export function recapOgVersion(fetchedAt: string): string {
+  return ogVersion(Date.parse(fetchedAt))
+}
+
+/** Where a player's recap preview is drawn, below the page's language prefix. */
+export function recapOgPath(login: string): string {
+  return `/og/recap/${login}`
+}
+
 const DAY_MS = 24 * 60 * 60_000
 
 /** League previews change once a day (UTC), however often their points do. */

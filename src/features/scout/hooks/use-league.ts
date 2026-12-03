@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 
+import { useHintedSignedIn } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
 import {
@@ -16,22 +17,39 @@ export function useLeague(code: string) {
   return useSuspenseQuery(leagueQueryOptions(code))
 }
 
+/**
+ * The person's own leagues. When the last visit ended signed in, the request starts with the session
+ * request instead of after it; the server reads the cookie and answers an empty list to anyone else.
+ */
 export function useMyLeagues() {
   const { data: viewer } = useViewer()
-  return useQuery({ ...myLeaguesQueryOptions(), enabled: Boolean(viewer) })
+  const hinted = useHintedSignedIn()
+  return useQuery({ ...myLeaguesQueryOptions(), enabled: Boolean(viewer) || hinted === true })
 }
 
-/** Every change touches both the league and the person's own list. */
-function useLeagueMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) {
+/**
+ * Every change touches both the league and the person's own list. By default the mutation waits for the
+ * refetch, so a join button stays disabled until the table shows the new member.
+ */
+function useLeagueMutation<TInput, TResult>(
+  mutationFn: (input: TInput) => Promise<TResult>,
+  { waitForRefetch = true }: { waitForRefetch?: boolean } = {}
+) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: leagueKeys.all })
+    onSettled: () => {
+      const refetch = queryClient.invalidateQueries({ queryKey: leagueKeys.all })
+      return waitForRefetch ? refetch : undefined
+    }
   })
 }
 
+/** Creating opens the new league's page, which loads it anyway; waiting would leave the form up. */
 export const useCreateLeague = () =>
-  useLeagueMutation((data: CreateLeagueInput) => createLeague({ data }))
+  useLeagueMutation((data: CreateLeagueInput) => createLeague({ data }), {
+    waitForRefetch: false
+  })
 
 export const useJoinLeague = () =>
   useLeagueMutation((code: string) => joinLeague({ data: { code } }))

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { pageMeta } from "@/config/seo.config"
+import { ogImageMeta, pageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
@@ -27,25 +27,20 @@ export const Route = createFileRoute("/{-$lang}/vs/")({
     ]),
   head: ({ loaderData, match, params }) => {
     const links = hreflangLinks("/vs")
-    // A challenge link previews as the challenger's own card, under an invitation title.
-    const challenger = match.search.challenge === 1 ? loaderData?.[1]?.[0] : undefined
-    if (!challenger)
-      return { meta: pageMeta(m.meta_duel(), m.meta_duel_description(), "vs"), links }
+    // With one side picked, the preview shows that player's card against a question mark.
+    const left = match.search.left ? loaderData?.[1]?.[0] : undefined
+    if (!left) return { meta: pageMeta(m.meta_duel(), m.meta_duel_description(), "vs"), links }
     const prefix = params.lang ? `/${params.lang}` : ""
-    const image = `${siteConfig.url}${prefix}/og/${challenger.login}?v=${ogVersion(Date.parse(challenger.fetchedAt))}`
-    return {
-      meta: [
-        ...pageMeta(
-          m.meta_challenge({ name: challenger.name }),
-          m.meta_challenge_description({ name: challenger.name })
-        ),
-        { property: "og:image", content: image },
-        { property: "og:image:width", content: "1200" },
-        { property: "og:image:height", content: "630" },
-        { name: "twitter:image", content: image }
-      ],
-      links
-    }
+    const image = `${siteConfig.url}${prefix}/og/vs/${left.login}?v=${ogVersion(Date.parse(left.fetchedAt))}`
+    // A challenge link keeps its invitation title.
+    const meta =
+      match.search.challenge === 1
+        ? pageMeta(
+            m.meta_challenge({ name: left.name }),
+            m.meta_challenge_description({ name: left.name })
+          )
+        : pageMeta(m.meta_duel(), m.meta_duel_description())
+    return { meta: [...meta, ...ogImageMeta(image)], links }
   },
   pendingComponent: DuelPickerSkeleton,
   component: DuelPicker

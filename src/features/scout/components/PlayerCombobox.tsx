@@ -1,4 +1,5 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 
@@ -34,6 +35,8 @@ type PlayerComboboxProps = {
   align?: "start" | "end"
   /** Hides the dropdown arrow where the box should read as a search, not a select. */
   showTrigger?: boolean
+  /** What to say when nobody matches; the duel's "no developer by this name" when missing. */
+  noMatch?: ReactNode
 }
 
 /** Searches registered players by name or login on the server, so the page never holds the full list. */
@@ -48,7 +51,8 @@ export function PlayerCombobox({
   contentClassName,
   inputClassName,
   align = "start",
-  showTrigger = true
+  showTrigger = true,
+  noMatch
 }: PlayerComboboxProps) {
   const [query, setQuery] = useState("")
   // Liste yalnızca yazı alanına değil, ok ve temizle butonlarıyla bütün kutuya hizalanır;
@@ -61,7 +65,11 @@ export function PlayerCombobox({
   const canCreate = onCreate !== undefined && typed.success && !isTypedExcluded
   // Once a player is picked the input shows their name; searching that would just return them again.
   const search = value && query === value.name ? "" : query
-  const { data: results = [], isFetching } = usePlayerSearch(search, exclude)
+  const { data: results = [], isFetching, current } = usePlayerSearch(search, exclude)
+  // Enter pressed before the results for what was typed arrived; they are picked from once they do.
+  const pendingEnter = useRef(false)
+  const exactMatch = (list: readonly ListPlayer[]) =>
+    list.find((player) => player.login.toLowerCase() === search.trim().toLowerCase())
   // The selected player stays among the items while nothing is typed, so the combobox can render it.
   // Once the user types, only matches show; otherwise auto-highlight would keep the old pick on Enter.
   const players =
@@ -87,10 +95,35 @@ export function PlayerCombobox({
     results.length > 0 &&
     !results.some((player) => player.login.toLowerCase() === typedLogin)
 
+  // A quick Enter must not pick the first card of the previous query's list, which is still on screen.
+  // An exact login among the cards shown is picked at once; anything else waits for its own results.
+  const onInputKeyDown = (
+    event: KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler?: () => void }
+  ) => {
+    if (event.key !== "Enter" || current || search.trim() === "") return
+    event.preventBaseUIHandler?.()
+    event.preventDefault()
+    const exact = exactMatch(players)
+    if (exact) onChange(exact)
+    else pendingEnter.current = true
+  }
+
+  // The results the waiting Enter was for have arrived: pick as Enter would have, the exact login or the first.
+  useEffect(() => {
+    if (!current || !pendingEnter.current) return
+    pendingEnter.current = false
+    const pick = exactMatch(results) ?? results[0]
+    if (pick) onChange(pick)
+  })
+
   return (
     <Combobox
       items={players}
-      onInputValueChange={setQuery}
+      onInputValueChange={(next) => {
+        // Typing on cancels a waiting Enter: it was for the text before.
+        pendingEnter.current = false
+        setQuery(next)
+      }}
       autoHighlight
       value={value}
       onValueChange={onChange}
@@ -108,6 +141,7 @@ export function PlayerCombobox({
           showClear
           showTrigger={showTrigger}
           className={inputClassName}
+          onKeyDown={onInputKeyDown}
         />
       </div>
       <ComboboxContent anchor={anchorRef} align={align} className={contentClassName}>
@@ -118,7 +152,7 @@ export function PlayerCombobox({
               ? createButton
               : isTypedExcluded
                 ? m.duel_already_picked()
-                : m.duel_no_match()}
+                : (noMatch ?? m.duel_no_match())}
         </ComboboxEmpty>
         <ComboboxList>
           {(player: ListPlayer) => (

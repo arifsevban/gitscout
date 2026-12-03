@@ -14,6 +14,7 @@ import {
   searchPlayers
 } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
+import { getRecapLanding } from "@/features/scout/api/recap-landing.functions"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -109,10 +110,24 @@ export const specialCardsSampleQueryOptions = () =>
     staleTime: DAY_MS
   })
 
-export const seasonQueryOptions = (username: string, year?: number) =>
+/** The recap link's landing page: the home page's featured cards and the counts, from the cached list. */
+export const recapLandingQueryOptions = () =>
   queryOptions({
-    queryKey: playerKeys.season(username, year),
-    queryFn: ({ signal }) => getSeason({ data: { username, year }, signal }),
+    queryKey: playerKeys.recapLanding(),
+    queryFn: ({ signal }) => getRecapLanding({ signal }),
+    // The featured card turns over every hour, as on the home page.
+    staleTime: 5 * 60 * 1000
+  })
+
+/** The recap in a language: the language picks the rival's pool, so it is part of the key. */
+export const seasonQueryOptions = (
+  username: string,
+  year: number | undefined,
+  locale: "en" | "tr"
+) =>
+  queryOptions({
+    queryKey: playerKeys.season(username, year, locale),
+    queryFn: ({ signal }) => getSeason({ data: { username, year, locale }, signal }),
     staleTime: DAY_MS
   })
 

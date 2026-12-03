@@ -9,7 +9,8 @@ describe("pagePathSchema", () => {
       "/tr",
       "/leaderboard",
       "/special-cards",
-      "/season",
+      "/recap",
+      "/tr/recap",
       "/tr/login",
       "/settings",
       "/top",
@@ -17,13 +18,25 @@ describe("pagePathSchema", () => {
       "/league",
       "/league/[code]",
       "/u/shadcn",
+      "/u/shadcn/recap",
+      "/tr/u/shadcn/recap/",
       "/vs/shadcn/torvalds"
     ]
     for (const page of pages) expect(pagePathSchema.safeParse(page).success).toBe(true)
   })
 
   it("rejects real league codes, top segments and unknown paths", () => {
-    for (const path of ["/league/a1B2c3", "/top/anything", "/admin", "/login/x", "/llms.txt"]) {
+    for (const path of [
+      "/league/a1B2c3",
+      "/top/anything",
+      "/admin",
+      "/login/x",
+      "/llms.txt",
+      // Only a redirect now; it never renders a page to count.
+      "/season",
+      "/u/shadcn/season",
+      "/u/shadcn/recap/x"
+    ]) {
       expect(pagePathSchema.safeParse(path).success).toBe(false)
     }
   })
@@ -58,5 +71,36 @@ describe("analyticsEventSchema", () => {
       analyticsEventSchema.safeParse({ name: "card_shared", login: "shadcn", target: "spam" })
         .success
     ).toBe(false)
+  })
+})
+
+describe("recap events", () => {
+  const base = { login: "shadcn", year: 2026 }
+
+  it("accepts the recap events with a login and a year", () => {
+    for (const event of [
+      { name: "recap_story_opened", ...base, from: "button" },
+      { name: "recap_finale_reached", ...base },
+      { name: "recap_image_downloaded", ...base, source: "story", image: "place" },
+      { name: "recap_image_downloaded", ...base, source: "story", image: "languages" }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(true)
+    }
+  })
+
+  it("rejects free text, odd years and unknown screens", () => {
+    for (const event of [
+      { name: "recap_finale_reached", login: "not a login!", year: 2026 },
+      { name: "recap_finale_reached", login: "shadcn", year: 1999 },
+      { name: "recap_finale_reached", login: "shadcn", year: 2025 },
+      { name: "recap_finale_reached", login: "shadcn" },
+      { name: "recap_story_opened", ...base, from: "email" },
+      { name: "recap_image_downloaded", ...base, source: "story", image: "anything" },
+      // Saving happens only inside the story now; the page buttons and the video are gone.
+      { name: "recap_image_downloaded", ...base, source: "page", image: "place" },
+      { name: "recap_video_downloaded", ...base }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(false)
+    }
   })
 })

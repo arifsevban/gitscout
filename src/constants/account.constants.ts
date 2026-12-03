@@ -17,7 +17,7 @@ export const LOGIN_LOCALE_COOKIE = {
  * Pages a sign-in can return to, by key. Only these fixed paths are ever used, so the return address
  * can't be turned into a redirect to somewhere else. Without one, sign-in lands on the player's profile.
  */
-export const LOGIN_RETURNS = { season: "/season", league: "/league" } as const
+export const LOGIN_RETURNS = { season: "/recap", league: "/league" } as const
 
 /** A fixed page, or an invite to one league, whose code is checked before a path is built from it. */
 export type LoginReturn = keyof typeof LOGIN_RETURNS | `league:${string}`

@@ -1,26 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft, Check, Swords } from "lucide-react"
+import { ArrowLeft, Check, ChevronDown, Play, Swords } from "lucide-react"
 import { cn } from "cn"
 
+import { trackRecapEventOnce } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
-import { PageHeader } from "@/features/scout/components/PageHeader"
-import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
-import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
-import type { CeremonyFact } from "@/features/scout/components/SeasonCeremony"
-import { SeasonShareImage } from "@/features/scout/components/SeasonShareImage"
-import { SeasonShareSection } from "@/features/scout/components/SeasonShareSection"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
-import { SEASON_SHARE_SIZES } from "@/features/scout/constants/season-share.constants"
-import type { SeasonShareFormat } from "@/features/scout/constants/season-share.constants"
+import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { fieldPlaceText } from "@/features/scout/components/SeasonStorySlide"
+import {
+  SEASON_SHARE_ACCENT,
+  SEASON_SHARE_TIER
+} from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -32,25 +33,21 @@ import {
   standingTop
 } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
-import { useCardDownload } from "@/features/scout/hooks/use-card-download"
+import { useRecapAutoplay } from "@/features/scout/hooks/use-recap-autoplay"
 import { useSeason } from "@/features/scout/hooks/use-season"
-import { seasonPackKey, useSeasonOpenedStore } from "@/features/scout/stores/season-opened.store"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** The card's own size in CSS pixels, for its preview in the download dialog. */
-const CARD_WIDTH = 320
-const CARD_HEIGHT = 480
+/** Every recap image shows the New Year face: it is the year's own card. */
+const SEASON_FACE: CardOccasion = "new-year"
 
 /** Below this many quiet days in a row, a break isn't worth a line in the report. */
 const MIN_BREAK_DAYS = 3
 
-/** Flakes on screen normally and once the card has landed, and how long that flurry lasts. */
-const LIGHT_FLAKES = 160
-const FLURRY_FLAKES = 650
-const FLURRY_MS = 6000
+/** Light snow for the New Year, clearly visible but never in the way. */
+const SNOW_FLAKES = 220
 
 type SeasonPageProps = {
   username: string
@@ -83,209 +80,180 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the report reads in the third person.
   const voice: Voice = viewer?.login.toLowerCase() === player.login.toLowerCase() ? "own" : "other"
-  const {
-    cardRef: cardImageRef,
-    download: downloadCard,
-    isDownloading: cardDownloading
-  } = useCardDownload(`gitscout-${player.login}-${season.year}`)
-  const story = useCardDownload(`gitscout-${player.login}-${season.year}-story`)
-  const square = useCardDownload(`gitscout-${player.login}-${season.year}-square`)
-  const wide = useCardDownload(`gitscout-${player.login}-${season.year}-wide`)
-  // Every season image shows the same face; it's a season card, so the New Year face comes first.
-  const [face, setFace] = useState<CardOccasion | null>("new-year")
-  const faces: (CardOccasion | null)[] = [
-    "new-year",
-    null,
-    ...(data.card.cardFace ? [data.card.cardFace] : [])
-  ]
-  const shareImage = (format: SeasonShareFormat, ref?: typeof story.cardRef) => (
-    <SeasonShareImage
-      ref={ref}
-      format={format}
-      card={data.card}
-      season={season}
-      career={data.career}
-      ranking={data.ranking}
-      language={player.positionBreakdown.languages[0] ?? null}
-      occasion={face}
-    />
-  )
   const top = standingTop(data.standing)
-  // Light snow all the time; a flurry while the pack opens, then it settles back.
-  const [flurry, setFlurry] = useState(false)
-  useEffect(() => {
-    if (!flurry) return
-    const timer = window.setTimeout(() => setFlurry(false), FLURRY_MS)
-    return () => window.clearTimeout(timer)
-  }, [flurry])
-  // The pack ceremony covers the page until the card has landed. The server always renders it, so a first
-  // visit never shows the report before the pack; it lifts at once for reduced motion and for a pack
-  // already opened in this browser.
-  const packKey = seasonPackKey(player.login, season.year)
-  const [ceremony, setCeremony] = useState<"on" | "off">("on")
-  const [landed, setLanded] = useState(false)
-  const [focusDownload, setFocusDownload] = useState(false)
-  const slotRef = useRef<HTMLDivElement>(null)
-  const markOpened = useSeasonOpenedStore((state) => state.markOpened)
+  // The first screen's panel takes the card's rarity colour and the story's green, like the share image.
+  const heroStyle = {
+    "--tier": SEASON_SHARE_TIER[data.card.rarity],
+    "--season-accent": SEASON_SHARE_ACCENT
+  } as CSSProperties
+  const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
+  // Opened from "Watch my recap", the story is open from the first render. That only happens after a navigation
+  // in the browser, never on a server-drawn page, so the server and the first client render still agree.
+  const autoplay = useRecapAutoplay()
+  const [storyOpen, setStoryOpen] = useState(autoplay)
+  const playRef = useRef<HTMLButtonElement>(null)
+  const reportRef = useRef<HTMLDetailsElement>(null)
+  // Where focus goes once the story has closed and the page is interactive again.
+  const focusNext = useRef<"play" | "report" | null>(null)
 
+  // The page owns focus around the story: it moves once the story no longer covers the page.
   useEffect(() => {
-    const reduced = prefersReducedMotion()
-    void Promise.resolve(useSeasonOpenedStore.persist.rehydrate()).then(() => {
-      if (reduced || useSeasonOpenedStore.getState().opened[packKey]) setCeremony("off")
-    })
-  }, [packKey])
-
-  // The page stays still under the ceremony, from the top, so the card's place is where it lands.
-  useEffect(() => {
-    if (ceremony !== "on") return
-    window.scrollTo(0, 0)
-    const root = document.documentElement
-    const previous = root.style.overflow
-    root.style.overflow = "hidden"
-    return () => {
-      root.style.overflow = previous
+    if (storyOpen || !focusNext.current) return
+    const next = focusNext.current
+    focusNext.current = null
+    if (next === "play") {
+      playRef.current?.focus()
+      return
     }
-  }, [ceremony])
+    const report = reportRef.current
+    if (!report) return
+    report.open = true
+    report.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
+    report.querySelector("summary")?.focus({ preventScroll: true })
+  }, [storyOpen])
 
-  const closeCeremony = useCallback(
-    (how: "landed" | "skipped") => {
-      markOpened(packKey)
-      setLanded(how === "landed")
-      setFocusDownload(true)
-      // The card is home: the snow picks up at once to celebrate it.
-      if (how === "landed") setFlurry(true)
-      setCeremony("off")
-    },
-    [markOpened, packKey]
-  )
+  const openStory = () => {
+    trackRecapEventOnce(season.year, {
+      name: "recap_story_opened",
+      login: player.login,
+      from: "button"
+    })
+    setStoryOpen(true)
+  }
 
-  const reopen = () => {
-    setLanded(false)
-    setFocusDownload(false)
-    setCeremony("on")
+  // Opened from "Watch my recap": counted as the page's button, since that is what it stands for.
+  useEffect(() => {
+    if (!autoplay) return
+    trackRecapEventOnce(season.year, {
+      name: "recap_story_opened",
+      login: player.login,
+      from: "button"
+    })
+  }, [autoplay, season.year, player.login])
+
+  const closeStory = (then: "play" | "report") => {
+    focusNext.current = then
+    setStoryOpen(false)
   }
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:gap-6 sm:px-6"
     >
-      <SeasonSnow count={flurry ? FLURRY_FLAKES : LIGHT_FLAKES} flurry={flurry} />
-      {ceremony === "on" ? (
-        <SeasonCeremony
-          player={data.card}
-          year={season.year}
+      <SeasonSnow count={SNOW_FLAKES} />
+      {storyOpen ? (
+        <SeasonStory
+          report={data}
           voice={voice}
-          facts={ceremonyFacts(season, top, data.standing)}
-          target={slotRef}
-          onClose={closeCeremony}
+          occasion={SEASON_FACE}
+          onClose={() => closeStory("play")}
+          onOpenReport={() => closeStory("report")}
+          shareInput={shareInput}
         />
       ) : null}
-      <Link
-        to="/{-$lang}/u/$username"
-        params={{ lang, username: player.login }}
-        className={buttonVariants({ variant: "ghost", size: "sm", className: "-ms-2 w-fit ps-2" })}
-      >
-        <ArrowLeft aria-hidden />
-        {m.season_back()}
-      </Link>
+      {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
+      <div inert={storyOpen} className="contents">
+        {/* Back to the recap's home page; the card itself leads to the profile. */}
+        <Link
+          to="/{-$lang}/recap"
+          params={{ lang }}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "-ms-2 w-fit ps-2"
+          })}
+        >
+          <ArrowLeft aria-hidden />
+          {m.nav_season()}
+        </Link>
 
-      <div inert={ceremony === "on"} className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
-        <aside className="flex flex-col items-center gap-4 md:sticky md:top-6">
-          <SeasonCardPanel
-            player={data.card}
-            waiting={ceremony === "on"}
-            arrived={landed}
-            focusDownload={focusDownload}
-            slotRef={slotRef}
-            onReopen={reopen}
-            faces={{ value: face, options: faces, onChange: setFace }}
-            downloads={[
-              {
-                id: "card",
-                label: m.season_download_card(),
-                width: CARD_WIDTH,
-                height: CARD_HEIGHT,
-                preview: <PlayerCard player={data.card} occasion={face ?? undefined} />,
-                onSelect: downloadCard,
-                busy: cardDownloading
-              },
-              {
-                id: "story",
-                label: m.season_download_story(),
-                ...SEASON_SHARE_SIZES.story,
-                preview: shareImage("story"),
-                onSelect: story.download,
-                busy: story.isDownloading
-              },
-              {
-                id: "square",
-                label: m.season_download_square(),
-                ...SEASON_SHARE_SIZES.square,
-                preview: shareImage("square"),
-                onSelect: square.download,
-                busy: square.isDownloading
-              },
-              {
-                id: "wide",
-                label: m.season_download_wide(),
-                ...SEASON_SHARE_SIZES.wide,
-                preview: shareImage("wide"),
-                onSelect: wide.download,
-                busy: wide.isDownloading
-              }
-            ]}
-          />
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-6">
-          <PageHeader
-            eyebrow={m.season_eyebrow()}
-            title={
-              <>
-                {player.name}&nbsp;· {m.season_heading({ year: season.year })}
-              </>
-            }
+        {/*
+          The first screen, laid out like the home page's hero: on wide screens a story-style panel with the
+          title and the green "watch" button at the top left, leaving the outlined year room at the bottom, and the card on the right. Phones stack the title, the card and the buttons, so the card and the
+          button fit before any scrolling. The numbers wait below, folded.
+        */}
+        <section
+          style={heroStyle}
+          className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_20rem] md:grid-rows-[auto_1fr] md:gap-x-10 md:gap-y-0"
+        >
+          <div
+            aria-hidden
+            data-rarity={data.card.rarity}
+            className="season-hero col-start-1 row-start-1 md:row-[1/3]"
           >
-            <div className="flex flex-col gap-1 text-sm">
+            <span className="season-hero-year">{season.year}</span>
+          </div>
+          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:px-10 md:pt-10 md:pb-6 md:text-start">
+            <p className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase">
+              {m.season_eyebrow()}
+            </p>
+            <h1 className="season-share-headline season-hero-title text-3xl text-balance text-white sm:text-4xl lg:text-5xl">
+              {voice === "own" ? (
+                m.season_heading_own({ year: season.year })
+              ) : (
+                <>
+                  {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+                </>
+              )}
+            </h1>
+          </div>
+          <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-2 md:row-[1/3]" />
+          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-1 md:row-start-2 md:mx-0 md:max-w-md md:self-start md:px-10 md:pb-10">
+            <button
+              ref={playRef}
+              type="button"
+              onClick={openStory}
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
+            >
+              <Play aria-hidden className="size-4 fill-current" />
+              {m.season_story_play()}
+            </button>
+            <RecapShareButton input={shareInput} variant="page" />
+            <p className="text-center text-xs text-pretty text-muted-foreground md:text-start md:text-white/70">
+              {data.final ? m.season_final() : m.season_through({ date: dayMonth(season.through) })}
+            </p>
+          </div>
+        </section>
+
+        {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
+        <details
+          ref={reportRef}
+          id="season-report"
+          style={heroStyle}
+          className="group w-full scroll-mt-6"
+        >
+          <summary className="season-panel season-hero-title flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-lg font-bold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+            {m.season_report_toggle()}
+            <ChevronDown
+              aria-hidden
+              className="size-4 shrink-0 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="grid gap-4 pt-4 md:grid-cols-2">
+            {/* The same place the story shows, in the player's field; the active-days standing follows. */}
+            <div className="season-panel flex flex-col gap-1.5 px-5 py-4 md:col-span-2">
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="season-share-headline season-hero-title text-4xl text-(--season-accent) tabular-nums">
+                  #{number(data.fieldRank.rank)}
+                </span>
+                <span className="font-semibold">{fieldPlaceText(data.fieldRank)}</span>
+              </p>
               {top === null ? null : (
-                <p>
-                  <span className="font-semibold">
-                    {m.season_standing_value({ pct: top })} · {poolName(data.standing)}
-                  </span>{" "}
-                  <span className="text-muted-foreground">({m.season_standing_basis()})</span>
+                <p className="text-sm text-muted-foreground">
+                  {m.season_standing_value({ pct: top })} · {poolName(data.standing)} (
+                  {m.season_standing_basis()})
                 </p>
               )}
-              <p className="text-muted-foreground">
-                {data.final
-                  ? m.season_final()
-                  : m.season_through({ date: dayMonth(season.through) })}
-              </p>
             </div>
-          </PageHeader>
-
-          <SeasonStats season={season} />
-          <FormChart season={season} />
-          <CareerChart season={season} career={data.career} final={data.final} />
-          <ScoutReport season={season} career={data.career} voice={voice} />
-          <Rival report={data} voice={voice} />
-        </div>
-      </div>
-
-      <SeasonShareSection
-        card={data.card}
-        season={season}
-        standing={data.standing}
-        final={data.final}
-      />
-
-      {/* Off-screen copies that the downloads capture; the inner nodes have no position of their own. */}
-      <div aria-hidden inert className="pointer-events-none fixed top-0 -left-[10000px]">
-        <PlayerCard ref={cardImageRef} player={data.card} occasion={face ?? undefined} />
-        {shareImage("story", story.cardRef)}
-        {shareImage("square", square.cardRef)}
-        {shareImage("wide", wide.cardRef)}
+            <SeasonStats season={season} />
+            <FormChart season={season} />
+            <CareerChart season={season} career={data.career} final={data.final} />
+            <ScoutReport season={season} career={data.career} voice={voice} />
+            <Rival report={data} voice={voice} />
+          </div>
+        </details>
       </div>
     </main>
   )
@@ -318,15 +286,21 @@ function SeasonStats({ season }: { season: Season }) {
   ]
 
   return (
-    <section aria-labelledby="season-stats-heading" className="surface flex flex-col gap-4 p-4">
-      <h2 id="season-stats-heading" className="text-sm font-medium">
+    <section
+      aria-labelledby="season-stats-heading"
+      className="season-panel flex flex-col gap-5 p-5 md:col-span-2"
+    >
+      <h2
+        id="season-stats-heading"
+        className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+      >
         {m.season_stats_title()}
       </h2>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className="font-mono text-2xl leading-tight font-semibold tabular-nums">
+            <dd className="season-share-headline season-hero-title text-4xl tabular-nums">
               {item.value}
             </dd>
             <dd className="text-xs text-muted-foreground">{item.hint}</dd>
@@ -342,9 +316,15 @@ function FormChart({ season }: { season: Season }) {
   const peak = season.peakWeek
 
   return (
-    <section aria-labelledby="season-form-heading" className="surface flex flex-col gap-4 p-4">
+    <section
+      aria-labelledby="season-form-heading"
+      className="season-panel flex flex-col gap-4 p-5 md:col-span-2"
+    >
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-        <h2 id="season-form-heading" className="text-sm font-medium">
+        <h2
+          id="season-form-heading"
+          className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+        >
           {m.season_form_title()}
         </h2>
         <p className="text-xs text-muted-foreground">{m.season_form_caption()}</p>
@@ -360,7 +340,7 @@ function FormChart({ season }: { season: Season }) {
               key={week.start}
               className={cn(
                 "min-h-px flex-1 rounded-t-[2px]",
-                week.start === peak?.start ? "bg-chart-home" : "bg-muted-foreground/35"
+                week.start === peak?.start ? "bg-(--season-accent)" : "bg-white/20"
               )}
               style={{ height: `${(week.count / max) * 100}%` }}
             />
@@ -389,7 +369,7 @@ function FormChart({ season }: { season: Season }) {
         {peak ? (
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{m.season_best_week()}</dt>
-            <dd className="text-sm font-medium">
+            <dd className="text-lg font-semibold">
               {m.season_best_week_value({ date: dayMonth(peak.start), count: number(peak.count) })}
             </dd>
           </div>
@@ -397,7 +377,7 @@ function FormChart({ season }: { season: Season }) {
         {season.bestMonth === null ? null : (
           <div className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{m.season_best_month()}</dt>
-            <dd className="text-sm font-medium capitalize">
+            <dd className="text-lg font-semibold capitalize">
               {monthName(season.bestMonth, season.year)} ·{" "}
               {number(season.monthly[season.bestMonth] ?? 0)}
             </dd>
@@ -450,14 +430,20 @@ function ScoutReport({
   if (lines.length === 0) return null
 
   return (
-    <section aria-labelledby="season-report-heading" className="surface flex flex-col gap-3 p-4">
-      <h2 id="season-report-heading" className="text-sm font-medium">
+    <section
+      aria-labelledby="season-report-heading"
+      className="season-panel flex flex-col gap-3 p-5"
+    >
+      <h2
+        id="season-report-heading"
+        className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+      >
         {m.season_report_title()}
       </h2>
       <ul className="flex flex-col gap-2 text-sm">
         {lines.map((line) => (
           <li key={line} className="flex items-start gap-2">
-            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-(--season-accent)" />
             {line}
           </li>
         ))}
@@ -485,10 +471,16 @@ function CareerChart({
   const last = years.at(-1)
 
   return (
-    <section aria-labelledby="season-career-heading" className="surface flex flex-col gap-3 p-4">
+    <section
+      aria-labelledby="season-career-heading"
+      className="season-panel flex flex-col gap-3 p-5"
+    >
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
         <div className="flex flex-col gap-0.5">
-          <h2 id="season-career-heading" className="text-sm font-medium">
+          <h2
+            id="season-career-heading"
+            className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase"
+          >
             {m.season_career_title()}
           </h2>
           <p className="text-xs text-muted-foreground">
@@ -499,7 +491,7 @@ function CareerChart({
           <span
             className={cn(
               "shrink-0 font-mono text-sm font-semibold tabular-nums",
-              growth > 0 && "text-chart-home"
+              growth > 0 && "text-(--season-accent)"
             )}
           >
             {growth === 0
@@ -526,12 +518,13 @@ function CareerChart({
                 <span
                   className={cn(
                     "block min-h-px w-full rounded-t-[3px]",
-                    current ? "bg-chart-home" : "bg-muted-foreground/35"
+                    current ? "bg-(--season-accent)" : "bg-white/20"
                   )}
                   style={{ height: `${(entry.total / max) * 100}%` }}
                 />
               </span>
               <span
+                aria-hidden
                 className={cn(
                   "font-mono text-[11px] whitespace-nowrap tabular-nums",
                   current ? "font-semibold text-foreground" : "text-muted-foreground"
@@ -564,33 +557,6 @@ function poolName(standing: SeasonStanding): string {
   }
 }
 
-/** The season's headline numbers, counted up under the card once it turns over. */
-function ceremonyFacts(
-  season: Season,
-  top: number | null,
-  standing: SeasonStanding
-): CeremonyFact[] {
-  const plain = (value: number) => number(value)
-  return [
-    {
-      label: m.season_weeks(),
-      value: season.activeWeeks,
-      format: (value) => `${value}/${season.weeks.length}`
-    },
-    { label: m.season_contributions(), value: season.contributions, format: plain },
-    { label: m.season_streak(), value: season.longestStreak, format: plain },
-    ...(top === null
-      ? []
-      : [
-          {
-            label: poolName(standing),
-            value: top,
-            format: (value: number) => m.season_standing_value({ pct: Math.max(1, value) })
-          }
-        ])
-  ]
-}
-
 function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
   const { rival, player } = report
   if (!rival) return null
@@ -599,7 +565,7 @@ function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
   return (
     <section
       aria-labelledby="season-rival-heading"
-      className="surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="season-panel flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between md:col-span-2"
     >
       <div className="flex min-w-0 items-center gap-3">
         <img
@@ -625,7 +591,13 @@ function Rival({ report, voice }: { report: SeasonReport; voice: Voice }) {
           </span>
           <span className="text-xs text-muted-foreground">
             {titleText(rival.title)} ·{" "}
-            {voice === "own" ? m.season_rival_caption_own() : m.season_rival_caption_other()}
+            {report.rivalLocal
+              ? voice === "own"
+                ? m.season_rival_caption_local_own()
+                : m.season_rival_caption_local_other()
+              : voice === "own"
+                ? m.season_rival_caption_own()
+                : m.season_rival_caption_other()}
           </span>
         </div>
       </div>

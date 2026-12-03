@@ -5,10 +5,12 @@ import { LANGUAGE_ICONS } from "@/features/scout/constants/language-icons.consta
 type LanguageIconProps = {
   name: string | null
   className?: string
+  /** "eager" for images that get captured off screen, where a lazy one may never load. */
+  loading?: "lazy" | "eager"
 }
 
 /** svgl.app ikonu; ikonu olmayan diller baş harfle gösterilir. Dil adı yanında yazdığı için dekoratif. */
-export function LanguageIcon({ name, className }: LanguageIconProps) {
+export function LanguageIcon({ name, className, loading = "lazy" }: LanguageIconProps) {
   // Dili olmayan depo (yalnızca belge, yapılandırma) için yer tutucu gösterilmez.
   if (!name) return null
   const icon = LANGUAGE_ICONS[name]
@@ -19,7 +21,7 @@ export function LanguageIcon({ name, className }: LanguageIconProps) {
         alt=""
         width={14}
         height={14}
-        loading="lazy"
+        loading={loading}
         className={cn("size-3.5 shrink-0 object-contain", className)}
       />
     )

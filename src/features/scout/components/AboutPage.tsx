@@ -1,8 +1,22 @@
 import { useEffect } from "react"
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 
 import { useLocation } from "@tanstack/react-router"
-import { ExternalLink } from "lucide-react"
+import {
+  Bot,
+  Building2,
+  Calculator,
+  CircleHelp,
+  Coffee,
+  ExternalLink,
+  FileBadge,
+  Flag,
+  Lightbulb,
+  RefreshCw,
+  Shapes,
+  ShieldCheck,
+  TrendingDown
+} from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -13,8 +27,10 @@ import {
   AccordionItem,
   AccordionTrigger
 } from "@/components/ui/accordion"
+import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityLegend } from "@/features/scout/components/RarityLegend"
+import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
   ACT,
   COM,
@@ -25,7 +41,6 @@ import {
   STAT_ORDER,
   STAT_WEIGHTS
 } from "@/features/scout/constants/scoring.constants"
-import { playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import { number, percent, statLabel } from "@/features/scout/helpers/player-text"
 import type { StatKey } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -43,9 +58,10 @@ const STAT_DESCRIPTIONS: Record<StatKey, () => string> = {
 function faqItems() {
   // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
   return [
-    { id: "low", question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
+    { id: "low", icon: TrendingDown, question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
     {
       id: "org",
+      icon: Building2,
       question: m.about_faq_org_q(),
       answer: m.about_faq_org_a({
         share: percent(IMP.maintainerShare * 100),
@@ -54,6 +70,7 @@ function faqItems() {
     },
     {
       id: "bots",
+      icon: Bot,
       question: m.about_faq_bots_q(),
       answer: m.about_faq_bots_a({
         daily: number(ACT.dailyCap),
@@ -62,27 +79,40 @@ function faqItems() {
     },
     {
       id: "refresh",
+      icon: RefreshCw,
       question: m.about_faq_refresh_q(),
       answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays })
     },
     {
       id: "role",
+      icon: Shapes,
       question: m.about_faq_role_q(),
       answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) })
     },
     {
       id: "flag",
+      icon: Flag,
       question: m.about_faq_flag_q(),
       answer: m.about_faq_flag_a()
     }
   ]
 }
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+type SectionProps = {
+  id: string
+  title: string
+  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+  children: ReactNode
+}
+
+function Section({ id, title, icon: Icon, children }: SectionProps) {
   return (
     // Konteyner diğer sayfalarla aynı genişlikte; okunabilirlik için bölümler dar sütunda kalır.
     <section className="flex max-w-3xl flex-col gap-3" aria-labelledby={id}>
-      <h2 id={id} className="text-xl font-semibold">
+      <h2 id={id} className="flex items-center gap-2.5 text-xl font-semibold">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Icon aria-hidden className="size-4" />
+        </span>
         {title}
       </h2>
       {children}
@@ -113,15 +143,19 @@ export function AboutPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.about_title()} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">{m.about_lead()}</p>
+        <p className="font-mono text-pretty text-muted-foreground">
+          <RichInlineText text={m.about_lead()} />
+        </p>
       </PageHeader>
 
-      <Section id="about-story" title={m.about_story_title()}>
-        <p className={bodyClass}>{m.about_story_1()}</p>
+      <Section id="about-story" icon={Lightbulb} title={m.about_story_title()}>
+        <RichText className={bodyClass} text={m.about_story_1()} />
       </Section>
 
-      <Section id="about-stats" title={m.about_stats_title()}>
-        <p className={bodyClass}>{m.about_score_intro()}</p>
+      <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_score_intro()} />
+        </p>
         <dl className="surface divide-y">
           {STAT_ORDER.map((key) => (
             <div
@@ -139,47 +173,53 @@ export function AboutPage() {
           ))}
         </dl>
         <p className={bodyClass}>
-          {m.about_score_note({ followers: number(COM.followers.fullAt) })}
+          <RichInlineText text={m.about_score_note({ followers: number(COM.followers.fullAt) })} />
         </p>
         <RarityLegend />
       </Section>
 
-      <Section id="about-faq" title={m.about_faq_title()}>
+      <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
         <Accordion className="surface px-4">
           {faqItems().map((item) => (
             <AccordionItem key={item.id} value={item.id}>
-              <AccordionTrigger>{item.question}</AccordionTrigger>
-              {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin. */}
-              <AccordionContent className="text-sm/6 text-pretty text-foreground/80">
-                {item.answer}
+              <AccordionTrigger className="gap-3">
+                <span className="flex items-start gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                    <item.icon aria-hidden className="size-3.5" />
+                  </span>
+                  <span className="pt-0.5">{item.question}</span>
+                </span>
+              </AccordionTrigger>
+              {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
+                  Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
+                  Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
+              <AccordionContent className="pl-9 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
+                <RichText text={item.answer} />
               </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
       </Section>
 
-      <Section id="about-badge" title={m.about_badge_title()}>
-        <p className={bodyClass}>{m.about_badge_body()}</p>
-        <img
-          src={svgDataUri(playerBadgeSvg({ ovr: 84, rarity: "gold" }))}
-          alt={m.about_badge_example()}
-          height={20}
-          className="h-5 w-auto self-start"
-        />
+      <Section id="about-badge" icon={FileBadge} title={m.about_badge_title()}>
+        <RichText className={bodyClass} text={m.about_badge_body()} />
+        <AboutBadgeExamples />
       </Section>
 
-      <Section id="about-support" title={m.about_support_title()}>
-        <p className={bodyClass}>{m.about_support_body()}</p>
+      <Section id="about-support" icon={Coffee} title={m.about_support_title()}>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_support_body()} />
+        </p>
         <BuyMeACoffeeButton className="self-start" />
       </Section>
 
-      <Section id="about-privacy" title={m.about_privacy_title()}>
-        <p className={bodyClass}>{m.about_privacy_body()}</p>
+      <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
+        <RichText className={bodyClass} text={m.about_privacy_body()} />
         {/* "Kartının kaldırılmasını mı istiyorsun?" bağlantıları buraya iner; aynı kırmızıyla eşleşir. */}
         <div id="remove-card" className="flex scroll-mt-24 flex-col gap-1">
           <h3 className="text-sm font-semibold text-destructive">{m.remove_card_link()}</h3>
           <p className={bodyClass}>
-            {m.about_privacy_removal()}{" "}
+            <RichInlineText text={m.about_privacy_removal()} />{" "}
             <a
               href={`${siteConfig.links.github}/issues/new`}
               target="_blank"

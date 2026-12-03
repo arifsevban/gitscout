@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { Snowflake } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -7,6 +8,7 @@ import { AccountButton } from "@/components/shared/AccountButton"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
+import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import * as m from "@/paraglide/messages.js"
 
 const navLinkClass =
@@ -30,6 +32,11 @@ export function SiteHeader() {
           aria-label={m.nav_label()}
           className="flex items-center gap-3 min-[360px]:gap-4 lg:gap-5"
         >
+          {/* The season leads while it runs, in the same colour as the rest; on phones it shrinks to its snowflake so the bar never overflows. */}
+          <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
+            <Snowflake aria-hidden className="size-4 shrink-0" />
+            <span className="max-sm:sr-only">{m.nav_season()}</span>
+          </SeasonNavLink>
           <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
             {m.nav_leaderboard()}
           </Link>

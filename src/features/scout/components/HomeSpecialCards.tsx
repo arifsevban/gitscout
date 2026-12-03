@@ -1,0 +1,78 @@
+import { Link } from "@tanstack/react-router"
+import { ArrowRight } from "lucide-react"
+
+import { getLangParam } from "@/helpers/localized-url"
+
+import { buttonVariants } from "@/components/ui/button"
+import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
+import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
+import type { CardOccasion } from "@/features/scout/types/card-preview.types"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+import * as m from "@/paraglide/messages.js"
+
+/** The season's card first, then the personal one, then the two every developer can relate to. */
+const HOME_OCCASIONS = [
+  { occasion: "new-year", when: m.special_new_year_when },
+  { occasion: "birthday", when: m.special_birthday_when },
+  { occasion: "programmers-day", when: m.home_special_programmers_when },
+  { occasion: "github-star", when: m.special_github_star_when }
+] as const satisfies readonly { occasion: CardOccasion; when: () => string }[]
+
+/**
+ * A preview of the celebration cards on the home page: one strong card in four looks, each with when it
+ * shows up, and a link to the full page. The card changes every hour (see `specialSample`).
+ */
+export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null }) {
+  if (!sample) return null
+
+  return (
+    <section className="flex flex-col gap-4" aria-labelledby="home-special-heading">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex max-w-xl flex-col gap-1">
+          <h2 id="home-special-heading" className="text-xl font-semibold">
+            {m.special_cards_title()}
+          </h2>
+          <p className="text-sm text-pretty text-muted-foreground">{m.home_special_lead()}</p>
+        </div>
+        <Link
+          to="/{-$lang}/special-cards"
+          params={{ lang: getLangParam() }}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {m.home_special_all()}
+          <ArrowRight aria-hidden />
+        </Link>
+      </div>
+
+      {/* Phones scroll the row sideways; from `lg` up all four fit the page width. */}
+      <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:justify-between lg:overflow-visible lg:px-0 lg:pb-0">
+        {HOME_OCCASIONS.map(({ occasion, when }) => {
+          const { icon: Icon, card } = CARD_OCCASIONS[occasion]
+          return (
+            <li key={occasion} className="flex w-56 shrink-0 snap-start flex-col gap-3">
+              {/* The full card at 70%: same face as on profiles, small enough for four in a row. */}
+              <div className="[zoom:0.7]">
+                <PlayerCard player={sampleFor(sample, occasion)} occasion={occasion} />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Icon aria-hidden className="size-3.5 text-muted-foreground" />
+                  {card()}
+                </h3>
+                <p className="text-xs text-pretty text-muted-foreground">{when()}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/** On the birthday card the rating turns into the birthday number, as on the special cards page. */
+function sampleFor(player: ListPlayer, occasion: CardOccasion): ListPlayer {
+  return occasion === "birthday"
+    ? { ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" }
+    : player
+}

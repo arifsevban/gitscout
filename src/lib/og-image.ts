@@ -9,6 +9,8 @@ import latinExt800 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-e
 import { Resvg } from "@resvg/resvg-js"
 import satori from "satori"
 
+import bricolage700 from "@/assets/fonts/bricolage-grotesque-bold.ttf?inline"
+
 /** Sosyal medya önizlemelerinin standart boyutu. */
 export const OG_SIZE = { width: 1200, height: 630 }
 
@@ -21,13 +23,20 @@ const decode = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",
  */
 export const OG_FONT_FAMILY = "JetBrains Mono, JetBrains Mono Ext"
 
+/**
+ * The recap's display face, as on the season story. Fontsource ships it only as variable woff2, which Satori
+ * can't read, so a static Bold (OFL, licence next to the file) is kept in the repo.
+ */
+export const OG_DISPLAY_FONT_FAMILY = "Bricolage Grotesque, JetBrains Mono Ext"
+
 const FONTS = [
   { name: "JetBrains Mono", data: latin400, weight: 400 },
   { name: "JetBrains Mono", data: latin700, weight: 700 },
   { name: "JetBrains Mono", data: latin800, weight: 800 },
   { name: "JetBrains Mono Ext", data: latinExt400, weight: 400 },
   { name: "JetBrains Mono Ext", data: latinExt700, weight: 700 },
-  { name: "JetBrains Mono Ext", data: latinExt800, weight: 800 }
+  { name: "JetBrains Mono Ext", data: latinExt800, weight: 800 },
+  { name: "Bricolage Grotesque", data: bricolage700, weight: 700 }
 ] as const
 
 let fonts: { name: string; data: Buffer; weight: 400 | 700 | 800; style: "normal" }[] | null = null

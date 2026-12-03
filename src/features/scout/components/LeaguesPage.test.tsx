@@ -1,10 +1,13 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { SIGNED_IN_HINT } from "@/constants/account.constants"
+import { LAST_LEAGUE_STORAGE_KEY } from "@/constants/league.constants"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { getMyLeagues } from "@/features/scout/api/league.functions"
+import { createLeague, getLeague, getMyLeagues } from "@/features/scout/api/league.functions"
 import { LeaguesPage } from "@/features/scout/components/LeaguesPage"
 import type { MyLeague } from "@/features/scout/types/league.types"
 import { renderWithProviders } from "@/test/render"
@@ -45,20 +48,49 @@ describe("LeaguesPage", () => {
       data: { login: "ada" },
       isPending: false
     } as unknown as ReturnType<typeof useViewer>)
+    // The table beside the list stays loading; it has its own test.
+    vi.mocked(getLeague).mockReturnValue(new Promise(() => {}))
   })
 
-  it("ligi olana önce liglerini avatarlarla, kurma formunu ise tek butonla gösterir", async () => {
+  it("with one league, leaves the list to the table beside it", async () => {
     vi.mocked(getMyLeagues).mockResolvedValue([league])
+    renderPage()
+
+    expect(await screen.findByRole("button", { name: /create a league/i })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /kod sevenler/i })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/league name/i)).not.toBeInTheDocument()
+  })
+
+  it("with several leagues, lists them with faces and names a new one in a row under them", async () => {
+    vi.mocked(getMyLeagues).mockResolvedValue([league, { ...league, code: "b", name: "Ekip" }])
+    const user = userEvent.setup()
     renderPage()
 
     const row = await screen.findByRole("link", { name: /kod sevenler/i })
     expect(row.querySelectorAll("img")).toHaveLength(5)
     expect(within(row).getByText("+3")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: /create a league/i }))
+
+    const items = within(screen.getByRole("list")).getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    expect(within(items[2] as HTMLElement).getByLabelText(/league name/i)).toHaveFocus()
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+
+    await user.keyboard("{Escape}")
     expect(screen.queryByLabelText(/league name/i)).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /create a league/i })).toBeInTheDocument()
+  })
 
-    await userEvent.setup().click(screen.getByRole("button", { name: /create a league/i }))
+  it("with one league, the new row opens a list of its own", async () => {
+    vi.mocked(getMyLeagues).mockResolvedValue([league])
+    const user = userEvent.setup()
+    renderPage()
 
-    expect(within(screen.getByRole("dialog")).getByLabelText(/league name/i)).toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: /create a league/i }))
+
+    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(1)
+    expect(screen.getByLabelText(/league name/i)).toHaveFocus()
   })
 
   it("ligi olmayana kurma formunu açık gösterir", async () => {
@@ -77,5 +109,67 @@ describe("LeaguesPage", () => {
 
     expect(await screen.findAllByRole("link", { name: /lig/i })).toHaveLength(3)
     expect(screen.queryByRole("button", { name: /create a league/i })).not.toBeInTheDocument()
+  })
+
+  describe("while the session is still loading", () => {
+    beforeEach(() => {
+      vi.mocked(useViewer).mockReturnValue({
+        data: undefined,
+        isPending: true
+      } as unknown as ReturnType<typeof useViewer>)
+    })
+
+    afterEach(() => {
+      document.documentElement.removeAttribute(SIGNED_IN_HINT.attribute)
+      localStorage.clear()
+    })
+
+    it("starts the story at once for someone whose last visit ended signed out", async () => {
+      renderPage()
+
+      expect(await screen.findByText(/company league/i)).toBeInTheDocument()
+      expect(getMyLeagues).not.toHaveBeenCalled()
+    })
+
+    it("shows neither the story nor a league for someone who was signed in", async () => {
+      document.documentElement.setAttribute(SIGNED_IN_HINT.attribute, "")
+      vi.mocked(getMyLeagues).mockReturnValue(new Promise(() => {}))
+      renderPage()
+
+      await screen.findByRole("heading", { name: /friend league/i })
+      expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+      // Asked for with the session, not after it.
+      expect(getMyLeagues).toHaveBeenCalled()
+    })
+
+    it("asks for the league shown last time right away and remembers the one shown now", async () => {
+      document.documentElement.setAttribute(SIGNED_IN_HINT.attribute, "")
+      localStorage.setItem(LAST_LEAGUE_STORAGE_KEY, "b35kugq0vb")
+      vi.mocked(getMyLeagues).mockResolvedValue([league])
+      renderPage()
+
+      await vi.waitFor(() =>
+        expect(getLeague).toHaveBeenCalledWith(
+          expect.objectContaining({ data: { code: "b35kugq0vb" } })
+        )
+      )
+      await vi.waitFor(() =>
+        expect(localStorage.getItem(LAST_LEAGUE_STORAGE_KEY)).toBe(league.code)
+      )
+      expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+    })
+  })
+
+  it("closes the new row once the league is created", async () => {
+    vi.mocked(getMyLeagues).mockResolvedValue([league, { ...league, code: "b", name: "Ekip" }])
+    vi.mocked(createLeague).mockResolvedValue({ code: "c46lvhr1wc" })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: /create a league/i }))
+    await user.type(screen.getByLabelText(/league name/i), "Yeni Ekip{Enter}")
+
+    await vi.waitFor(() => expect(screen.queryByLabelText(/league name/i)).not.toBeInTheDocument())
+    expect(createLeague).toHaveBeenCalledWith({ data: { name: "Yeni Ekip" } })
   })
 })
