@@ -1063,13 +1063,27 @@
   .card-float-in {
     animation: card-float-in-rise 1.1s var(--ease-out) both;
   }
-  /* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler. */
-  .site-nav-link[data-status="active"]::before {
-    content: "[" / "";
-  }
-  .site-nav-link[data-status="active"]::after {
-    content: "]" / "";
-  }
+}
+
+/* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler.
+   Parantezler mutlak konumda metnin dışına taşar, böylece link genişliği değişmez ve menü kaymaz. */
+.site-nav-link {
+  position: relative;
+}
+.site-nav-link[data-status="active"]::before,
+.site-nav-link[data-status="active"]::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.site-nav-link[data-status="active"]::before {
+  content: "[" / "";
+  right: 100%;
+}
+.site-nav-link[data-status="active"]::after {
+  content: "]" / "";
+  left: 100%;
 }
 
 @keyframes card-float-in-rise {
