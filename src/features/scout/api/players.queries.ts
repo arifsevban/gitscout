@@ -109,7 +109,7 @@ export const specialCardsSampleQueryOptions = () =>
     staleTime: DAY_MS
   })
 
-/** The sample recap the recap link's landing page shows; made up in code, so kept for a day. */
+/** The showcase recap the recap link's landing page shows; cached on the server, kept here for a day. */
 export const recapPreviewQueryOptions = () =>
   queryOptions({
     queryKey: playerKeys.recapPreview(),

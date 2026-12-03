@@ -1,50 +1,48 @@
 import { createServerFn } from "@tanstack/react-start"
+import { z } from "zod"
 
-import {
-  sampleListPlayers,
-  sampleProfile,
-  sampleSeasonFacts
-} from "@/features/scout/api/sample-store"
-import { toListPlayer } from "@/features/scout/helpers/list-player"
-import { computeSeason, SEASON_YEAR, seasonStanding } from "@/features/scout/helpers/season"
-import {
-  seasonFieldRank,
-  seasonLanguageRank,
-  seasonRival
-} from "@/features/scout/helpers/season-highlight"
+import { readShared, writeShared } from "@/lib/shared-cache"
+
+import { loadSeasonReport } from "@/features/scout/api/players.functions"
+import { SPECIAL_CARDS_SAMPLE_LOGIN } from "@/features/scout/constants/profile.constants"
+import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
-/** The made-up developer whose recap the landing page shows: an Icon card, so the glow is at its best. */
-const PREVIEW_LOGIN = "sample-icon"
+/**
+ * Whose recap the landing page shows: the site owner's, the same card the special cards page shows. A real
+ * recap that never changes hands, so the preview is always one the owner agreed to show.
+ */
+const SHOWCASE_LOGIN = SPECIAL_CARDS_SAMPLE_LOGIN
+
+/** The season moves a little each day; a few hours old is fine for a preview. */
+const SHOWCASE_TTL_SECONDS = 6 * 60 * 60
+
+/** Bump when the report's shape changes: the shared cache outlives deployments. */
+const SHOWCASE_FORMAT = 1
+
+// The report is our own server's output, read back from our own cache; checking every field buys nothing.
+const reportSchema = z.custom<SeasonReport>(
+  (value) => typeof value === "object" && value !== null && "season" in value && "card" in value
+)
 
 /**
- * A recap built from the sample developers, for the recap link's landing page. Nothing is read from the
- * database: the samples and their year are made up in code. Null only if the sample is missing.
+ * The showcase recap for the recap link's landing page. Kept in the shared cache, so a page view costs one
+ * cache read; the database is read (profile and calendar, never GitHub) only when the cached copy has expired.
+ * Null when the showcase player has no season to show.
  */
 export const getRecapPreview = createServerFn({ method: "GET" }).handler(
   async (): Promise<SeasonReport | null> => {
-    const profile = sampleProfile(PREVIEW_LOGIN)
-    const facts = sampleSeasonFacts(PREVIEW_LOGIN)
-    if (!profile || !facts) return null
-    const season = computeSeason(facts, SEASON_YEAR)
-    if (!season) return null
-    const all = sampleListPlayers()
-    const card = all.find((entry) => entry.login === PREVIEW_LOGIN) ?? toListPlayer(profile.player)
-    const rival = seasonRival(card, all, "en")
-    return {
-      player: profile.player,
-      card,
-      season,
-      final: false,
-      generatedAt: new Date().toISOString(),
-      career: facts.yearly
-        .filter((entry) => entry.year <= SEASON_YEAR)
-        .sort((a, b) => a.year - b.year),
-      standing: seasonStanding(card, all),
-      fieldRank: seasonFieldRank(card, all),
-      rival: rival?.player ?? null,
-      rivalLocal: rival?.local ?? false,
-      languageRank: seasonLanguageRank(card, all)
+    const key = `recap-preview:${SHOWCASE_FORMAT}:${SHOWCASE_LOGIN}:${SEASON_YEAR}`
+    const cached = await readShared(key, reportSchema)
+    if (cached) return cached
+    try {
+      const report = await loadSeasonReport({ username: SHOWCASE_LOGIN, locale: "en" })
+      await writeShared(key, report, SHOWCASE_TTL_SECONDS)
+      return report
+    } catch (error) {
+      // The landing page works without its preview; the failure is reported, not shown.
+      console.error("[recap] showcase unavailable", error)
+      return null
     }
   }
 )

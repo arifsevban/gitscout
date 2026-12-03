@@ -946,8 +946,7 @@
   "league_preview_name": "Şirket Ligi",
   "league_preview_label": "Örnek",
   "recap_landing_title": "{year} özetin hazır",
-  "recap_landing_lead": "Kartını bul, GitHub'daki yılını kısa bir hikâyede izle: katkıların, en verimli ayın, en uzun serin, dillerin ve kartın.",
-  "recap_landing_or": "ya da",
+  "recap_landing_lead": "GitHub'daki yılını kısa bir hikâyede izle: katkıların, en verimli ayın, en uzun serin, dillerin ve kartın.",
   "recap_landing_preview_label": "Örnek bir yıl özeti",
   "recap_landing_preview_caption": "Örnek özet · {name}",
   "recap_landing_meta_title": "GitHub {year} özetin · Gitscout",
@@ -955,5 +954,6 @@
   "recap_landing_search_label": "Kartını bul",
   "recap_landing_search_placeholder": "Ad ya da GitHub kullanıcı adı",
   "recap_landing_no_card": "Bu ada ait kart yok.",
-  "recap_landing_create": "Önce kartını oluştur"
+  "recap_landing_create": "Önce kartını oluştur",
+  "recap_landing_signin_benefit": "Giriş yaparsan özetin doğrudan açılır; ülkeni ve kartının görünümünü seçebilir, doğum gününde 100 puanlık kartını açabilirsin."
 }

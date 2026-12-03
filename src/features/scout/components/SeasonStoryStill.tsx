@@ -20,22 +20,14 @@ type SeasonStoryStillProps = {
   slide: Slide
   voice: "own" | "other"
   occasion: CardOccasion | null
-  /** False for a sample with no recap of its own, so no address leads nowhere. */
-  showAddress?: boolean
 }
 
 /**
  * One story screen at its own size (540×960), still and in its final state: no entrance, no counting, no
- * buttons. A saved screen captures it; the recap link's landing page shows a sample scaled down. The progress bars are
+ * buttons. A saved screen captures it; the recap link's landing page shows the showcase one scaled down. The progress bars are
  * left as an empty row.
  */
-export function SeasonStoryStill({
-  report,
-  slide,
-  voice,
-  occasion,
-  showAddress
-}: SeasonStoryStillProps) {
+export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
   const style = {
     width: STORY_FRAME.width,
     height: STORY_FRAME.height,
@@ -61,7 +53,6 @@ export function SeasonStoryStill({
           voice={voice}
           occasion={occasion}
           cardScale={CARD_SCALE}
-          showAddress={showAddress}
         />
       </div>
     </div>

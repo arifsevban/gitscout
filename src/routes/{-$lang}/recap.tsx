@@ -12,7 +12,7 @@ import * as m from "@/paraglide/messages.js"
 
 /**
  * The recap link. A signed-in person goes straight to their recap (or to their profile, to make a card
- * first). Anyone else gets a page of its own: a sample recap and two ways in, a GitHub username or signing in.
+ * first). Anyone else gets a page of its own: a real recap as a showcase and two ways in, picking a card or signing in.
  */
 export const Route = createFileRoute("/{-$lang}/recap")({
   beforeLoad: async ({ params }) => {
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/{-$lang}/recap")({
           params: { lang: params.lang, username: entry.login }
         })
   },
-  // The sample is made up in code: no database read.
+  // The showcase recap comes from the server's shared cache, not a fresh database read.
   loader: ({ context }) => context.queryClient.ensureQueryData(recapPreviewQueryOptions()),
   head: () => ({
     meta: pageMeta(

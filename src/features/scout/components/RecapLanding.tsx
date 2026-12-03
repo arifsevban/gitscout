@@ -24,7 +24,7 @@ const SEARCH_ID = "recap-search"
 
 /**
  * The recap link for someone who isn't signed in, laid out like the home page's hero: the title and a search
- * among the cards that exist on one side, a sample recap's summary in a phone on the other. Picking a card
+ * among the cards that exist on one side, a real recap's summary in a phone on the other. Picking a card
  * opens its recap; signing in opens one's own. Making a card stays on the home page.
  */
 export function RecapLanding() {
@@ -51,59 +51,60 @@ export function RecapLanding() {
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
             {m.recap_landing_lead()}
           </p>
-          <div className="flex max-w-xl flex-col gap-2">
-            <label htmlFor={SEARCH_ID} className="text-sm font-medium">
-              {m.recap_landing_search_label()}
-            </label>
-            <PlayerCombobox
-              id={SEARCH_ID}
-              value={null}
-              onChange={(player) => {
-                if (!player) return
-                void navigate({
-                  to: "/{-$lang}/u/$username/recap",
-                  params: { lang, username: player.login },
-                  search: {}
-                })
-              }}
-              placeholder={m.recap_landing_search_placeholder()}
-              inputClassName="h-12 w-full text-base"
-              noMatch={
-                <span className="flex flex-col items-center gap-1">
-                  {m.recap_landing_no_card()}
-                  <Link
-                    to="/{-$lang}"
-                    params={{ lang }}
-                    className="font-medium text-foreground underline underline-offset-4"
-                  >
-                    {m.recap_landing_create()}
-                  </Link>
-                </span>
-              }
-            />
-          </div>
-          <div className="flex max-w-xl flex-col gap-2">
-            <p className="flex items-center gap-3 font-mono text-xs text-muted-foreground">
-              <span aria-hidden className="h-px flex-1 bg-border" />
-              {m.recap_landing_or()}
-              <span aria-hidden className="h-px flex-1 bg-border" />
-            </p>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-12"
-              onClick={() => signIn.mutate()}
-              disabled={signIn.isPending}
-              aria-busy={signIn.isPending}
-            >
-              <GithubMark />
-              {m.login_continue_github()}
-            </Button>
-            {signIn.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                {m.login_failed()}
+          {/* Side by side on wide screens, equal height; stacked on phones. */}
+          <div className="grid max-w-2xl items-start gap-3 sm:grid-cols-2">
+            <div className="flex flex-col">
+              <label htmlFor={SEARCH_ID} className="sr-only">
+                {m.recap_landing_search_label()}
+              </label>
+              <PlayerCombobox
+                id={SEARCH_ID}
+                value={null}
+                onChange={(player) => {
+                  if (!player) return
+                  void navigate({
+                    to: "/{-$lang}/u/$username/recap",
+                    params: { lang, username: player.login },
+                    search: {}
+                  })
+                }}
+                placeholder={m.recap_landing_search_placeholder()}
+                inputClassName="h-12 w-full text-base"
+                noMatch={
+                  <span className="flex flex-col items-center gap-1">
+                    {m.recap_landing_no_card()}
+                    <Link
+                      to="/{-$lang}"
+                      params={{ lang }}
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      {m.recap_landing_create()}
+                    </Link>
+                  </span>
+                }
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="outline"
+                size="lg"
+                className="h-12"
+                onClick={() => signIn.mutate()}
+                disabled={signIn.isPending}
+                aria-busy={signIn.isPending}
+              >
+                <GithubMark />
+                {m.login_continue_github()}
+              </Button>
+              <p className="text-xs text-pretty text-muted-foreground">
+                {m.recap_landing_signin_benefit()}
               </p>
-            ) : null}
+              {signIn.isError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {m.login_failed()}
+                </p>
+              ) : null}
+            </div>
           </div>
         </section>
         {preview ? <RecapPreview report={preview} /> : null}
@@ -113,8 +114,8 @@ export function RecapLanding() {
 }
 
 /**
- * The sample recap's summary in a phone frame: the real screen, still and scaled down, so the page shows
- * exactly what the recap looks like. The sample has no recap of its own, so its address is left out.
+ * The showcase recap's summary in a phone frame: the real screen, still and scaled down, with its real
+ * address, so the page shows exactly what a recap looks like.
  */
 function RecapPreview({ report }: { report: SeasonReport }) {
   const summary = seasonStorySlides(report).at(-1)
@@ -140,13 +141,7 @@ function RecapPreview({ report }: { report: SeasonReport }) {
             className="pointer-events-none absolute top-0 left-0 origin-top-left"
             style={{ transform: "scale(var(--s))" }}
           >
-            <SeasonStoryStill
-              report={report}
-              slide={summary}
-              voice="other"
-              occasion="new-year"
-              showAddress={false}
-            />
+            <SeasonStoryStill report={report} slide={summary} voice="other" occasion="new-year" />
           </div>
         </div>
       </div>
