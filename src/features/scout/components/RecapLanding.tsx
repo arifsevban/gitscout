@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowRight, Shuffle } from "lucide-react"
+import { ArrowRight, Play, Plus, Shuffle } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -10,15 +10,17 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useStartGithubLogin } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import type { RecapLandingData } from "@/features/scout/api/recap-landing.functions"
+import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
+import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -29,15 +31,21 @@ const SNOW_FLAKES = 160
 const SEARCH_ID = "recap-search"
 
 /**
- * The recap link for someone who isn't signed in: a large title, a search among the cards that exist and the
- * GitHub sign-in side by side, how many recaps are ready, and the card of the hour in its New Year face, which
- * opens that recap. Making a card stays on the home page, one link away.
+ * The recap's home page: a large title, a search among the cards that exist, the main action beside it, how many
+ * recaps are ready, and a New Year card that opens its recap. Signed out, the action is the GitHub sign-in and
+ * the card is the card of the hour; signed in with a card, the action plays the person's own recap and their
+ * card comes first; signed in without one, the action makes the card. Making a card stays on the home page.
  */
-export function RecapLanding() {
+export function RecapLanding({ entry }: { entry: SeasonEntry }) {
   const { data } = useSuspenseQuery(recapLandingQueryOptions())
   const navigate = useNavigate()
   const lang = getLangParam()
-  const signIn = useStartGithubLogin("season", "season")
+  const own = entry?.card ?? null
+  const featured = data.featured[getLocale() === "tr" ? "tr" : "world"]
+  // The person's own card leads; "Another card" still walks through the featured ones and back to it.
+  const cards = own
+    ? [own, ...featured.filter((player) => player.login.toLowerCase() !== own.login.toLowerCase())]
+    : featured
 
   return (
     <main
@@ -51,7 +59,7 @@ export function RecapLanding() {
         <div aria-hidden className="home-hero-bg" />
         <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
-            {m.recap_landing_title()}
+            {own ? m.recap_landing_title_own({ year: SEASON_YEAR }) : m.recap_landing_title()}
           </h1>
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
             {m.recap_landing_lead()}
@@ -61,7 +69,7 @@ export function RecapLanding() {
           <div className="grid max-w-2xl items-start gap-3 sm:grid-cols-2">
             <div className="flex flex-col">
               <label htmlFor={SEARCH_ID} className="sr-only">
-                {m.recap_landing_search_label()}
+                {own ? m.recap_landing_search_label_other() : m.recap_landing_search_label()}
               </label>
               <PlayerCombobox
                 id={SEARCH_ID}
@@ -91,40 +99,83 @@ export function RecapLanding() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Button
-                size="lg"
-                className="h-12"
-                onClick={() => signIn.mutate()}
-                disabled={signIn.isPending}
-                aria-busy={signIn.isPending}
-              >
-                <GithubMark />
-                {m.login_continue_github()}
-              </Button>
-              {signIn.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                  {m.login_failed()}
-                </p>
-              ) : null}
+              {own ? (
+                <WatchOwnRecap login={own.login} />
+              ) : entry ? (
+                <Link
+                  to="/{-$lang}"
+                  params={{ lang }}
+                  className={cn(buttonVariants({ size: "lg" }), "h-12")}
+                >
+                  <Plus aria-hidden />
+                  {m.recap_landing_create_card()}
+                </Link>
+              ) : (
+                <SignInButton />
+              )}
             </div>
           </div>
 
           <Proof data={data} />
-          <p className="text-sm text-muted-foreground">
-            {m.recap_landing_no_card_cta()}{" "}
-            <Link
-              to="/{-$lang}"
-              params={{ lang }}
-              className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              {m.recap_landing_create_now()}
-              <ArrowRight aria-hidden className="size-3.5" />
-            </Link>
-          </p>
+          {/* Only for someone who may not have a card; a signed-in person's action already says what to do. */}
+          {entry ? null : (
+            <p className="text-sm text-muted-foreground">
+              {m.recap_landing_no_card_cta()}{" "}
+              <Link
+                to="/{-$lang}"
+                params={{ lang }}
+                className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
+              >
+                {m.recap_landing_create_now()}
+                <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            </p>
+          )}
         </section>
-        <FeaturedRecapCard players={data.featured[getLocale() === "tr" ? "tr" : "world"]} />
+        <FeaturedRecapCard players={cards} />
       </div>
     </main>
+  )
+}
+
+/** Plays the person's own recap: their recap page opens with the story already running. */
+function WatchOwnRecap({ login }: { login: string }) {
+  const lang = getLangParam()
+  return (
+    <Link
+      to="/{-$lang}/u/$username/recap"
+      params={{ lang, username: login }}
+      search={{}}
+      state={(previous) => ({ ...previous, playRecap: true })}
+      className={cn(buttonVariants({ size: "lg" }), "h-12")}
+    >
+      <Play aria-hidden className="fill-current" />
+      {m.recap_landing_watch_own()}
+    </Link>
+  )
+}
+
+/** The GitHub sign-in, which comes back to the person's own recap. */
+function SignInButton() {
+  const signIn = useStartGithubLogin("season", "season")
+  return (
+    <>
+      <Button
+        size="lg"
+        className="h-12"
+        onClick={() => signIn.mutate()}
+        disabled={signIn.isPending}
+        aria-busy={signIn.isPending}
+      >
+        <GithubMark />
+        {m.login_continue_github()}
+      </Button>
+      {signIn.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {m.login_failed()}
+        </p>
+      ) : null}
+    </>
   )
 }
 
@@ -166,8 +217,8 @@ function Proof({ data }: { data: RecapLandingData }) {
 }
 
 /**
- * The home page's card of the hour, in its New Year face, opening that person's recap. "Another card" walks
- * through the same featured order as the home page, in the browser only; the server always draws the first.
+ * A New Year card opening that person's recap: the signed-in person's own first, otherwise the home page's card
+ * of the hour. "Another card" walks through the featured order in the browser; the server draws the first.
  */
 function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
   const [offset, setOffset] = useState(0)

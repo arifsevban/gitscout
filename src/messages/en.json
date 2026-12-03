@@ -756,7 +756,6 @@
   "season_pool_all": "all developers",
   "season_rival_title": "Closest rival",
   "season_rival_duel": "Duel",
-  "season_back": "Profile",
   "season_career_title": "Career chart",
   "season_career_caption": "Contributions per year over the last {years} years",
   "season_career_label": "Contributions per year, {from}–{to}; highest {max}",
@@ -1035,5 +1034,9 @@
       "countPlural=other": "{count} developers logged in"
     }
   },
-  "login_proof_link": "See the list"
+  "login_proof_link": "See the list",
+  "recap_landing_title_own": "Your {year} recap is ready",
+  "recap_landing_watch_own": "Watch my recap",
+  "recap_landing_search_label_other": "Find someone else's recap",
+  "recap_landing_create_card": "Create your card"
 }

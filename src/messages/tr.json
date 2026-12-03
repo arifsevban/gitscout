@@ -735,7 +735,6 @@
   "season_pool_all": "Tüm geliştiriciler",
   "season_rival_title": "En yakın rakip",
   "season_rival_duel": "Kapıştır",
-  "season_back": "Profil",
   "season_career_title": "Kariyer çizelgesi",
   "season_career_caption": "Son {years} yılın yıllık katkıları",
   "season_career_label": "{from}–{to} arası yıllık katkılar; en yüksek {max}",
@@ -1000,5 +999,9 @@
   "login_card_after": "Onaylı + ülken",
   "login_card_team": "Takım kartı",
   "login_proof": "{count} geliştirici giriş yaptı",
-  "login_proof_link": "Listeyi gör"
+  "login_proof_link": "Listeyi gör",
+  "recap_landing_title_own": "{year} özetin hazır",
+  "recap_landing_watch_own": "Özetimi izle",
+  "recap_landing_search_label_other": "Başka birinin özetini bul",
+  "recap_landing_create_card": "Kartını oluştur"
 }

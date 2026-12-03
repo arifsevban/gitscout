@@ -72,6 +72,9 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
   )
 }))
 vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel: () => null }))
+// "Watch my recap" on the recap's home page asks for the story through the history entry.
+let autoplay = false
+vi.mock("@/features/scout/hooks/use-recap-autoplay", () => ({ useRecapAutoplay: () => autoplay }))
 
 function renderPage() {
   return renderWithProviders(<SeasonPage username="octocat" />, {
@@ -137,5 +140,27 @@ describe("SeasonPage", () => {
       login: "octocat",
       from: "button"
     })
+  })
+
+  it("leads back to the recap's home page, not the profile", async () => {
+    renderPage()
+    const back = await screen.findByRole("link", { name: "2026 Recap" })
+    expect(back).toHaveAttribute("href", "/recap")
+  })
+
+  it('starts the story at once when opened from "Watch my recap", counted as the button', async () => {
+    trackRecapEventOnce.mockClear()
+    autoplay = true
+    try {
+      renderPage()
+      expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
+      expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
+        name: "recap_story_opened",
+        login: "octocat",
+        from: "button"
+      })
+    } finally {
+      autoplay = false
+    }
   })
 })

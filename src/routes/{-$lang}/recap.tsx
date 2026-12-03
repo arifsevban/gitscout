@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 
 import { pageMeta } from "@/config/seo.config"
 
@@ -11,26 +11,19 @@ import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * The recap link. A signed-in person goes straight to their recap (or to their profile, to make a card
- * first). Anyone else gets a page of its own: the card of the hour in its New Year face and two ways in, picking a card or signing in.
+ * The recap's home page, for everyone. Signed out, it shows the card of the hour and two ways in; signed in, the
+ * person's own New Year card and a button that plays their recap, or the way to make a card first. Who is
+ * looking is read on the server, so the right version is drawn from the start.
  */
 export const Route = createFileRoute("/{-$lang}/recap")({
-  beforeLoad: async ({ params }) => {
-    const entry = await getSeasonEntry()
-    if (!entry) return
-    throw entry.hasCard
-      ? redirect({
-          to: "/{-$lang}/u/$username/recap",
-          params: { lang: params.lang, username: entry.login },
-          search: {}
-        })
-      : redirect({
-          to: "/{-$lang}/u/$username",
-          params: { lang: params.lang, username: entry.login }
-        })
-  },
   // The featured cards and counts come from the cached player list; no season is read here.
-  loader: ({ context }) => context.queryClient.ensureQueryData(recapLandingQueryOptions()),
+  loader: async ({ context }) => {
+    const [entry] = await Promise.all([
+      getSeasonEntry(),
+      context.queryClient.ensureQueryData(recapLandingQueryOptions())
+    ])
+    return { entry }
+  },
   head: () => ({
     meta: pageMeta(
       m.recap_landing_meta_title({ year: SEASON_YEAR }),
@@ -38,5 +31,10 @@ export const Route = createFileRoute("/{-$lang}/recap")({
     ),
     links: hreflangLinks("/recap")
   }),
-  component: RecapLanding
+  component: RecapRoute
 })
+
+function RecapRoute() {
+  const { entry } = Route.useLoaderData()
+  return <RecapLanding entry={entry} />
+}

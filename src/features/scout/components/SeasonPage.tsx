@@ -33,6 +33,7 @@ import {
   standingTop
 } from "@/features/scout/helpers/season"
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
+import { useRecapAutoplay } from "@/features/scout/hooks/use-recap-autoplay"
 import { useSeason } from "@/features/scout/hooks/use-season"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -86,7 +87,10 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
-  const [storyOpen, setStoryOpen] = useState(false)
+  // Opened from "Watch my recap", the story is open from the first render. That only happens after a navigation
+  // in the browser, never on a server-drawn page, so the server and the first client render still agree.
+  const autoplay = useRecapAutoplay()
+  const [storyOpen, setStoryOpen] = useState(autoplay)
   const playRef = useRef<HTMLButtonElement>(null)
   const reportRef = useRef<HTMLDetailsElement>(null)
   // Where focus goes once the story has closed and the page is interactive again.
@@ -117,6 +121,16 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     setStoryOpen(true)
   }
 
+  // Opened from "Watch my recap": counted as the page's button, since that is what it stands for.
+  useEffect(() => {
+    if (!autoplay) return
+    trackRecapEventOnce(season.year, {
+      name: "recap_story_opened",
+      login: player.login,
+      from: "button"
+    })
+  }, [autoplay, season.year, player.login])
+
   const closeStory = (then: "play" | "report") => {
     focusNext.current = then
     setStoryOpen(false)
@@ -141,9 +155,10 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
       ) : null}
       {/* While the story is open the page under it is out of reach, for the keyboard and screen readers. */}
       <div inert={storyOpen} className="contents">
+        {/* Back to the recap's home page; the card itself leads to the profile. */}
         <Link
-          to="/{-$lang}/u/$username"
-          params={{ lang, username: player.login }}
+          to="/{-$lang}/recap"
+          params={{ lang }}
           className={buttonVariants({
             variant: "ghost",
             size: "sm",
@@ -151,7 +166,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           })}
         >
           <ArrowLeft aria-hidden />
-          {m.season_back()}
+          {m.nav_season()}
         </Link>
 
         {/*
