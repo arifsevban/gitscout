@@ -225,25 +225,42 @@ describe("SeasonStory", () => {
       expect(screen.queryByRole("button", { name: "Turn the music on" })).not.toBeInTheDocument()
     })
 
-    it("starts silent, plays on a tap and remembers the choice", async () => {
+    it("plays from the first screen and remembers being turned off", async () => {
       vi.stubGlobal("AudioContext", FakeAudioContext)
       const user = userEvent.setup()
-      renderStory()
-      expect(FakeAudioContext.instances).toHaveLength(0)
-
-      await user.click(screen.getByRole("button", { name: "Turn the music on" }))
+      const { unmount } = renderStory()
       expect(FakeAudioContext.instances).toHaveLength(1)
       expect(FakeAudioContext.instances[0]?.resume).toHaveBeenCalledOnce()
-      expect(localStorage.getItem("gs-season-music")).toBe("on")
 
       await user.click(screen.getByRole("button", { name: "Turn the music off" }))
       expect(screen.getByRole("button", { name: "Turn the music on" })).toBeInTheDocument()
-      expect(localStorage.getItem("gs-season-music")).toBeNull()
+      expect(localStorage.getItem("gs-season-music")).toBe("off")
+      unmount()
+
+      FakeAudioContext.instances = []
+      renderStory()
+      expect(FakeAudioContext.instances).toHaveLength(0)
+      expect(screen.getByRole("button", { name: "Turn the music on" })).toBeInTheDocument()
+    })
+
+    it("starts held-back sound on the first tap", async () => {
+      vi.stubGlobal(
+        "AudioContext",
+        class extends FakeAudioContext {
+          override state = "suspended"
+        }
+      )
+      const user = userEvent.setup()
+      renderStory()
+      const context = FakeAudioContext.instances[0]
+      expect(context?.resume).toHaveBeenCalledOnce()
+
+      await user.pointer({ keys: "[MouseLeft]", target: screen.getByRole("dialog") })
+      expect(context?.resume).toHaveBeenCalledTimes(2)
     })
 
     it("stops with the story and plays again when it resumes", async () => {
       vi.stubGlobal("AudioContext", FakeAudioContext)
-      localStorage.setItem("gs-season-music", "on")
       const user = userEvent.setup()
       const { unmount } = renderStory()
       const context = FakeAudioContext.instances[0]
@@ -296,6 +313,7 @@ function audioNode() {
 /** Enough of Web Audio for the music hook; nothing is heard in jsdom. */
 class FakeAudioContext {
   static instances: FakeAudioContext[] = []
+  state = "running"
   currentTime = 0
   sampleRate = 100
   destination = audioNode()

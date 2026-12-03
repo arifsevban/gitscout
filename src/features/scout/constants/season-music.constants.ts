@@ -17,7 +17,7 @@ export const SEASON_MUSIC_ENERGY: Record<SeasonStoryKind, SeasonMusicEnergy> = {
   finale: 2
 }
 
-/** Where the browser remembers whether the person turned the story's music on. */
+/** Where the browser remembers that the person turned the story's music off. */
 export const SEASON_MUSIC_STORAGE_KEY = "gs-season-music"
 
 /** A four-bar loop, written in MIDI notes: Am, F, C, G. */

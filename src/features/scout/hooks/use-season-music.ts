@@ -20,7 +20,7 @@ type UseSeasonMusicOptions = {
 
 /**
  * The story's background music, made in the browser with Web Audio: no file to download and no licence
- * to clear. It starts off; the person's choice is remembered for the next story.
+ * to clear. It plays from the first screen unless the person turned it off, which is remembered.
  */
 export function useSeasonMusic({ kind, playing }: UseSeasonMusicOptions) {
   const [enabled, setEnabled] = useState(readMusicPreference)
@@ -41,7 +41,7 @@ export function useSeasonMusic({ kind, playing }: UseSeasonMusicOptions) {
       engine.current?.pause()
       return
     }
-    // A choice remembered from an earlier story; opening the story was the gesture.
+    // Opening the story was the gesture; where the browser still holds the sound back, the next tap frees it.
     engine.current ??= createSeasonMusic()
     engine.current?.setEnergy(energy)
     if (playing) engine.current?.play()
@@ -100,6 +100,20 @@ function createSeasonMusic(): SeasonMusic | null {
   let nextTime = 0
   let timer: ReturnType<typeof setInterval> | undefined
 
+  // Safari keeps a context made outside a tap suspended; the first tap or key in the page starts it.
+  const unlock = () => {
+    void context.resume()
+    removeUnlock()
+  }
+  const removeUnlock = () => {
+    document.removeEventListener("pointerdown", unlock, true)
+    document.removeEventListener("keydown", unlock, true)
+  }
+  if (context.state !== "running") {
+    document.addEventListener("pointerdown", unlock, true)
+    document.addEventListener("keydown", unlock, true)
+  }
+
   const tick = () => {
     while (nextTime < context.currentTime + LOOKAHEAD_S) {
       playStep(voices, step, nextTime, energy, sixteenth)
@@ -136,6 +150,7 @@ function createSeasonMusic(): SeasonMusic | null {
       if (timer !== undefined) voices.whoosh(context.currentTime + 0.01, energy ? 0.14 : 0.08)
     },
     close: () => {
+      removeUnlock()
       pause()
       setTimeout(() => void context.close(), FADE_OUT_S * 1000 + 50)
     }
