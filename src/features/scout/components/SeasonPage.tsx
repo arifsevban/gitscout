@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
@@ -29,6 +29,7 @@ import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.const
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { isRecapWatched, subscribeRecapWatched } from "@/features/scout/helpers/recap-watched"
 import {
   CAREER_CHART_YEARS,
   careerRecord,
@@ -104,6 +105,11 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     tones: slides.map((slide) => SEASON_STORY_TONE[slide.kind])
   })
   const { stillsRef: videoStillsRef, capturing: videoCapturing, supported: videoSupported } = video
+  const watched = useSyncExternalStore(
+    subscribeRecapWatched,
+    () => isRecapWatched(player.login, season.year),
+    () => false
+  )
   const [storyOpen, setStoryOpen] = useState(false)
   const [storyStart, setStoryStart] = useState(0)
   const playRef = useRef<HTMLButtonElement>(null)
@@ -177,22 +183,22 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         </Link>
 
         {/*
-          The first screen: the card and, beside it on wide screens, a story-style panel with the title and
-          the green "watch" button. Phones stack the title, the card and the buttons, so the card and the
+          The first screen, laid out like the home page's hero: on wide screens a story-style panel with the
+          title and the green "watch" button on the left and the card on the right. Phones stack the title, the card and the buttons, so the card and the
           button fit before any scrolling. The numbers wait below, folded.
         */}
         <section
           style={heroStyle}
-          className="grid grid-cols-1 gap-4 md:grid-cols-[20rem_1fr] md:grid-rows-[1fr_auto] md:gap-x-10 md:gap-y-0"
+          className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_20rem] md:grid-rows-[1fr_auto] md:gap-x-10 md:gap-y-0"
         >
           <div
             aria-hidden
             data-rarity={data.card.rarity}
-            className="season-hero col-start-1 row-start-1 md:col-start-2 md:row-[1/3]"
+            className="season-hero col-start-1 row-start-1 md:row-[1/3]"
           >
             <span className="season-hero-year">{season.year}</span>
           </div>
-          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:col-start-2 md:self-end md:px-10 md:pt-10 md:pb-6 md:text-start">
+          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:self-end md:px-10 md:pt-10 md:pb-6 md:text-start">
             <p className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase">
               {m.season_eyebrow()}
             </p>
@@ -206,8 +212,8 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
               )}
             </h1>
           </div>
-          <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-1 md:row-[1/3]" />
-          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
+          <SeasonCardPanel player={data.card} className="row-start-2 md:col-start-2 md:row-[1/3]" />
+          <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-1 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
             <button
               ref={playRef}
               type="button"
@@ -235,13 +241,20 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           </div>
         </section>
 
-        <SeasonStoryStrip
-          report={data}
-          slides={slides}
-          voice={voice}
-          occasion={SEASON_FACE}
-          onOpen={openStory}
-        />
+        {/*
+          The previews would give the story away, so they appear only once this browser has watched it to
+          the end. Before that nothing stands in their place: a locked row would only point at what is hidden.
+          The server never draws them; the row sits at the bottom, so its late arrival moves nothing above it.
+        */}
+        {watched ? (
+          <SeasonStoryStrip
+            report={data}
+            slides={slides}
+            voice={voice}
+            occasion={SEASON_FACE}
+            onOpen={openStory}
+          />
+        ) : null}
 
         {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
         <details ref={reportRef} id="season-report" className="group w-full scroll-mt-6">

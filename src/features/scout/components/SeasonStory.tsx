@@ -29,6 +29,7 @@ import {
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { markRecapWatched } from "@/features/scout/helpers/recap-watched"
 import {
   seasonStorySlideMs,
   seasonStorySlides,
@@ -118,6 +119,11 @@ export function SeasonStory({
     setRun(run + 1)
     setPaused(false)
   }
+
+  // Reaching the last screen counts as having watched the recap: the page then shows its previews.
+  useEffect(() => {
+    if (atEnd) markRecapWatched(report.card.login, report.season.year)
+  }, [atEnd, report.card.login, report.season.year])
 
   // The page under the story stays still. Where focus goes once it closes is the page's call.
   useEffect(() => {

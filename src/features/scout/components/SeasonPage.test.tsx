@@ -54,7 +54,9 @@ vi.mock("@/features/scout/hooks/use-card-download", () => ({
   useCardDownload: () => ({ cardRef: { current: null }, download: vi.fn(), isDownloading: false })
 }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
-vi.mock("@/features/scout/components/SeasonStoryStrip", () => ({ SeasonStoryStrip: () => null }))
+vi.mock("@/features/scout/components/SeasonStoryStrip", () => ({
+  SeasonStoryStrip: () => <ol aria-label="previews" />
+}))
 vi.mock("@/features/scout/components/SeasonShareImage", () => ({ SeasonShareImage: () => null }))
 vi.mock("@/features/scout/components/SeasonShareSection", () => ({
   SeasonShareSection: () => null
@@ -84,6 +86,8 @@ function renderPage() {
 describe("SeasonPage", () => {
   beforeEach(() => {
     window.scrollTo = () => {}
+    localStorage.clear()
+    vi.restoreAllMocks()
   })
 
   it("opens on the page itself; the story waits for the button", async () => {
@@ -118,5 +122,26 @@ describe("SeasonPage", () => {
     await user.click(screen.getByRole("button", { name: "open report" }))
     expect(report?.open).toBe(true)
     expect(report?.querySelector("summary")).toHaveFocus()
+  })
+
+  it("keeps the story previews hidden until the story has been watched", async () => {
+    renderPage()
+    await screen.findByRole("button", { name: "Watch the recap" })
+    expect(screen.queryByRole("list", { name: "previews" })).toBeNull()
+  })
+
+  it("shows the previews once this browser has watched the story to the end", async () => {
+    localStorage.setItem("gitscout-recap-watched", JSON.stringify({ "octocat:2026": true }))
+    renderPage()
+    expect(await screen.findByRole("list", { name: "previews" })).toBeInTheDocument()
+  })
+
+  it("treats blocked storage as not watched", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    renderPage()
+    await screen.findByRole("button", { name: "Watch the recap" })
+    expect(screen.queryByRole("list", { name: "previews" })).toBeNull()
   })
 })

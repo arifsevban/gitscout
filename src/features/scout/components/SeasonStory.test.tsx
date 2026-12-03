@@ -185,4 +185,15 @@ describe("SeasonStory", () => {
     expect(bar?.style.animationPlayState).toBe("paused")
     screenSaver.capturing = null
   })
+
+  it("remembers the recap as watched once the last screen is reached", async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    renderStory()
+    expect(localStorage.getItem("gitscout-recap-watched")).toBeNull()
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    expect(JSON.parse(localStorage.getItem("gitscout-recap-watched") ?? "{}")).toEqual({
+      "octocat:2026": true
+    })
+  })
 })
