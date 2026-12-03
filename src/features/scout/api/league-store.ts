@@ -5,6 +5,7 @@ import { z } from "zod"
 import {
   LEAGUE_CODE_ALPHABET,
   LEAGUE_CODE_LENGTH,
+  LEAGUE_FACES,
   LEAGUE_LIMITS
 } from "@/constants/league.constants"
 
@@ -98,17 +99,38 @@ export async function removeLeague(githubId: number, code: string): Promise<bool
 
 export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
   const sql = getDb()
-  return z
-    .array(z.object({ code: z.string(), name: z.string(), members: z.coerce.number() }))
+  const rows = z
+    .array(
+      z.object({
+        code: z.string(),
+        name: z.string(),
+        members: z.coerce.number(),
+        faces: z.array(z.object({ login: z.string(), avatar_url: z.string() }))
+      })
+    )
     .parse(
       await sql`
         select l.code, l.name,
-          (select count(*) from league_members x where x.code = l.code) as members
+          (select count(*) from league_members x where x.code = l.code) as members,
+          coalesce((
+            select jsonb_agg(jsonb_build_object('login', f.login, 'avatar_url', f.avatar_url) order by f.joined_at)
+            from (
+              select a.login, a.avatar_url, x.joined_at
+              from league_members x join accounts a on a.github_id = x.github_id
+              where x.code = l.code
+              order by x.joined_at
+              limit ${LEAGUE_FACES}
+            ) f
+          ), '[]') as faces
         from league_members m join leagues l on l.code = m.code
         where m.github_id = ${githubId}
         order by m.joined_at
       `
     )
+  return rows.map(({ faces, ...league }) => ({
+    ...league,
+    faces: faces.map((face) => ({ login: face.login, avatarUrl: face.avatar_url }))
+  }))
 }
 
 export type LeagueRow = {

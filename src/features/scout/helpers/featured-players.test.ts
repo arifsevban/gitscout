@@ -4,8 +4,8 @@ import { featuredOrder } from "@/features/scout/helpers/featured-players"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 // Selection only looks at login, rarity and country.
-const player = (login: string, rarity: ListPlayer["rarity"], country?: string) =>
-  ({ login, rarity, country }) as ListPlayer
+const player = (login: string, rarity: ListPlayer["rarity"], country?: string, ovr = 60) =>
+  ({ login, rarity, country, ovr }) as ListPlayer
 
 const players = [
   player("ikon", "icon"),
@@ -23,6 +23,23 @@ describe("vitrin sırası", () => {
       "altin-2",
       "ikon"
     ])
+  })
+
+  it("also queues a strong Silver card, never a weak one", () => {
+    const withSilver = [...players, player("gumus-guclu", "silver", undefined, 72)]
+    const queued = logins(featuredOrder(withSilver, new Set(), 1))
+    expect(queued).toContain("gumus-guclu")
+    expect(queued).not.toContain("gumus")
+    expect(queued).not.toContain("bronz")
+  })
+
+  it("puts an Icon first more often than a Silver", () => {
+    const pool = [player("ikon", "icon"), player("gumus-guclu", "silver", undefined, 72)]
+    let icon = 0
+    for (let seed = 0; seed < 400; seed += 1) {
+      if (featuredOrder(pool, new Set(), seed)[0]?.login === "ikon") icon += 1
+    }
+    expect(icon).toBeGreaterThan(260)
   })
 
   it("aynı tohumla her seferinde aynı sırayı verir", () => {

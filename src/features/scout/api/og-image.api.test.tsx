@@ -3,20 +3,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderOgPng } from "@/lib/og-image"
 
+import { findLeague } from "@/features/scout/api/league.functions"
 import {
   duelOgResponse,
+  leagueOgResponse,
   loadAvatar,
   playerOgResponse,
   topOgResponse
 } from "@/features/scout/api/og-image.api"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop } from "@/features/scout/api/players.functions"
-import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
+import { dayStamp, ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import type { ScoredPlayer, Top } from "@/features/scout/types/player.types"
 import { server } from "@/test/server"
 
 vi.mock("@/features/scout/api/player-store", () => ({
   getScoredPlayer: vi.fn()
+}))
+
+vi.mock("@/features/scout/api/league.functions", () => ({
+  findLeague: vi.fn()
 }))
 
 vi.mock("@/features/scout/api/players.functions", () => ({
@@ -234,6 +240,46 @@ describe("OG image responses", () => {
     const ok = await topOgResponse(
       "turkey",
       new URL(`https://gitscout.io/og/top/turkey?v=${version}`)
+    )
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
+  })
+
+  it("handles 404, day version redirect, and 200 PNG in leagueOgResponse", async () => {
+    vi.mocked(findLeague).mockResolvedValue(null)
+    expect(
+      (await leagueOgResponse("unknown", new URL("https://gitscout.io/og/league/unknown"))).status
+    ).toBe(404)
+
+    const version = ogVersion(dayStamp())
+    vi.mocked(findLeague).mockResolvedValue({
+      code: "abcdefghjk",
+      name: "Friends",
+      ownerLogin: "Octocat",
+      month: "2026-12-01",
+      daysLeft: 28,
+      full: false,
+      members: [
+        {
+          login: "Octocat",
+          player: makeScoredPlayer("Octocat", "2026-11-29T00:00:00Z"),
+          points: 12,
+          rank: 1
+        }
+      ],
+      champions: []
+    })
+
+    const redirect = await leagueOgResponse(
+      "abcdefghjk",
+      new URL("https://gitscout.io/og/league/abcdefghjk?x=1")
+    )
+    expect(redirect.status).toBe(308)
+    expect(redirect.headers.get("Location")).toBe(`/og/league/abcdefghjk?v=${version}`)
+
+    const ok = await leagueOgResponse(
+      "abcdefghjk",
+      new URL(`https://gitscout.io/og/league/abcdefghjk?v=${version}`)
     )
     expect(ok.status).toBe(200)
     expect(ok.headers.get("X-Image-Size")).toBe("1200x630")

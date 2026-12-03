@@ -29,3 +29,10 @@ export function recapOgVersion(fetchedAt: string): string {
 export function recapOgPath(login: string): string {
   return `/og/recap/${login}`
 }
+
+const DAY_MS = 24 * 60 * 60_000
+
+/** League previews change once a day (UTC), however often their points do. */
+export function dayStamp(now = Date.now()): number {
+  return Math.floor(now / DAY_MS)
+}

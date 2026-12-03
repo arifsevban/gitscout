@@ -22,4 +22,13 @@ export type League = {
   champions: string[]
 }
 
-export type MyLeague = { code: string; name: string; members: number }
+/** A member's face in the league list. */
+export type LeagueFace = { login: string; avatarUrl: string }
+
+export type MyLeague = {
+  code: string
+  name: string
+  members: number
+  /** The first members to join, oldest first; at most `LEAGUE_FACES`. */
+  faces: LeagueFace[]
+}

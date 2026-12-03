@@ -157,7 +157,7 @@
 
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -173,6 +173,9 @@
 
   body {
     @apply bg-background text-foreground;
+    /* Full-width glows reach past the page column; clip keeps them from adding a sideways scroll
+       without making a scroll container, so sticky elements still work. */
+    overflow-x: clip;
   }
 
   h1 {
@@ -1703,10 +1706,32 @@
   }
 }
 
-/* Year recap landing: the home hero's glow and dot grid in a fixed winter tint, since every card there wears
-   its white New Year face. */
-.recap-hero-bg {
-  --winter: #9cc9ff;
+/* Home hero: a full-width glow in the featured card's rarity colour with a faint dot texture, as on the
+   season share images. `:has()` follows the card as "Another card" swaps it. */
+.home-hero {
+  --tier: #e9bf55;
+}
+
+.home-hero:has([data-rarity="silver"]) {
+  --tier: #c9d1da;
+}
+
+.home-hero:has([data-rarity="bronze"]) {
+  --tier: #d08a55;
+}
+
+.home-hero:has([data-rarity="icon"]) {
+  --tier: #d9c27a;
+}
+
+/* The year recap's landing page: the same hero in a fixed winter tint, since every card there wears its white
+   New Year face whatever its rarity. Specific enough to win over the rarity rules above. */
+.home-hero.recap-hero,
+.home-hero.recap-hero:has([data-rarity]) {
+  --tier: #9cc9ff;
+}
+
+.home-hero-bg {
   position: absolute;
   z-index: -1;
   /* It reaches up behind the header, so it must never take the header's clicks. */
@@ -1719,18 +1744,19 @@
   background:
     radial-gradient(
       38% 70% at 78% 50%,
-      color-mix(in srgb, var(--winter) 22%, transparent),
+      color-mix(in srgb, var(--tier) 32%, transparent),
       transparent 75%
     ),
     radial-gradient(
       45% 80% at 0% 0%,
-      color-mix(in srgb, var(--winter) 12%, transparent),
+      color-mix(in srgb, var(--tier) 18%, transparent),
       transparent 80%
     );
   mask-image: linear-gradient(#000 75%, transparent);
+  transition: background 0.4s var(--ease-out);
 }
 
-.recap-hero-bg::after {
+.home-hero-bg::after {
   content: "";
   position: absolute;
   inset: 0;

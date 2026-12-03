@@ -4,7 +4,6 @@ import { createApi } from "@/lib/api"
 import { getDb } from "@/lib/db"
 import { githubApi } from "@/lib/github"
 import type { GithubIdentity } from "@/lib/supabase-auth"
-import { isEligibleAccount } from "@/helpers/account-eligibility"
 
 import { addPlayer } from "@/features/scout/api/players.functions"
 
@@ -53,7 +52,6 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
 
   const login = user.login.toLowerCase()
   const createdAt = new Date(user.created_at)
-  const eligible = isEligibleAccount({ createdAt }, new Date())
 
   const sql = getDb()
   await sql.begin(async (tx) => {
@@ -64,16 +62,16 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
     `
     await tx`
       insert into accounts (github_id, auth_user_id, login, avatar_url, github_created_at, followers, eligible, verified_at)
-      values (${user.id}, ${identity.authUserId}, ${login}, ${user.avatar_url}, ${createdAt}, ${user.followers}, ${eligible}, case when ${eligible}::boolean then now() end)
+      values (${user.id}, ${identity.authUserId}, ${login}, ${user.avatar_url}, ${createdAt}, ${user.followers}, true, now())
       on conflict (github_id) do update set
         auth_user_id = excluded.auth_user_id,
         login = excluded.login,
         avatar_url = excluded.avatar_url,
         github_created_at = excluded.github_created_at,
         followers = excluded.followers,
-        eligible = excluded.eligible,
-        -- İlk onay tarihi korunur; onay düşerse silinir, yeniden kazanılınca o anın tarihi yazılır.
-        verified_at = case when excluded.eligible then coalesce(accounts.verified_at, now()) end,
+        -- Any personal account that signs in is verified; the first verification date is kept.
+        eligible = true,
+        verified_at = coalesce(accounts.verified_at, now()),
         updated_at = now()
     `
   })

@@ -10,6 +10,7 @@ import {
   getSpecialCardsSample,
   getTop,
   getTopHub,
+  getVerifiedProof,
   searchPlayers
 } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
@@ -128,4 +129,11 @@ export const seasonQueryOptions = (
     queryKey: playerKeys.season(username, year, locale),
     queryFn: ({ signal }) => getSeason({ data: { username, year, locale }, signal }),
     staleTime: DAY_MS
+  })
+
+export const verifiedProofQueryOptions = () =>
+  queryOptions({
+    queryKey: playerKeys.verifiedProof(),
+    queryFn: ({ signal }) => getVerifiedProof({ signal }),
+    staleTime: BOARD_STALE_MS
   })

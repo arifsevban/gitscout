@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { IdCard, LogOut, Settings, Trophy } from "lucide-react"
+import { History, IdCard, LogOut, Settings, Trophy } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -27,6 +27,10 @@ export function AccountMenuItems({ login }: { login: string }) {
         >
           <IdCard aria-hidden />
           {m.account_my_profile()}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link to="/{-$lang}/history" params={{ lang }} />}>
+          <History aria-hidden />
+          {m.history_title()}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/{-$lang}/league" params={{ lang }} />}>
           <Trophy aria-hidden />

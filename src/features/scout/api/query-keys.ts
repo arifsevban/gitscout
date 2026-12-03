@@ -15,9 +15,15 @@ export const playerKeys = {
   byLogin: (logins: readonly string[]) => [...playerKeys.all, "by-login", logins] as const,
   presets: (seed: number | undefined) => [...playerKeys.all, "presets", seed ?? "hour"] as const,
   specialSample: () => [...playerKeys.all, "special-sample"] as const,
+  verifiedProof: () => [...playerKeys.all, "verified-proof"] as const,
   recapLanding: () => [...playerKeys.all, "recap-landing"] as const,
   season: (login: string, year: number | undefined, locale: string) =>
     [...playerKeys.all, "season", login.toLowerCase(), year ?? "current", locale] as const,
   details: () => [...playerKeys.all, "detail"] as const,
   detail: (login: string) => [...playerKeys.details(), login.toLowerCase()] as const
+}
+
+export const yearCardKeys = {
+  all: ["year-cards"] as const,
+  mine: () => [...yearCardKeys.all, "mine"] as const
 }

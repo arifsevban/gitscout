@@ -22,7 +22,7 @@ export function HomeSkeleton() {
 
       <div aria-hidden className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
-          <Skeleton className="h-10 w-3/4 sm:h-12" />
+          <Skeleton className="h-24 w-3/4 sm:h-28 lg:h-36" />
           <div className="flex max-w-xl flex-col gap-2">
             <Skeleton className="h-5 w-full" />
             <Skeleton className="h-5 w-2/3" />

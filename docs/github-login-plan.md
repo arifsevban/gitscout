@@ -15,7 +15,7 @@ Giriş isteğe bağlı. Kart oluşturmak, sıralamaya bakmak ve düello için ge
 
 ## Onay koşulu
 
-Hesap en az 3 aylık olmalı (`src/constants/account.constants.ts`). Her girişte yeniden hesaplanır. Koşulu sağlamayan giriş yapabilir ama onaylı işaret almaz ve ayar değiştiremez.
+Hesap yaşı şartı yok: GitHub ile giriş yapan her kişisel hesap onaylı sayılır ve ayarlarını değiştirebilir. Kuruluş hesapları giriş yapamaz. İlk onay tarihi (`verified_at`) korunur.
 
 ## Dosyalar
 
