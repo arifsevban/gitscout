@@ -556,7 +556,7 @@ export function SeasonStorySlide({
           <Part kind="visual">
             <div
               style={step(2)}
-              className="my-auto grid grid-cols-[1fr_auto_1fr] items-start gap-3"
+              className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "my-auto")}
             >
               <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
               <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
@@ -567,24 +567,22 @@ export function SeasonStorySlide({
                 rarity={rival.rarity}
               />
             </div>
-          </Part>
-          {still ? null : (
-            <Part kind="tail">
+            {/* Under the two faces, the way into the duel between them. */}
+            {still ? null : (
               <Link
                 style={step(3)}
                 to="/{-$lang}/vs/$left/$right"
                 params={{ lang, left: card.login, right: rival.login }}
                 className={cn(
-                  "season-story-action inline-flex h-12 w-fit items-center gap-2 rounded-full",
-                  wide ? "self-start" : "self-center",
-                  "bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
+                  "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
+                  wide && "mt-6"
                 )}
               >
                 <Swords aria-hidden className="size-4" />
                 {m.season_rival_duel()}
               </Link>
-            </Part>
-          )}
+            )}
+          </Part>
         </Screen>
       )
     }

@@ -1394,14 +1394,31 @@
 }
 
 /*
-  A wide, landscape screen plays the story landscape too, filling the screen beside the arrows. Saved
-  screens keep their own portrait size.
+  A wide, landscape screen plays the story landscape too, over the whole screen, with the arrows side by
+  side at the bottom centre where no words or charts sit. Saved screens keep their own portrait size.
 */
 @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
   .season-story-live {
-    aspect-ratio: 16 / 9;
-    width: min(100vw - 9rem, (100dvh - 2rem) * 16 / 9, 96rem);
-    height: auto;
+    aspect-ratio: auto;
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .season-story-side {
+    position: absolute;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 20;
+    background: rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(8px);
+  }
+
+  .season-story-side[data-side="previous"] {
+    left: calc(50% - 3.5rem);
+  }
+
+  .season-story-side[data-side="next"] {
+    left: calc(50% + 0.5rem);
   }
 }
 
@@ -1416,7 +1433,20 @@
   grid-template-rows: 1fr auto auto 1fr;
   column-gap: 6cqw;
   row-gap: 1rem;
-  padding-inline: 2cqw;
+  padding-inline: 4cqw;
+  /* Room for the arrows at the bottom centre. */
+  padding-bottom: 4.5rem;
+}
+
+/* The year sits upright in the bottom-right corner, behind the words on the left. */
+.season-story-screen[data-wide] .season-story-outline {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: -0.12em;
+  translate: none;
+  rotate: none;
+  font-size: 48cqh;
 }
 
 .season-story-screen[data-wide] > .season-story-part {
