@@ -1,5 +1,8 @@
+import type { ReactNode } from "react"
+
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, Trophy } from "lucide-react"
+import { ArrowRight, Trophy, Users } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -19,13 +22,51 @@ type DreamTeamSectionProps = {
 
 /**
  * The profile owner's dream team as medium cards, each opening that player's profile. With no picks the
- * section is hidden for visitors; the owner sees a prompt to build one instead.
+ * section is hidden for visitors; the owner sees a prompt to build one next to a friend league intro.
  */
 export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
   // Who is viewing is only known in the browser; the server-rendered page is the same for everyone.
   const { data: viewer } = useViewer()
   const isOwner = viewer?.login.toLowerCase() === owner.login.toLowerCase()
-  if (players.length === 0 && !isOwner) return null
+
+  if (players.length === 0) {
+    if (!isOwner) return null
+    // Two equal cards side by side: neither belongs under the other, so there is no shared title.
+    return (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PromptCard
+          id="dream-team-heading"
+          icon={Users}
+          title={m.dream_team_title()}
+          text={m.dream_team_empty_own()}
+        >
+          <Link
+            to="/{-$lang}/settings"
+            params={{ lang: getLangParam() }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {m.dream_team_setup()}
+            <ArrowRight aria-hidden />
+          </Link>
+        </PromptCard>
+        <PromptCard
+          id="league-intro-heading"
+          icon={Trophy}
+          title={m.league_title()}
+          text={m.dream_team_league_lead()}
+        >
+          <Link
+            to="/{-$lang}/league"
+            params={{ lang: getLangParam() }}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {m.dream_team_league_cta()}
+            <ArrowRight aria-hidden />
+          </Link>
+        </PromptCard>
+      </div>
+    )
+  }
 
   return (
     <section aria-labelledby="dream-team-heading" className="flex min-w-0 flex-col gap-4">
@@ -33,65 +74,54 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
         <h2 id="dream-team-heading" className="text-xl font-semibold">
           {m.dream_team_title()}
         </h2>
-        {players.length > 0 ? (
-          <p className="text-sm text-pretty text-muted-foreground">
-            {m.dream_team_lead({ name: owner.name })}
-          </p>
-        ) : null}
+        <p className="text-sm text-pretty text-muted-foreground">
+          {m.dream_team_lead({ name: owner.name })}
+        </p>
       </div>
 
-      {players.length > 0 ? (
-        // Phones: one row that scrolls sideways and snaps per card, like "Recently added"; the next card
-        // peeks in so the swipe is obvious. Wide screens: all five side by side.
-        <ol className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
-          {players.map((player) => (
-            <li key={player.login} className="w-40 shrink-0 snap-start lg:w-auto">
-              <Link
-                to="/{-$lang}/u/$username"
-                params={{ lang: getLangParam(), username: player.login }}
-                aria-label={m.duel_open_card({ name: player.name })}
-                className="card-lift block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                <PlayerCardMedium player={player} />
-              </Link>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        // Empty: the prompt takes half the row and the other half introduces the friend league.
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="surface flex flex-col items-start justify-between gap-3 p-5">
-            <p className="text-sm text-pretty text-muted-foreground">{m.dream_team_empty_own()}</p>
+      {/* Phones: one row that scrolls sideways and snaps per card, like "Recently added"; the next card
+          peeks in so the swipe is obvious. Wide screens: all five side by side. */}
+      <ol className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {players.map((player) => (
+          <li key={player.login} className="w-40 shrink-0 snap-start lg:w-auto">
             <Link
-              to="/{-$lang}/settings"
-              params={{ lang: getLangParam() }}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              to="/{-$lang}/u/$username"
+              params={{ lang: getLangParam(), username: player.login }}
+              aria-label={m.duel_open_card({ name: player.name })}
+              className="card-lift block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              {m.dream_team_setup()}
-              <ArrowRight aria-hidden />
+              <PlayerCardMedium player={player} />
             </Link>
-          </div>
-          <div className="surface flex flex-col items-start justify-between gap-3 p-5">
-            <div className="flex flex-col gap-1">
-              <p className="flex items-center gap-2 text-sm font-semibold">
-                <Trophy aria-hidden className="size-4 text-muted-foreground" />
-                {m.league_title()}
-              </p>
-              <p className="text-sm text-pretty text-muted-foreground">
-                {m.dream_team_league_lead()}
-              </p>
-            </div>
-            <Link
-              to="/{-$lang}/league"
-              params={{ lang: getLangParam() }}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              {m.dream_team_league_cta()}
-              <ArrowRight aria-hidden />
-            </Link>
-          </div>
-        </div>
-      )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+type PromptCardProps = {
+  id: string
+  icon: LucideIcon
+  title: string
+  text: string
+  /** The call-to-action link. */
+  children: ReactNode
+}
+
+function PromptCard({ id, icon: Icon, title, text, children }: PromptCardProps) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="surface flex flex-col items-start justify-between gap-3 p-5"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="flex items-center gap-2 text-sm font-semibold">
+          <Icon aria-hidden className="size-4 text-muted-foreground" />
+          {title}
+        </h2>
+        <p className="text-sm text-pretty text-muted-foreground">{text}</p>
+      </div>
+      {children}
     </section>
   )
 }
