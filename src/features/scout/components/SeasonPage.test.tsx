@@ -76,8 +76,8 @@ vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel:
 
 function renderPage() {
   return renderWithProviders(<SeasonPage username="octocat" />, {
-    route: { path: "/{-$lang}/u/$username_/season" },
-    initialPath: "/u/octocat/season"
+    route: { path: "/{-$lang}/u/$username_/recap" },
+    initialPath: "/u/octocat/recap"
   })
 }
 

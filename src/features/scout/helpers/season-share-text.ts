@@ -52,7 +52,7 @@ export function seasonShareText(
   const format = new Intl.NumberFormat(locale)
   const year = season.year
   const query = year === SEASON_YEAR ? "" : `?year=${year}`
-  const url = `${localizedUrl(`/u/${card.login}/season`, locale)}${query}`
+  const url = `${localizedUrl(`/u/${card.login}/recap`, locale)}${query}`
   const rarity = rarityLabel(card.rarity, locale)
   const intro = final
     ? m.season_share_intro_final({ year }, options)
@@ -107,5 +107,5 @@ export function seasonBragText(ranking: SeasonRanking): string | null {
 
 /** The season page's address as printed on the images: the site's host and path, without the scheme. */
 export function seasonAddress(login: string): string {
-  return `${new URL(siteConfig.url).host}/u/${login.toLowerCase()}/season`
+  return `${new URL(siteConfig.url).host}/u/${login.toLowerCase()}/recap`
 }
