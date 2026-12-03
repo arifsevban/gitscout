@@ -1,11 +1,10 @@
 import { useRef, useState } from "react"
 
 import { Link, useNavigate } from "@tanstack/react-router"
-import { Swords } from "lucide-react"
+import { ArrowRight, Swords } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
-import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
@@ -14,37 +13,25 @@ import type { DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
-import { useDuelPresets } from "@/features/scout/hooks/use-duel-presets"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 const INPUT_IDS = { left: "home-duel-left", right: "home-duel-right" } as const satisfies Record<
   DuelSide,
   string
 >
 
-const POPULAR_COUNT = 3
-
 /**
- * The home page's invitation to a duel: two searches and one button in a single band. Two picks open
- * the duel, one opens the duel page with close rivals; a few popular duels sit underneath as links.
+ * The home page's invitation to a duel: copy on the left, two searches and one button on the right.
+ * Two picks open the duel, one opens the duel page with close rivals.
  */
 export function HomeDuel() {
   const navigate = useNavigate()
   const addPlayer = useAddPlayer()
-  const { data: presets } = useDuelPresets()
   const [left, setLeft] = useState<ListPlayer | null>(null)
   const [right, setRight] = useState<ListPlayer | null>(null)
   const [creatingSide, setCreatingSide] = useState<DuelSide | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-
-  const popular = presets
-    ? (getLocale() === "tr" && presets.tr.length > 0 ? presets.tr : presets.world).slice(
-        0,
-        POPULAR_COUNT
-      )
-    : []
 
   // After a pick the next empty box takes focus; with both filled, the button does.
   const pick = (side: DuelSide, player: ListPlayer | null) => {
@@ -113,15 +100,29 @@ export function HomeDuel() {
   }
 
   return (
-    <section className="surface flex flex-col gap-4 p-5 sm:p-6" aria-labelledby="home-duel-heading">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="home-duel-heading" className="text-xl font-semibold">
+    <section
+      className="surface grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10"
+      aria-labelledby="home-duel-heading"
+    >
+      <div className="flex flex-col gap-2">
+        <h2
+          id="home-duel-heading"
+          className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase"
+        >
           {m.duel_title()}
         </h2>
-        <p className="font-mono text-sm text-muted-foreground">{m.home_duel_lead()}</p>
+        <p className="max-w-md text-lg text-pretty">{m.home_duel_lead()}</p>
+        <Link
+          to="/{-$lang}/vs"
+          params={{ lang: getLangParam() }}
+          className="inline-flex items-center gap-1 self-start rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          {m.home_duel_open_page()}
+          <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-[13rem_auto_13rem_auto]">
         {renderSearch("left")}
         <div aria-hidden className="flex items-center gap-3 sm:block">
           <span className="h-px flex-1 bg-border sm:hidden" />
@@ -148,46 +149,8 @@ export function HomeDuel() {
       <p className="sr-only" aria-live="polite">
         {creatingSide ? m.add_preparing() : null}
       </p>
-
-      {popular.length > 0 ? (
-        <div className="-mx-5 flex items-center gap-x-4 overflow-x-auto px-5 text-sm sm:mx-0 sm:flex-wrap sm:gap-y-2 sm:overflow-visible sm:px-0">
-          <span className="shrink-0 text-muted-foreground">{m.home_duel_popular()}</span>
-          {popular.map(({ left: a, right: b }) => (
-            <Link
-              key={`${a.login}-${b.login}`}
-              to="/{-$lang}/vs/$left/$right"
-              params={{ lang: getLangParam(), left: a.login, right: b.login }}
-              aria-label={m.duel_presets_open({ left: a.name, right: b.name })}
-              className="inline-flex shrink-0 items-center gap-2 rounded-sm text-foreground/80 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <span aria-hidden className="flex -space-x-1.5">
-                {[a, b].map((player) => (
-                  <img
-                    key={player.login}
-                    src={avatarSrc(player.avatarUrl, 40)}
-                    alt=""
-                    width={20}
-                    height={20}
-                    loading="lazy"
-                    className="size-5 rounded-full bg-muted ring-2 ring-card"
-                  />
-                ))}
-              </span>
-              <span aria-hidden className="whitespace-nowrap">
-                {firstName(a.name)} <span className="text-muted-foreground">vs</span>{" "}
-                {firstName(b.name)}
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
     </section>
   )
-}
-
-/** Short enough for a one-line list; logins without spaces stay whole. */
-function firstName(name: string) {
-  return name.split(" ")[0] ?? name
 }
 
 /** Not on touch: the keyboard would jump up over the page. */

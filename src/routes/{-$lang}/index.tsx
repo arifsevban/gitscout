@@ -4,7 +4,7 @@ import { pageMeta } from "@/config/seo.config"
 
 import { hreflangLinks } from "@/helpers/localized-url"
 
-import { duelPresetsQueryOptions, homeQueryOptions } from "@/features/scout/api/players.queries"
+import { homeQueryOptions } from "@/features/scout/api/players.queries"
 import { HomeSkeleton } from "@/features/scout/components/HomeSkeleton"
 import { ScoutHome } from "@/features/scout/components/ScoutHome"
 import {
@@ -16,11 +16,7 @@ import * as m from "@/paraglide/messages.js"
 export const Route = createFileRoute("/{-$lang}/")({
   validateSearch: homeSearchSchema,
   search: { middlewares: [stripSearchParams(leaderboardSearchDefaults)] },
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(homeQueryOptions()),
-      context.queryClient.ensureQueryData(duelPresetsQueryOptions())
-    ]),
+  loader: ({ context }) => context.queryClient.ensureQueryData(homeQueryOptions()),
   head: () => ({ meta: pageMeta(m.meta_home()), links: hreflangLinks("/") }),
   pendingComponent: HomeSkeleton,
   component: ScoutHome
