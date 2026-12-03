@@ -29,6 +29,7 @@ import {
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
+import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -88,12 +89,9 @@ export function CardActions({
   const shareOnX = () =>
     openUrl("x", `https://x.com/intent/post?${new URLSearchParams({ text: text() }).toString()}`)
 
-  // LinkedIn only takes a URL; the card's OG image becomes the preview.
+  // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
   const shareOnLinkedin = () =>
-    openUrl(
-      "linkedin",
-      `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url: cardUrl() }).toString()}`
-    )
+    openUrl("linkedin", linkedInShareUrl(shareText(player, "linkedin", getLocale())))
 
   const shareNatively = () => {
     track("native")
