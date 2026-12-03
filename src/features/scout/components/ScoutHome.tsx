@@ -9,6 +9,7 @@ import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
 import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
+import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HomeDuel } from "@/features/scout/components/HomeDuel"
 import { HomeLeague } from "@/features/scout/components/HomeLeague"
@@ -51,7 +52,9 @@ export function ScoutHome() {
     >
       <div className="home-hero relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         {/* The featured card's rarity tints the hero, the same light the season share images use. */}
-        <div aria-hidden className="home-hero-bg" />
+        <div aria-hidden className="home-hero-bg">
+          <HeroDotField />
+        </div>
         <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.home_title()}

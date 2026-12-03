@@ -14,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import type { RecapLandingData } from "@/features/scout/api/recap-landing.functions"
 import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
+import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
@@ -56,7 +57,9 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
       <SeasonSnow count={SNOW_FLAKES} />
       <div className="home-hero recap-hero relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         {/* The home hero's glow and dots; every card here wears its New Year face, so the tint stays wintry. */}
-        <div aria-hidden className="home-hero-bg" />
+        <div aria-hidden className="home-hero-bg">
+          <HeroDotField />
+        </div>
         <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {own ? m.recap_landing_title_own({ year: SEASON_YEAR }) : m.recap_landing_title()}
