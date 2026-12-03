@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { Link } from "@tanstack/react-router"
 import { ChevronRight, Plus, Trophy } from "lucide-react"
 import { toast } from "sonner"
@@ -11,15 +13,8 @@ import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger
-} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { LeagueDraftRow } from "@/features/scout/components/LeagueDraftRow"
 import { LeagueForm } from "@/features/scout/components/LeagueForm"
 import { LeagueSnapshot } from "@/features/scout/components/LeagueSnapshot"
 import { LeagueStory } from "@/features/scout/components/LeagueStory"
@@ -94,6 +89,7 @@ function SignIn() {
 
 function MyLeagues() {
   const { data: leagues, isPending, isError } = useMyLeagues()
+  const [isDrafting, setIsDrafting] = useState(false)
   const lang = getLangParam()
   if (isPending) return <Skeleton className="h-44 w-full rounded-xl" />
   if (isError) {
@@ -120,31 +116,51 @@ function MyLeagues() {
     )
   }
 
+  const canCreate = leagues.length < LEAGUE_LIMITS.perAccount
+  // One league already shows in full beside this column, so the list only appears from the second on
+  // (or while a new one is being named).
+  const showList = leagues.length > 1 || isDrafting
+
   return (
     <div className="flex flex-col gap-4">
-      <ul className="surface flex flex-col divide-y overflow-hidden">
-        {leagues.map((league) => (
-          <li key={league.code}>
-            <Link
-              to="/{-$lang}/league/$code"
-              params={{ lang, code: league.code }}
-              className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
-            >
-              <Trophy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
-              <LeagueFaces league={league} />
-              <span className="text-sm text-muted-foreground max-sm:sr-only">
-                {m.league_members({ count: league.members })}
-              </span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {leagues.length < LEAGUE_LIMITS.perAccount ? (
-        <CreateLeagueButton />
-      ) : (
+      {showList ? (
+        <ul className="surface flex flex-col divide-y overflow-hidden">
+          {leagues.length > 1
+            ? leagues.map((league) => (
+                <li key={league.code}>
+                  <Link
+                    to="/{-$lang}/league/$code"
+                    params={{ lang, code: league.code }}
+                    className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  >
+                    <Trophy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
+                    <LeagueFaces league={league} />
+                    <span className="text-sm text-muted-foreground max-sm:sr-only">
+                      {m.league_members({ count: league.members })}
+                    </span>
+                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))
+            : null}
+          {isDrafting ? <LeagueDraftRow onCancel={() => setIsDrafting(false)} /> : null}
+        </ul>
+      ) : null}
+      {!canCreate ? (
         <p className="text-sm text-muted-foreground">{m.error_league_too_many()}</p>
+      ) : isDrafting ? (
+        <LimitsNote />
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={() => setIsDrafting(true)}
+        >
+          <Plus aria-hidden />
+          {m.league_create_title()}
+        </Button>
       )}
     </div>
   )
@@ -172,26 +188,6 @@ function LeagueFaces({ league }: { league: MyLeague }) {
         </span>
       ) : null}
     </span>
-  )
-}
-
-/** Someone already in a league opens the form only when they want another one. */
-function CreateLeagueButton() {
-  return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="outline" size="sm" className="self-start" />}>
-        <Plus aria-hidden />
-        {m.league_create_title()}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{m.league_create_title()}</DialogTitle>
-          <DialogDescription>{m.league_create_hint()}</DialogDescription>
-        </DialogHeader>
-        <LeagueForm />
-        <LimitsNote />
-      </DialogContent>
-    </Dialog>
   )
 }
 

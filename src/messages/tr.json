@@ -962,6 +962,7 @@
   "error_league_too_many": "En çok 3 ligde olabilirsin. Yenisi için birinden ayrıl.",
   "login_benefit_league": "Ekibinle her ay yarış",
   "league_create_hint": "Şirketinin, ekibinin ya da arkadaş grubunun adını ver.",
+  "league_draft_cancel": "Yeni ligi vazgeç",
   "league_preview_name": "Şirket Ligi",
   "league_snapshot_open": "Tüm tabloyu aç",
   "recap_landing_title": "Yılın, tek bir hikâyede.",

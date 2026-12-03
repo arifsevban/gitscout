@@ -990,6 +990,7 @@
   "error_league_too_many": "You can be in up to 3 leagues. Leave one to join another.",
   "login_benefit_league": "Compete with your team monthly",
   "league_create_hint": "Name it after your company, your team or your friends.",
+  "league_draft_cancel": "Discard the new league",
   "league_preview_name": "Company League",
   "league_snapshot_open": "Open the full table",
   "recap_landing_title": "Your year, in one story.",
