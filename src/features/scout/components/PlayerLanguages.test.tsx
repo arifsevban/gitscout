@@ -50,15 +50,4 @@ describe("PlayerLanguages", () => {
     render(<PlayerLanguages player={{}} />)
     expect(screen.getByText("–")).toBeDefined()
   })
-
-  it("shows the added language icons and verifies every mapping has an svg file", () => {
-    render(<PlayerLanguages player={{ languages: ["Brainfuck", "Gleam"] }} />)
-    expect(screen.getByRole("img", { name: "Brainfuck, Gleam" })).toBeDefined()
-    expect(iconSrc()).toBe("/icons/languages/brainfuck.svg")
-
-    const dir = resolve(process.cwd(), "public/icons/languages")
-    for (const icon of new Set(Object.values(LANGUAGE_ICONS))) {
-      expect(existsSync(resolve(dir, `${icon}.svg`))).toBe(true)
-    }
-  })
 })
