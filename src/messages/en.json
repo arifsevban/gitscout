@@ -1016,5 +1016,6 @@
   "history_rank": "#{rank}",
   "history_signed_out": "Sign in to see your card history.",
   "meta_history": "Card history · Gitscout",
-  "meta_history_description": "Your Gitscout cards, kept at the end of each year."
+  "meta_history_description": "Your Gitscout cards, kept at the end of each year.",
+  "history_live": "Now"
 }

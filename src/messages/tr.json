@@ -988,5 +988,6 @@
   "history_rank": "#{rank}",
   "history_signed_out": "Kart geçmişini görmek için giriş yap.",
   "meta_history": "Kart geçmişi · Gitscout",
-  "meta_history_description": "Her yılın sonunda saklanan Gitscout kartların."
+  "meta_history_description": "Her yılın sonunda saklanan Gitscout kartların.",
+  "history_live": "Şu an"
 }

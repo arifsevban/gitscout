@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { History } from "lucide-react"
 import { cn } from "cn"
@@ -8,16 +9,18 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { historyYears } from "@/features/scout/helpers/year-end"
 import { useMyYearCards } from "@/features/scout/hooks/use-year-cards"
+import type { PlayerDetail } from "@/features/scout/types/player.types"
 import type { YearCard } from "@/features/scout/types/year-card.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * The signed-in person's card, one per year, as it stood when each year ended. A year not kept yet shows an
- * empty slot of the card's size, so the shelf already has its shape.
+ * The signed-in person's card, one per year, as it stood when each year ended. The live card leads, so the
+ * page is never empty; a year not kept yet shows an empty slot of the card's size next to it.
  */
 export function CardHistoryPage() {
   const { data: viewer, isPending } = useViewer()
@@ -34,7 +37,7 @@ export function CardHistoryPage() {
       {isPending ? (
         <Skeleton className="h-120 w-80 rounded-[28px]" />
       ) : viewer ? (
-        <Shelf />
+        <Shelf login={viewer.login} />
       ) : (
         <SignedOut />
       )}
@@ -54,14 +57,20 @@ function SignedOut() {
   )
 }
 
-function Shelf() {
+function Shelf({ login }: { login: string }) {
   const { data: cards, isPending } = useMyYearCards()
+  const live = useQuery(playerQueryOptions(login))
 
-  if (isPending) return <Skeleton className="h-120 w-80 rounded-[28px]" />
+  if (isPending || live.isPending) return <Skeleton className="h-120 w-80 rounded-[28px]" />
 
   const byYear = new Map((cards ?? []).map((card) => [card.year, card]))
   return (
     <ol className="flex flex-wrap justify-center gap-x-8 gap-y-10 sm:justify-start">
+      {live.data ? (
+        <li className="flex flex-col items-center gap-3">
+          <LiveCard player={live.data} />
+        </li>
+      ) : null}
       {historyYears(new Date()).map((year) => {
         const kept = byYear.get(year)
         return (
@@ -71,6 +80,28 @@ function Shelf() {
         )
       })}
     </ol>
+  )
+}
+
+/** Today's card, drawn as it will be kept: without the special-day looks or a chosen team face. */
+function LiveCard({ player }: { player: PlayerDetail }) {
+  const {
+    birthdayToday: _birthday,
+    womensDayToday: _womensDay,
+    cardFace: _cardFace,
+    ...card
+  } = player
+  return (
+    <>
+      <PlayerCard player={card} />
+      <p className="flex items-center gap-2 font-mono text-sm">
+        <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+        <span className="font-semibold">{m.history_live()}</span>
+        <span className="text-muted-foreground">
+          {m.history_rank({ rank: player.ranking.overall })}
+        </span>
+      </p>
+    </>
   )
 }
 
