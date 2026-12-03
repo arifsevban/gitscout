@@ -39,20 +39,19 @@ export function HomeDuel({ players }: HomeDuelProps) {
   if (!showcase) return null
 
   return (
+    // A panel of the home "play" pair: the subgrid lines its demo, text and action up with the league's.
     <section
-      className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
+      className="row-span-3 grid grid-rows-subgrid gap-4"
       aria-labelledby="home-duel-heading"
     >
-      <div className="flex max-w-md flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h2 id="home-duel-heading" className="text-xl font-semibold">
-            {m.duel_title()}
-          </h2>
-          <p className="text-pretty text-muted-foreground">{m.home_duel_lead()}</p>
-        </div>
-        <RivalSearch />
-      </div>
       <SampleDuel {...showcase} />
+      <div className="flex flex-col gap-1">
+        <h2 id="home-duel-heading" className="text-xl font-semibold">
+          {m.duel_title()}
+        </h2>
+        <p className="text-sm text-pretty text-muted-foreground">{m.home_duel_lead()}</p>
+      </div>
+      <RivalSearch />
     </section>
   )
 }
@@ -92,7 +91,7 @@ function RivalSearch() {
   }
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    <div className="flex flex-col gap-2 self-end sm:flex-row">
       <label htmlFor={INPUT_ID} className="sr-only">
         {m.home_duel_you_label()}
       </label>
@@ -138,7 +137,7 @@ function SampleDuel({ left, right, duel }: SampleDuelProps) {
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       aria-label={m.home_duel_sample_label({ left: left.name, right: right.name })}
-      className="surface mx-auto flex w-full max-w-sm flex-col gap-4 p-4 transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="surface flex h-full w-full flex-col justify-center gap-4 p-5 transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <div
         aria-hidden

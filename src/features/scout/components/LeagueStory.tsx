@@ -89,12 +89,20 @@ function dayParts() {
  * up, friends join from the invite link, a month of points reorders the table and the leader is crowned.
  * Decorative; the steps beside it say the same in words.
  */
-export function LeagueStory({ className }: { className?: string }) {
+type LeagueStoryProps = {
+  className?: string
+  /** Stretches the table to its container's height and leaves the closing line out, for side-by-side panels. */
+  fill?: boolean
+}
+
+export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
   const names = NAMES[getLocale()]
   const day = dayParts()
   return (
     <div aria-hidden className={cn("flex w-full max-w-sm flex-col items-center gap-3", className)}>
-      <div className="surface relative w-full overflow-hidden">
+      <div
+        className={cn("surface relative w-full overflow-hidden", fill && "flex flex-1 flex-col")}
+      >
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <span className="font-semibold">{m.league_preview_name()}</span>
           {/* One slot, four labels in turn: new league, invite sent, day of the month, month over. */}
@@ -115,7 +123,10 @@ export function LeagueStory({ className }: { className?: string }) {
           </span>
         </div>
 
-        <div className="relative" style={{ height: `${ROW_REM * MEMBERS.length}rem` }}>
+        <div
+          className={cn("relative", fill && "my-auto w-full")}
+          style={{ height: `${ROW_REM * MEMBERS.length}rem` }}
+        >
           {/* Ranks stay in place while the people move. */}
           {MEMBERS.map((_member, index) => (
             <span
@@ -190,7 +201,9 @@ export function LeagueStory({ className }: { className?: string }) {
           </div>
         </div>
       </div>
-      <p className="league-story-moral text-sm text-muted-foreground">{m.home_league_moral()}</p>
+      {fill ? null : (
+        <p className="league-story-moral text-sm text-muted-foreground">{m.home_league_moral()}</p>
+      )}
     </div>
   )
 }

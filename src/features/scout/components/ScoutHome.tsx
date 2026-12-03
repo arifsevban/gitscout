@@ -114,15 +114,17 @@ export function ScoutHome() {
 
       {/* The sections below the leaderboard get more air than the hero area above. */}
       <div className="flex flex-col gap-16 pt-4 sm:gap-20 sm:pt-8">
+        {/* Right after the top 10, the two ways to measure yourself against others, side by side. */}
+        <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
+          <HomeDuel players={data.top.world} />
+          <HomeLeague />
+        </div>
+
         <HomeSpecialCards
           player={data.specialSample?.[getLocale() === "tr" ? "tr" : "world"] ?? null}
         />
 
         <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
-
-        <HomeDuel players={data.top.world} />
-
-        <HomeLeague />
 
         <HomeSupport />
       </div>
