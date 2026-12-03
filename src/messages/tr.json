@@ -40,6 +40,7 @@
   "home_full_table_tr": "Türk geliştiriciler ({count} kişi)",
   "home_special_lead": "Bazı günlerde kartın bir kutlama kartına dönüşür. Puanın ve sıran değişmez.",
   "home_special_all": "Tüm özel kartlar",
+  "home_special_random_note": "Örnekteki geliştirici her saat rastgele seçilir.",
   "home_special_programmers_when": "Yılın 256. günü, gün boyu.",
   "recent_title": "Son eklenenler",
   "recent_last_day": "Son 24 saatte {count} geliştirici katıldı",
