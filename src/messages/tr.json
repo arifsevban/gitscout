@@ -859,6 +859,8 @@
   "season_story_save_screen_busy": "Bu ekran kaydediliyor…",
   "season_story_save_screen_failed": "Bu ekran kaydedilemedi. Tekrar dene.",
   "season_story_share_screen": "Bu ekranı paylaş",
+  "season_story_music_on": "Müziği aç",
+  "season_story_music_off": "Müziği kapat",
   "footer_explore": "Keşfet",
   "footer_nav_label": "Alt menü",
   "footer_top": "En iyiler",

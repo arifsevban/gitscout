@@ -13,6 +13,8 @@ import {
   RotateCcw,
   Share2,
   TriangleAlert,
+  Volume2,
+  VolumeX,
   X
 } from "lucide-react"
 import { cn } from "cn"
@@ -43,6 +45,7 @@ import {
   storyCardScale,
   storyScreenName
 } from "@/features/scout/helpers/season-story"
+import { useSeasonMusic } from "@/features/scout/hooks/use-season-music"
 import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -123,6 +126,7 @@ export function SeasonStory({
   // A screen being saved, or waiting for its share tap, holds the story where it is.
   const stopped = paused || held || hidden || savingScreen !== null || shareReady
   const autoplay = !reduced && !atEnd
+  const music = useSeasonMusic({ kind: slide?.kind, playing: !stopped })
 
   const next = () => {
     if (index < last) setIndex(index + 1)
@@ -356,6 +360,18 @@ export function SeasonStory({
                   className="season-story-icon"
                 >
                   {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
+                </button>
+              ) : null}
+              {music.available ? (
+                <button
+                  type="button"
+                  onClick={music.toggle}
+                  aria-label={
+                    music.enabled ? m.season_story_music_off() : m.season_story_music_on()
+                  }
+                  className="season-story-icon"
+                >
+                  {music.enabled ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
                 </button>
               ) : null}
               <button

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { SEASON_MUSIC_ENERGY } from "@/features/scout/constants/season-music.constants"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import en from "@/messages/en.json"
@@ -113,6 +114,7 @@ function renderStory(onClose = vi.fn()) {
 describe("SeasonStory", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    FakeAudioContext.instances = []
   })
 
   beforeAll(() => {
@@ -212,4 +214,104 @@ describe("SeasonStory", () => {
       login: "octocat"
     })
   })
+
+  describe("music", () => {
+    afterEach(() => {
+      localStorage.clear()
+    })
+
+    it("offers no music button where the browser has no Web Audio", () => {
+      renderStory()
+      expect(screen.queryByRole("button", { name: "Turn the music on" })).not.toBeInTheDocument()
+    })
+
+    it("starts silent, plays on a tap and remembers the choice", async () => {
+      vi.stubGlobal("AudioContext", FakeAudioContext)
+      const user = userEvent.setup()
+      renderStory()
+      expect(FakeAudioContext.instances).toHaveLength(0)
+
+      await user.click(screen.getByRole("button", { name: "Turn the music on" }))
+      expect(FakeAudioContext.instances).toHaveLength(1)
+      expect(FakeAudioContext.instances[0]?.resume).toHaveBeenCalledOnce()
+      expect(localStorage.getItem("gs-season-music")).toBe("on")
+
+      await user.click(screen.getByRole("button", { name: "Turn the music off" }))
+      expect(screen.getByRole("button", { name: "Turn the music on" })).toBeInTheDocument()
+      expect(localStorage.getItem("gs-season-music")).toBeNull()
+    })
+
+    it("stops with the story and plays again when it resumes", async () => {
+      vi.stubGlobal("AudioContext", FakeAudioContext)
+      localStorage.setItem("gs-season-music", "on")
+      const user = userEvent.setup()
+      const { unmount } = renderStory()
+      const context = FakeAudioContext.instances[0]
+      expect(context?.resume).toHaveBeenCalledOnce()
+
+      await user.click(screen.getByRole("button", { name: "Pause" }))
+      await user.click(screen.getByRole("button", { name: "Play" }))
+      expect(context?.resume).toHaveBeenCalledTimes(2)
+
+      vi.useFakeTimers()
+      unmount()
+      vi.runAllTimers()
+      vi.useRealTimers()
+      expect(context?.close).toHaveBeenCalledOnce()
+    })
+  })
 })
+
+it("lifts the music on the big numbers and peaks on the finale", () => {
+  const lifted = Object.entries(SEASON_MUSIC_ENERGY).filter(([, level]) => level > 0)
+  expect(Object.fromEntries(lifted)).toEqual({ volume: 1, place: 1, finale: 2 })
+})
+
+const audioParam = () => ({
+  value: 0,
+  setValueAtTime: vi.fn(),
+  linearRampToValueAtTime: vi.fn(),
+  exponentialRampToValueAtTime: vi.fn(),
+  cancelScheduledValues: vi.fn()
+})
+
+function audioNode() {
+  const node = {
+    gain: audioParam(),
+    frequency: audioParam(),
+    detune: audioParam(),
+    Q: audioParam(),
+    threshold: audioParam(),
+    ratio: audioParam(),
+    buffer: null,
+    type: "",
+    loop: false,
+    connect: vi.fn(() => node),
+    start: vi.fn(),
+    stop: vi.fn()
+  }
+  return node
+}
+
+/** Enough of Web Audio for the music hook; nothing is heard in jsdom. */
+class FakeAudioContext {
+  static instances: FakeAudioContext[] = []
+  currentTime = 0
+  sampleRate = 100
+  destination = audioNode()
+  resume = vi.fn(() => Promise.resolve())
+  close = vi.fn(() => Promise.resolve())
+  createGain = audioNode
+  createOscillator = audioNode
+  createBiquadFilter = audioNode
+  createBufferSource = audioNode
+  createConvolver = audioNode
+  createDynamicsCompressor = audioNode
+  createBuffer = (_channels: number, length: number) => ({
+    getChannelData: () => new Float32Array(length)
+  })
+
+  constructor() {
+    FakeAudioContext.instances.push(this)
+  }
+}

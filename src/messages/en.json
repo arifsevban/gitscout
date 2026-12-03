@@ -880,6 +880,8 @@
   "season_story_save_screen_busy": "Saving this screen…",
   "season_story_save_screen_failed": "This screen couldn't be saved. Try again.",
   "season_story_share_screen": "Share this screen",
+  "season_story_music_on": "Turn the music on",
+  "season_story_music_off": "Turn the music off",
   "footer_explore": "Explore",
   "footer_nav_label": "Footer menu",
   "footer_top": "Top developers",
