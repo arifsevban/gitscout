@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { Season } from "@/features/scout/helpers/season"
 import {
+  calendarBands,
   dailyCell,
   dailyLevels,
   readsAsAchievement,
@@ -371,5 +372,21 @@ describe("dailyCell", () => {
     expect(dailyCell(0, 2026)).toEqual({ column: 0, row: 3 })
     expect(dailyCell(4, 2026)).toEqual({ column: 1, row: 0 })
     expect(dailyCell(364, 2026)).toEqual({ column: 52, row: 3 })
+  })
+})
+
+describe("calendarBands", () => {
+  it("splits the year into three bands of four months that cover every day once", () => {
+    const bands = calendarBands(2026)
+    expect(bands.map((band) => [band.firstDay, band.endDay])).toEqual([
+      [0, 120],
+      [120, 243],
+      [243, 365]
+    ])
+    // January 2026 starts on a Thursday, so May 1 (a Friday) shares its week with April's last days.
+    expect(bands[0]).toMatchObject({ firstColumn: 0, columns: 18 })
+    expect(bands[1]).toMatchObject({ firstColumn: 17, columns: 19 })
+    expect(bands[1]?.months.map((month) => month.month)).toEqual([4, 5, 6, 7])
+    expect(bands[0]?.months[0]).toEqual({ month: 0, column: 0 })
   })
 })

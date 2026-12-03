@@ -23,7 +23,12 @@ import { number, percent, rarityLabel } from "@/features/scout/helpers/player-te
 import { careerYearLabel } from "@/features/scout/helpers/season"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
-import { dailyCell, dailyLevels, storyFigureSize } from "@/features/scout/helpers/season-story"
+import {
+  calendarBands,
+  dailyCell,
+  dailyLevels,
+  storyFigureSize
+} from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
 import {
   capitalize,
@@ -920,30 +925,53 @@ function Facts({ children, index }: { children: ReactNode; index: number }) {
   )
 }
 
-/** Week columns in a year's calendar: 365 or 366 days from a Monday-first start never need more. */
-const CALENDAR_WEEKS = 53
-
-/** Every day of the year as a square, weeks in columns and Monday on top, shaded by how busy it was. */
+/**
+ * Every day of the year as a square, shaded by how busy it was: three stacked bands of four months, weeks in
+ * columns and Monday on top, so the squares stay large instead of running in one long strip.
+ */
 function DailyCalendar({ daily, year }: { daily: number[]; year: number }) {
   const levels = dailyLevels(daily)
+  const bands = calendarBands(year)
+  // Every band gets the widest band's columns, so a square is the same size in each.
+  const columns = {
+    gridTemplateColumns: `repeat(${Math.max(...bands.map((band) => band.columns))}, minmax(0, 1fr))`
+  }
   return (
-    <ol
+    <div
+      role="img"
       aria-label={m.season_story_rhythm_calendar_label({ year })}
-      style={{ gridTemplateColumns: `repeat(${CALENDAR_WEEKS}, minmax(0, 1fr))` }}
-      className="my-auto grid w-full grid-rows-7 gap-[3px]"
+      // Never taller than the room left: three bands of seven rows, each under its month names.
+      className="mx-auto my-auto flex w-[min(100%,62cqh)] flex-col gap-4"
     >
-      {levels.map((level, day) => {
-        const { column, row } = dailyCell(day, year)
-        return (
-          <li
-            key={day}
-            data-level={level}
-            style={{ ...step(column), gridColumn: column + 1, gridRow: row + 1 }}
-            className="season-story-dot season-story-day aspect-square rounded-[2px]"
-          />
-        )
-      })}
-    </ol>
+      {bands.map((band) => (
+        <div key={band.firstDay} className="flex flex-col gap-1.5">
+          <ol style={columns} className="grid gap-[3px] font-mono text-xs text-(--ink-soft)">
+            {band.months.map(({ month, column }) => (
+              <li key={month} style={{ gridColumn: `${column + 1} / span 4` }}>
+                {capitalize(monthShort(month, year))}
+              </li>
+            ))}
+          </ol>
+          <ol style={columns} className="grid grid-rows-7 gap-[3px]">
+            {levels.slice(band.firstDay, band.endDay).map((level, index) => {
+              const { column, row } = dailyCell(band.firstDay + index, year)
+              return (
+                <li
+                  key={band.firstDay + index}
+                  data-level={level}
+                  style={{
+                    ...step(column),
+                    gridColumn: column - band.firstColumn + 1,
+                    gridRow: row + 1
+                  }}
+                  className="season-story-dot season-story-day aspect-square rounded-[3px]"
+                />
+              )
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
   )
 }
 

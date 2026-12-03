@@ -342,3 +342,46 @@ export function dailyCell(dayOfYear: number, year: number): { column: number; ro
   const slot = offset + dayOfYear
   return { column: Math.floor(slot / 7), row: slot % 7 }
 }
+
+/** Months in each band of the daily calendar: three bands of four months fill a landscape screen. */
+const CALENDAR_BAND_MONTHS = 4
+
+/** One band of the daily calendar: a run of whole months, laid out in its own week columns. */
+export type CalendarBand = {
+  /** Day of the year the band starts on, from 0. */
+  firstDay: number
+  /** Day of the year after the band's last day. */
+  endDay: number
+  /** The year-wide week column of the band's first day; a day's column in the band is counted from it. */
+  firstColumn: number
+  columns: number
+  /** Each month in the band and the band column its first day falls in, for the labels above. */
+  months: { month: number; column: number }[]
+}
+
+const dayOfYear = (year: number, month: number) =>
+  Math.round((Date.UTC(year, month, 1) - Date.UTC(year, 0, 1)) / 86_400_000)
+
+/**
+ * The year split into bands of whole months, stacked rather than strung out in one 53-week row, so the
+ * squares stay large on a landscape screen. A week that crosses two bands shows up in both, each half
+ * holding only its own days.
+ */
+export function calendarBands(year: number): CalendarBand[] {
+  return Array.from({ length: 12 / CALENDAR_BAND_MONTHS }, (_, band) => {
+    const firstMonth = band * CALENDAR_BAND_MONTHS
+    const firstDay = dayOfYear(year, firstMonth)
+    const endDay = dayOfYear(year, firstMonth + CALENDAR_BAND_MONTHS)
+    const firstColumn = dailyCell(firstDay, year).column
+    return {
+      firstDay,
+      endDay,
+      firstColumn,
+      columns: dailyCell(endDay - 1, year).column - firstColumn + 1,
+      months: Array.from({ length: CALENDAR_BAND_MONTHS }, (_unused, offset) => ({
+        month: firstMonth + offset,
+        column: dailyCell(dayOfYear(year, firstMonth + offset), year).column - firstColumn
+      }))
+    }
+  })
+}
