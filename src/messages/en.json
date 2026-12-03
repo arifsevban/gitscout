@@ -980,7 +980,6 @@
   "recap_landing_search_label": "Find your card",
   "recap_landing_search_placeholder": "Name or GitHub username",
   "recap_landing_no_card": "There's no card for this name.",
-  "recap_landing_verified": "Adds the verified seal to your card",
   "recap_landing_proof": "{count} developers have a 2026 recap ready",
   "recap_landing_no_card_cta": "No card yet?",
   "recap_landing_create_now": "Create one now",

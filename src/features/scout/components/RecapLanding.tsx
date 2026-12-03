@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowRight, BadgeCheck, Shuffle } from "lucide-react"
+import { ArrowRight, Shuffle } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -47,7 +47,7 @@ export function RecapLanding() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <SeasonSnow count={SNOW_FLAKES} />
-      <div className="grid items-center gap-12 lg:grid-cols-[1fr_auto]">
+      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
         <section className="flex max-w-2xl flex-col gap-6 pt-4 sm:pt-8">
           <p className="font-mono text-sm font-semibold text-muted-foreground">
             {m.season_story_open_eyebrow({ year: SEASON_YEAR })}
@@ -103,11 +103,6 @@ export function RecapLanding() {
                 <GithubMark />
                 {m.login_continue_github()}
               </Button>
-              {/* Signing in is what verifies a card, so the seal is what it promises. */}
-              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-start">
-                <BadgeCheck aria-hidden className="size-4 shrink-0 text-verified" />
-                {m.recap_landing_verified()}
-              </p>
               {signIn.isError ? (
                 <p role="alert" className="text-sm text-destructive">
                   {m.login_failed()}
@@ -183,7 +178,7 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
   if (!player) return null
 
   return (
-    <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-4 pt-6 lg:mx-0 lg:w-80">
+    <div className="mx-auto flex w-full max-w-80 flex-col items-center gap-3 lg:mx-0 lg:w-80">
       <Link
         to="/{-$lang}/u/$username/recap"
         params={{ lang, username: player.login }}
