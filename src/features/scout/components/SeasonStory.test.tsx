@@ -71,9 +71,10 @@ function mockReducedMotion(reduced: boolean) {
   )
 }
 
-function renderStory(onClose = vi.fn()) {
+function renderStory(onClose = vi.fn(), initialIndex?: number) {
   const rendered = render(
     <SeasonStory
+      initialIndex={initialIndex}
       report={REPORT}
       voice="own"
       occasion={null}
@@ -158,5 +159,10 @@ describe("SeasonStory", () => {
     expect(tr.season_story_rival_title_other).not.toBe(tr.season_story_rival_title_own)
     expect(en.season_story_rival_title_other).not.toBe(en.season_story_rival_title_own)
     expect(tr.season_story_career_record_other).not.toBe(tr.season_story_career_record_own)
+  })
+
+  it("opens on the screen a preview asked for", () => {
+    renderStory(vi.fn(), 2)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 3 of 5:/)
   })
 })

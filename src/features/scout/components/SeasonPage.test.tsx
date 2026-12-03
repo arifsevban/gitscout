@@ -57,6 +57,7 @@ vi.mock("@/features/scout/hooks/use-card-download", () => ({
   useCardDownload: () => ({ cardRef: { current: null }, download: vi.fn(), isDownloading: false })
 }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
+vi.mock("@/features/scout/components/SeasonStoryStrip", () => ({ SeasonStoryStrip: () => null }))
 vi.mock("@/features/scout/components/SeasonShareImage", () => ({ SeasonShareImage: () => null }))
 vi.mock("@/features/scout/components/SeasonShareSection", () => ({
   SeasonShareSection: () => null

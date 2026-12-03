@@ -2,8 +2,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Shown while a season report loads, laid out like `SeasonPage`: the title, the card and its buttons in one
- * centred column, then the folded report. Nothing shifts when it arrives.
+ * Shown while a season report loads, laid out like `SeasonPage`: the card beside the title panel (stacked on
+ * phones), the row of story previews, then the folded report.
  */
 export function SeasonPageSkeleton() {
   return (
@@ -20,21 +20,17 @@ export function SeasonPageSkeleton() {
       <div aria-hidden className="flex flex-col gap-6">
         <Skeleton className="h-7 w-32" />
 
-        <div className="flex flex-col items-center gap-6">
-          <div className="flex flex-col items-center gap-2">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-9 w-72 max-w-full" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-          <Skeleton className="h-120 w-80 max-w-full rounded-[28px]" />
-          <div className="flex w-full max-w-80 flex-col gap-2">
-            <Skeleton className="h-10" />
-            <Skeleton className="h-9" />
-            <Skeleton className="mx-auto h-6 w-36" />
-          </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[20rem_1fr] md:gap-x-10">
+          <Skeleton className="h-28 rounded-3xl md:col-start-2 md:row-start-1 md:h-120" />
+          <Skeleton className="mx-auto h-120 w-80 max-w-full rounded-[28px] md:col-start-1 md:row-start-1" />
+        </div>
+        <div className="flex gap-3 overflow-hidden">
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="h-[199px] w-28 shrink-0 rounded-xl" />
+          ))}
         </div>
 
-        <Skeleton className="mx-auto h-14 w-full max-w-3xl" />
+        <Skeleton className="h-14 w-full" />
       </div>
     </main>
   )

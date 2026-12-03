@@ -832,6 +832,8 @@
   "season_share_tags": "#GitHub #YearInReview #{year} #Gitscout",
   "season_share_x_text": "{intro}\n\n⭐ {ovr} · {rarity} · {role}\n📅 {active}/{weeks} weeks · 🔥 {contributions} contributions\n\nHow was your {year} season? @gitscoutio\n{url}",
   "season_story_play": "Watch the season story",
+  "season_strip_label": "The story's screens",
+  "season_strip_open": "Open the story at screen {current}: {title}",
   "season_story_label": "{year} season story",
   "season_story_close": "Close",
   "season_story_previous": "Previous",

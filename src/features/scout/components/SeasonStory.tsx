@@ -45,6 +45,8 @@ type SeasonStoryProps = {
   onOpenReport: () => void
   /** The video download, which leads the finale when given. */
   videoAction?: ReactNode
+  /** The screen to open on; the first when missing. */
+  initialIndex?: number
 }
 
 /**
@@ -61,10 +63,11 @@ export function SeasonStory({
   onSaveStory,
   storyBusy,
   onOpenReport,
-  videoAction
+  videoAction,
+  initialIndex = 0
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(initialIndex)
   // Bumped to restart the current screen's timer, as when going back from the first screen.
   const [run, setRun] = useState(0)
   const [paused, setPaused] = useState(false)

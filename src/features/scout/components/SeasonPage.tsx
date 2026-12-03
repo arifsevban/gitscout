@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
+import type { CSSProperties } from "react"
 
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft, Check, ChevronDown, Download, Play, RotateCcw, Swords } from "lucide-react"
@@ -10,7 +11,6 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { Button, buttonVariants } from "@/components/ui/button"
-import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonCardPanel } from "@/features/scout/components/SeasonCardPanel"
 import { SeasonCeremony } from "@/features/scout/components/SeasonCeremony"
@@ -21,7 +21,12 @@ import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { PRIMARY_ACTION } from "@/features/scout/components/SeasonStorySlide"
 import { SeasonStoryStills } from "@/features/scout/components/SeasonStoryStills"
+import { SeasonStoryStrip } from "@/features/scout/components/SeasonStoryStrip"
 import { SeasonVideoButton } from "@/features/scout/components/SeasonVideoButton"
+import {
+  SEASON_SHARE_ACCENT,
+  SEASON_SHARE_TIER
+} from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, titleText } from "@/features/scout/helpers/player-text"
@@ -95,6 +100,11 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     isDownloading: storyImageBusy
   } = useCardDownload(`gitscout-${player.login.toLowerCase()}-${season.year}-story`)
   const top = standingTop(data.standing)
+  // The first screen's panel takes the card's rarity colour and the story's green, like the share image.
+  const heroStyle = {
+    "--tier": SEASON_SHARE_TIER[data.card.rarity],
+    "--season-accent": SEASON_SHARE_ACCENT
+  } as CSSProperties
   const slides = seasonStorySlides(data)
   const video = useSeasonVideo({
     login: player.login,
@@ -116,6 +126,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const [ceremony, setCeremony] = useState<"on" | "off">("on")
   const [landed, setLanded] = useState(false)
   const [storyOpen, setStoryOpen] = useState(false)
+  const [storyStart, setStoryStart] = useState(0)
   const [storyDue, setStoryDue] = useState(false)
   const playRef = useRef<HTMLButtonElement>(null)
   const reportRef = useRef<HTMLDetailsElement>(null)
@@ -147,6 +158,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     if (!storyDue) return
     const timer = window.setTimeout(() => {
       setStoryDue(false)
+      setStoryStart(0)
       setStoryOpen(true)
     }, STORY_DELAY_MS)
     return () => window.clearTimeout(timer)
@@ -167,6 +179,11 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     report.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" })
     report.querySelector("summary")?.focus({ preventScroll: true })
   }, [storyOpen, ceremony])
+
+  const openStory = (index: number) => {
+    setStoryStart(index)
+    setStoryOpen(true)
+  }
 
   const closeStory = (then: "play" | "report") => {
     focusNext.current = then
@@ -217,6 +234,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           report={data}
           voice={voice}
           occasion={SEASON_FACE}
+          initialIndex={storyStart}
           onClose={() => closeStory("play")}
           onOpenReport={() => closeStory("report")}
           onSaveStory={saveStoryImage}
@@ -243,58 +261,90 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
           {m.season_back()}
         </Link>
 
-        {/* The first screen is the card and the story; the numbers wait below, folded. */}
-        <section inert={ceremony === "on"} className="flex flex-col items-center gap-4 sm:gap-6">
-          <PageHeader
-            align="center"
-            eyebrow={m.season_eyebrow()}
-            title={
-              <>
-                {player.name}&nbsp;· {m.season_heading({ year: season.year })}
-              </>
-            }
-          />
+        {/*
+          The first screen: the card and, beside it on wide screens, a story-style panel with the title and
+          the green "watch" button. Phones stack the title, the card and the buttons, so the card and the
+          button fit before any scrolling. The numbers wait below, folded.
+        */}
+        <section
+          inert={ceremony === "on"}
+          style={heroStyle}
+          className="grid grid-cols-1 gap-4 md:grid-cols-[20rem_1fr] md:grid-rows-[1fr_auto] md:gap-x-10 md:gap-y-0"
+        >
+          <div
+            aria-hidden
+            data-rarity={data.card.rarity}
+            className="season-hero col-start-1 row-start-1 md:col-start-2 md:row-[1/3]"
+          >
+            <span className="season-hero-year">{season.year}</span>
+          </div>
+          <div className="relative col-start-1 row-start-1 flex flex-col gap-1.5 p-5 text-center md:col-start-2 md:self-end md:px-10 md:pt-10 md:pb-6 md:text-start">
+            <p className="font-mono text-xs font-semibold tracking-widest text-(--season-accent) uppercase">
+              {m.season_eyebrow()}
+            </p>
+            <h1 className="season-share-headline season-hero-title text-3xl text-balance text-white sm:text-4xl lg:text-5xl">
+              {player.name}&nbsp;· {m.season_heading({ year: season.year })}
+            </h1>
+          </div>
           <SeasonCardPanel
             player={data.card}
             waiting={ceremony === "on"}
             arrived={landed}
             slotRef={slotRef}
-          >
-            <div className="flex w-full max-w-80 flex-col gap-2">
-              <Button ref={playRef} size="lg" className="w-full" onClick={() => setStoryOpen(true)}>
-                <Play aria-hidden />
-                {m.season_story_play()}
-              </Button>
-              <SeasonVideoButton video={video} variant="page" />
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={saveStoryImage}
-                disabled={storyImageBusy}
+            className="row-start-2 md:col-start-1 md:row-[1/3]"
+          />
+          {ceremony === "on" ? null : (
+            <div className="relative row-start-3 mx-auto flex w-full max-w-80 flex-col gap-2 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-md md:px-10 md:pb-10">
+              <button
+                ref={playRef}
+                type="button"
+                onClick={() => openStory(0)}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--season-accent) px-6 font-bold text-black transition-transform duration-150 ease-out outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97] motion-reduce:transition-none"
               >
-                <Download aria-hidden />
-                {m.season_story_save_story()}
-              </Button>
-              <Button variant="link" size="sm" className="text-muted-foreground" onClick={reopen}>
-                <RotateCcw aria-hidden />
-                {m.season_ceremony_reopen()}
-              </Button>
-              {/* Under the buttons, so on a phone the story button stays in the first screen. */}
-              <p className="text-center text-xs text-pretty text-muted-foreground">
-                {data.final
-                  ? m.season_final()
-                  : m.season_through({ date: dayMonth(season.through) })}
-              </p>
+                <Play aria-hidden className="size-4 fill-current" />
+                {m.season_story_play()}
+              </button>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  onClick={saveStoryImage}
+                  disabled={storyImageBusy}
+                >
+                  <Download aria-hidden />
+                  {m.season_story_save_story()}
+                </Button>
+                <SeasonVideoButton video={video} variant="page" />
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-x-3 text-xs text-muted-foreground md:justify-start md:text-white/70">
+                <span className="text-pretty">
+                  {data.final
+                    ? m.season_final()
+                    : m.season_through({ date: dayMonth(season.through) })}
+                </span>
+                <button
+                  type="button"
+                  onClick={reopen}
+                  className="inline-flex min-h-8 items-center gap-1 underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <RotateCcw aria-hidden className="size-3.5" />
+                  {m.season_ceremony_reopen()}
+                </button>
+              </div>
             </div>
-          </SeasonCardPanel>
+          )}
         </section>
 
+        <SeasonStoryStrip
+          report={data}
+          slides={slides}
+          voice={voice}
+          occasion={SEASON_FACE}
+          onOpen={openStory}
+        />
+
         {/* Closed by default but drawn on the server, so the numbers are in the page for anyone who reads it. */}
-        <details
-          ref={reportRef}
-          id="season-report"
-          className="group mx-auto w-full max-w-3xl scroll-mt-6"
-        >
+        <details ref={reportRef} id="season-report" className="group w-full scroll-mt-6">
           <summary className="surface flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             {m.season_report_toggle()}
             <ChevronDown

@@ -13,8 +13,8 @@ type SeasonCardPanelProps = {
   arrived: boolean
   /** The card's place on the page, measured by the ceremony. */
   slotRef: Ref<HTMLDivElement>
-  /** The season's actions under the card; hidden while the card's place waits for it. */
-  children: ReactNode
+  /** Anything under the card; hidden while the card's place waits for it. */
+  children?: ReactNode
   className?: string
 }
 

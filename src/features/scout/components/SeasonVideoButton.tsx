@@ -89,7 +89,8 @@ export function SeasonVideoButton({ video, variant, storyClassName }: SeasonVide
   ) : (
     <Button
       ref={mainRef}
-      variant="secondary"
+      // Second to the story image on the page, until the video's place is decided.
+      variant="ghost"
       className="relative w-full overflow-hidden"
       onClick={() => void video.start()}
       disabled={busy}
