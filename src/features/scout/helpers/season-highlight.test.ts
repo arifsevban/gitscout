@@ -30,6 +30,7 @@ const season = (overrides: Partial<Season> = {}): Season => ({
   peakWeek: { start: "2026-10-05", count: 60 },
   monthly: Array.from({ length: 12 }, () => 0),
   bestMonth: 9,
+  weekdays: Array.from({ length: 7 }, () => 0),
   ...overrides
 })
 

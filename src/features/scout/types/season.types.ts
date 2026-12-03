@@ -1,5 +1,5 @@
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
-import type { SeasonRanking } from "@/features/scout/helpers/season-highlight"
+import type { SeasonLanguageRank, SeasonRanking } from "@/features/scout/helpers/season-highlight"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
@@ -45,4 +45,6 @@ export type SeasonReport = {
   ranking: SeasonRanking
   /** The closest same-position developer by overall score; the season's suggested duel. */
   rival: ListPlayer | null
+  /** The card's place among the developers of its main language; null when that says nothing. */
+  languageRank: SeasonLanguageRank | null
 }

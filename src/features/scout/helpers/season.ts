@@ -53,6 +53,8 @@ export type Season = {
   monthly: number[]
   /** Index of the busiest month (0 = January), or null without contributions. */
   bestMonth: number | null
+  /** Contributions per weekday, Monday first (UTC calendar days). */
+  weekdays: number[]
 }
 
 /** Longest gap between active days; quiet days before the first or after the last don't count. */
@@ -129,6 +131,13 @@ export function computeSeason(
   }
   const busiest = Math.max(...monthly)
 
+  const weekdays = Array.from({ length: DAYS_PER_WEEK }, () => 0)
+  for (const day of days) {
+    // getUTCDay counts from Sunday; the week here starts on Monday.
+    const weekday = (new Date(`${day.date}T00:00:00Z`).getUTCDay() + 6) % DAYS_PER_WEEK
+    weekdays[weekday] = (weekdays[weekday] ?? 0) + day.count
+  }
+
   const peakWeek = weeks.reduce<SeasonWeek | null>(
     (best, week) => (week.count > (best?.count ?? 0) ? week : best),
     null
@@ -151,7 +160,8 @@ export function computeSeason(
     weekendShare: weekendShare(days),
     peakWeek,
     monthly,
-    bestMonth: busiest > 0 ? monthly.indexOf(busiest) : null
+    bestMonth: busiest > 0 ? monthly.indexOf(busiest) : null,
+    weekdays
   }
 }
 

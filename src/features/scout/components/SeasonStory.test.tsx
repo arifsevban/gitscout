@@ -29,6 +29,7 @@ const CARD = {
   ovr: 78,
   rarity: "gold",
   title: { stat: "act", rarity: "gold", variant: 0 },
+  positionBreakdown: { languages: [] },
   stats: {
     act: stat("act", 80),
     imp: stat("imp", 60),
@@ -60,14 +61,16 @@ const REPORT = {
     weekendShare: 0.2,
     peakWeek: null,
     monthly: Array.from({ length: 12 }, () => 0),
-    bestMonth: null
+    bestMonth: null,
+    weekdays: [10, 20, 30, 40, 50, 60, 70]
   },
   final: false,
   generatedAt: "2026-12-02T00:00:00Z",
   career: [{ year: 2026, total: 900 }],
   standing: { pool: { scope: "all" }, size: 0, aheadShare: 0 },
   ranking: { overall: 900, total: 1000, country: null },
-  rival: null
+  rival: null,
+  languageRank: null
 } as unknown as SeasonReport
 
 function mockReducedMotion(reduced: boolean) {
@@ -117,7 +120,7 @@ describe("SeasonStory", () => {
     renderStory()
 
     expect(screen.getByRole("dialog")).toHaveFocus()
-    // open, volume, rhythm, card, finale: no career, place or rival for this season.
+    // open, volume, weekday, rhythm, finale: no month, career, languages, place or rival here.
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
 
     await user.keyboard("{ArrowRight}")

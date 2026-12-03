@@ -1,4 +1,5 @@
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
+import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
@@ -9,14 +10,25 @@ import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.ty
 
 /** Below this many contributions a count reads as a boast about very little; the story leaves it out. */
 const MIN_VOLUME = 50
+/** A month or weekday screen needs this many active months to be a picture rather than one bar. */
+const MIN_ACTIVE_MONTHS = 2
+/** Languages under this share of the code are noise next to the main ones. */
+const MIN_LANGUAGE_SHARE = 0.05
+const MAX_LANGUAGES = 3
+/** A language place reads as an achievement up to this rank, or within this share of its developers. */
+const LANGUAGE_RANK_AS_PLACE = 100
+const LANGUAGE_RANK_TOP_SHARE = 0.25
 /** A streak this short or this few active days aren't worth a whole screen. */
 const MIN_STREAK = 3
 const MIN_ACTIVE_DAYS = 10
 
+/** A language's share of the player's public code (0-1), biggest first. */
+export type StoryLanguage = { name: string; share: number }
+
 /**
- * One screen of the season story. Every screen explains something the card or the season page already
- * shows, so the story never claims a number the page can't back up. Card stats, place and rival describe
- * the card as it is now; only the volume, rhythm and career screens count the calendar year.
+ * One screen of the recap story. Every screen shows something the page or the card can back up. The year's
+ * screens (volume, month, weekday, rhythm, career) count the calendar year; languages describe the player's
+ * public code, and place, language rank and rival the card as it is now.
  */
 export type SeasonStorySlide =
   | { kind: "open" }
@@ -27,6 +39,8 @@ export type SeasonStorySlide =
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
     }
+  | { kind: "month"; monthly: number[]; best: number }
+  | { kind: "weekday"; weekdays: number[]; best: number }
   | { kind: "rhythm"; streak: number; activeDays: number; daysCounted: number }
   | {
       kind: "career"
@@ -38,8 +52,9 @@ export type SeasonStorySlide =
       /** Which year on GitHub this is, counted from the first year with a contribution. */
       nth: number
     }
-  | { kind: "card" }
+  | { kind: "languages"; languages: StoryLanguage[] }
   | { kind: "place"; rank: number; total: number; country: CountryCode | null }
+  | { kind: "languageRank"; language: Language; rank: number; total: number }
   | { kind: "rival"; rival: ListPlayer }
   | { kind: "finale"; headline: SeasonHeadline }
 
@@ -48,7 +63,7 @@ export type SeasonStoryKind = SeasonStorySlide["kind"]
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
 const READING_SLIDE_MS = 8000
-const READING_SLIDES: readonly SeasonStoryKind[] = ["card", "place", "rival"]
+const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "languageRank", "rival"]
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
   return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
@@ -77,10 +92,12 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
  * gets a short story that is still all good news; it always opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, ranking, rival, final } = report
+  const { season, career, ranking, rival, final, player, languageRank } = report
+  const busy = season.contributions >= MIN_VOLUME
+  // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
 
-  if (season.contributions >= MIN_VOLUME) {
+  if (busy) {
     slides.push({
       kind: "volume",
       contributions: season.contributions,
@@ -88,6 +105,16 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       weeks: season.weeks,
       peak: season.peakWeek
     })
+  }
+
+  const activeMonths = season.monthly.filter((count) => count > 0).length
+  if (busy && season.bestMonth !== null && activeMonths >= MIN_ACTIVE_MONTHS) {
+    slides.push({ kind: "month", monthly: season.monthly, best: season.bestMonth })
+  }
+
+  if (busy) {
+    const best = season.weekdays.indexOf(Math.max(...season.weekdays))
+    slides.push({ kind: "weekday", weekdays: season.weekdays, best })
   }
 
   if (season.longestStreak >= MIN_STREAK && season.activeDays >= MIN_ACTIVE_DAYS) {
@@ -100,7 +127,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   }
 
   const years = career.slice(-CAREER_CHART_YEARS)
-  if (years.length >= 2 && season.contributions >= MIN_VOLUME) {
+  if (years.length >= 2 && busy) {
     const change = seasonGrowth(season)
     const record = careerRecord(career, season.year)
     slides.push({
@@ -113,7 +140,11 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  slides.push({ kind: "card" })
+  const languages = player.positionBreakdown.languages
+    .filter((language) => language.share >= MIN_LANGUAGE_SHARE)
+    .slice(0, MAX_LANGUAGES)
+    .map(({ name, share }) => ({ name, share }))
+  if (languages.length > 0) slides.push({ kind: "languages", languages })
 
   const brag = seasonBrag(ranking)
   if (brag) {
@@ -125,15 +156,27 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
         : { kind: "place", rank: ranking.overall, total: ranking.total, country: null }
     )
   }
+
+  if (
+    languageRank &&
+    (languageRank.rank <= LANGUAGE_RANK_AS_PLACE ||
+      languageRank.rank / languageRank.total <= LANGUAGE_RANK_TOP_SHARE)
+  ) {
+    slides.push({ kind: "languageRank", ...languageRank })
+  }
+
   if (rival) slides.push({ kind: "rival", rival })
 
   slides.push({ kind: "finale", headline: seasonHeadline(season, career) })
   return slides
 }
 
-/** Room a card screen keeps around the card: the top bar, the line above it, the buttons under it. */
-export const STORY_CARD_CHROME = 250
+/**
+ * Room the last screen keeps around the card: the top bar, the headline, the rarity line and the buttons
+ * in the live story, the address instead of the buttons in a still copy.
+ */
 export const STORY_FINALE_CHROME = 400
+export const STORY_STILL_FINALE_CHROME = 330
 /** Side padding of a screen; the card never gets wider than the frame minus it. */
 const STORY_SIDE_PADDING = 48
 /** Below this the card's text gets too small to read; the finale's buttons give way first. */

@@ -36,7 +36,6 @@ import { markRecapWatched } from "@/features/scout/helpers/recap-watched"
 import {
   seasonStorySlideMs,
   seasonStorySlides,
-  STORY_CARD_CHROME,
   STORY_FINALE_CHROME,
   storyCardScale
 } from "@/features/scout/helpers/season-story"
@@ -189,10 +188,7 @@ export function SeasonStory({
     return () => observer.disconnect()
   }, [])
 
-  const cardScale = {
-    card: storyCardScale(frame, STORY_CARD_CHROME),
-    finale: storyCardScale(frame, STORY_FINALE_CHROME)
-  }
+  const cardScale = storyCardScale(frame, STORY_FINALE_CHROME)
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const onControl = event.target instanceof HTMLElement && event.target.closest("button, a")

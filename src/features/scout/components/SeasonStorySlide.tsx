@@ -8,13 +8,18 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { CountUp } from "@/features/scout/components/CountUp"
+import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonHeadline, seasonHeadlineText } from "@/features/scout/components/SeasonHeadline"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
+import {
+  LANGUAGE_COLOR_FALLBACK,
+  LANGUAGE_COLORS
+} from "@/features/scout/constants/language-colors.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, rarityLabel, titleText } from "@/features/scout/helpers/player-text"
+import { number, percent, rarityLabel, titleText } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import { storyFigureSize } from "@/features/scout/helpers/season-story"
@@ -40,8 +45,8 @@ type SeasonStorySlideProps = {
   report: SeasonReport
   voice: "own" | "other"
   occasion: CardOccasion | null
-  /** The card's scale on the card screen and on the finale, measured from the frame. */
-  cardScale: { card: number; finale: number }
+  /** The last screen's card scale, measured from the frame. */
+  cardScale: number
   /**
    * The buttons of a live story. Without them the screen is drawn still, as a video frame: final numbers,
    * no buttons or hints, and the season's address on the last screen.
@@ -59,6 +64,25 @@ export const PRIMARY_ACTION =
   "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
 const SECONDARY_ACTION =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white/12 px-3 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
+
+const monthName = (month: number, year: number) =>
+  new Intl.DateTimeFormat(getLocale(), { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, month, 1))
+  )
+
+/** One letter a month, under the month bars. */
+const monthInitial = (month: number, year: number) =>
+  new Intl.DateTimeFormat(getLocale(), { month: "narrow", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, month, 1))
+  )
+
+/** A weekday's name, Monday first (0); 5 January 2026 was a Monday. */
+const weekdayName = (day: number, width: "long" | "short") =>
+  new Intl.DateTimeFormat(getLocale(), { weekday: width, timeZone: "UTC" }).format(
+    new Date(Date.UTC(2026, 0, 5 + day))
+  )
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1)
 
 /** Staggers a child's entrance; the slide's CSS reads `--i`. */
 const step = (index: number) => ({ "--i": index }) as CSSProperties
@@ -166,6 +190,94 @@ export function SeasonStorySlide({
       )
     }
 
+    case "month": {
+      const max = Math.max(1, ...slide.monthly)
+      return (
+        <Screen>
+          <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
+          <p
+            style={step(1)}
+            className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
+          >
+            {capitalize(monthName(slide.best, season.year))}
+          </p>
+          <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+            {m.season_story_month_count({
+              count: number(slide.monthly[slide.best] ?? 0),
+              month: capitalize(monthName(slide.best, season.year))
+            })}
+          </p>
+          <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-1.5">
+            {slide.monthly.map((count, month) => (
+              <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
+                <span className="flex flex-1 flex-col justify-end">
+                  <span
+                    style={{ ...step(month * 2), height: `${(count / max) * 100}%` }}
+                    className={cn(
+                      "season-story-bar block min-h-0.5 rounded-t-[4px]",
+                      month === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                    )}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    "text-center font-mono text-[11px] uppercase",
+                    month === slide.best ? "font-bold" : "text-(--ink-soft)"
+                  )}
+                >
+                  {monthInitial(month, season.year)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Screen>
+      )
+    }
+
+    case "weekday": {
+      const max = Math.max(1, ...slide.weekdays)
+      return (
+        <Screen>
+          <Eyebrow index={0}>{m.season_story_weekday_eyebrow()}</Eyebrow>
+          <p
+            style={step(1)}
+            className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
+          >
+            {capitalize(weekdayName(slide.best, "long"))}
+          </p>
+          <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+            {m.season_story_weekday_count({
+              count: number(slide.weekdays[slide.best] ?? 0),
+              day: capitalize(weekdayName(slide.best, "long"))
+            })}
+          </p>
+          <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-2.5">
+            {slide.weekdays.map((count, day) => (
+              <li key={day} className="flex h-full min-w-0 flex-1 flex-col gap-2">
+                <span className="flex flex-1 flex-col justify-end">
+                  <span
+                    style={{ ...step(day * 3), height: `${(count / max) * 100}%` }}
+                    className={cn(
+                      "season-story-bar block min-h-0.5 rounded-t-md",
+                      day === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                    )}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    "text-center font-mono text-xs",
+                    day === slide.best ? "font-bold" : "text-(--ink-soft)"
+                  )}
+                >
+                  {weekdayName(day, "short")}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Screen>
+      )
+    }
+
     case "rhythm":
       return (
         <Screen>
@@ -262,23 +374,73 @@ export function SeasonStorySlide({
       )
     }
 
-    case "card":
+    case "languages":
       return (
-        <Screen className="items-center text-center">
+        <Screen>
           <Eyebrow index={0}>
-            {report.final
-              ? own
-                ? m.season_story_card_eyebrow_final_own()
-                : m.season_story_card_eyebrow_final_other()
-              : own
-                ? m.season_story_card_eyebrow_own()
-                : m.season_story_card_eyebrow_other()}
+            {own
+              ? m.season_story_languages_eyebrow_own()
+              : m.season_story_languages_eyebrow_other()}
           </Eyebrow>
-          <ScaledCard
-            index={1}
-            scale={cardScale.card}
-            card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
-          />
+          <ol className="my-auto flex flex-col gap-7">
+            {slide.languages.map((language, index) => {
+              const share = Math.round(language.share * 100)
+              const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
+              return (
+                <li key={language.name} style={step(index + 1)} className="flex flex-col gap-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span
+                      className={cn(
+                        "season-share-headline flex min-w-0 items-center gap-3",
+                        index === 0
+                          ? "text-[clamp(2.5rem,13cqw,4.5rem)]"
+                          : "text-[clamp(1.75rem,8cqw,2.75rem)]"
+                      )}
+                    >
+                      <LanguageIcon
+                        name={language.name}
+                        className={index === 0 ? "size-[0.8em]" : "size-[0.75em]"}
+                      />
+                      <span className="truncate">{language.name}</span>
+                    </span>
+                    <span className="season-share-headline shrink-0 text-[clamp(1.5rem,7cqw,2.5rem)] tabular-nums">
+                      {percent(share)}
+                    </span>
+                  </div>
+                  <span className="h-3 overflow-hidden rounded-full bg-(--track)">
+                    <span
+                      style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
+                      className="season-story-fill-x block h-full rounded-full"
+                    />
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <Facts index={5}>
+            <li>{m.season_story_languages_caption()}</li>
+          </Facts>
+        </Screen>
+      )
+
+    case "languageRank":
+      return (
+        <Screen>
+          <Eyebrow index={0}>
+            {m.season_story_language_rank_eyebrow({ language: slide.language })}
+          </Eyebrow>
+          <div style={step(1)} className="my-auto flex flex-col gap-6">
+            <LanguageIcon name={slide.language} className="size-[min(4.5rem,18cqw)] self-start" />
+            <BigNumber index={1} text={`#${plain(slide.rank)}`}>
+              <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
+            </BigNumber>
+          </div>
+          <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
+            {m.season_story_language_rank_caption({
+              total: number(slide.total),
+              language: slide.language
+            })}
+          </p>
         </Screen>
       )
 
@@ -371,9 +533,16 @@ export function SeasonStorySlide({
               className="text-[clamp(2rem,10cqw,3.25rem)]"
             />
           </div>
+          <p
+            style={step(1)}
+            className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
+          >
+            <RarityChip ovr={card.ovr} rarity={card.rarity} />
+            {rarityLabel(card.rarity)} · {card.ovr}
+          </p>
           <ScaledCard
             index={2}
-            scale={cardScale.finale}
+            scale={cardScale}
             card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
           />
           {actions ? (
@@ -454,16 +623,25 @@ export function seasonStorySlideTitle(
       return `${m.season_story_rhythm_eyebrow()}: ${number(slide.streak)} ${m.season_story_rhythm_unit()}`
     case "career":
       return plainText(careerTitle(slide, own))
-    case "card":
-      return `${
-        report.final
-          ? own
-            ? m.season_story_card_eyebrow_final_own()
-            : m.season_story_card_eyebrow_final_other()
-          : own
-            ? m.season_story_card_eyebrow_own()
-            : m.season_story_card_eyebrow_other()
-      }: ${card.name}, ${rarityLabel(card.rarity)} ${card.ovr}`
+    case "month":
+      return m.season_story_month_count({
+        count: number(slide.monthly[slide.best] ?? 0),
+        month: capitalize(monthName(slide.best, season.year))
+      })
+    case "weekday":
+      return m.season_story_weekday_count({
+        count: number(slide.weekdays[slide.best] ?? 0),
+        day: capitalize(weekdayName(slide.best, "long"))
+      })
+    case "languages":
+      return slide.languages
+        .map((language) => `${language.name} ${percent(Math.round(language.share * 100))}`)
+        .join(", ")
+    case "languageRank":
+      return `#${number(slide.rank)} ${m.season_story_language_rank_caption({
+        total: number(slide.total),
+        language: slide.language
+      })}`
     case "place":
       return `#${number(slide.rank)} ${
         slide.country

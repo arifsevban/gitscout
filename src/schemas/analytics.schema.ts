@@ -77,10 +77,13 @@ export const RECAP_IMAGES = [
   "share_image",
   "open",
   "volume",
+  "month",
+  "weekday",
   "rhythm",
   "career",
-  "card",
+  "languages",
   "place",
+  "languageRank",
   "rival",
   "finale"
 ] as const

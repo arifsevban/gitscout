@@ -13,6 +13,13 @@ const stat = (key: string, value: number) => ({ key, value })
 
 const CARD = {
   login: "octocat",
+  positionBreakdown: {
+    languages: [
+      { name: "TypeScript", share: 0.61 },
+      { name: "JavaScript", share: 0.32 },
+      { name: "HTML", share: 0.03 }
+    ]
+  },
   name: "The Octocat",
   ovr: 78,
   rarity: "gold",
@@ -47,8 +54,9 @@ const SEASON: Season = {
   longestBreak: 6,
   weekendShare: 0.2,
   peakWeek: { start: "2026-11-01", count: 180 },
-  monthly: Array.from({ length: 12 }, () => 0),
-  bestMonth: 10
+  monthly: [10, 20, 0, 40, 50, 60, 70, 80, 90, 100, 520, 30],
+  bestMonth: 10,
+  weekdays: [300, 280, 310, 412, 290, 250, 209]
 }
 
 const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
@@ -66,21 +74,47 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     standing: { pool: { scope: "all" }, size: 100, aheadShare: 0.9 },
     ranking: { overall: 27, total: 1620, country: { code: "TR", rank: 4, total: 469 } },
     rival: { ...CARD, login: "rival", name: "Rival" },
+    languageRank: { language: "TypeScript", rank: 12, total: 480 },
     ...overrides
   }) as SeasonReport
 
 describe("seasonStorySlides", () => {
-  it("tells a full season from the opening to the card", () => {
+  it("tells the year, how it was worked, with what and where the player stands, then the card", () => {
     expect(seasonStorySlides(report()).map((slide) => slide.kind)).toEqual([
       "open",
       "volume",
+      "month",
+      "weekday",
       "rhythm",
       "career",
-      "card",
+      "languages",
       "place",
+      "languageRank",
       "rival",
       "finale"
     ])
+  })
+
+  it("picks the busiest month and weekday, and the main languages above the noise", () => {
+    const slides = seasonStorySlides(report())
+    expect(slides.find((slide) => slide.kind === "month")).toMatchObject({ best: 10 })
+    expect(slides.find((slide) => slide.kind === "weekday")).toMatchObject({ best: 3 })
+    expect(slides.find((slide) => slide.kind === "languages")).toEqual({
+      kind: "languages",
+      languages: [
+        { name: "TypeScript", share: 0.61 },
+        { name: "JavaScript", share: 0.32 }
+      ]
+    })
+  })
+
+  it("shows a language place only when it reads as an achievement", () => {
+    const kinds = (languageRank: SeasonReport["languageRank"]) =>
+      seasonStorySlides(report({ languageRank })).map((slide) => slide.kind)
+    expect(kinds({ language: "TypeScript", rank: 90, total: 120 })).toContain("languageRank")
+    expect(kinds({ language: "TypeScript", rank: 150, total: 1000 })).toContain("languageRank")
+    expect(kinds({ language: "TypeScript", rank: 400, total: 1000 })).not.toContain("languageRank")
+    expect(kinds(null)).not.toContain("languageRank")
   })
 
   it("calls a record year a record and counts the years from the first active one", () => {
@@ -129,10 +163,12 @@ describe("seasonStorySlides", () => {
       },
       career: [{ year: 2026, total: 12 }],
       ranking: { overall: 1500, total: 1620, country: null },
-      rival: null
+      rival: null,
+      languageRank: null,
+      player: { ...CARD, positionBreakdown: { languages: [] } } as unknown as SeasonReport["player"]
     })
     const slides = seasonStorySlides(quiet)
-    expect(slides.map((slide) => slide.kind)).toEqual(["open", "card", "finale"])
+    expect(slides.map((slide) => slide.kind)).toEqual(["open", "finale"])
     expect(slides.at(-1)).toMatchObject({ headline: { kind: "years", years: 1 } })
   })
 })
@@ -141,7 +177,8 @@ describe("seasonStorySlideMs", () => {
   it("gives screens with a sentence to read more time than a single number", () => {
     expect(seasonStorySlideMs("volume")).toBe(6000)
     expect(seasonStorySlideMs("rhythm")).toBe(6000)
-    expect(seasonStorySlideMs("card")).toBe(8000)
+    expect(seasonStorySlideMs("languages")).toBe(8000)
+    expect(seasonStorySlideMs("languageRank")).toBe(8000)
     expect(seasonStorySlideMs("place")).toBe(8000)
     expect(seasonStorySlideMs("rival")).toBe(8000)
   })

@@ -1,5 +1,8 @@
+import { LANGUAGE_PAGE_MIN } from "@/features/scout/constants/language.constants"
+import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { playerCountry } from "@/features/scout/helpers/player-country"
+import { playerLanguages, rankedLanguages } from "@/features/scout/helpers/player-language"
 import type { Season } from "@/features/scout/helpers/season"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
@@ -72,6 +75,28 @@ export function seasonRanking(player: ListPlayer, all: readonly ListPlayer[]): S
     country: country
       ? { code: country, rank: above(local), total: Math.max(local.length, 1) }
       : null
+  }
+}
+
+/** The card's place by rating among the developers of its main language, as on that language's page. */
+export type SeasonLanguageRank = { language: Language; rank: number; total: number }
+
+/**
+ * Null without a main language that has its own page, or when that language has too few developers for a
+ * place to mean something. Ties share a place.
+ */
+export function seasonLanguageRank(
+  player: ListPlayer,
+  all: readonly ListPlayer[]
+): SeasonLanguageRank | null {
+  const language = rankedLanguages(player)[0]
+  if (!language) return null
+  const group = all.filter((other) => playerLanguages(other).includes(language))
+  if (group.length < LANGUAGE_PAGE_MIN) return null
+  return {
+    language,
+    rank: group.filter((other) => other.ovr > player.ovr).length + 1,
+    total: group.length
   }
 }
 

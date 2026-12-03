@@ -7,19 +7,13 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
-import { STORY_CARD_CHROME, storyCardScale } from "@/features/scout/helpers/season-story"
+import { STORY_STILL_FINALE_CHROME, storyCardScale } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { SEASON_VIDEO_FRAME } from "@/features/scout/helpers/season-video"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
-/** The still finale has no buttons, only the address under the card. */
-const STILL_FINALE_CHROME = STORY_CARD_CHROME + 40
-
-const CARD_SCALE = {
-  card: storyCardScale(SEASON_VIDEO_FRAME, STORY_CARD_CHROME),
-  finale: storyCardScale(SEASON_VIDEO_FRAME, STILL_FINALE_CHROME)
-}
+const CARD_SCALE = storyCardScale(SEASON_VIDEO_FRAME, STORY_STILL_FINALE_CHROME)
 
 type SeasonStoryStillProps = {
   report: SeasonReport

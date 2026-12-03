@@ -46,9 +46,9 @@ describe("useStoryScreen", () => {
       useStoryScreen({ login: "Octocat", year: 2026, current: 3 })
     )
     withStill(result)
-    await act(() => result.current.save(3, "card"))
+    await act(() => result.current.save(3, "languages"))
 
-    expect(clicks).toEqual(["gitscout-octocat-2026-card.png"])
+    expect(clicks).toEqual(["gitscout-octocat-2026-languages.png"])
     expect(result.current.failed).toBe(false)
     expect(result.current.capturing).toBeNull()
   })

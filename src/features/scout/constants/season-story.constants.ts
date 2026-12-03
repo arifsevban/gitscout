@@ -9,10 +9,13 @@ export type SeasonStoryTone = "top" | "bottom" | "center" | "fill" | "full"
 export const SEASON_STORY_TONE: Record<SeasonStoryKind, SeasonStoryTone> = {
   open: "top",
   volume: "fill",
-  rhythm: "bottom",
-  career: "top",
-  card: "center",
+  month: "bottom",
+  weekday: "center",
+  rhythm: "top",
+  career: "bottom",
+  languages: "center",
   place: "fill",
+  languageRank: "top",
   rival: "bottom",
   finale: "full"
 }
