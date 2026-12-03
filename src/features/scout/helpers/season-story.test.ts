@@ -236,6 +236,48 @@ describe("place and weekday thresholds", () => {
     expect(seasonStorySlides(flat).map((slide) => slide.kind)).not.toContain("weekday")
   })
 
+  it("shows up to five languages from 2% of the code, and the summary lists the same ones", () => {
+    const languages = [
+      { name: "JavaScript", share: 0.3 },
+      { name: "TypeScript", share: 0.25 },
+      { name: "HTML", share: 0.2 },
+      { name: "CSS", share: 0.05 },
+      { name: "PHP", share: 0.04 },
+      { name: "Go", share: 0.03 },
+      { name: "Rust", share: 0.02 },
+      { name: "Python", share: 0.019 }
+    ]
+    const slides = seasonStorySlides(
+      report({
+        player: { ...CARD, positionBreakdown: { languages } } as unknown as SeasonReport["player"]
+      })
+    )
+    const screen = slides.find((slide) => slide.kind === "languages")
+    expect(
+      screen?.kind === "languages" ? screen.languages.map((language) => language.name) : []
+    ).toEqual(["JavaScript", "TypeScript", "CSS", "PHP", "Go"])
+    const finale = slides.at(-1)
+    expect(
+      finale?.kind === "finale" ? finale.facts.find((fact) => fact.kind === "languages") : undefined
+    ).toEqual({ kind: "languages", names: ["JavaScript", "TypeScript", "CSS", "PHP", "Go"] })
+  })
+
+  it("keeps a language at exactly 2% and drops one just under it", () => {
+    const languages = [
+      { name: "TypeScript", share: 0.9 },
+      { name: "Go", share: 0.02 },
+      { name: "Rust", share: 0.0199 }
+    ]
+    const screen = seasonStorySlides(
+      report({
+        player: { ...CARD, positionBreakdown: { languages } } as unknown as SeasonReport["player"]
+      })
+    ).find((slide) => slide.kind === "languages")
+    expect(
+      screen?.kind === "languages" ? screen.languages.map((language) => language.name) : []
+    ).toEqual(["TypeScript", "Go"])
+  })
+
   it("lists only languages the site ranks, leaving file types out", () => {
     const languages = seasonStorySlides(report()).find((slide) => slide.kind === "languages")
     expect(languages).toEqual({

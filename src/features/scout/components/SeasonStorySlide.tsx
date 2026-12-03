@@ -382,53 +382,67 @@ export function SeasonStorySlide({
               ? m.season_story_languages_eyebrow_own()
               : m.season_story_languages_eyebrow_other()}
           </Eyebrow>
-          {/* The top language large right under the heading, the others close beneath it. */}
-          <ol className="mt-[4cqh] flex flex-col gap-6">
-            {slide.languages.map((language, index) => {
-              const share = Math.round(language.share * 100)
-              const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
-              const top = index === 0
-              return (
-                <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
-                  <span
-                    className={cn(
-                      "season-share-headline flex min-w-0 items-center gap-3",
-                      top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
-                    )}
-                  >
-                    <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
-                    <span className="truncate">{language.name}</span>
-                  </span>
-                  <div className="flex items-center gap-3">
+          {/*
+            The top language large right under the heading, the others close beneath it. One or two
+            languages would leave the lower half empty, so a short list sits in the middle instead.
+          */}
+          <div
+            className={cn(
+              "flex flex-col",
+              slide.languages.length <= 2 && "flex-1 justify-center pb-[12cqh]"
+            )}
+          >
+            <ol className="mt-[4cqh] flex flex-col gap-6">
+              {slide.languages.map((language, index) => {
+                const share = Math.round(language.share * 100)
+                const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
+                const top = index === 0
+                return (
+                  <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
                     <span
                       className={cn(
-                        "flex-1 overflow-hidden rounded-full bg-(--track)",
-                        top ? "h-7" : "h-5"
+                        "season-share-headline flex min-w-0 items-center gap-3",
+                        top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
                       )}
                     >
-                      <span
-                        style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
-                        className="season-story-fill-x block h-full rounded-full"
+                      <LanguageIcon
+                        name={language.name}
+                        loading="eager"
+                        className="size-[0.75em]"
                       />
+                      <span className="truncate">{language.name}</span>
                     </span>
-                    <span
-                      className={cn(
-                        "season-share-headline shrink-0 tabular-nums",
-                        top
-                          ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
-                          : "text-[clamp(1.25rem,6cqw,2rem)]"
-                      )}
-                    >
-                      {percent(share)}
-                    </span>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-          <Facts index={5}>
-            <li className="mt-2">{m.season_story_languages_caption()}</li>
-          </Facts>
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={cn(
+                          "flex-1 overflow-hidden rounded-full bg-(--track)",
+                          top ? "h-7" : "h-5"
+                        )}
+                      >
+                        <span
+                          style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
+                          className="season-story-fill-x block h-full rounded-full"
+                        />
+                      </span>
+                      <span
+                        className={cn(
+                          "season-share-headline shrink-0 tabular-nums",
+                          top
+                            ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
+                            : "text-[clamp(1.25rem,6cqw,2rem)]"
+                        )}
+                      >
+                        {percent(share)}
+                      </span>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+            <Facts index={slide.languages.length + 1}>
+              <li className="mt-6">{m.season_story_languages_caption()}</li>
+            </Facts>
+          </div>
         </Screen>
       )
 

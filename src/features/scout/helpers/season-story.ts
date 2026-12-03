@@ -11,9 +11,13 @@ import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.ty
 const MIN_VOLUME = 50
 /** A month or weekday screen needs this many active months to be a picture rather than one bar. */
 const MIN_ACTIVE_MONTHS = 2
-/** Languages under this share of the code are noise next to the main ones. */
-const MIN_LANGUAGE_SHARE = 0.05
-const MAX_LANGUAGES = 3
+/**
+ * Languages under this share of the code are noise next to the main ones. Low on purpose: a second or
+ * third language a developer really writes often sits around 3–5% next to a big main one.
+ */
+const MIN_LANGUAGE_SHARE = 0.02
+/** As many as the languages screen and a half-width summary line hold at 375px. */
+const MAX_LANGUAGES = 5
 /** A place reads as an achievement within this share of its pool, or in a small pool within its top ten. */
 const RANK_TOP_SHARE = 0.25
 const RANK_TOP_PLACES = 10
@@ -99,9 +103,6 @@ export function storyScreenName(
   return kind === "finale" ? "summary" : kind
 }
 
-/** The summary shows languages as logos, so the top three fit one line. */
-const SUMMARY_LANGUAGES = 3
-
 function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
   return slides.flatMap((slide): SummaryFact[] => {
     switch (slide.kind) {
@@ -117,7 +118,8 @@ function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
         return [
           {
             kind: "languages",
-            names: slide.languages.slice(0, SUMMARY_LANGUAGES).map((language) => language.name)
+            // Logos only, so all of the screen's languages fit one line.
+            names: slide.languages.map((language) => language.name)
           }
         ]
       case "place":
