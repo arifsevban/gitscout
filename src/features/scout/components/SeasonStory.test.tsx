@@ -105,7 +105,6 @@ function renderStory(onClose = vi.fn()) {
         standing: REPORT.standing,
         final: false
       }}
-      onOpenReport={vi.fn()}
     />
   )
   return { ...rendered, onClose }

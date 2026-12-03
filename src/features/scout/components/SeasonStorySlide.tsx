@@ -44,8 +44,6 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 export type SeasonStoryActions = {
-  /** Closes the story and opens the folded report on the page. */
-  onOpenReport: () => void
   /** The share button that leads the finale. */
   share: ReactNode
 }
@@ -70,10 +68,6 @@ const dayMonth = (date: string) =>
   new Intl.DateTimeFormat(getLocale(), { day: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(`${date}T00:00:00Z`)
   )
-
-/** The finale's secondary button, drawn for the story's own colours rather than the site theme. */
-const SECONDARY_ACTION =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white/12 px-3 text-sm font-semibold outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:opacity-60"
 
 /** A month's short name under its bar (Oca, Şub / Jan, Feb), at most three letters to fit 375px. */
 const monthShort = (month: number, year: number) =>
@@ -671,19 +665,8 @@ export function SeasonStorySlide({
               </dl>
             ) : null}
             {actions ? (
-              // Side by side, so the card keeps its size on short screens.
-              <div
-                style={step(3)}
-                className="season-story-action mt-auto grid w-full grid-cols-2 gap-2"
-              >
+              <div style={step(3)} className="season-story-action mt-auto grid w-full gap-2">
                 {actions.share}
-                <button
-                  type="button"
-                  onClick={actions.onOpenReport}
-                  className={cn(SECONDARY_ACTION, "h-12")}
-                >
-                  {m.season_story_details()}
-                </button>
               </div>
             ) : (
               <p
@@ -709,9 +692,7 @@ function SummaryFlag({ fact }: { fact: SummaryFact }) {
 }
 
 /** Where a field place is counted: among the field's developers in the country, or on Gitscout. */
-export function fieldPlaceText(
-  slide: Pick<SeasonFieldRank, "total" | "position" | "country">
-): string {
+function fieldPlaceText(slide: Pick<SeasonFieldRank, "total" | "position" | "country">): string {
   return slide.country
     ? m.season_story_place_country({
         total: number(slide.total),

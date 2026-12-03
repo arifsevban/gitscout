@@ -1,4 +1,5 @@
-import { screen } from "@testing-library/react"
+import type * as TanStackRouter from "@tanstack/react-router"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -50,7 +51,10 @@ const REPORT = {
 } as unknown as SeasonReport
 
 vi.mock("@/features/scout/hooks/use-season", () => ({
-  useSeason: () => ({ data: REPORT })
+  // A past season keeps the report but carries its own year.
+  useSeason: (_username: string, year?: number) => ({
+    data: year ? { ...REPORT, season: { ...REPORT.season, year } } : REPORT
+  })
 }))
 const trackRecapEventOnce = vi.fn()
 vi.mock("@/lib/analytics", () => ({
@@ -59,25 +63,33 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
+// Records what the page hands the story, so a test can check how it starts.
+const storyProps = vi.fn()
 vi.mock("@/features/scout/components/SeasonStory", () => ({
-  SeasonStory: ({ onClose, onOpenReport }: { onClose: () => void; onOpenReport: () => void }) => (
-    <div role="dialog" aria-label="story">
-      <button type="button" onClick={onClose}>
-        close story
-      </button>
-      <button type="button" onClick={onOpenReport}>
-        open report
-      </button>
-    </div>
-  )
+  SeasonStory: (props: { onClose: () => void; startMuted?: boolean }) => {
+    storyProps(props)
+    return (
+      <div role="dialog" aria-label="story">
+        <button type="button" onClick={props.onClose}>
+          close story
+        </button>
+      </div>
+    )
+  }
 }))
 vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel: () => null }))
 // "Watch my recap" on the recap's home page asks for the story through the history entry.
 let autoplay = false
 vi.mock("@/features/scout/hooks/use-recap-autoplay", () => ({ useRecapAutoplay: () => autoplay }))
+// Whether the person moved around the site before landing here, rather than opening a shared link.
+let canGoBack = false
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+  ...(await importOriginal<typeof TanStackRouter>()),
+  useCanGoBack: () => canGoBack
+}))
 
-function renderPage() {
-  return renderWithProviders(<SeasonPage username="octocat" />, {
+function renderPage(year?: number) {
+  return renderWithProviders(<SeasonPage username="octocat" year={year} />, {
     route: { path: "/{-$lang}/u/$username_/recap" },
     initialPath: "/u/octocat/recap"
   })
@@ -88,58 +100,66 @@ describe("SeasonPage", () => {
     window.scrollTo = () => {}
     localStorage.clear()
     vi.restoreAllMocks()
-  })
-
-  it("opens on the page itself; the story waits for the button", async () => {
-    const user = userEvent.setup()
-    renderPage()
-
-    const play = await screen.findByRole("button", { name: "Watch the recap" })
-    expect(screen.queryByRole("dialog")).toBeNull()
-
-    await user.click(play)
-    expect(screen.getByRole("dialog", { name: "story" })).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "close story" }))
-    expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
-    expect(play).toHaveFocus()
-    // The page offers watching and sharing; saving happens screen by screen inside the story.
-    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /download|save/i })).toBeNull()
-  })
-
-  it("opens the folded report from the story and moves focus to it", async () => {
-    Element.prototype.scrollIntoView = vi.fn()
-    const user = userEvent.setup()
-    const { container } = renderPage()
-
-    const play = await screen.findByRole("button", { name: "Watch the recap" })
-    const report = container.querySelector("details")
-    await user.click(play)
-    expect(report?.open).toBe(false)
-    // The numbers are in the page even while folded.
-    expect(report).toHaveTextContent("All the numbers")
-
-    await user.click(screen.getByRole("button", { name: "open report" }))
-    expect(report?.open).toBe(true)
-    expect(report?.querySelector("summary")).toHaveFocus()
-  })
-
-  it("shows no story previews: the story opens only from its button", async () => {
-    renderPage()
-    await screen.findByRole("button", { name: "Watch the recap" })
-    expect(screen.queryAllByRole("list")).toHaveLength(0)
-  })
-
-  it("records the story's opening once", async () => {
     trackRecapEventOnce.mockClear()
-    const user = userEvent.setup()
+    storyProps.mockClear()
+    autoplay = false
+    canGoBack = false
+  })
+
+  it("opens the story on arrival and records it once", async () => {
     renderPage()
-    await user.click(await screen.findByRole("button", { name: "Watch the recap" }))
+    expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_story_opened",
       login: "octocat",
       from: "button"
     })
+  })
+
+  it("keeps the title and card in the page under the story, without the folded report", async () => {
+    const { container } = renderPage()
+    await screen.findByRole("dialog", { name: "story" })
+    expect(container.querySelector("h1")).toHaveTextContent("The Octocat")
+    expect(container.querySelector("details")).toBeNull()
+  })
+
+  it("starts quiet on a shared link opened cold", async () => {
+    renderPage()
+    await screen.findByRole("dialog", { name: "story" })
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: true }))
+  })
+
+  it("starts with sound after moving around the site", async () => {
+    canGoBack = true
+    renderPage()
+    await screen.findByRole("dialog", { name: "story" })
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: false }))
+  })
+
+  it("goes back where the person came from when the story closes", async () => {
+    canGoBack = true
+    const user = userEvent.setup()
+    const { history } = renderPage()
+    const back = vi.spyOn(history, "back").mockImplementation(() => {})
+    await user.click(await screen.findByRole("button", { name: "close story" }))
+    expect(back).toHaveBeenCalledOnce()
+  })
+
+  it("goes on to the recap's home page when a shared link's story closes", async () => {
+    const user = userEvent.setup()
+    const { history } = renderPage()
+    await user.click(await screen.findByRole("button", { name: "close story" }))
+    await waitFor(() => expect(history.location.pathname).toBe("/recap"))
+  })
+
+  it("stays on a past season's page when its story closes, with focus on the play button", async () => {
+    const user = userEvent.setup()
+    const { history } = renderPage(2025)
+    await user.click(await screen.findByRole("button", { name: "close story" }))
+    expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
+    expect(history.location.pathname).toBe("/u/octocat/recap")
+    expect(screen.getByRole("button", { name: "Watch the recap" })).toHaveFocus()
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
   })
 
   it("leads back to the recap's home page, not the profile", async () => {
@@ -148,19 +168,10 @@ describe("SeasonPage", () => {
     expect(back).toHaveAttribute("href", "/recap")
   })
 
-  it('starts the story at once when opened from "Watch my recap", counted as the button', async () => {
-    trackRecapEventOnce.mockClear()
+  it('starts the story at once when opened from "Watch my recap"', async () => {
     autoplay = true
-    try {
-      renderPage()
-      expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
-      expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
-        name: "recap_story_opened",
-        login: "octocat",
-        from: "button"
-      })
-    } finally {
-      autoplay = false
-    }
+    canGoBack = true
+    renderPage()
+    expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
   })
 })

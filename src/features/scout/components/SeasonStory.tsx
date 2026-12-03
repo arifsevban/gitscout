@@ -61,8 +61,8 @@ type SeasonStoryProps = {
   /** The card face the share images use, so the finale shows the same one. */
   occasion: CardOccasion | null
   onClose: () => void
-  /** Closes the story and opens the folded report on the page. */
-  onOpenReport: () => void
+  /** Starts with the music off, for a story that opened without a tap. */
+  startMuted?: boolean
   /** What the finale's share button shares. */
   shareInput: SeasonShareInput
 }
@@ -78,7 +78,7 @@ export function SeasonStory({
   voice,
   occasion,
   onClose,
-  onOpenReport,
+  startMuted = false,
   shareInput
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
@@ -126,7 +126,7 @@ export function SeasonStory({
   // A screen being saved, or waiting for its share tap, holds the story where it is.
   const stopped = paused || held || hidden || savingScreen !== null || shareReady
   const autoplay = !reduced && !atEnd
-  const music = useSeasonMusic({ kind: slide?.kind, playing: !stopped })
+  const music = useSeasonMusic({ kind: slide?.kind, playing: !stopped, startMuted })
 
   const next = () => {
     if (index < last) setIndex(index + 1)
@@ -237,7 +237,6 @@ export function SeasonStory({
   }
 
   const actions: SeasonStoryActions = {
-    onOpenReport,
     share: (
       <RecapShareButton
         input={shareInput}

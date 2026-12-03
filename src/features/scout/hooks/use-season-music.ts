@@ -16,14 +16,16 @@ type UseSeasonMusicOptions = {
   kind: SeasonStoryKind | undefined
   /** False while the story is paused, held, hidden or saving a screen. */
   playing: boolean
+  /** Starts off without touching the saved choice, as when the story opened without a tap. */
+  startMuted?: boolean
 }
 
 /**
  * The story's background music, made in the browser with Web Audio: no file to download and no licence
  * to clear. It plays from the first screen unless the person turned it off, which is remembered.
  */
-export function useSeasonMusic({ kind, playing }: UseSeasonMusicOptions) {
-  const [enabled, setEnabled] = useState(readMusicPreference)
+export function useSeasonMusic({ kind, playing, startMuted = false }: UseSeasonMusicOptions) {
+  const [enabled, setEnabled] = useState(() => !startMuted && readMusicPreference())
   const engine = useRef<SeasonMusic | null>(null)
   const available = typeof AudioContext !== "undefined"
   const energy = kind ? SEASON_MUSIC_ENERGY[kind] : 0
