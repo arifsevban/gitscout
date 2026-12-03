@@ -956,17 +956,6 @@
   "recap_landing_proof": "{count} geliştiricinin 2026 özeti hazır",
   "recap_landing_no_card_cta": "Kartın yok mu?",
   "recap_landing_create_now": "Hemen oluştur",
-  "recap_landing_features_title": "Hikâyede neler var",
-  "recap_landing_feature_peak_title": "En verimli ay ve gün",
-  "recap_landing_feature_peak": "Katkılarının en yoğun olduğu ay ve haftanın günü.",
-  "recap_landing_feature_streak_title": "En uzun seri",
-  "recap_landing_feature_streak": "Üst üste katkı verdiğin en uzun gün sayısı.",
-  "recap_landing_feature_languages_title": "Diller",
-  "recap_landing_feature_languages": "Kodunun hangi dillerden oluştuğu, payıyla.",
-  "recap_landing_feature_rank_title": "Alanındaki sıran",
-  "recap_landing_feature_rank": "Ülkende ve alanındaki geliştiriciler arasındaki yerin.",
-  "recap_landing_feature_share_title": "Paylaşılabilir özet",
-  "recap_landing_feature_share": "Her ekranı ya da tüm özeti görsel olarak kaydet.",
   "recap_landing_showcase_open": "{name} özetini aç",
-  "recap_landing_showcase_caption": "Gerçek özetler · birine dokunup izle"
+  "recap_landing_watch": "{name} · özetini izle"
 }

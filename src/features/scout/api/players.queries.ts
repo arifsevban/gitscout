@@ -109,12 +109,13 @@ export const specialCardsSampleQueryOptions = () =>
     staleTime: DAY_MS
   })
 
-/** The recap link's landing page: showcase recaps and counts, cached on the server, kept here for a day. */
+/** The recap link's landing page: the home page's featured cards and the counts, from the cached list. */
 export const recapLandingQueryOptions = () =>
   queryOptions({
     queryKey: playerKeys.recapLanding(),
     queryFn: ({ signal }) => getRecapLanding({ signal }),
-    staleTime: DAY_MS
+    // The featured card turns over every hour, as on the home page.
+    staleTime: 5 * 60 * 1000
   })
 
 /** The recap in a language: the language picks the rival's pool, so it is part of the key. */

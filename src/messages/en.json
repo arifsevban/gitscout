@@ -984,17 +984,6 @@
   "recap_landing_proof": "{count} developers have a 2026 recap ready",
   "recap_landing_no_card_cta": "No card yet?",
   "recap_landing_create_now": "Create one now",
-  "recap_landing_features_title": "What's in the story",
-  "recap_landing_feature_peak_title": "Busiest month and day",
-  "recap_landing_feature_peak": "When in the year and the week you contributed most.",
-  "recap_landing_feature_streak_title": "Longest streak",
-  "recap_landing_feature_streak": "Your most days in a row with a contribution.",
-  "recap_landing_feature_languages_title": "Languages",
-  "recap_landing_feature_languages": "What your code is written in, with each share.",
-  "recap_landing_feature_rank_title": "Your place in your field",
-  "recap_landing_feature_rank": "Where you stand among developers in your field and country.",
-  "recap_landing_feature_share_title": "A summary to share",
-  "recap_landing_feature_share": "Save any screen, or the whole summary, as an image.",
   "recap_landing_showcase_open": "Open the recap of {name}",
-  "recap_landing_showcase_caption": "Real recaps · tap one to watch"
+  "recap_landing_watch": "{name} · watch the recap"
 }
