@@ -52,3 +52,25 @@ export function computeDuel(left: ListPlayer, right: ListPlayer): Duel {
   }
   return { rounds, score, winner: null, decidedBy: "draw" }
 }
+
+/**
+ * The home page's sample duel: the neighbours on the list whose rounds split most evenly, so the rounds
+ * swing both ways instead of one side taking all six. Ties go to the higher pair. Needs at least two players.
+ */
+export function pickShowcaseDuel(
+  players: ListPlayer[]
+): { left: ListPlayer; right: ListPlayer; duel: Duel } | null {
+  let best: { left: ListPlayer; right: ListPlayer; duel: Duel } | null = null
+  let bestBalance = -1
+  for (const [index, right] of players.entries()) {
+    const left = players[index - 1]
+    if (!left) continue
+    const duel = computeDuel(left, right)
+    const balance = Math.min(duel.score.left, duel.score.right)
+    if (balance > bestBalance) {
+      best = { left, right, duel }
+      bestBalance = balance
+    }
+  }
+  return best
+}

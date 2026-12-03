@@ -120,7 +120,7 @@ export function ScoutHome() {
 
         <HomeTopCountries countries={data.topCountries ?? []} languages={data.topLanguages ?? []} />
 
-        <HomeDuel />
+        <HomeDuel players={data.top.world} />
 
         <HomeLeague />
 

@@ -2373,3 +2373,36 @@
     color: var(--background);
   }
 }
+
+/*
+ * Home page sample duel, one 10s loop: the six rounds come in one by one, then the score and the
+ * winner's ring, and everything holds before it starts over. The base styles are the last frame, so
+ * reduced motion shows the result.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .home-duel-round {
+    animation: home-duel-reveal 10s calc(0.4s + var(--round) * 0.45s) infinite backwards;
+  }
+
+  .home-duel-score,
+  .home-duel-winner {
+    animation: home-duel-reveal 10s 3.4s infinite backwards;
+  }
+}
+
+@keyframes home-duel-reveal {
+  0% {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  5%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}

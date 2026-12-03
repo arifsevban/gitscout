@@ -1,165 +1,240 @@
 import { useRef, useState } from "react"
 
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowRight, Swords } from "lucide-react"
+import { Swords } from "lucide-react"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
+import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
-import type { DuelSide } from "@/features/scout/helpers/duel"
+import { RarityChip } from "@/features/scout/components/RarityChip"
+import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
+import { pickShowcaseDuel } from "@/features/scout/helpers/duel"
+import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { statLabel, statShort } from "@/features/scout/helpers/player-text"
+import { statTier } from "@/features/scout/helpers/stat-tier"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-const INPUT_IDS = { left: "home-duel-left", right: "home-duel-right" } as const satisfies Record<
-  DuelSide,
-  string
->
+const INPUT_ID = "home-duel-search"
+
+type HomeDuelProps = {
+  /** The top of the list; the sample duel is picked from it, so the section needs no request of its own. */
+  players: ListPlayer[]
+}
 
 /**
- * The home page's invitation to a duel: copy on the left, two searches and one button on the right.
- * Two picks open the duel, one opens the duel page with close rivals.
+ * The home page's invitation to a duel: one search that finds you a close rival, beside a sample duel
+ * from the top of the list that plays its six rounds out. Hidden when the list has fewer than two players.
  */
-export function HomeDuel() {
-  const navigate = useNavigate()
-  const addPlayer = useAddPlayer()
-  const [left, setLeft] = useState<ListPlayer | null>(null)
-  const [right, setRight] = useState<ListPlayer | null>(null)
-  const [creatingSide, setCreatingSide] = useState<DuelSide | null>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-
-  // After a pick the next empty box takes focus; with both filled, the button does.
-  const pick = (side: DuelSide, player: ListPlayer | null) => {
-    const nextLeft = side === "left" ? player : left
-    const nextRight = side === "right" ? player : right
-    setLeft(nextLeft)
-    setRight(nextRight)
-    if (!player) return
-    if (!nextLeft) focusInput("left")
-    else if (!nextRight) focusInput("right")
-    else requestAnimationFrame(() => buttonRef.current?.focus())
-  }
-
-  // Someone not on the list yet gets their card first, as on the duel page.
-  const createFor = (side: DuelSide, username: string) => {
-    setCreatingSide(side)
-    addPlayer.mutate(username, {
-      onSuccess: (player) => {
-        trackEvent({ name: "card_requested", login: player.login })
-        pick(side, toListPlayer(player))
-      },
-      onError: (error) => toast.error(errorText(error)),
-      onSettled: () => setCreatingSide(null)
-    })
-  }
-
-  const submit = () => {
-    const lang = getLangParam()
-    if (left && right) {
-      void navigate({
-        to: "/{-$lang}/vs/$left/$right",
-        params: { lang, left: left.login, right: right.login }
-      })
-      return
-    }
-    const picked = left ?? right
-    if (!picked) {
-      focusInput("left")
-      return
-    }
-    void navigate({ to: "/{-$lang}/vs", params: { lang }, search: { left: picked.login } })
-  }
-
-  const renderSearch = (side: DuelSide) => {
-    const other = side === "left" ? right : left
-    return (
-      <div className="min-w-0">
-        <label htmlFor={INPUT_IDS[side]} className="sr-only">
-          {side === "left" ? m.home_duel_you_label() : m.home_duel_rival_label()}
-        </label>
-        <PlayerCombobox
-          id={INPUT_IDS[side]}
-          exclude={other ? [other.login] : []}
-          value={side === "left" ? left : right}
-          onChange={(player) => pick(side, player)}
-          onCreate={(username) => createFor(side, username)}
-          isCreating={creatingSide === side}
-          placeholder={side === "left" ? m.home_duel_you() : m.home_duel_rival()}
-          showTrigger={false}
-          contentClassName="min-w-72 data-[chips=true]:min-w-72"
-          inputClassName="h-10 w-full"
-          align={side === "right" ? "end" : "start"}
-        />
-      </div>
-    )
-  }
+export function HomeDuel({ players }: HomeDuelProps) {
+  const showcase = pickShowcaseDuel(players)
+  if (!showcase) return null
 
   return (
     <section
-      className="surface grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10"
+      className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]"
       aria-labelledby="home-duel-heading"
     >
-      <div className="flex flex-col gap-2">
-        <h2
-          id="home-duel-heading"
-          className="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase"
-        >
-          {m.duel_title()}
-        </h2>
-        <p className="max-w-md text-lg text-pretty">{m.home_duel_lead()}</p>
-        <Link
-          to="/{-$lang}/vs"
-          params={{ lang: getLangParam() }}
-          className="inline-flex items-center gap-1 self-start rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          {m.home_duel_open_page()}
-          <ArrowRight aria-hidden className="size-3.5" />
-        </Link>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-[13rem_auto_13rem_auto]">
-        {renderSearch("left")}
-        <div aria-hidden className="flex items-center gap-3 sm:block">
-          <span className="h-px flex-1 bg-border sm:hidden" />
-          <span className="font-mono text-xs font-bold text-muted-foreground">VS</span>
-          <span className="h-px flex-1 bg-border sm:hidden" />
+      <div className="flex max-w-md flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <h2 id="home-duel-heading" className="text-xl font-semibold">
+            {m.duel_title()}
+          </h2>
+          <p className="text-pretty text-muted-foreground">{m.home_duel_lead()}</p>
         </div>
-        {renderSearch("right")}
-        <Button
-          ref={buttonRef}
-          type="button"
-          size="lg"
-          className="max-sm:mt-1"
-          onClick={submit}
-          disabled={creatingSide !== null}
-        >
-          <Swords aria-hidden />
-          {left && right
-            ? m.duel_button()
-            : left || right
-              ? m.home_duel_find_rival()
-              : m.duel_button()}
-        </Button>
+        <RivalSearch />
       </div>
-      <p className="sr-only" aria-live="polite">
-        {creatingSide ? m.add_preparing() : null}
-      </p>
+      <SampleDuel {...showcase} />
     </section>
   )
 }
 
-/** Not on touch: the keyboard would jump up over the page. */
-function focusInput(side: DuelSide) {
-  if (
-    typeof window.matchMedia !== "function" ||
-    !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-  ) {
-    return
+/** One pick opens the duel page with close rivals; someone not on the list gets their card first. */
+function RivalSearch() {
+  const navigate = useNavigate()
+  const addPlayer = useAddPlayer()
+  const [player, setPlayer] = useState<ListPlayer | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  const pick = (next: ListPlayer | null) => {
+    setPlayer(next)
+    if (next) requestAnimationFrame(() => buttonRef.current?.focus())
   }
-  requestAnimationFrame(() => document.getElementById(INPUT_IDS[side])?.focus())
+
+  const create = (username: string) => {
+    addPlayer.mutate(username, {
+      onSuccess: (created) => {
+        trackEvent({ name: "card_requested", login: created.login })
+        pick(toListPlayer(created))
+      },
+      onError: (error) => toast.error(errorText(error))
+    })
+  }
+
+  const submit = () => {
+    if (!player) {
+      document.getElementById(INPUT_ID)?.focus()
+      return
+    }
+    void navigate({
+      to: "/{-$lang}/vs",
+      params: { lang: getLangParam() },
+      search: { left: player.login }
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <label htmlFor={INPUT_ID} className="sr-only">
+        {m.home_duel_you_label()}
+      </label>
+      <div className="min-w-0 sm:flex-1">
+        <PlayerCombobox
+          id={INPUT_ID}
+          value={player}
+          onChange={pick}
+          onCreate={create}
+          isCreating={addPlayer.isPending}
+          placeholder={m.home_duel_you()}
+          showTrigger={false}
+          contentClassName="min-w-72 data-[chips=true]:min-w-72"
+          inputClassName="h-10 w-full"
+        />
+      </div>
+      <Button
+        ref={buttonRef}
+        type="button"
+        size="lg"
+        onClick={submit}
+        disabled={addPlayer.isPending}
+      >
+        <Swords aria-hidden />
+        {m.home_duel_find_rival()}
+      </Button>
+      <p className="sr-only" aria-live="polite">
+        {addPlayer.isPending ? m.add_preparing() : null}
+      </p>
+    </div>
+  )
+}
+
+type SampleDuelProps = { left: ListPlayer; right: ListPlayer; duel: Duel }
+
+/**
+ * Rounds come in one by one on a loop (see `.home-duel-round`); the base styles are the last frame, so
+ * reduced motion shows the result. The whole box opens this duel.
+ */
+function SampleDuel({ left, right, duel }: SampleDuelProps) {
+  return (
+    <Link
+      to="/{-$lang}/vs/$left/$right"
+      params={{ lang: getLangParam(), left: left.login, right: right.login }}
+      aria-label={m.home_duel_sample_label({ left: left.name, right: right.name })}
+      className="surface mx-auto flex w-full max-w-sm flex-col gap-4 p-4 transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <div
+        aria-hidden
+        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3"
+      >
+        <Side player={left} side="left" wins={duel.winner === "left"} />
+        <span className="home-duel-score font-mono text-lg font-bold tabular-nums">
+          {duel.score.left}
+          <span className="px-1 text-muted-foreground">–</span>
+          {duel.score.right}
+        </span>
+        <Side player={right} side="right" wins={duel.winner === "right"} />
+      </div>
+      <ul aria-hidden className="flex flex-col gap-2">
+        {duel.rounds.map((round, index) => (
+          <li
+            key={round.key}
+            style={{ "--round": index }}
+            title={statLabel(round.key)}
+            className="home-duel-round grid grid-cols-[2rem_1fr_2.5rem_1fr_2rem] items-center gap-2 text-sm"
+          >
+            <Value value={round.left} wins={round.winner === "left"} side="left" />
+            <Bar value={round.left} wins={round.winner === "left"} side="left" />
+            <span className="text-center font-mono text-[11px] text-muted-foreground uppercase">
+              {statShort(round.key)}
+            </span>
+            <Bar value={round.right} wins={round.winner === "right"} side="right" />
+            <Value value={round.right} wins={round.winner === "right"} side="right" />
+          </li>
+        ))}
+      </ul>
+    </Link>
+  )
+}
+
+function Side({ player, side, wins }: { player: ListPlayer; side: DuelSide; wins: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex min-w-0 items-center gap-2",
+        side === "right" && "flex-row-reverse text-right"
+      )}
+    >
+      <img
+        src={avatarSrc(player.avatarUrl, 36)}
+        alt=""
+        width={36}
+        height={36}
+        loading="lazy"
+        className={cn(
+          "size-9 shrink-0 rounded-full bg-muted",
+          wins && "home-duel-winner ring-2 ring-foreground ring-offset-2 ring-offset-card"
+        )}
+      />
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="truncate text-sm font-medium">{player.name}</span>
+        <span className={cn("flex", side === "right" && "justify-end")}>
+          <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />
+        </span>
+      </span>
+    </span>
+  )
+}
+
+function Value({ value, wins, side }: { value: number; wins: boolean; side: DuelSide }) {
+  return (
+    <span
+      className={cn(
+        "font-mono tabular-nums",
+        side === "left" ? "text-left" : "text-right",
+        wins ? "font-semibold" : "opacity-50",
+        STAT_TIER_TEXT[statTier(value)]
+      )}
+    >
+      {value}
+    </span>
+  )
+}
+
+function Bar({ value, wins, side }: { value: number; wins: boolean; side: DuelSide }) {
+  return (
+    <span
+      className={cn(
+        "flex h-1.5 overflow-hidden rounded-full bg-muted",
+        side === "left" && "justify-end"
+      )}
+    >
+      <span
+        className={cn("h-full rounded-full", wins ? "bg-foreground" : "bg-muted-foreground/40")}
+        style={{ width: `${barWidth(value)}%` }}
+      />
+    </span>
+  )
+}
+
+/** Top-list stats sit in the 90s; the bar starts at 50 so the gaps between them are visible. */
+function barWidth(value: number): number {
+  return Math.min(100, Math.max(4, (value - 50) * 2))
 }
