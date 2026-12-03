@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 
+import { useHintedSignedIn } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
 import {
@@ -16,9 +17,14 @@ export function useLeague(code: string) {
   return useSuspenseQuery(leagueQueryOptions(code))
 }
 
+/**
+ * The person's own leagues. When the last visit ended signed in, the request starts with the session
+ * request instead of after it; the server reads the cookie and answers an empty list to anyone else.
+ */
 export function useMyLeagues() {
   const { data: viewer } = useViewer()
-  return useQuery({ ...myLeaguesQueryOptions(), enabled: Boolean(viewer) })
+  const hinted = useHintedSignedIn()
+  return useQuery({ ...myLeaguesQueryOptions(), enabled: Boolean(viewer) || hinted === true })
 }
 
 /**

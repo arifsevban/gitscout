@@ -15,3 +15,8 @@ export function rememberSignedIn(signedIn: boolean): void {
     // Storage is blocked or full: nothing is remembered, so the header may move once on the next load.
   }
 }
+
+/** The hint the head script set, for code that can start early; only in the browser. */
+export function readSignedInHint(): boolean {
+  return document.documentElement.hasAttribute(attribute)
+}

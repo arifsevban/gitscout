@@ -1,7 +1,7 @@
-import { useEffect } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 
 import type { PublicViewer } from "@/lib/auth.functions"
-import { rememberSignedIn } from "@/helpers/signed-in-hint"
+import { readSignedInHint, rememberSignedIn } from "@/helpers/signed-in-hint"
 
 /** `undefined` means there is no answer yet or the request failed; the last known answer is kept then. */
 export function useSignedInHint(viewer: PublicViewer | null | undefined): void {
@@ -10,4 +10,14 @@ export function useSignedInHint(viewer: PublicViewer | null | undefined): void {
   useEffect(() => {
     if (signedIn !== undefined) rememberSignedIn(signedIn)
   }, [signedIn])
+}
+
+const noSubscription = () => () => {}
+
+/**
+ * Whether the last visit ended signed in, known before the session request answers: `null` on the
+ * server and while hydrating (so both render the same), then the hint. A guess, never proof.
+ */
+export function useHintedSignedIn(): boolean | null {
+  return useSyncExternalStore(noSubscription, readSignedInHint, () => null)
 }

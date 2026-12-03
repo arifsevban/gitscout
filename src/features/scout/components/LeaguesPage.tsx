@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { ChevronRight, Plus, Trophy } from "lucide-react"
 import { toast } from "sonner"
@@ -9,17 +10,20 @@ import { LEAGUE_LIMITS } from "@/constants/league.constants"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useHintedSignedIn } from "@/hooks/use-signed-in-hint"
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { leagueQueryOptions } from "@/features/scout/api/league.queries"
 import { LeagueDraftRow } from "@/features/scout/components/LeagueDraftRow"
 import { LeagueForm } from "@/features/scout/components/LeagueForm"
 import { LeagueSnapshot } from "@/features/scout/components/LeagueSnapshot"
 import { LeagueStory } from "@/features/scout/components/LeagueStory"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { readLastLeague, rememberLastLeague } from "@/features/scout/helpers/last-league"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
 import type { MyLeague } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
@@ -55,20 +59,33 @@ export function LeaguesPage() {
 
 /**
  * Beside the list: the person's first league as it stands, or for anyone without one the made-up story
- * of how a league works. Until the session and the list are known it shows neither, so a signed-in
- * person never sees the story start and then jump to their own league.
+ * of how a league works. A signed-in person never sees the story start and then jump to their league:
+ * until the answer is known they see a placeholder, while a visitor whose last visit ended signed out
+ * gets the story at once. The league shown last time is asked for alongside the list, so its table is
+ * usually ready when the list says which league to show.
  */
 function LeagueAside() {
   const { data: viewer, isPending: isViewerPending } = useViewer()
   const { data: leagues, isPending: isLeaguesPending } = useMyLeagues()
-  if (isViewerPending || (viewer && isLeaguesPending)) {
-    return <Skeleton className="mx-auto h-72 w-full max-w-sm rounded-xl" />
-  }
+  const hinted = useHintedSignedIn()
+  const [lastCode] = useState(readLastLeague)
+  useQuery({ ...leagueQueryOptions(lastCode ?? ""), enabled: Boolean(lastCode) && hinted === true })
+
   const first = leagues?.[0]
-  if (viewer && first) {
-    return <LeagueSnapshot code={first.code} viewerLogin={viewer.login} className="mx-auto" />
+  useEffect(() => {
+    if (leagues) rememberLastLeague(leagues[0]?.code ?? null)
+  }, [leagues])
+
+  // Leagues only come back for a signed-in person, so the table can show before the session answers.
+  if (first) {
+    return (
+      <LeagueSnapshot code={first.code} viewerLogin={viewer?.login ?? ""} className="mx-auto" />
+    )
   }
-  return <LeagueStory className="mx-auto" />
+  const isSignedOut = isViewerPending ? hinted === false : !viewer
+  // The list answered (with no league, or with an error), or nobody is signed in: the story.
+  if (isSignedOut || !isLeaguesPending) return <LeagueStory className="mx-auto" />
+  return <Skeleton className="mx-auto h-72 w-full max-w-sm rounded-xl" />
 }
 
 function SignIn() {

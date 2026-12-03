@@ -1,6 +1,9 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { SIGNED_IN_HINT } from "@/constants/account.constants"
+import { LAST_LEAGUE_STORAGE_KEY } from "@/constants/league.constants"
 
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -108,14 +111,53 @@ describe("LeaguesPage", () => {
     expect(screen.queryByRole("button", { name: /create a league/i })).not.toBeInTheDocument()
   })
 
-  it("while the session loads, shows neither the story nor a league", () => {
-    vi.mocked(useViewer).mockReturnValue({
-      data: undefined,
-      isPending: true
-    } as unknown as ReturnType<typeof useViewer>)
-    renderPage()
+  describe("while the session is still loading", () => {
+    beforeEach(() => {
+      vi.mocked(useViewer).mockReturnValue({
+        data: undefined,
+        isPending: true
+      } as unknown as ReturnType<typeof useViewer>)
+    })
 
-    expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+    afterEach(() => {
+      document.documentElement.removeAttribute(SIGNED_IN_HINT.attribute)
+      localStorage.clear()
+    })
+
+    it("starts the story at once for someone whose last visit ended signed out", async () => {
+      renderPage()
+
+      expect(await screen.findByText(/company league/i)).toBeInTheDocument()
+      expect(getMyLeagues).not.toHaveBeenCalled()
+    })
+
+    it("shows neither the story nor a league for someone who was signed in", async () => {
+      document.documentElement.setAttribute(SIGNED_IN_HINT.attribute, "")
+      vi.mocked(getMyLeagues).mockReturnValue(new Promise(() => {}))
+      renderPage()
+
+      await screen.findByRole("heading", { name: /friend league/i })
+      expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+      // Asked for with the session, not after it.
+      expect(getMyLeagues).toHaveBeenCalled()
+    })
+
+    it("asks for the league shown last time right away and remembers the one shown now", async () => {
+      document.documentElement.setAttribute(SIGNED_IN_HINT.attribute, "")
+      localStorage.setItem(LAST_LEAGUE_STORAGE_KEY, "b35kugq0vb")
+      vi.mocked(getMyLeagues).mockResolvedValue([league])
+      renderPage()
+
+      await vi.waitFor(() =>
+        expect(getLeague).toHaveBeenCalledWith(
+          expect.objectContaining({ data: { code: "b35kugq0vb" } })
+        )
+      )
+      await vi.waitFor(() =>
+        expect(localStorage.getItem(LAST_LEAGUE_STORAGE_KEY)).toBe(league.code)
+      )
+      expect(screen.queryByText(/company league/i)).not.toBeInTheDocument()
+    })
   })
 
   it("closes the new row once the league is created", async () => {
