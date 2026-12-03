@@ -78,9 +78,6 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
   }
 }))
 vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel: () => null }))
-// "Watch my recap" on the recap's home page asks for the story through the history entry.
-let autoplay = false
-vi.mock("@/features/scout/hooks/use-recap-autoplay", () => ({ useRecapAutoplay: () => autoplay }))
 // Whether the person moved around the site before landing here, rather than opening a shared link.
 let canGoBack = false
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -102,7 +99,6 @@ describe("SeasonPage", () => {
     vi.restoreAllMocks()
     trackRecapEventOnce.mockClear()
     storyProps.mockClear()
-    autoplay = false
     canGoBack = false
   })
 
@@ -166,12 +162,5 @@ describe("SeasonPage", () => {
     renderPage()
     const back = await screen.findByRole("link", { name: "2026 recap" })
     expect(back).toHaveAttribute("href", "/recap")
-  })
-
-  it('starts the story at once when opened from "Watch my recap"', async () => {
-    autoplay = true
-    canGoBack = true
-    renderPage()
-    expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
   })
 })

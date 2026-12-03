@@ -146,7 +146,6 @@ function WatchOwnRecap({ login }: { login: string }) {
       to="/{-$lang}/u/$username/recap"
       params={{ lang, username: login }}
       search={{}}
-      state={(previous) => ({ ...previous, playRecap: true })}
       className={cn(buttonVariants({ size: "lg" }), "h-12")}
     >
       <Play aria-hidden className="fill-current" />

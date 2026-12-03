@@ -19,7 +19,6 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
-import { useRecapAutoplay } from "@/features/scout/hooks/use-recap-autoplay"
 import { useSeason } from "@/features/scout/hooks/use-season"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
@@ -62,13 +61,12 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     "--season-accent": SEASON_SHARE_ACCENT
   } as CSSProperties
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
-  // The page is a frame for the story, which opens on arrival. Opened from "Watch my recap" it is open from the
-  // first render, which only happens after a navigation in the browser; otherwise it waits for hydration, so the
-  // server-drawn page (title and card, for readers and link previews) and the first client render agree.
-  const autoplay = useRecapAutoplay()
+  // The page is a frame for the story, which opens on arrival. After a navigation in the browser it is open from
+  // the first render; a server-drawn page waits for hydration, so the server's page (title and card, for readers
+  // and link previews) and the first client render agree.
   const hydrated = useHydrated()
   const [closed, setClosed] = useState(false)
-  const storyOpen = (autoplay || hydrated) && !closed
+  const storyOpen = hydrated && !closed
   const playRef = useRef<HTMLButtonElement>(null)
   // Focus returns to the play button only when the page is shown again after the story.
   const focusPlay = useRef(false)
