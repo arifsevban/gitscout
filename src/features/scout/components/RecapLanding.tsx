@@ -43,14 +43,14 @@ export function RecapLanding() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <SeasonSnow count={SNOW_FLAKES} />
-      <div className="relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
-        {/* Every card here wears its New Year face, so the hero keeps one winter tint instead of the card's rarity. */}
-        <div aria-hidden className="recap-hero-bg" />
-        <section className="flex max-w-2xl flex-col gap-6 pt-4 sm:pt-8">
-          <h1 className="season-share-headline season-hero-title text-5xl text-balance sm:text-6xl lg:text-7xl">
+      <div className="home-hero recap-hero relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+        {/* The home hero's glow and dots; every card here wears its New Year face, so the tint stays wintry. */}
+        <div aria-hidden className="home-hero-bg" />
+        <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
+          <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.recap_landing_title()}
           </h1>
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
