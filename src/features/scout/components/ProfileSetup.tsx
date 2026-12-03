@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Check, Trophy, X } from "lucide-react"
+import { Check, ChevronDown, MapPin, Trophy, X } from "lucide-react"
 import { cn } from "cn"
 
 import { GENDERS } from "@/constants/account.constants"
@@ -23,14 +23,22 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { BirthDateField } from "@/features/scout/components/BirthDateField"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { CountryField } from "@/features/scout/components/ProfileForm"
 import { FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { FIELD_TRIGGER_CLASS } from "@/features/scout/constants/form.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { PROFILE_SETUP_STEPS } from "@/features/scout/constants/profile-setup.constants"
 import type { ProfileSetupStep } from "@/features/scout/constants/profile-setup.constants"
@@ -39,6 +47,8 @@ import {
   TEAM_COUNTRY_FLAGS,
   TEAM_COUNTRY_NAMES
 } from "@/features/scout/constants/team-country.constants"
+import { TURKEY_CITIES } from "@/features/scout/constants/turkey-cities.constants"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import { sortedTeamCountries, sortedTeams } from "@/features/scout/helpers/team-sort"
 import { useUpdateBirthDate } from "@/features/scout/hooks/use-update-birth-date"
 import { useUpdateProfileCountry } from "@/features/scout/hooks/use-update-profile-country"
@@ -58,6 +68,11 @@ const GENDER_LABELS = {
   male: m.gender_male
 } as const satisfies Record<Gender, () => string>
 
+/** A tile in the team and gender choices. */
+const CHOICE_CLASS =
+  "flex min-h-12 items-center rounded-lg border px-3 py-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+const CHOICE_SELECTED_CLASS = "border-foreground bg-muted font-medium"
+
 /** The steps the counter counts; the closing screen isn't one of them. */
 const COUNTED_STEPS = PROFILE_SETUP_STEPS.length - 1
 
@@ -75,6 +90,8 @@ type ProfileSetupProps = {
   preview: boolean
   /** Shows the picked team's card on the profile before and after it's saved. */
   onPreviewFace: (face: CardOccasion | null) => void
+  /** Shows the picked country's flag on the card; `null` is "from GitHub", `undefined` drops the preview. */
+  onPreviewCountry: (country: CountryCode | null | undefined) => void
   onClose: () => void
 }
 
@@ -88,15 +105,21 @@ export function ProfileSetup({
   viewer,
   preview,
   onPreviewFace,
+  onPreviewCountry,
   onClose
 }: ProfileSetupProps) {
   const updateDetails = useUpdateProfileDetails()
   const updateCountry = useUpdateProfileCountry()
   const updateBirthDate = useUpdateBirthDate()
 
-  const savedCountry = (viewer?.country ?? null) as CountryCode | null
+  // The preview has no signed-in owner, so it starts from the country the card already shows.
+  const savedCountry = (viewer?.country ??
+    (preview ? playerCountry(player) : undefined) ??
+    null) as CountryCode | null
   const [step, setStep] = useState<ProfileSetupStep>("team")
   const [team, setTeam] = useState<Team | null>(viewer?.favoriteTeam ?? null)
+  // The team card is offered, not forced: someone can name their team and keep the usual card.
+  const [teamCard, setTeamCard] = useState(true)
   const [teamCountry, setTeamCountry] = useState<TeamCountry>("turkey")
   const [country, setCountry] = useState<CountryCode | null>(savedCountry)
   const [city, setCity] = useState(viewer?.city ?? "")
@@ -108,6 +131,8 @@ export function ProfileSetup({
   const [error, setError] = useState<string | null>(null)
 
   const stepIndex = PROFILE_SETUP_STEPS.indexOf(step)
+  // "From GitHub" still counts as Türkiye when the GitHub location says so.
+  const inTurkey = (country ?? playerCountry(player)) === "TR"
   const birthSaved = Boolean(viewer?.birthDate) || viewer?.birthDateChangesLeft === 0
 
   const next = () => {
@@ -120,6 +145,10 @@ export function ProfileSetup({
     if (step === "team") {
       setTeam(viewer?.favoriteTeam ?? null)
       onPreviewFace(null)
+    }
+    if (step === "place") {
+      setCountry(savedCountry)
+      onPreviewCountry(undefined)
     }
     next()
   }
@@ -140,16 +169,29 @@ export function ProfileSetup({
     }
   }
 
+  const pickCountry = (picked: CountryCode | null) => {
+    setCountry(picked)
+    onPreviewCountry(picked)
+  }
+
   const pickTeam = (picked: Team) => {
     setTeam(picked)
-    onPreviewFace(picked)
+    onPreviewFace(teamCard ? picked : null)
+  }
+
+  const toggleTeamCard = (checked: boolean) => {
+    setTeamCard(checked)
+    onPreviewFace(checked ? team : null)
   }
 
   const saveTeam = () => {
     if (!team) return next()
-    // The card face is saved with the team: a team alone leaves the card as it was.
+    // The card face goes with the team when chosen: a team alone leaves the card as it was.
     return saveAndContinue([
-      () => updateDetails.mutateAsync({ favoriteTeam: team, cardFace: "team" })
+      () =>
+        updateDetails.mutateAsync(
+          teamCard ? { favoriteTeam: team, cardFace: "team" } : { favoriteTeam: team }
+        )
     ])
   }
 
@@ -196,7 +238,6 @@ export function ProfileSetup({
             {step === "done"
               ? m.setup_done_body()
               : m.setup_progress({ step: stepIndex + 1, total: COUNTED_STEPS })}
-            {preview ? ` · ${m.setup_preview_note()}` : null}
           </p>
         </div>
         <Button
@@ -227,14 +268,7 @@ export function ProfileSetup({
         <div className="flex flex-col gap-3">
           <StepHeading title={m.setup_team_title()} body={m.setup_team_body()} />
 
-          {/* On phones the profile card is far above, so a small copy shows the change right here. */}
-          {team ? (
-            <div aria-hidden className="flex justify-center md:hidden">
-              <div className="[zoom:0.55]">
-                <PlayerCard player={player} occasion={team} />
-              </div>
-            </div>
-          ) : null}
+          {team && teamCard ? <PhoneCardPreview player={player} occasion={team} /> : null}
 
           <div
             role="group"
@@ -275,8 +309,9 @@ export function ProfileSetup({
                   aria-checked={selected}
                   onClick={() => pickTeam(item)}
                   className={cn(
-                    "flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-start text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    selected && "border-foreground bg-muted font-medium"
+                    CHOICE_CLASS,
+                    "gap-2.5 text-start",
+                    selected && CHOICE_SELECTED_CLASS
                   )}
                 >
                   <TeamCrest team={item} adaptive className="size-6 shrink-0" />
@@ -292,11 +327,12 @@ export function ProfileSetup({
       {step === "place" ? (
         <div className="flex flex-col gap-3">
           <StepHeading title={m.setup_place_title()} body={m.setup_place_body()} />
+          <PhoneCardPreview player={player} occasion={(teamCard && team) || undefined} />
           <div className="grid items-start gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               {/* CountryField names itself from this id. */}
               <Label id="country-label">{m.owner_country_label()}</Label>
-              <CountryField value={country} onChange={setCountry} disabled={saving} />
+              <CountryField value={country} onChange={pickCountry} disabled={saving} />
               {country ? (
                 <Link
                   to="/{-$lang}/leaderboard"
@@ -309,18 +345,27 @@ export function ProfileSetup({
               ) : null}
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="setup-city">{m.city_label()}</Label>
-              <Input
-                id="setup-city"
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
-                placeholder={m.city_placeholder()}
-                autoComplete="address-level2"
-                maxLength={CITY_LENGTH.max}
-                disabled={saving}
-                aria-invalid={cityError ? true : undefined}
-                aria-describedby={cityError ? "setup-city-error" : undefined}
-              />
+              {inTurkey ? (
+                <>
+                  <Label id="setup-city-label">{m.city_label()}</Label>
+                  <CityField value={city} onChange={setCity} disabled={saving} />
+                </>
+              ) : (
+                <>
+                  <Label htmlFor="setup-city">{m.city_label()}</Label>
+                  <Input
+                    id="setup-city"
+                    value={city}
+                    onChange={(event) => setCity(event.target.value)}
+                    placeholder={m.city_placeholder()}
+                    autoComplete="address-level2"
+                    maxLength={CITY_LENGTH.max}
+                    disabled={saving}
+                    aria-invalid={cityError ? true : undefined}
+                    aria-describedby={cityError ? "setup-city-error" : undefined}
+                  />
+                </>
+              )}
               {cityError ? (
                 <FieldError id="setup-city-error" errors={[{ message: cityError }]} />
               ) : null}
@@ -332,29 +377,38 @@ export function ProfileSetup({
       {step === "personal" ? (
         <div className="flex flex-col gap-3">
           <StepHeading title={m.setup_personal_title()} body={m.setup_personal_body()} />
-          <div className="grid items-start gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label id="setup-gender-label">{m.gender_label()}</Label>
-              <RadioGroup
+              {/* Same choice tiles as the team step: one tap, a large target, the pick plainly marked. */}
+              <div
+                role="radiogroup"
                 aria-labelledby="setup-gender-label"
-                value={gender ?? NONE}
-                onValueChange={(value) => setGender(GENDERS.find((item) => item === value) ?? null)}
-                disabled={saving}
-                className="flex min-h-9 w-auto flex-wrap items-center gap-x-5 gap-y-2"
+                className="grid gap-2 sm:grid-cols-3"
               >
-                {GENDERS.map((item) => (
-                  <Label key={item} className="flex items-center gap-2 text-sm font-normal">
-                    <RadioGroupItem value={item} />
-                    {GENDER_LABELS[item]()}
-                  </Label>
-                ))}
-                <Label className="flex items-center gap-2 text-sm font-normal">
-                  <RadioGroupItem value={NONE} />
-                  {m.gender_unset()}
-                </Label>
-              </RadioGroup>
+                {[...GENDERS, null].map((item) => {
+                  const selected = item === gender
+                  return (
+                    <button
+                      key={item ?? NONE}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      disabled={saving}
+                      onClick={() => setGender(item)}
+                      className={cn(
+                        CHOICE_CLASS,
+                        "justify-center text-center",
+                        selected && CHOICE_SELECTED_CLASS
+                      )}
+                    >
+                      {item ? GENDER_LABELS[item]() : m.gender_unset()}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 sm:max-w-xs">
               <Label id="birth-label">{m.birth_date_label()}</Label>
               {birthSaved ? (
                 <p className="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
@@ -395,11 +449,17 @@ export function ProfileSetup({
           </Button>
         </div>
       ) : (
-        <div className="flex items-center justify-end gap-2 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+          {/* The footer's empty left side holds the team card choice; an error takes its place when a save fails. */}
           {error ? (
             <p role="alert" className="me-auto text-sm text-destructive">
               {error}
             </p>
+          ) : step === "team" && team ? (
+            <Label className="me-auto flex items-center gap-2 text-sm font-normal">
+              <Checkbox checked={teamCard} onCheckedChange={toggleTeamCard} disabled={saving} />
+              {m.setup_team_card({ team: TEAM_NAMES[team] })}
+            </Label>
           ) : null}
           <Button type="button" size="sm" variant="ghost" onClick={skip} disabled={saving}>
             {m.setup_skip()}
@@ -443,5 +503,59 @@ function StepHeading({ title, body }: { title: string; body: string }) {
       <h3 className="text-base font-semibold text-balance">{title}</h3>
       <p className="text-sm text-pretty text-muted-foreground">{body}</p>
     </div>
+  )
+}
+
+/** On phones the profile card is far above the box, so a small copy shows the change right here. */
+function PhoneCardPreview({ player, occasion }: { player: ListPlayer; occasion?: CardOccasion }) {
+  return (
+    <div aria-hidden className="flex justify-center md:hidden">
+      <div className="[zoom:0.55]">
+        <PlayerCard player={player} occasion={occasion} />
+      </div>
+    </div>
+  )
+}
+
+type CityFieldProps = {
+  value: string
+  onChange: (city: string) => void
+  disabled: boolean
+}
+
+/** Türkiye's 81 provinces in a menu, in Turkish alphabetical order, so the name is always spelled the same way. */
+function CityField({ value, onChange, disabled }: CityFieldProps) {
+  const collator = new Intl.Collator("tr")
+  const cities = [...TURKEY_CITIES].sort((a, b) => collator.compare(a, b))
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        type="button"
+        aria-labelledby="setup-city-label setup-city-value"
+        disabled={disabled}
+        className={FIELD_TRIGGER_CLASS}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <MapPin aria-hidden />
+          <span
+            id="setup-city-value"
+            className={cn("truncate", value === "" && "text-muted-foreground")}
+          >
+            {value === "" ? m.setup_city_pick() : value}
+          </span>
+        </span>
+        <ChevronDown aria-hidden className="text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-56 overscroll-contain">
+        <DropdownMenuRadioGroup value={value} onValueChange={(next) => onChange(String(next))}>
+          {cities.map((city) => (
+            <DropdownMenuRadioItem key={city} value={city} closeOnClick>
+              {city}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

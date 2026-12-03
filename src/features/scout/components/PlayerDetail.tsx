@@ -32,6 +32,7 @@ import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
 import { TopRepos } from "@/features/scout/components/TopRepos"
 import { YearSummary } from "@/features/scout/components/YearSummary"
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { playerCountry } from "@/features/scout/helpers/player-country"
@@ -62,7 +63,13 @@ type PlayerDetailProps = {
 }
 
 export function PlayerDetail({ username }: PlayerDetailProps) {
-  const { data: player } = usePlayer(username)
+  const { data: savedPlayer } = usePlayer(username)
+  // The country picked in the setup shows on the card before it's saved; `null` means the GitHub location.
+  const [setupCountry, setSetupCountry] = useState<CountryCode | null | undefined>(undefined)
+  const player =
+    setupCountry === undefined
+      ? savedPlayer
+      : { ...savedPlayer, claimedCountry: setupCountry ?? undefined }
   // Özel gün kartları kendiliğinden gelir, ayarlardan seçilmez; o gün kalıcı kartın (takım ya da GitHub Star)
   // ve nadirliğin önüne geçer. Birden çok gün denk gelirse kişiye özel olan önce gelir: doğum günü, Kadınlar
   // Günü, sonra ülkeye özel gün. Geçiş sunulmaz: o gün yalnızca özel kart görünür.
@@ -197,6 +204,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               viewer={setup.viewer}
               preview={setup.preview}
               onPreviewFace={setSetupFace}
+              onPreviewCountry={setSetupCountry}
               onClose={setup.close}
             />
           ) : null}

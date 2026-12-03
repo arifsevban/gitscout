@@ -76,6 +76,9 @@ const DETAIL_FIELDS = ["city", "gender", "dreamTeam", "favoriteTeam", "cardFace"
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
+/** The country listed first, above the alphabetical list. */
+const PINNED_COUNTRY: CountryCode = "TR"
+
 /** Yan yana iki alan: dar ekranda alt alta, genişte iki eşit sütun. */
 const PAIR_CLASS = "grid items-start gap-x-6 gap-y-5 sm:grid-cols-2"
 
@@ -464,7 +467,11 @@ type CountryFieldProps = {
 /** Country picker shared by the settings form and the profile setup; needs a `country-label` element. */
 export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
   const collator = new Intl.Collator(getLocale())
-  const countries = [...COUNTRIES].sort((a, b) => collator.compare(countryName(a), countryName(b)))
+  // Türkiye leads the list: most of the players are from there. The rest follow in alphabetical order.
+  const countries = COUNTRIES.filter((country) => country !== PINNED_COUNTRY).sort((a, b) =>
+    collator.compare(countryName(a), countryName(b))
+  )
+  const PinnedFlag = COUNTRY_FLAGS[PINNED_COUNTRY]
   const Flag = value ? COUNTRY_FLAGS[value] : undefined
 
   return (
@@ -490,6 +497,11 @@ export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
         >
           <DropdownMenuRadioItem value={NONE} closeOnClick>
             {m.owner_country_auto()}
+          </DropdownMenuRadioItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuRadioItem value={PINNED_COUNTRY} closeOnClick>
+            <PinnedFlag aria-hidden className={FLAG_CLASS} />
+            <span className="whitespace-nowrap">{countryName(PINNED_COUNTRY)}</span>
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           {countries.map((country) => {

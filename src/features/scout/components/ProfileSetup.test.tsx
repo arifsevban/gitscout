@@ -43,19 +43,21 @@ const viewer = {
   birthDateChangesLeft: 2
 } as unknown as PublicViewer
 
-function renderSetup(preview = false) {
+function renderSetup(preview = false, country = "TR") {
   const onPreviewFace = vi.fn()
+  const onPreviewCountry = vi.fn()
   const onClose = vi.fn()
   render(
     <ProfileSetup
       player={{ login: "octocat" } as ListPlayer}
-      viewer={viewer}
+      viewer={{ ...viewer, country }}
       preview={preview}
       onPreviewFace={onPreviewFace}
+      onPreviewCountry={onPreviewCountry}
       onClose={onClose}
     />
   )
-  return { onPreviewFace, onClose }
+  return { onPreviewFace, onPreviewCountry, onClose }
 }
 
 afterEach(() => vi.clearAllMocks())
@@ -92,7 +94,7 @@ describe("ProfileSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
 
     expect(await screen.findByRole("alert")).toBeInTheDocument()
-    expect(screen.getByText(/Pick your team/)).toBeInTheDocument()
+    expect(screen.getByText("Which team do you support?")).toBeInTheDocument()
   })
 
   it("walks every step in the preview without saving anything", async () => {
@@ -100,8 +102,7 @@ describe("ProfileSetup", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    fireEvent.change(await screen.findByLabelText("City"), { target: { value: "Bursa" } })
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Done" }))
 
@@ -109,5 +110,38 @@ describe("ProfileSetup", () => {
     expect(updateDetails).not.toHaveBeenCalled()
     expect(updateCountry).not.toHaveBeenCalled()
     expect(updateBirthDate).not.toHaveBeenCalled()
+  })
+
+  it("offers the 81 provinces as a menu for Türkiye and a text field elsewhere", async () => {
+    renderSetup(false, "TR")
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    expect(await screen.findByRole("button", { name: /City/ })).toHaveTextContent("Pick a province")
+    expect(screen.queryByRole("textbox", { name: "City" })).not.toBeInTheDocument()
+  })
+
+  it("keeps the city as text outside Türkiye", async () => {
+    renderSetup(false, "DE")
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    expect(await screen.findByRole("textbox", { name: "City" })).toBeInTheDocument()
+  })
+
+  it("drops the country preview when the place step is skipped", async () => {
+    const { onPreviewCountry } = renderSetup()
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
+    expect(onPreviewCountry).toHaveBeenLastCalledWith(undefined)
+  })
+
+  it("saves only the team when the team card is turned off", async () => {
+    updateDetails.mockResolvedValue(undefined)
+    const { onPreviewFace } = renderSetup()
+
+    fireEvent.click(screen.getByRole("radio", { name: /Beşiktaş/ }))
+    fireEvent.click(screen.getByRole("checkbox", { name: /Beşiktaş card/ }))
+    expect(onPreviewFace).toHaveBeenLastCalledWith(null)
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    expect(await screen.findByText("Where are you from?")).toBeInTheDocument()
+    expect(updateDetails).toHaveBeenCalledWith({ favoriteTeam: "besiktas" })
   })
 })
