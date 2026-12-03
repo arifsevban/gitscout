@@ -1769,13 +1769,42 @@
 }
 
 /*
- * Home page friend league story, one 14s loop: the league is set up (0–28%), friends join from the
- * invite link (28–54%), the month's race reorders the table (54–84%) and the leader gets the crown.
- * The base styles are the story's last frame, so reduced motion simply shows how it ends.
+ * Home page friend league story, one 14s loop: the league is set up (0–16%), friends join from the
+ * invite link (16–36%), the month's race grows the bars and reorders the table (36–76%) and the leader
+ * gets the crown (78%+). The base styles are the last frame, so reduced motion shows how it ends.
+ * The steps beside the card share the timing through `--league-story-duration`.
  */
 :root {
-  /* Shared by the story and the steps beside it, which sit outside it and must stay in step. */
   --league-story-duration: 14s;
+}
+
+@property --league-pts {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --league-day {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 30;
+}
+
+.league-story-points {
+  --league-pts: var(--pts-end, 0);
+  counter-reset: league-pts var(--league-pts);
+}
+.league-story-points::after {
+  content: counter(league-pts);
+}
+
+.league-story-day {
+  --league-day: 30;
+  counter-reset: league-day var(--league-day);
+  opacity: 0;
+}
+.league-story-day::after {
+  content: attr(data-before) counter(league-day) attr(data-after);
 }
 
 .league-story-move {
@@ -1787,18 +1816,29 @@
   transform-origin: left;
 }
 
+.league-story-new,
+.league-story-invite,
+.league-story-seat {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .league-story {
-    animation: league-story-cycle var(--league-story-duration) ease-in-out infinite;
+  .league-story-rows {
+    animation: league-story-rows var(--league-story-duration) ease-in-out infinite;
   }
-  .league-story-step-1 {
-    animation: league-story-step-1 var(--league-story-duration) ease-in-out infinite;
+  .league-story-new {
+    animation: league-story-new var(--league-story-duration) ease-in-out infinite;
   }
-  .league-story-step-2 {
-    animation: league-story-step-2 var(--league-story-duration) ease-in-out infinite;
+  .league-story-invite {
+    animation: league-story-invite var(--league-story-duration) var(--ease-out) infinite;
   }
-  .league-story-step-3 {
-    animation: league-story-step-3 var(--league-story-duration) ease-in-out infinite;
+  .league-story-day {
+    animation:
+      league-story-day var(--league-story-duration) linear infinite,
+      league-story-day-label var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-done {
+    animation: league-story-done var(--league-story-duration) ease-in-out infinite;
   }
   .league-story-owner {
     animation: league-story-owner var(--league-story-duration) var(--ease-out) infinite;
@@ -1812,75 +1852,138 @@
   .league-story-join-3 {
     animation: league-story-join-3 var(--league-story-duration) var(--ease-out) infinite;
   }
-  .league-story-invite {
-    animation: league-story-invite var(--league-story-duration) var(--ease-out) infinite;
+  .league-story-seat-1 {
+    animation: league-story-seat-1 var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-seat-2 {
+    animation: league-story-seat-2 var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-seat-3 {
+    animation: league-story-seat-3 var(--league-story-duration) ease-out infinite;
   }
   .league-story-move {
     animation: league-story-move var(--league-story-duration) var(--ease-out) infinite;
   }
+  /* Linear from mid-month on, so the bars cross when the numbers do and the rows move after. */
   .league-story-bar {
-    animation: league-story-bar var(--league-story-duration) ease-out infinite;
+    animation: league-story-bar var(--league-story-duration) linear infinite;
   }
-  .league-story-crown {
+  .league-story-points {
+    animation: league-story-points var(--league-story-duration) linear infinite;
+  }
+  .league-story-crown,
+  .league-story-moral {
     animation: league-story-crown var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-step-1 {
+    animation: league-story-step-1 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-2 {
+    animation: league-story-step-2 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-3 {
+    animation: league-story-step-3 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-1 .league-story-badge {
+    animation: league-story-badge-1 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-2 .league-story-badge {
+    animation: league-story-badge-2 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-3 .league-story-badge {
+    animation: league-story-badge-3 var(--league-story-duration) ease-in-out infinite;
   }
 }
 
-@keyframes league-story-cycle {
+/* Only the table fades between loops; the card and its header stay put. */
+@keyframes league-story-rows {
   0%,
-  95% {
+  93% {
     opacity: 1;
   }
-  99%,
+  97%,
   100% {
     opacity: 0;
   }
 }
 
-@keyframes league-story-step-1 {
+@keyframes league-story-new {
   0%,
-  26% {
+  13% {
     opacity: 1;
   }
-  30%,
+  16%,
   100% {
-    opacity: 0.4;
+    opacity: 0;
   }
 }
 
-@keyframes league-story-step-2 {
+@keyframes league-story-invite {
   0%,
-  26% {
-    opacity: 0.4;
+  16% {
+    opacity: 0;
+    transform: translateY(4px);
   }
-  30%,
-  52% {
+  19%,
+  31% {
     opacity: 1;
+    transform: none;
   }
-  56%,
+  34%,
   100% {
-    opacity: 0.4;
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
-@keyframes league-story-step-3 {
+@keyframes league-story-day {
   0%,
-  52% {
-    opacity: 0.4;
+  37% {
+    --league-day: 1;
   }
-  56%,
+  76%,
   100% {
+    --league-day: 30;
+  }
+}
+
+@keyframes league-story-day-label {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  37%,
+  76% {
     opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-done {
+  0%,
+  77% {
+    opacity: 0;
+  }
+  80%,
+  94% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
   }
 }
 
 @keyframes league-story-owner {
   0%,
-  3% {
+  1% {
     opacity: 0;
     transform: translateY(8px);
   }
-  8%,
+  5%,
   100% {
     opacity: 1;
     transform: none;
@@ -1889,11 +1992,11 @@
 
 @keyframes league-story-join-1 {
   0%,
-  33% {
+  20% {
     opacity: 0;
     transform: translateX(16px);
   }
-  37%,
+  24%,
   100% {
     opacity: 1;
     transform: none;
@@ -1902,11 +2005,11 @@
 
 @keyframes league-story-join-2 {
   0%,
-  39% {
+  25% {
     opacity: 0;
     transform: translateX(16px);
   }
-  43%,
+  29%,
   100% {
     opacity: 1;
     transform: none;
@@ -1915,41 +2018,56 @@
 
 @keyframes league-story-join-3 {
   0%,
-  45% {
+  30% {
     opacity: 0;
     transform: translateX(16px);
   }
-  49%,
+  34%,
   100% {
     opacity: 1;
     transform: none;
   }
 }
 
-@keyframes league-story-invite {
+@keyframes league-story-seat-1 {
   0%,
-  27% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-  31%,
-  50% {
+  20% {
     opacity: 1;
-    transform: none;
   }
-  54%,
+  23%,
   100% {
     opacity: 0;
-    transform: translateY(-4px);
+  }
+}
+
+@keyframes league-story-seat-2 {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-seat-3 {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
   }
 }
 
 @keyframes league-story-move {
   0%,
-  68% {
+  64% {
     transform: translateY(0);
   }
-  76%,
+  70%,
   100% {
     transform: translateY(var(--move, 0));
   }
@@ -1957,27 +2075,126 @@
 
 @keyframes league-story-bar {
   0%,
-  54% {
-    transform: scaleX(0.03);
+  38% {
+    transform: scaleX(0);
   }
-  66% {
+  56% {
     transform: scaleX(var(--mid, 0.5));
   }
-  82%,
+  76%,
   100% {
     transform: scaleX(var(--end, 1));
   }
 }
 
+@keyframes league-story-points {
+  0%,
+  38% {
+    --league-pts: 0;
+  }
+  56% {
+    --league-pts: var(--pts-mid, 0);
+  }
+  76%,
+  100% {
+    --league-pts: var(--pts-end, 0);
+  }
+}
+
 @keyframes league-story-crown {
   0%,
-  82% {
+  78% {
     opacity: 0;
     transform: translateY(6px) scale(0.6);
   }
-  86%,
-  100% {
+  82%,
+  93% {
     opacity: 1;
     transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-step-1 {
+  0%,
+  14% {
+    opacity: 1;
+  }
+  17%,
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes league-story-step-2 {
+  0%,
+  14% {
+    opacity: 0.7;
+  }
+  17%,
+  34% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes league-story-step-3 {
+  0%,
+  34% {
+    opacity: 0.7;
+  }
+  37%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes league-story-badge-1 {
+  0%,
+  14% {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  17%,
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes league-story-badge-2 {
+  0%,
+  14% {
+    background-color: transparent;
+    color: inherit;
+  }
+  17%,
+  34% {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  37%,
+  100% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@keyframes league-story-badge-3 {
+  0%,
+  34% {
+    background-color: transparent;
+    color: inherit;
+  }
+  37%,
+  100% {
+    background-color: var(--foreground);
+    color: var(--background);
   }
 }

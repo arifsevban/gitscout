@@ -44,7 +44,7 @@ export function HomeLeague() {
         <ol className="flex flex-col gap-3">
           {STEPS.map((step, index) => (
             <li key={step.className} className={cn("flex gap-3", step.className)}>
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold tabular-nums">
+              <span className="league-story-badge flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold tabular-nums">
                 {index + 1}
               </span>
               <span className="flex flex-col gap-0.5">
