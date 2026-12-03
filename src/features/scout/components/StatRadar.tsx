@@ -1,7 +1,14 @@
 import { RadarSvg } from "@/features/scout/components/RadarSvg"
 import type { RadarGeometry } from "@/features/scout/components/RadarSvg"
+import { RarityChip } from "@/features/scout/components/RarityChip"
 import { RADAR_ORDER } from "@/features/scout/constants/scoring.constants"
-import { partLabel, statLabel, statSummary } from "@/features/scout/helpers/player-text"
+import {
+  partLabel,
+  statLabel,
+  statSummary,
+  strongStatText
+} from "@/features/scout/helpers/player-text"
+import type { StrongStat } from "@/features/scout/helpers/strong-stat"
 import type { ScoredPlayer, Stat } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -15,12 +22,15 @@ const GEOMETRY: RadarGeometry = {
 
 type StatRadarProps = {
   stats: ScoredPlayer["stats"]
+  /** A bronze or silver card's stat that plays in a higher tier; its label carries a chip of that tier. */
+  strong?: StrongStat | null
 }
 
 /** Altı statın şekli: oyuncunun hangi yönde güçlü olduğunu tek bakışta gösterir. */
-export function StatRadar({ stats }: StatRadarProps) {
+export function StatRadar({ stats, strong }: StatRadarProps) {
   // Labels are read during render so they follow the current language.
   const labels = RADAR_ORDER.map((key) => statLabel(key))
+  const strongIndex = strong ? RADAR_ORDER.indexOf(strong.key) : -1
 
   return (
     <div className="surface flex h-full flex-col justify-center py-4">
@@ -36,6 +46,19 @@ export function StatRadar({ stats }: StatRadarProps) {
             }
           ]}
           geometry={GEOMETRY}
+          highlight={
+            strong && strongIndex >= 0
+              ? {
+                  index: strongIndex,
+                  content: (
+                    <span className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                      {labels[strongIndex]}
+                      <RarityChip ovr={strong.value} rarity={strong.rarity} size="sm" />
+                    </span>
+                  )
+                }
+              : undefined
+          }
           className="mx-auto w-full"
           tooltip={(index) => {
             const key = RADAR_ORDER[index]
@@ -43,6 +66,11 @@ export function StatRadar({ stats }: StatRadarProps) {
           }}
         />
       </div>
+      {strong ? (
+        <p className="sr-only">
+          {strongStatText(strong)}: {strong.value}
+        </p>
+      ) : null}
     </div>
   )
 }
