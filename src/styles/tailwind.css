@@ -1767,3 +1767,217 @@
   background-size: 16px 16px;
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
 }
+
+/*
+ * Home page friend league story, one 14s loop: the league is set up (0–28%), friends join from the
+ * invite link (28–54%), the month's race reorders the table (54–84%) and the leader gets the crown.
+ * The base styles are the story's last frame, so reduced motion simply shows how it ends.
+ */
+:root {
+  /* Shared by the story and the steps beside it, which sit outside it and must stay in step. */
+  --league-story-duration: 14s;
+}
+
+.league-story-move {
+  transform: translateY(var(--move, 0));
+}
+
+.league-story-bar {
+  transform: scaleX(var(--end, 1));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .league-story {
+    animation: league-story-cycle var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-1 {
+    animation: league-story-step-1 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-2 {
+    animation: league-story-step-2 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-step-3 {
+    animation: league-story-step-3 var(--league-story-duration) ease-in-out infinite;
+  }
+  .league-story-owner {
+    animation: league-story-owner var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-1 {
+    animation: league-story-join-1 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-2 {
+    animation: league-story-join-2 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-join-3 {
+    animation: league-story-join-3 var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-invite {
+    animation: league-story-invite var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-move {
+    animation: league-story-move var(--league-story-duration) var(--ease-out) infinite;
+  }
+  .league-story-bar {
+    animation: league-story-bar var(--league-story-duration) ease-out infinite;
+  }
+  .league-story-crown {
+    animation: league-story-crown var(--league-story-duration) var(--ease-out) infinite;
+  }
+}
+
+@keyframes league-story-cycle {
+  0%,
+  95% {
+    opacity: 1;
+  }
+  99%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes league-story-step-1 {
+  0%,
+  26% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes league-story-step-2 {
+  0%,
+  26% {
+    opacity: 0.4;
+  }
+  30%,
+  52% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes league-story-step-3 {
+  0%,
+  52% {
+    opacity: 0.4;
+  }
+  56%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes league-story-owner {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  8%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-1 {
+  0%,
+  33% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  37%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-2 {
+  0%,
+  39% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  43%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-join-3 {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  49%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes league-story-invite {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  31%,
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  54%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes league-story-move {
+  0%,
+  68% {
+    transform: translateY(0);
+  }
+  76%,
+  100% {
+    transform: translateY(var(--move, 0));
+  }
+}
+
+@keyframes league-story-bar {
+  0%,
+  54% {
+    transform: scaleX(0.03);
+  }
+  66% {
+    transform: scaleX(var(--mid, 0.5));
+  }
+  82%,
+  100% {
+    transform: scaleX(var(--end, 1));
+  }
+}
+
+@keyframes league-story-crown {
+  0%,
+  82% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  86%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
