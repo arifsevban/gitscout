@@ -605,10 +605,13 @@
       linear-gradient(var(--card-line), var(--card-line)) border-box;
   }
 
+  /*
+   * An outline, not a box-shadow ring: Safari's image export (html-to-image through SVG foreignObject)
+   * draws an img's spread shadow shifted and clipped, leaving half a ring beside the photo.
+   */
   .scout-card-avatar {
-    box-shadow:
-      0 0 0 3px var(--bg-1),
-      0 0 0 5px var(--card-line);
+    outline: 2px solid var(--card-line);
+    outline-offset: 3px;
   }
 
   .scout-card-rule {
