@@ -19,7 +19,6 @@ import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
-import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -47,11 +46,10 @@ export function RecapLanding() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <SeasonSnow count={SNOW_FLAKES} />
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+      <div className="relative isolate grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+        {/* Every card here wears its New Year face, so the hero keeps one winter tint instead of the card's rarity. */}
+        <div aria-hidden className="recap-hero-bg" />
         <section className="flex max-w-2xl flex-col gap-6 pt-4 sm:pt-8">
-          <p className="font-mono text-sm font-semibold text-muted-foreground">
-            {m.season_story_open_eyebrow({ year: SEASON_YEAR })}
-          </p>
           <h1 className="season-share-headline season-hero-title text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.recap_landing_title()}
           </h1>
