@@ -38,6 +38,8 @@ import {
   seasonStorySlideMs,
   seasonStorySlides,
   STORY_FINALE_CHROME,
+  STORY_WIDE_CARD_SHARE,
+  STORY_WIDE_FINALE_CHROME,
   storyCardScale,
   storyScreenName
 } from "@/features/scout/helpers/season-story"
@@ -179,7 +181,14 @@ export function SeasonStory({
     return () => observer.disconnect()
   }, [])
 
-  const cardScale = storyCardScale(frame, STORY_FINALE_CHROME)
+  // Only the landscape screen's CSS makes the frame wider than tall.
+  const wide = frame.width > frame.height
+  const cardScale = wide
+    ? storyCardScale(
+        { width: frame.width * STORY_WIDE_CARD_SHARE, height: frame.height },
+        STORY_WIDE_FINALE_CHROME
+      )
+    : storyCardScale(frame, STORY_FINALE_CHROME)
 
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const onControl = event.target instanceof HTMLElement && event.target.closest("button, a")
@@ -263,7 +272,7 @@ export function SeasonStory({
         ref={frameRef}
         data-rarity={report.card.rarity}
         data-tone={slide ? SEASON_STORY_TONE[slide.kind] : undefined}
-        className="season-share season-story-frame relative flex h-dvh w-full flex-col overflow-clip sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
+        className="season-share season-story-frame season-story-live relative flex h-dvh w-full flex-col overflow-clip sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
@@ -390,6 +399,7 @@ export function SeasonStory({
                 voice={voice}
                 occasion={occasion}
                 cardScale={cardScale}
+                wide={wide}
                 actions={actions}
               />
             </div>

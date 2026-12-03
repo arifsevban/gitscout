@@ -284,6 +284,9 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
  */
 export const STORY_FINALE_CHROME = 440
 export const STORY_STILL_FINALE_CHROME = 560
+/** On a landscape frame the card has the right half to itself, less the top bars and the padding. */
+export const STORY_WIDE_FINALE_CHROME = 200
+export const STORY_WIDE_CARD_SHARE = 0.5
 /** Side padding of a screen; the card never gets wider than the frame minus it. */
 const STORY_SIDE_PADDING = 48
 /** Below this the card's text gets too small to read; the finale's buttons give way first. */

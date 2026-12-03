@@ -52,6 +52,8 @@ type SeasonStorySlideProps = {
   occasion: CardOccasion | null
   /** The last screen's card scale, measured from the frame. */
   cardScale: number
+  /** A landscape frame: the words on the left, the picture on the right. */
+  wide?: boolean
   /**
    * The buttons of a live story. Without them the screen is drawn still, as a saved screen: final numbers,
    * no buttons or hints, and the season's address on the last screen.
@@ -88,6 +90,7 @@ export function SeasonStorySlide({
   voice,
   occasion,
   cardScale,
+  wide = false,
   actions
 }: SeasonStorySlideProps) {
   const still = !actions
@@ -98,85 +101,93 @@ export function SeasonStorySlide({
   switch (slide.kind) {
     case "open":
       return (
-        <Screen>
+        <Screen wide={wide}>
           <Outline year={season.year} />
-          <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
-          <div style={step(1)}>
-            <SeasonHeadline
-              as="p"
-              text={
-                own
-                  ? m.season_story_open_title_own({ year: season.year })
-                  : m.season_story_open_title_other({ name: card.name, year: season.year })
-              }
-              className="text-[clamp(2.75rem,15cqw,5rem)]"
-            />
-          </div>
-          <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
-            {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
-          </p>
-          <div style={step(3)} className="mt-auto flex items-center gap-3">
-            <img
-              src={avatarSrc(card.avatarUrl, 112)}
-              alt=""
-              width={56}
-              height={56}
-              className="size-14 rounded-full bg-white/10 ring-2 ring-(--tier)"
-            />
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-lg font-bold">{card.name}</span>
-              <span className="truncate font-mono text-sm text-(--ink-soft)">
-                @{card.login} · {card.position}
-              </span>
+          <Part kind="lead" alone>
+            <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
+            <div style={step(1)}>
+              <SeasonHeadline
+                as="p"
+                text={
+                  own
+                    ? m.season_story_open_title_own({ year: season.year })
+                    : m.season_story_open_title_other({ name: card.name, year: season.year })
+                }
+                className="text-[clamp(2.75rem,15cqw,5rem)]"
+              />
             </div>
-          </div>
-          {/* Phones only: a mouse has the arrows beside the frame. */}
-          {still ? null : (
-            <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
-              {m.season_story_hint()}
+            <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
+              {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
             </p>
-          )}
+            <div style={step(3)} className="mt-auto flex items-center gap-3">
+              <img
+                src={avatarSrc(card.avatarUrl, 112)}
+                alt=""
+                width={56}
+                height={56}
+                className="size-14 rounded-full bg-white/10 ring-2 ring-(--tier)"
+              />
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-lg font-bold">{card.name}</span>
+                <span className="truncate font-mono text-sm text-(--ink-soft)">
+                  @{card.login} · {card.position}
+                </span>
+              </div>
+            </div>
+            {/* Phones only: a mouse has the arrows beside the frame. */}
+            {still ? null : (
+              <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
+                {m.season_story_hint()}
+              </p>
+            )}
+          </Part>
         </Screen>
       )
 
     case "volume": {
       const max = Math.max(1, ...slide.weeks.map((week) => week.count))
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_volume_eyebrow({ year: season.year })}</Eyebrow>
-          <BigNumber index={1} text={plain(slide.contributions)}>
-            <Count still={still} value={slide.contributions} format={plain} />
-          </BigNumber>
-          <Unit index={2}>{m.season_story_volume_unit()}</Unit>
-          {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
-          <div aria-hidden className="mt-6 flex min-h-[30cqh] flex-1 items-end gap-px">
-            {slide.weeks.map((week, index) => (
-              <span
-                key={week.start}
-                style={{ ...step(index), height: `${(week.count / max) * 100}%` }}
-                className={cn(
-                  "season-story-bar min-h-0.5 flex-1 rounded-t-[2px]",
-                  week.start === slide.peak?.start ? "bg-(--mark)" : "bg-(--track)"
-                )}
-              />
-            ))}
-          </div>
-          <Facts index={3}>
-            {slide.peak ? (
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_volume_eyebrow({ year: season.year })}</Eyebrow>
+            <BigNumber index={1} text={plain(slide.contributions)}>
+              <Count still={still} value={slide.contributions} format={plain} />
+            </BigNumber>
+            <Unit index={2}>{m.season_story_volume_unit()}</Unit>
+          </Part>
+          <Part kind="visual">
+            {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
+            <div aria-hidden className="mt-6 flex min-h-[30cqh] flex-1 items-end gap-px">
+              {slide.weeks.map((week, index) => (
+                <span
+                  key={week.start}
+                  style={{ ...step(index), height: `${(week.count / max) * 100}%` }}
+                  className={cn(
+                    "season-story-bar min-h-0.5 flex-1 rounded-t-[2px]",
+                    week.start === slide.peak?.start ? "bg-(--mark)" : "bg-(--track)"
+                  )}
+                />
+              ))}
+            </div>
+          </Part>
+          <Part kind="tail">
+            <Facts index={3}>
+              {slide.peak ? (
+                <li>
+                  {m.season_story_volume_peak({
+                    date: dayMonth(slide.peak.start),
+                    count: number(slide.peak.count)
+                  })}
+                </li>
+              ) : null}
               <li>
-                {m.season_story_volume_peak({
-                  date: dayMonth(slide.peak.start),
-                  count: number(slide.peak.count)
+                {m.season_story_volume_weeks({
+                  weeks: slide.activeWeeks,
+                  total: slide.weeks.length
                 })}
               </li>
-            ) : null}
-            <li>
-              {m.season_story_volume_weeks({
-                weeks: slide.activeWeeks,
-                total: slide.weeks.length
-              })}
-            </li>
-          </Facts>
+            </Facts>
+          </Part>
         </Screen>
       )
     }
@@ -184,43 +195,47 @@ export function SeasonStorySlide({
     case "month": {
       const max = Math.max(1, ...slide.monthly)
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
-          <p
-            style={step(1)}
-            className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
-          >
-            {capitalize(monthName(slide.best, season.year))}
-          </p>
-          <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
-            {m.season_story_month_count({
-              count: number(slide.monthly[slide.best] ?? 0),
-              month: capitalize(monthName(slide.best, season.year))
-            })}
-          </p>
-          <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-1.5">
-            {slide.monthly.map((count, month) => (
-              <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
-                <span className="flex flex-1 flex-col justify-end">
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
+            <p
+              style={step(1)}
+              className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
+            >
+              {capitalize(monthName(slide.best, season.year))}
+            </p>
+            <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+              {m.season_story_month_count({
+                count: number(slide.monthly[slide.best] ?? 0),
+                month: capitalize(monthName(slide.best, season.year))
+              })}
+            </p>
+          </Part>
+          <Part kind="visual">
+            <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-1.5">
+              {slide.monthly.map((count, month) => (
+                <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="flex flex-1 flex-col justify-end">
+                    <span
+                      style={{ ...step(month * 2), height: `${(count / max) * 100}%` }}
+                      className={cn(
+                        "season-story-bar block min-h-0.5 rounded-t-[4px]",
+                        month === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                      )}
+                    />
+                  </span>
                   <span
-                    style={{ ...step(month * 2), height: `${(count / max) * 100}%` }}
                     className={cn(
-                      "season-story-bar block min-h-0.5 rounded-t-[4px]",
-                      month === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                      "truncate text-center font-mono text-[10px]",
+                      month === slide.best ? "font-bold" : "text-(--ink-soft)"
                     )}
-                  />
-                </span>
-                <span
-                  className={cn(
-                    "truncate text-center font-mono text-[10px]",
-                    month === slide.best ? "font-bold" : "text-(--ink-soft)"
-                  )}
-                >
-                  {monthShort(month, season.year)}
-                </span>
-              </li>
-            ))}
-          </ol>
+                  >
+                    {monthShort(month, season.year)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Part>
         </Screen>
       )
     }
@@ -228,84 +243,98 @@ export function SeasonStorySlide({
     case "weekday": {
       const max = Math.max(1, ...slide.weekdays)
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_weekday_eyebrow()}</Eyebrow>
-          <p
-            style={step(1)}
-            className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
-          >
-            {capitalize(weekdayName(slide.best, "long"))}
-          </p>
-          <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
-            {m.season_story_weekday_count({
-              count: number(slide.weekdays[slide.best] ?? 0),
-              day: capitalize(weekdayName(slide.best, "long"))
-            })}
-          </p>
-          {/* Bars lie down here, so the week reads apart from the month's columns. */}
-          <ol aria-hidden className="mt-auto flex flex-col gap-2.5">
-            {slide.weekdays.map((count, day) => (
-              <li key={day} className="grid grid-cols-[2.75rem_1fr] items-center gap-3">
-                <span
-                  className={cn(
-                    "font-mono text-sm",
-                    day === slide.best ? "font-bold" : "text-(--ink-soft)"
-                  )}
-                >
-                  {weekdayName(day, "short")}
-                </span>
-                <span className="h-[min(1.75rem,6cqh)] overflow-hidden rounded-md bg-(--track)/40">
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_weekday_eyebrow()}</Eyebrow>
+            <p
+              style={step(1)}
+              className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
+            >
+              {capitalize(weekdayName(slide.best, "long"))}
+            </p>
+            <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+              {m.season_story_weekday_count({
+                count: number(slide.weekdays[slide.best] ?? 0),
+                day: capitalize(weekdayName(slide.best, "long"))
+              })}
+            </p>
+          </Part>
+          <Part kind="visual">
+            {/* Bars lie down here, so the week reads apart from the month's columns. */}
+            <ol aria-hidden className={cn("flex flex-col gap-2.5", !wide && "mt-auto")}>
+              {slide.weekdays.map((count, day) => (
+                <li key={day} className="grid grid-cols-[2.75rem_1fr] items-center gap-3">
                   <span
-                    style={{ ...step(day * 2), width: `${(count / max) * 100}%` }}
                     className={cn(
-                      "season-story-fill-x block h-full rounded-md",
-                      day === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                      "font-mono text-sm",
+                      day === slide.best ? "font-bold" : "text-(--ink-soft)"
                     )}
-                  />
-                </span>
-              </li>
-            ))}
-          </ol>
+                  >
+                    {weekdayName(day, "short")}
+                  </span>
+                  <span className="h-[min(1.75rem,6cqh)] overflow-hidden rounded-md bg-(--track)/40">
+                    <span
+                      style={{ ...step(day * 2), width: `${(count / max) * 100}%` }}
+                      className={cn(
+                        "season-story-fill-x block h-full rounded-md",
+                        day === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                      )}
+                    />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Part>
         </Screen>
       )
     }
 
     case "rhythm":
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
-          <BigNumber index={1} text={plain(slide.streak)}>
-            <Count still={still} value={slide.streak} format={plain} />
-          </BigNumber>
-          <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
-          {/* One square a week, seven to a row: the year at a glance, large enough to fill the frame. */}
-          <ol
-            aria-label={m.season_story_rhythm_label({
-              active: season.activeWeeks,
-              total: season.weeks.length
-            })}
-            // As wide as the screen allows but never taller than the room left: seven rows of squares.
-            className="mx-auto my-auto grid w-[min(100%,40cqh)] grid-cols-7 gap-2"
-          >
-            {season.weeks.map((week, index) => (
-              <li
-                key={week.start}
-                style={step(index)}
-                className={cn(
-                  "season-story-dot aspect-square rounded-md",
-                  week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
-                )}
-              />
-            ))}
-          </ol>
-          <Facts index={3}>
-            <li>
-              {m.season_story_rhythm_days({
-                days: number(slide.activeDays),
-                total: number(slide.daysCounted)
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
+            <BigNumber index={1} text={plain(slide.streak)}>
+              <Count still={still} value={slide.streak} format={plain} />
+            </BigNumber>
+            <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
+          </Part>
+          <Part kind="visual">
+            {/* One square a week, seven to a row: the year at a glance, large enough to fill the frame. */}
+            <ol
+              aria-label={m.season_story_rhythm_label({
+                active: season.activeWeeks,
+                total: season.weeks.length
               })}
-            </li>
-          </Facts>
+              // As wide as the screen allows but never taller than the room left: seven rows of squares.
+              // A landscape screen lays the year out in two-week rows instead, wide and short.
+              className={cn(
+                "mx-auto my-auto grid gap-2",
+                wide ? "w-full grid-cols-14" : "w-[min(100%,40cqh)] grid-cols-7"
+              )}
+            >
+              {season.weeks.map((week, index) => (
+                <li
+                  key={week.start}
+                  style={step(index)}
+                  className={cn(
+                    "season-story-dot aspect-square rounded-md",
+                    week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
+                  )}
+                />
+              ))}
+            </ol>
+          </Part>
+          <Part kind="tail">
+            <Facts index={3}>
+              <li>
+                {m.season_story_rhythm_days({
+                  days: number(slide.activeDays),
+                  total: number(slide.daysCounted)
+                })}
+              </li>
+            </Facts>
+          </Part>
         </Screen>
       )
 
@@ -315,164 +344,188 @@ export function SeasonStorySlide({
       const last = slide.years.at(-1)
       const title = careerTitle(slide, own)
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_career_eyebrow()}</Eyebrow>
-          <div style={step(1)}>
-            <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
-          </div>
-          <ol
-            aria-label={m.season_story_career_caption({
-              from: first?.year ?? season.year,
-              to: last?.year ?? season.year
-            })}
-            className="mt-auto flex h-[48cqh] shrink-0 items-end gap-1.5"
-          >
-            {slide.years.map((entry, index) => {
-              const current = entry.year === season.year
-              return (
-                <li key={entry.year} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="flex flex-1 flex-col justify-end">
-                    <span
-                      style={{ ...step(index * 3), height: `${(entry.total / max) * 100}%` }}
-                      className={cn(
-                        "season-story-bar block min-h-0.5 rounded-t-[4px]",
-                        current ? "bg-(--mark)" : "bg-(--track)"
-                      )}
-                    />
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "text-center font-mono text-xs tabular-nums",
-                      current ? "font-bold" : "text-(--ink-soft)"
-                    )}
-                  >
-                    {careerYearLabel(entry.year, last?.year ?? season.year)}
-                  </span>
-                  <span className="sr-only">
-                    {entry.year}: {number(entry.total)}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-          <Facts index={3}>
-            <li>
-              {m.season_story_career_caption({
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_career_eyebrow()}</Eyebrow>
+            <div style={step(1)}>
+              <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
+            </div>
+          </Part>
+          <Part kind="visual">
+            <ol
+              aria-label={m.season_story_career_caption({
                 from: first?.year ?? season.year,
                 to: last?.year ?? season.year
               })}
-            </li>
-          </Facts>
+              className="mt-auto flex h-[48cqh] shrink-0 items-end gap-1.5"
+            >
+              {slide.years.map((entry, index) => {
+                const current = entry.year === season.year
+                return (
+                  <li key={entry.year} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="flex flex-1 flex-col justify-end">
+                      <span
+                        style={{ ...step(index * 3), height: `${(entry.total / max) * 100}%` }}
+                        className={cn(
+                          "season-story-bar block min-h-0.5 rounded-t-[4px]",
+                          current ? "bg-(--mark)" : "bg-(--track)"
+                        )}
+                      />
+                    </span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "text-center font-mono text-xs tabular-nums",
+                        current ? "font-bold" : "text-(--ink-soft)"
+                      )}
+                    >
+                      {careerYearLabel(entry.year, last?.year ?? season.year)}
+                    </span>
+                    <span className="sr-only">
+                      {entry.year}: {number(entry.total)}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+          </Part>
+          <Part kind="tail">
+            <Facts index={3}>
+              <li>
+                {m.season_story_career_caption({
+                  from: first?.year ?? season.year,
+                  to: last?.year ?? season.year
+                })}
+              </li>
+            </Facts>
+          </Part>
         </Screen>
       )
     }
 
     case "languages":
+      // A list reads best as one column; a landscape screen keeps it narrow and centred instead of split.
       return (
-        <Screen>
-          <Eyebrow index={0}>
-            {own
-              ? m.season_story_languages_eyebrow_own()
-              : m.season_story_languages_eyebrow_other()}
-          </Eyebrow>
-          {/*
+        <Screen
+          wide={false}
+          className={wide ? "mx-auto w-[min(100%,44rem)] justify-center" : undefined}
+        >
+          <Part kind="lead">
+            <Eyebrow index={0}>
+              {own
+                ? m.season_story_languages_eyebrow_own()
+                : m.season_story_languages_eyebrow_other()}
+            </Eyebrow>
+          </Part>
+          <Part kind="visual">
+            {/*
             The top language large right under the heading, the others close beneath it. One or two
             languages would leave the lower half empty, so a short list sits in the middle instead.
           */}
-          <div
-            className={cn(
-              "flex flex-col",
-              slide.languages.length <= 2 && "flex-1 justify-center pb-[12cqh]"
-            )}
-          >
-            <ol className="mt-[4cqh] flex flex-col gap-6">
-              {slide.languages.map((language, index) => {
-                const share = Math.round(language.share * 100)
-                const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
-                const top = index === 0
-                return (
-                  <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
-                    <span
-                      className={cn(
-                        "season-share-headline flex min-w-0 items-center gap-3",
-                        top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
-                      )}
-                    >
-                      <LanguageIcon
-                        name={language.name}
-                        loading="eager"
-                        className="size-[0.75em]"
-                      />
-                      <span className="truncate">{language.name}</span>
-                    </span>
-                    <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "flex flex-col",
+                slide.languages.length <= 2 && "flex-1 justify-center pb-[12cqh]"
+              )}
+            >
+              <ol className="mt-[4cqh] flex flex-col gap-6">
+                {slide.languages.map((language, index) => {
+                  const share = Math.round(language.share * 100)
+                  const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
+                  const top = index === 0
+                  return (
+                    <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
                       <span
                         className={cn(
-                          "flex-1 overflow-hidden rounded-full bg-(--track)",
-                          top ? "h-7" : "h-5"
+                          "season-share-headline flex min-w-0 items-center gap-3",
+                          top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
                         )}
                       >
-                        <span
-                          style={{ ...step(index * 4), width: `${share}%`, backgroundColor: color }}
-                          className="season-story-fill-x block h-full rounded-full"
+                        <LanguageIcon
+                          name={language.name}
+                          loading="eager"
+                          className="size-[0.75em]"
                         />
+                        <span className="truncate">{language.name}</span>
                       </span>
-                      <span
-                        className={cn(
-                          "season-share-headline shrink-0 tabular-nums",
-                          top
-                            ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
-                            : "text-[clamp(1.25rem,6cqw,2rem)]"
-                        )}
-                      >
-                        {percent(share)}
-                      </span>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-            <Facts index={slide.languages.length + 1}>
-              <li className="mt-6">{m.season_story_languages_caption()}</li>
-            </Facts>
-          </div>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            "flex-1 overflow-hidden rounded-full bg-(--track)",
+                            top ? "h-7" : "h-5"
+                          )}
+                        >
+                          <span
+                            style={{
+                              ...step(index * 4),
+                              width: `${share}%`,
+                              backgroundColor: color
+                            }}
+                            className="season-story-fill-x block h-full rounded-full"
+                          />
+                        </span>
+                        <span
+                          className={cn(
+                            "season-share-headline shrink-0 tabular-nums",
+                            top
+                              ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
+                              : "text-[clamp(1.25rem,6cqw,2rem)]"
+                          )}
+                        >
+                          {percent(share)}
+                        </span>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+              <Facts index={slide.languages.length + 1}>
+                <li className="mt-6">{m.season_story_languages_caption()}</li>
+              </Facts>
+            </div>
+          </Part>
         </Screen>
       )
 
     case "place": {
       const Flag = slide.country ? COUNTRY_FLAGS[slide.country] : undefined
       return (
-        <Screen>
-          <Eyebrow index={0}>
-            {report.final ? m.season_story_place_eyebrow_final() : m.season_story_place_eyebrow()}
-          </Eyebrow>
-          <div style={step(1)} className="my-auto flex flex-col gap-6">
-            {Flag ? (
-              <Flag
-                aria-hidden
-                className="inline-block size-auto h-[min(4.5rem,18cqw)] shrink-0 self-start rounded-md"
-              />
-            ) : null}
-            <BigNumber index={1} text={`#${plain(slide.rank)}`}>
-              <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
-            </BigNumber>
-          </div>
-          <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
-            {fieldPlaceText(slide)}
-          </p>
-          {slide.language ? (
-            <p
-              style={step(3)}
-              className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
-            >
-              <LanguageIcon name={slide.language.name} className="size-5" />
-              {m.season_story_place_language({
-                rank: number(slide.language.rank),
-                language: slide.language.name
-              })}
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>
+              {report.final ? m.season_story_place_eyebrow_final() : m.season_story_place_eyebrow()}
+            </Eyebrow>
+          </Part>
+          <Part kind="visual">
+            <div style={step(1)} className="my-auto flex flex-col gap-6">
+              {Flag ? (
+                <Flag
+                  aria-hidden
+                  className="inline-block size-auto h-[min(4.5rem,18cqw)] shrink-0 self-start rounded-md"
+                />
+              ) : null}
+              <BigNumber index={1} text={`#${plain(slide.rank)}`}>
+                <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
+              </BigNumber>
+            </div>
+          </Part>
+          <Part kind="tail">
+            <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
+              {fieldPlaceText(slide)}
             </p>
-          ) : null}
+            {slide.language ? (
+              <p
+                style={step(3)}
+                className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
+              >
+                <LanguageIcon name={slide.language.name} className="size-5" />
+                {m.season_story_place_language({
+                  rank: number(slide.language.rank),
+                  language: slide.language.name
+                })}
+              </p>
+            ) : null}
+          </Part>
         </Screen>
       )
     }
@@ -481,43 +534,56 @@ export function SeasonStorySlide({
       const lang = getLangParam()
       const { rival } = slide
       return (
-        <Screen>
-          <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
-          <div style={step(1)}>
-            <SeasonHeadline
-              as="p"
-              text={
-                slide.local
-                  ? own
-                    ? m.season_story_rival_title_local_own()
-                    : m.season_story_rival_title_local_other()
-                  : own
-                    ? m.season_story_rival_title_own()
-                    : m.season_story_rival_title_other()
-              }
-              className="text-[clamp(2.5rem,13cqw,4.5rem)]"
-            />
-          </div>
-          <div style={step(2)} className="my-auto grid grid-cols-[1fr_auto_1fr] items-start gap-3">
-            <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
-            <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
-            <Face
-              name={rival.name}
-              avatar={rival.avatarUrl}
-              ovr={rival.ovr}
-              rarity={rival.rarity}
-            />
-          </div>
-          {still ? null : (
-            <Link
-              style={step(3)}
-              to="/{-$lang}/vs/$left/$right"
-              params={{ lang, left: card.login, right: rival.login }}
-              className="season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
+        <Screen wide={wide}>
+          <Part kind="lead">
+            <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
+            <div style={step(1)}>
+              <SeasonHeadline
+                as="p"
+                text={
+                  slide.local
+                    ? own
+                      ? m.season_story_rival_title_local_own()
+                      : m.season_story_rival_title_local_other()
+                    : own
+                      ? m.season_story_rival_title_own()
+                      : m.season_story_rival_title_other()
+                }
+                className="text-[clamp(2.5rem,13cqw,4.5rem)]"
+              />
+            </div>
+          </Part>
+          <Part kind="visual">
+            <div
+              style={step(2)}
+              className="my-auto grid grid-cols-[1fr_auto_1fr] items-start gap-3"
             >
-              <Swords aria-hidden className="size-4" />
-              {m.season_rival_duel()}
-            </Link>
+              <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
+              <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
+              <Face
+                name={rival.name}
+                avatar={rival.avatarUrl}
+                ovr={rival.ovr}
+                rarity={rival.rarity}
+              />
+            </div>
+          </Part>
+          {still ? null : (
+            <Part kind="tail">
+              <Link
+                style={step(3)}
+                to="/{-$lang}/vs/$left/$right"
+                params={{ lang, left: card.login, right: rival.login }}
+                className={cn(
+                  "season-story-action inline-flex h-12 w-fit items-center gap-2 rounded-full",
+                  wide ? "self-start" : "self-center",
+                  "bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60"
+                )}
+              >
+                <Swords aria-hidden className="size-4" />
+                {m.season_rival_duel()}
+              </Link>
+            </Part>
           )}
         </Screen>
       )
@@ -527,80 +593,89 @@ export function SeasonStorySlide({
       // The recap in one picture, the one people share most: the card at its centre, the year's lines
       // under it in plain type, the address at the foot when saved.
       return (
-        <Screen className="items-center gap-3 text-center">
-          <div style={step(0)} className="flex flex-col items-center gap-1">
-            <p className="font-mono text-sm font-semibold text-(--mark)">
-              {rarityLabel(card.rarity)} · {card.ovr}
-            </p>
-            <p className="season-share-headline line-clamp-2 text-[clamp(1.75rem,9cqw,2.75rem)] text-balance">
-              {own
-                ? m.season_heading_own({ year: season.year })
-                : m.season_story_summary_other({ name: card.name, year: season.year })}
-            </p>
-          </div>
-          <ScaledCard
-            index={1}
-            scale={cardScale}
-            card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
-          />
-          {slide.facts.length > 0 ? (
-            <dl style={step(2)} className="grid w-full grid-cols-2 gap-x-5 text-start">
-              {slide.facts.map((fact) => (
-                <div
-                  key={fact.kind}
-                  className="flex min-w-0 flex-col gap-0.5 border-t border-(--track) py-1.5"
-                >
-                  <dt className="truncate font-mono text-xs text-(--ink-soft)">
-                    {summaryLabel(fact)}
-                  </dt>
-                  <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
-                    {fact.kind === "languages" ? (
-                      // Logos only, the names would not fit; each says its name to screen readers and on hover.
-                      // A language without a logo shows its initial.
-                      <span className="flex items-center gap-2">
-                        {fact.names.map((name) => (
-                          <span key={name} role="img" aria-label={name} title={name}>
-                            <LanguageIcon
-                              name={name}
-                              loading="eager"
-                              className="size-[1.1em] text-[0.7em]"
-                            />
-                          </span>
-                        ))}
-                      </span>
-                    ) : (
-                      <span className="truncate">{summaryValue(fact, season.year)}</span>
-                    )}
-                    <SummaryFlag fact={fact} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {actions ? (
-            // Side by side, so the card keeps its size on short screens.
+        <Screen wide={wide} className={wide ? undefined : "items-center gap-3 text-center"}>
+          <Part kind="lead">
             <div
-              style={step(3)}
-              className="season-story-action mt-auto grid w-full grid-cols-2 gap-2"
+              style={step(0)}
+              className={cn("flex flex-col gap-1", wide ? "items-start" : "items-center")}
             >
-              {actions.share}
-              <button
-                type="button"
-                onClick={actions.onOpenReport}
-                className={cn(SECONDARY_ACTION, "h-12")}
-              >
-                {m.season_story_details()}
-              </button>
+              <p className="font-mono text-sm font-semibold text-(--mark)">
+                {rarityLabel(card.rarity)} · {card.ovr}
+              </p>
+              <p className="season-share-headline line-clamp-2 text-[clamp(1.75rem,9cqw,2.75rem)] text-balance">
+                {own
+                  ? m.season_heading_own({ year: season.year })
+                  : m.season_story_summary_other({ name: card.name, year: season.year })}
+              </p>
             </div>
-          ) : (
-            <p
-              style={step(3)}
-              className="mt-auto flex items-center gap-2 font-mono text-base font-bold text-(--accent)"
-            >
-              <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
-              {seasonAddress(card.login)}
-            </p>
-          )}
+          </Part>
+          <Part kind="visual" className="items-center">
+            <ScaledCard
+              index={1}
+              scale={cardScale}
+              card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
+            />
+          </Part>
+          <Part kind="tail">
+            {slide.facts.length > 0 ? (
+              <dl style={step(2)} className="grid w-full grid-cols-2 gap-x-5 text-start">
+                {slide.facts.map((fact) => (
+                  <div
+                    key={fact.kind}
+                    className="flex min-w-0 flex-col gap-0.5 border-t border-(--track) py-1.5"
+                  >
+                    <dt className="truncate font-mono text-xs text-(--ink-soft)">
+                      {summaryLabel(fact)}
+                    </dt>
+                    <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
+                      {fact.kind === "languages" ? (
+                        // Logos only, the names would not fit; each says its name to screen readers and on hover.
+                        // A language without a logo shows its initial.
+                        <span className="flex items-center gap-2">
+                          {fact.names.map((name) => (
+                            <span key={name} role="img" aria-label={name} title={name}>
+                              <LanguageIcon
+                                name={name}
+                                loading="eager"
+                                className="size-[1.1em] text-[0.7em]"
+                              />
+                            </span>
+                          ))}
+                        </span>
+                      ) : (
+                        <span className="truncate">{summaryValue(fact, season.year)}</span>
+                      )}
+                      <SummaryFlag fact={fact} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {actions ? (
+              // Side by side, so the card keeps its size on short screens.
+              <div
+                style={step(3)}
+                className="season-story-action mt-auto grid w-full grid-cols-2 gap-2"
+              >
+                {actions.share}
+                <button
+                  type="button"
+                  onClick={actions.onOpenReport}
+                  className={cn(SECONDARY_ACTION, "h-12")}
+                >
+                  {m.season_story_details()}
+                </button>
+              </div>
+            ) : (
+              <p
+                style={step(3)}
+                className="mt-auto flex items-center gap-2 font-mono text-base font-bold text-(--accent)"
+              >
+                <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
+                {seasonAddress(card.login)}
+              </p>
+            )}
+          </Part>
         </Screen>
       )
     }
@@ -695,9 +770,47 @@ export function seasonStorySlideTitle(
   }
 }
 
-function Screen({ children, className }: { children: ReactNode; className?: string }) {
+function Screen({
+  children,
+  className,
+  wide
+}: {
+  children: ReactNode
+  className?: string
+  wide: boolean
+}) {
   return (
-    <div className={cn("season-story-screen relative flex h-full flex-col gap-4", className)}>
+    <div
+      data-wide={wide || undefined}
+      className={cn("season-story-screen relative flex h-full flex-col gap-4", className)}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * A part of a screen. On a portrait frame it steps aside and its children sit in the screen's one column,
+ * in the order written; on a landscape frame the lead and the tail stack on the left, the visual fills the
+ * right. A lead `alone` takes the whole width.
+ */
+function Part({
+  children,
+  kind,
+  alone,
+  className
+}: {
+  children: ReactNode
+  kind: "lead" | "visual" | "tail"
+  alone?: boolean
+  className?: string
+}) {
+  return (
+    <div
+      data-part={kind}
+      data-alone={alone || undefined}
+      className={cn("season-story-part", className)}
+    >
       {children}
     </div>
   )
