@@ -96,7 +96,7 @@ export function LeaguePage({ code }: { code: string }) {
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-pretty text-muted-foreground">{m.league_rules()}</p>
+        <p className="text-xs text-balance text-muted-foreground">{m.league_rules()}</p>
         {isMember ? (
           <LeagueExitButton code={league.code} isOwner={league.ownerLogin === viewer?.login} />
         ) : null}

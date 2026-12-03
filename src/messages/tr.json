@@ -910,7 +910,7 @@
   "league_leader": "Ayın lideri",
   "league_last_champion": "Geçen ayın şampiyonu: {name}",
   "league_empty_seat": "Boş yer",
-  "league_rules": "Puan: gün başına en çok 10 katkı. Günler GitHub'daki yerel tarihine göre sayılır. Her ayın 1'inde (UTC) sıfırlanır. Genel puanını etkilemez.",
+  "league_rules": "Puan: gün başına en çok 10 katkı. Eşitlikte genel puanı düşük olan üstte yer alır. Günler GitHub'daki yerel tarihine göre sayılır. Her ayın 1'inde (UTC) sıfırlanır. Genel puanını etkilemez.",
   "league_invite": "Arkadaşını davet et",
   "league_invite_hint": "Bu linke sahip herkes tabloyu görebilir ve \"{name}\" ligine katılabilir.",
   "league_invite_link_label": "Davet linki",
