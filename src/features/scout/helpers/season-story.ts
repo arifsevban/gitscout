@@ -18,6 +18,44 @@ const MIN_ACTIVE_MONTHS = 2
 const MIN_LANGUAGE_SHARE = 0.02
 /** As many as the languages screen and a half-width summary line hold at 375px. */
 const MAX_LANGUAGES = 5
+/** Style sheet languages: one craft for a Frontend developer, so they count as one CSS line. */
+const STYLE_LANGUAGES = new Set(["CSS", "SCSS", "Sass", "Less", "Stylus"])
+/**
+ * For a Frontend card, a language at or under this share is a side note next to its main ones (a PHP
+ * template, a build script), not part of what it builds with.
+ */
+const FRONTEND_LANGUAGE_SHARE = 0.05
+
+type StoryLanguageShare = { name: string; share: number }
+
+/**
+ * The story's languages, largest first. Only languages the site lists and ranks; markup and file types
+ * (HTML, Dockerfile) stay out. A Frontend card first folds its style sheet languages into one CSS line,
+ * so SCSS counts even though the site doesn't rank it, and keeps only languages above 5%.
+ */
+function storyLanguages(
+  languages: readonly StoryLanguageShare[],
+  position: Position
+): StoryLanguageShare[] {
+  const frontend = position === "Frontend"
+  const merged = frontend ? foldStyleLanguages(languages) : languages
+  return merged
+    .filter((language) =>
+      frontend ? language.share > FRONTEND_LANGUAGE_SHARE : language.share >= MIN_LANGUAGE_SHARE
+    )
+    .filter((language) => language.name in LANGUAGE_SLUGS)
+    .slice(0, MAX_LANGUAGES)
+    .map(({ name, share }) => ({ name, share }))
+}
+
+function foldStyleLanguages(languages: readonly StoryLanguageShare[]): StoryLanguageShare[] {
+  const styles = languages.filter((language) => STYLE_LANGUAGES.has(language.name))
+  if (styles.length === 0) return [...languages]
+  const css = { name: "CSS", share: styles.reduce((sum, language) => sum + language.share, 0) }
+  return [...languages.filter((language) => !STYLE_LANGUAGES.has(language.name)), css].sort(
+    (a, b) => b.share - a.share
+  )
+}
 /** A place reads as an achievement within this share of its pool, or in a small pool within its top ten. */
 const RANK_TOP_SHARE = 0.25
 const RANK_TOP_PLACES = 10
@@ -217,11 +255,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  // Only languages the site lists and ranks; markup and file types (HTML, Dockerfile) stay out.
-  const languages = player.positionBreakdown.languages
-    .filter((language) => language.name in LANGUAGE_SLUGS && language.share >= MIN_LANGUAGE_SHARE)
-    .slice(0, MAX_LANGUAGES)
-    .map(({ name, share }) => ({ name, share }))
+  const languages = storyLanguages(player.positionBreakdown.languages, report.card.position)
   if (languages.length > 0) slides.push({ kind: "languages", languages })
 
   if (readsAsAchievement(fieldRank)) {

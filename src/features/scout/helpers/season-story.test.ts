@@ -278,6 +278,66 @@ describe("place and weekday thresholds", () => {
     ).toEqual(["TypeScript", "Go"])
   })
 
+  describe("on a Frontend card", () => {
+    const shown = (languages: { name: string; share: number }[], position = "Frontend") => {
+      const card = { ...CARD, position, positionBreakdown: { languages } }
+      const slides = seasonStorySlides(
+        report({
+          card: card as unknown as SeasonReport["card"],
+          player: card as unknown as SeasonReport["player"]
+        })
+      )
+      const screen = slides.find((slide) => slide.kind === "languages")
+      return screen?.kind === "languages" ? screen.languages : []
+    }
+
+    it("leaves out a language at 5% or less", () => {
+      expect(
+        shown([
+          { name: "JavaScript", share: 0.6 },
+          { name: "PHP", share: 0.05 }
+        ]).map((language) => language.name)
+      ).toEqual(["JavaScript"])
+    })
+
+    it("keeps a language with a real share", () => {
+      expect(
+        shown([
+          { name: "JavaScript", share: 0.6 },
+          { name: "PHP", share: 0.18 }
+        ]).map((language) => language.name)
+      ).toEqual(["JavaScript", "PHP"])
+    })
+
+    it("folds style sheet languages into one CSS line before the cut", () => {
+      const languages = shown([
+        { name: "TypeScript", share: 0.7 },
+        { name: "CSS", share: 0.03 },
+        { name: "SCSS", share: 0.03 }
+      ])
+      expect(languages.map((language) => language.name)).toEqual(["TypeScript", "CSS"])
+      expect(languages[1]?.share).toBeCloseTo(0.06)
+    })
+
+    it("leaves other positions as they were: 2% and no folding", () => {
+      expect(
+        shown(
+          [
+            { name: "Go", share: 0.6 },
+            { name: "PHP", share: 0.05 },
+            { name: "CSS", share: 0.03 },
+            { name: "SCSS", share: 0.03 }
+          ],
+          "Backend"
+        )
+      ).toEqual([
+        { name: "Go", share: 0.6 },
+        { name: "PHP", share: 0.05 },
+        { name: "CSS", share: 0.03 }
+      ])
+    })
+  })
+
   it("lists only languages the site ranks, leaving file types out", () => {
     const languages = seasonStorySlides(report()).find((slide) => slide.kind === "languages")
     expect(languages).toEqual({
