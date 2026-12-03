@@ -428,7 +428,7 @@
   "about_rarity": "{rarity}: {range}",
   "about_faq_title": "FAQ",
   "about_faq_low_q": "Why is my rating lower than I expected?",
-  "about_faq_low_a": "Gitscout can only see your public work on GitHub. Work in private repos, closed company projects or on other platforms like GitLab isn't counted. Ratings also grow logarithmically: the first points come easily, but each point near the top takes far more contributions.",
+  "about_faq_low_a": "Gitscout sees your public work on GitHub. Your contributions to private repos only count if \"Include private contributions on my profile\" is turned on in your GitHub settings; once you turn it on, your rating updates at the next weekly refresh. Work on other platforms like GitLab isn't counted. Ratings also grow logarithmically: the first points come easily, but each point near the top takes far more contributions.",
   "about_faq_refresh_q": "When does my rating update?",
   "about_faq_refresh_a": "Cards refresh on their own every {days} days. Activity looks at the last year, so new contributions push your rating up while older ones gradually drop out, which means your rating can go up and down. If a mistake or unfairness turns up in the formula, it gets fixed and everyone's rating is recalculated.",
   "about_faq_bots_q": "Do automated commits inflate my rating?",
@@ -1039,5 +1039,10 @@
   "recap_landing_title_own": "Your {year} recap is ready",
   "recap_landing_watch_own": "Watch my recap",
   "recap_landing_search_label_other": "Find someone else's recap",
-  "recap_landing_create_card": "Create your card"
+  "recap_landing_create_card": "Create your card",
+  "login_benefit_score_tips_title": "Rating tips",
+  "login_benefit_score_tips": "Advice for your card",
+  "private_tip_title": "Your private contributions don't seem to count",
+  "private_tip_body": "Turn on \"Include private contributions on my profile\" on GitHub and your contribution counts from private repos add to your rating too. Repo names and code stay hidden. Your rating updates at the next weekly refresh.",
+  "private_tip_action": "Open the GitHub setting"
 }

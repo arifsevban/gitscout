@@ -17,6 +17,7 @@ import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { CardOccasionPicker } from "@/features/scout/components/CardOccasionPicker"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileForm } from "@/features/scout/components/ProfileForm"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { SettingsSkeleton } from "@/features/scout/components/SettingsSkeleton"
@@ -247,6 +248,7 @@ function SettingsContent({
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
+        <PrivateContributionsTip login={login} className="max-w-none" />
         {eligible ? (
           <ProfileForm
             form={form}

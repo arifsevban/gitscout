@@ -407,7 +407,7 @@
   "about_rarity": "{rarity}: {range}",
   "about_faq_title": "Sık sorulan sorular",
   "about_faq_low_q": "Puanım neden beklediğimden düşük?",
-  "about_faq_low_a": "Gitscout yalnızca GitHub'da herkese açık olan işini görebilir. Private repolarda, şirketin kapalı projelerinde ya da GitLab gibi başka platformlarda yaptığın işler hesaba girmez. Ayrıca puanlar logaritmik artar: ilk puanları toplamak kolaydır ama zirveye yaklaştıkça her puan için çok daha fazla katkı gerekir.",
+  "about_faq_low_a": "Gitscout, GitHub'da herkese açık olan işini görür. Private repolardaki katkıların ise ancak GitHub'da \"Include private contributions on my profile\" ayarı açıksa sayılır; ayarı açtıktan sonra puanın bir sonraki haftalık güncellemede yenilenir. GitLab gibi başka platformlarda yaptığın işler hesaba girmez. Ayrıca puanlar logaritmik artar: ilk puanları toplamak kolaydır ama zirveye yaklaştıkça her puan için çok daha fazla katkı gerekir.",
   "about_faq_refresh_q": "Puanım ne zaman güncellenir?",
   "about_faq_refresh_a": "Kartlar {days} günde bir kendiliğinden yenilenir. Aktivite son bir yıla baktığı için yeni katkılar puanını yükseltirken eski katkılar zamanla hesaptan çıkar; bu yüzden puanın inip çıkabilir. Formülde bir hata ya da haksızlık fark edildiğinde düzeltilir ve herkesin puanı yeniden hesaplanır.",
   "about_faq_bots_q": "Otomatik commit'ler puanımı şişirir mi?",
@@ -1004,5 +1004,10 @@
   "recap_landing_title_own": "{year} özetin hazır",
   "recap_landing_watch_own": "Özetimi izle",
   "recap_landing_search_label_other": "Başka birinin özetini bul",
-  "recap_landing_create_card": "Kartını oluştur"
+  "recap_landing_create_card": "Kartını oluştur",
+  "login_benefit_score_tips_title": "Puan ipuçları",
+  "login_benefit_score_tips": "Kartına özel öneriler",
+  "private_tip_title": "Private katkıların sayılmıyor gibi görünüyor",
+  "private_tip_body": "GitHub'da \"Include private contributions on my profile\" ayarını açarsan private repolardaki katkı sayıların da puanına eklenir. Repo adları ve kodun paylaşılmaz. Puanın bir sonraki haftalık güncellemede yenilenir.",
+  "private_tip_action": "GitHub ayarını aç"
 }

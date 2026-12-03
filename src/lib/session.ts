@@ -41,6 +41,11 @@ export type Viewer = {
   favoriteTeam: Team | null
   /** Profilde varsayılan kart yüzü; boşsa gerçek kart. */
   cardFace: CardFace | null
+  /**
+   * Private contributions GitHub reported in the last year of the stored card; `null` without a card. Zero
+   * usually means the GitHub setting that counts them is off. Only shown to the person themselves.
+   */
+  privateContributions: number | null
 }
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
@@ -92,7 +97,8 @@ const viewerRowSchema = z.object({
   gender: z.enum(GENDERS).nullable().catch(null),
   dream_team: z.array(z.string()),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
-  card_face: z.enum(CARD_FACES).nullable().catch(null)
+  card_face: z.enum(CARD_FACES).nullable().catch(null),
+  private_contributions: z.number().nullable()
 })
 
 /** Anahtarın oturumu geçerliyse kişiyi döner. Kullanıcı adı başka bir hesaba geçtiyse oturum sayılmaz. */
@@ -105,6 +111,8 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
         (select p.country from players p where p.github_id = a.github_id limit 1) as country, a.verified_at,
         to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.birth_date_changes, a.city, a.gender,
         a.favorite_team, a.card_face,
+        (select (p.facts -> 'lastYear' ->> 'restricted')::int from players p where p.github_id = a.github_id limit 1)
+          as private_contributions,
         coalesce(
           (select jsonb_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),
           '[]'
@@ -128,7 +136,8 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     gender: row.gender,
     dreamTeam: row.dream_team,
     favoriteTeam: row.favorite_team,
-    cardFace: row.card_face
+    cardFace: row.card_face,
+    privateContributions: row.private_contributions
   }
 }
 
