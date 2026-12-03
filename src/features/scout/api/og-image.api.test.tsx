@@ -14,7 +14,6 @@ import {
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { findTop } from "@/features/scout/api/players.functions"
 import { dayStamp, ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
-import type { League } from "@/features/scout/types/league.types"
 import type { ScoredPlayer, Top } from "@/features/scout/types/player.types"
 import { server } from "@/test/server"
 
