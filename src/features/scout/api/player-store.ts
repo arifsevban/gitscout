@@ -734,14 +734,15 @@ export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
 
 /* ---------- Haftalık yenileme (yalnızca gitscout_refresher rolüyle) ---------- */
 
-/** Verisi en eski olan ve `maxAgeDays` günü geçmiş kartlar. */
+/** Kartlar `maxAgeDays` günü geçince sıraya girer: önce Türkiye, sonra verisi en eski olanlar. */
 export async function getStaleLogins(limit: number): Promise<string[]> {
   const sql = getRefreshDb()
   const rows = z.array(z.object({ login: z.string() })).parse(
     await sql`
       select login from players
       where fetched_at < now() - make_interval(days => ${REFRESH.maxAgeDays})
-      order by fetched_at asc
+      -- Türkiye first: most of the site's visitors are there, so their cards go stale the least.
+      order by coalesce(country = 'TR', false) desc, fetched_at asc
       limit ${limit}
     `
   )
@@ -987,7 +988,7 @@ export async function insertFrozenSeason(row: FrozenSeason, db: "app" | "refresh
   `
 }
 
-/** Players whose season `year` isn't frozen yet, in random order. */
+/** Players whose season `year` isn't frozen yet: Türkiye first, each group in random order. */
 export async function getUnfrozenLogins(year: number, limit: number): Promise<string[]> {
   const sql = getRefreshDb()
   const rows = z.array(z.object({ login: z.string() })).parse(
@@ -998,8 +999,9 @@ export async function getUnfrozenLogins(year: number, limit: number): Promise<st
         where s.year = ${year}
           and (s.github_id = p.github_id or (p.github_id is null and s.login = p.login))
       )
-      -- Random order: an account that keeps failing can't hold the front of the queue.
-      order by random()
+      -- Türkiye first, where most visitors are; random within each group, so an account that keeps
+      -- failing can't hold the front of the queue.
+      order by coalesce(p.country = 'TR', false) desc, random()
       limit ${limit}
     `
   )

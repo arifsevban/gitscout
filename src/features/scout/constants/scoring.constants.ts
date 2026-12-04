@@ -40,6 +40,8 @@ export const REFRESH = {
   maxAgeDays: 7,
   maxPerRun: 30,
   timeBudgetMs: 50_000,
+  /** Cards refreshed at once in a run; big profiles take 15-25 s each, so one at a time fits only ~3 a run. */
+  concurrency: 4,
   /**
    * GitHub requests per hour kept free for visitors creating cards: the refresh stops while either limit has
    * fewer left, so it uses up to ~3,500 of the 5,000 an hour and never what a new card needs.

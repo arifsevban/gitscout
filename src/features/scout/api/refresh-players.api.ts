@@ -40,12 +40,14 @@ const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
 
 /**
- * En eski kartları sırayla GitHub'dan yeniden çeker; süre ya da kart sınırı dolunca durur.
- * Bir kartın hatası diğerlerini durdurmaz, kota ya da token hatası ise çalışmayı bitirir.
+ * Stale cards, Türkiye first and then the oldest, fetched again from GitHub `concurrency` at a time; stops when
+ * the time budget is spent. One card's error doesn't stop the others; a quota or token error, or reaching the
+ * visitors' reserve, ends the run.
  */
 export async function refreshStalePlayers(
   clock: () => number = Date.now,
-  timeBudgetMs: number = REFRESH.timeBudgetMs
+  timeBudgetMs: number = REFRESH.timeBudgetMs,
+  concurrency: number = REFRESH.concurrency
 ): Promise<RefreshResult> {
   const result: RefreshResult = {
     refreshed: [],
@@ -56,19 +58,20 @@ export async function refreshStalePlayers(
   }
   const startedAt = clock()
   const logins = await getStaleLogins(REFRESH.maxPerRun)
+  let next = 0
+  let stopped = false
 
-  for (const [index, login] of logins.entries()) {
-    if (clock() - startedAt >= timeBudgetMs) {
-      result.skipped.push(...logins.slice(index))
-      break
-    }
+  // A function, not inline checks: other workers change these while this one awaits.
+  const done = () => stopped || next >= logins.length
+
+  const stop = () => {
+    stopped = true
+    result.skipped.push(...logins.slice(next))
+    next = logins.length
+  }
+
+  const refreshOne = async (login: string) => {
     try {
-      // Checked before every card: visitors share the same token and may be spending it meanwhile.
-      if (!(await hasRoomForRefresh())) {
-        result.reserved = true
-        result.skipped.push(...logins.slice(index))
-        break
-      }
       const facts = await fetchPlayerFacts(login)
       await replacePlayerFacts(login, {
         login: facts.login,
@@ -80,15 +83,34 @@ export async function refreshStalePlayers(
       if (error instanceof GithubError && error.kind === "not-found") {
         await postponePlayer(login)
         result.postponed.push(login)
-        continue
+        return
       }
       console.error("[refresh] yenilenemedi", login, error instanceof Error ? error.message : error)
       result.failed.push(login)
-      if (isFatal(error)) {
-        result.skipped.push(...logins.slice(index + 1))
-        break
-      }
+      if (isFatal(error) && !stopped) stop()
     }
   }
+
+  const worker = async () => {
+    while (!done()) {
+      if (clock() - startedAt >= timeBudgetMs) return stop()
+      // Checked before every card: visitors share the same token and may be spending it meanwhile.
+      try {
+        if (!(await hasRoomForRefresh())) {
+          result.reserved = true
+          return stop()
+        }
+      } catch (error) {
+        console.error("[refresh] kota okunamadı", error instanceof Error ? error.message : error)
+        return stop()
+      }
+      // A worker that waited on the quota check may find the queue already stopped or emptied.
+      if (done()) return
+      const login = logins[next++]
+      if (login) await refreshOne(login)
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker))
   return result
 }

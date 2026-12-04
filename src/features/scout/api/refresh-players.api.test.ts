@@ -58,7 +58,7 @@ describe("refreshStalePlayers", () => {
     vi.mocked(getStaleLogins).mockResolvedValue(["a", "b", "c", "d"])
     const clock = fakeClock(REFRESH.timeBudgetMs / 2)
 
-    const result = await refreshStalePlayers(clock)
+    const result = await refreshStalePlayers(clock, REFRESH.timeBudgetMs, 1)
 
     expect(result.refreshed).toEqual(["a", "b"])
     expect(result.skipped).toEqual(["c", "d"])
@@ -92,7 +92,7 @@ describe("refreshStalePlayers", () => {
       return facts(login)
     })
 
-    const result = await refreshStalePlayers(() => 0)
+    const result = await refreshStalePlayers(() => 0, REFRESH.timeBudgetMs, 1)
 
     expect(result).toEqual({
       refreshed: ["a"],
@@ -130,5 +130,24 @@ describe("refreshStalePlayers", () => {
 
     expect(result.reserved).toBe(true)
     expect(fetchPlayerFacts).not.toHaveBeenCalled()
+  })
+
+  it("refreshes several cards at once and still covers the whole queue", async () => {
+    vi.mocked(getStaleLogins).mockResolvedValue(["a", "b", "c", "d", "e"])
+    let running = 0
+    let peak = 0
+    vi.mocked(fetchPlayerFacts).mockImplementation(async (login) => {
+      running += 1
+      peak = Math.max(peak, running)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      running -= 1
+      return facts(login)
+    })
+
+    const result = await refreshStalePlayers(() => 0, REFRESH.timeBudgetMs, 3)
+
+    expect(peak).toBe(3)
+    expect([...result.refreshed].sort()).toEqual(["a", "b", "c", "d", "e"])
+    expect(replacePlayerFacts).toHaveBeenCalledTimes(5)
   })
 })
