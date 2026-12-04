@@ -1,4 +1,4 @@
-[![Gitscout: a collectible GitHub card, radar chart, top repos and the leaderboard](docs/gitscout-preview.png)](https://gitscout.io)
+[![Gitscout: a collectible GitHub card, radar chart, top repos and the leaderboard](.github/assets/gitscout-preview.png)](https://gitscout.io)
 
 # Gitscout
 
@@ -13,7 +13,7 @@ Type a GitHub username and Gitscout reads the public profile: contributions, rep
 
 Scores come from simple formulas, not AI. They measure visible GitHub activity, not how good a developer is.
 
-[![Hundreds of GitHub avatars around the words "Thank you, scouts."](docs/gitscout-scouts.webp)](https://gitscout.io)
+[![Hundreds of GitHub avatars around the words "Thank you, scouts."](.github/assets/gitscout-scouts.webp)](https://gitscout.io)
 
 Every face above turned their GitHub into a card. [Make yours](https://gitscout.io) and see where you rank.
 

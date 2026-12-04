@@ -105,6 +105,7 @@ export default [
       ".vercel/**",
       // Local-only folders: ESLint does not read .gitignore or .git/info/exclude.
       "promo/**",
+      "docs/**",
       ".claude/worktrees/**"
     ]
   }

@@ -21,3 +21,7 @@ src/paraglide
 project.inlang/*
 !project.inlang/settings.json
 .vercel
+
+# Local-only folders
+docs
+promo

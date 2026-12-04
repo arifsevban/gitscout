@@ -57,3 +57,6 @@ yarn-error.log*
 
 # tanıtım taslakları (yerelde kalır)
 /promo
+
+# local-only notes (never committed)
+/docs
