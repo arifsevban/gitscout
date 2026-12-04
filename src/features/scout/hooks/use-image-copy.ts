@@ -1,7 +1,5 @@
 import { useRef, useState } from "react"
 
-import { toBlob } from "html-to-image"
-
 import { copyOrDownloadPng } from "@/features/scout/helpers/save-image"
 
 /** Görselde istenmeyen öğeler (ör. düğmeler) bu işaretle dışarıda kalır. */
@@ -61,7 +59,7 @@ export function useImageCopy(fileName: string) {
     setIsCopying(true)
     const { clone, host } = createExportClone(node)
     try {
-      const blob = toBlob(clone, {
+      const options = {
         pixelRatio: 2,
         cacheBust: true,
         backgroundColor: getComputedStyle(document.body).backgroundColor,
@@ -69,10 +67,15 @@ export function useImageCopy(fileName: string) {
         height: contentHeight(clone),
         // Alan sayfada `mx-auto` ile ortalanıyor; kopyada bu boşluk içeriği sağa iter ve keser.
         style: { margin: "0" }
-      }).then((result) => {
-        if (!result) throw new Error("Görsel oluşturulamadı")
-        return result
-      })
+      }
+      // html-to-image loads inside the PNG promise, never awaited here: Safari needs the clipboard
+      // written during the click, and an `await` before `copyOrDownloadPng` would end the gesture.
+      const blob = import("html-to-image")
+        .then(({ toBlob }) => toBlob(clone, options))
+        .then((result) => {
+          if (!result) throw new Error("Görsel oluşturulamadı")
+          return result
+        })
       // `return await` keeps the copy on the page until the PNG is drawn; `finally` removes it after.
       return await copyOrDownloadPng(blob, `${fileName}.png`)
     } finally {

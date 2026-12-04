@@ -1,6 +1,5 @@
 import { useRef, useState } from "react"
 
-import { getFontEmbedCSS, toCanvas } from "html-to-image"
 import { flushSync } from "react-dom"
 
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
@@ -27,11 +26,13 @@ let fontEmbedCSS: Promise<string> | null = null
 
 /** Embedding the fonts is the slow part of a capture; every saved screen shares one copy. */
 export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
-  fontEmbedCSS ??= getFontEmbedCSS(node).catch((error: unknown) => {
-    // A failed attempt isn't kept, so the next capture tries again.
-    fontEmbedCSS = null
-    throw new Error("The story's fonts could not be embedded", { cause: error })
-  })
+  fontEmbedCSS ??= import("html-to-image")
+    .then(({ getFontEmbedCSS }) => getFontEmbedCSS(node))
+    .catch((error: unknown) => {
+      // A failed attempt isn't kept, so the next capture tries again.
+      fontEmbedCSS = null
+      throw new Error("The story's fonts could not be embedded", { cause: error })
+    })
   return fontEmbedCSS
 }
 
@@ -39,6 +40,8 @@ export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
 export async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
   // A hidden tab never finishes drawing a screen; stop at once instead of waiting forever.
   assertVisible()
+  // Loaded on the first capture, so html-to-image stays out of the page's own bundle.
+  const { toCanvas } = await import("html-to-image")
   const restore = freezeForCapture(screen)
   try {
     return await toCanvas(screen, {

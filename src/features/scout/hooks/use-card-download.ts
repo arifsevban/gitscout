@@ -1,16 +1,19 @@
 import { useRef, useState } from "react"
 
-import { toCanvas } from "html-to-image"
-
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
 import { copyOrDownloadPng } from "@/features/scout/helpers/save-image"
 
 const PIXEL_RATIO = 2
 
-/** The card already prints its address in the nameplate band, so the capture is the card as shown. */
-async function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
+/**
+ * The card already prints its address in the nameplate band, so the capture is the card as shown.
+ * html-to-image is loaded here, on the first capture, so it stays out of the page's own bundle.
+ */
+function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
   const restore = freezeForCapture(node)
-  return toCanvas(node, { pixelRatio: PIXEL_RATIO, cacheBust: true }).finally(restore)
+  return import("html-to-image")
+    .then(({ toCanvas }) => toCanvas(node, { pixelRatio: PIXEL_RATIO, cacheBust: true }))
+    .finally(restore)
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
