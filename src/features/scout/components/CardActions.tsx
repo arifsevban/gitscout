@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router"
 import {
   Download,
   FileText,
-  ImageIcon,
   Link2,
   Share2,
   Smartphone,
@@ -42,19 +41,18 @@ type CardActionsProps = {
   player: PlayerDetail
   onDownload: () => Promise<void>
   isDownloading: boolean
-  onCopyImage: () => Promise<"copied" | "downloaded" | "skipped">
-  isCopying: boolean
-  /** Id of the ready-made share texts section further down the page. */
-  shareTextsId: string
+  /** Id of the README badge section further down the page. */
+  readmeBadgeId: string
 }
+
+/** The LinkedIn tip is two sentences long, so it stays up longer than a plain toast. */
+const LINKEDIN_TIP_MS = 10_000
 
 export function CardActions({
   player,
   onDownload,
   isDownloading,
-  onCopyImage,
-  isCopying,
-  shareTextsId
+  readmeBadgeId
 }: CardActionsProps) {
   const canShareNatively = useCanShareNatively()
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
@@ -82,8 +80,11 @@ export function CardActions({
     openUrl("x", `https://x.com/intent/post?${new URLSearchParams({ text: text() }).toString()}`)
 
   // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
-  const shareOnLinkedin = () =>
+  // LinkedIn shows posts with outside links to fewer people, so the tip to post the image rides along.
+  const shareOnLinkedin = () => {
     openUrl("linkedin", linkedInShareUrl(shareText(player, "linkedin", getLocale())))
+    toast.info(m.share_linkedin_tip(), { duration: LINKEDIN_TIP_MS })
+  }
 
   const shareNatively = () => {
     track("native")
@@ -124,20 +125,8 @@ export function CardActions({
       )
   }
 
-  const copyImage = () => {
-    track("image")
-    onCopyImage()
-      .then((result) => {
-        if (result === "copied") toast.success(m.card_copied())
-        if (result === "downloaded") toast.success(m.duel_image_downloaded())
-      })
-      .catch((error: unknown) =>
-        reportAndToast(error, m.duel_image_failed(), "Could not copy the card image")
-      )
-  }
-
-  const showTexts = () => {
-    document.getElementById(shareTextsId)?.scrollIntoView({ behavior: "smooth", block: "start" })
+  const showReadmeBadge = () => {
+    document.getElementById(readmeBadgeId)?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
   return (
@@ -203,13 +192,9 @@ export function CardActions({
             <Link2 aria-hidden />
             {m.duel_copy_link()}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={copyImage} disabled={isCopying}>
-            <ImageIcon aria-hidden />
-            {isCopying ? m.duel_copying_image() : m.duel_copy_image()}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={showTexts}>
+          <DropdownMenuItem onClick={showReadmeBadge}>
             <FileText aria-hidden />
-            {m.share_ready_texts()}
+            {m.readme_badge()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

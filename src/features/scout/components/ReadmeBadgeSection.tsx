@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { Bot, Check, Code, Copy, FileText } from "lucide-react"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import { siteConfig } from "@/config/site.config"
@@ -20,7 +21,15 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { locales } from "@/paraglide/runtime.js"
 
-type ReadmeBadgeSectionProps = { player: ListPlayer }
+type ReadmeBadgeContentProps = { player: ListPlayer }
+
+type ReadmeBadgeSectionProps = ReadmeBadgeContentProps & {
+  /** Anchor for links that scroll to the section, such as the profile page's Share menu. */
+  id?: string
+  className?: string
+  /** `lg` matches the full-width sections at the bottom of the profile page; `sm` fits the settings column. */
+  size?: "sm" | "lg"
+}
 
 const SIZE_LABELS = {
   mini: m.readme_size_mini,
@@ -38,14 +47,33 @@ const COPIED_MS = 2000
  * Profil README'sine rozet eklemek için iki yol: AI ajanına verilecek komut ya da hazır Markdown.
  * Üç boy var: mini şerit, orta ve tam kart. Hepsinin önizlemesi sunucuyu beklemeden yerelde çizilir.
  */
-export function ReadmeBadgeSection({ player }: ReadmeBadgeSectionProps) {
+export function ReadmeBadgeSection({
+  player,
+  id,
+  className,
+  size = "sm"
+}: ReadmeBadgeSectionProps) {
   return (
-    <section aria-labelledby="readme-heading" className="surface flex flex-col gap-4 p-4">
+    <section
+      id={id}
+      aria-labelledby="readme-heading"
+      className={cn("surface flex flex-col gap-4 p-4", className)}
+    >
       <div className="flex flex-col gap-1">
-        <h2 id="readme-heading" className="text-sm font-medium">
+        <h2
+          id="readme-heading"
+          className={size === "lg" ? "text-lg font-semibold" : "text-sm font-medium"}
+        >
           {m.readme_badge()}
         </h2>
-        <p className="text-xs text-balance text-muted-foreground">{m.readme_badge_hint()}</p>
+        <p
+          className={cn(
+            "text-balance text-muted-foreground",
+            size === "lg" ? "text-sm" : "text-xs"
+          )}
+        >
+          {m.readme_badge_hint()}
+        </p>
       </div>
       <ReadmeBadgeContent player={player} />
     </section>
@@ -53,7 +81,7 @@ export function ReadmeBadgeSection({ player }: ReadmeBadgeSectionProps) {
 }
 
 /** Başlıksız gövde: oyuncu sayfasındaki Paylaş menüsünün penceresi kendi başlığını kullanır. */
-export function ReadmeBadgeContent({ player }: ReadmeBadgeSectionProps) {
+export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
   const { login } = player
   const [size, setSize] = useState<BadgeSize>("medium")
   // Rozet dili sayfa dilinden bağımsız: README'yi okuyanlar için İngilizce varsayılan.

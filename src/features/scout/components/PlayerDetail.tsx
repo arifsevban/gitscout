@@ -23,10 +23,10 @@ import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
+import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
-import { ShareTextSection } from "@/features/scout/components/ShareTextSection"
 import { SimilarPlayers } from "@/features/scout/components/SimilarPlayers"
 import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
@@ -56,8 +56,8 @@ const CELEBRATED_RARITIES = new Set(["gold", "icon"])
 /** The score starts counting once the card has finished turning. */
 const REVEAL_COUNT_DELAY_MS = 900
 
-/** Anchor for the share menu's "ready-made texts" item. */
-const SHARE_TEXTS_ID = "share-texts"
+/** Anchor for the share menu's README badge item. */
+const README_BADGE_ID = "readme-badge"
 
 type PlayerDetailProps = {
   username: string
@@ -109,7 +109,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     revealing && !birthday
       ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr) }
       : cardPlayer
-  const { cardRef, download, isDownloading, copy, isCopying } = useCardDownload(
+  const { cardRef, download, isDownloading } = useCardDownload(
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
   )
 
@@ -191,9 +191,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             player={player}
             onDownload={download}
             isDownloading={isDownloading}
-            onCopyImage={copy}
-            isCopying={isCopying}
-            shareTextsId={SHARE_TEXTS_ID}
+            readmeBadgeId={README_BADGE_ID}
           />
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} />
@@ -252,7 +250,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       <div className="mt-4 flex flex-col gap-6">
         <SimilarPlayers login={player.login} players={player.similar} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        <ShareTextSection id={SHARE_TEXTS_ID} player={player} />
+        <ReadmeBadgeSection
+          id={README_BADGE_ID}
+          player={player}
+          size="lg"
+          className="mx-auto w-full max-w-3xl scroll-mt-20 p-5"
+        />
         <GetYourCard className="max-w-3xl" />
       </div>
     </main>
