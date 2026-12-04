@@ -76,26 +76,60 @@ describe("seasonRival", () => {
 })
 
 describe("seasonLanguageRank", () => {
-  const dev = (login: string, ovr: number, languages = ["TypeScript"]) =>
-    ({ login, ovr, ovrExact: ovr, position: "Frontend", languages }) as unknown as ListPlayer
+  const dev = (login: string, ovr: number, languages = ["TypeScript"], country?: string) =>
+    ({
+      login,
+      ovr,
+      ovrExact: ovr,
+      position: "Frontend",
+      languages,
+      country
+    }) as unknown as ListPlayer
   const others = Array.from({ length: 24 }, (_, index) => dev(`ts${index}`, 60 + index))
 
   it("ranks among the main language's developers, ties sharing a place", () => {
     const me = dev("me", 80)
     // 81, 82 and 83 are rated higher; the other 80 shares the place.
-    expect(seasonLanguageRank(me, [...others, me])).toEqual({
+    expect(seasonLanguageRank(me, [...others, me], null)).toEqual({
       language: "TypeScript",
       rank: 4,
-      total: 25
+      total: 25,
+      country: null
     })
   })
 
   it("counts the player once even when the cached list doesn't have them yet", () => {
-    expect(seasonLanguageRank(dev("me", 80), others)).toMatchObject({ total: 25 })
+    expect(seasonLanguageRank(dev("me", 80), others, null)).toMatchObject({ total: 25 })
   })
 
   it("says nothing for too few developers or without a listed language", () => {
-    expect(seasonLanguageRank(dev("me", 80), others.slice(0, 5))).toBeNull()
-    expect(seasonLanguageRank(dev("me", 80, ["HTML"]), others)).toBeNull()
+    expect(seasonLanguageRank(dev("me", 80), others.slice(0, 5), null)).toBeNull()
+    expect(seasonLanguageRank(dev("me", 80, ["HTML"]), others, null)).toBeNull()
+  })
+
+  it("counts in the field place's country when it has enough of the language's developers", () => {
+    // 20 Turkish developers, all rated below the player, and higher rated ones elsewhere.
+    const turkish = Array.from({ length: 20 }, (_, index) =>
+      dev(`tr${index}`, 50 + index, undefined, "TR")
+    )
+    const me = dev("me", 80, undefined, "TR")
+    const all = [...turkish, ...others, me]
+    expect(seasonLanguageRank(me, all, "TR")).toEqual({
+      language: "TypeScript",
+      rank: 1,
+      total: 21,
+      country: "TR"
+    })
+    // A worldwide field place keeps the language place worldwide too.
+    expect(seasonLanguageRank(me, all, null)).toMatchObject({ rank: 4, country: null })
+  })
+
+  it("counts among everyone when the country has too few of the language's developers", () => {
+    const me = dev("me", 80, undefined, "IS")
+    expect(seasonLanguageRank(me, [...others, me], "IS")).toMatchObject({
+      rank: 4,
+      total: 25,
+      country: null
+    })
   })
 })

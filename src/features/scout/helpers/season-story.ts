@@ -100,7 +100,7 @@ export type SeasonStorySlide =
       /** The country the place is counted in; null among everyone in the field. */
       country: CountryCode | null
       /** The place among the main language's developers, as a second line when it reads well. */
-      language: { name: Language; rank: number } | null
+      language: { name: Language; rank: number; country: CountryCode | null } | null
     }
   | {
       kind: "rival"
@@ -312,7 +312,11 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       ...fieldRank,
       language:
         languageRank && readsAsAchievement(languageRank)
-          ? { name: languageRank.language, rank: languageRank.rank }
+          ? {
+              name: languageRank.language,
+              rank: languageRank.rank,
+              country: languageRank.country
+            }
           : null
     })
   }

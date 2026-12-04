@@ -84,7 +84,7 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     fieldRank: { position: "Frontend", rank: 7, total: 210, country: "TR" },
     rival: { ...CARD, login: "rival", name: "Rival" },
     rivalLocal: true,
-    languageRank: { language: "TypeScript", rank: 12, total: 480 },
+    languageRank: { language: "TypeScript", rank: 12, total: 480, country: null },
     repos: ["gitscout", "virastack/start"],
     languages: [
       { name: "TypeScript", share: 0.61 },
@@ -131,13 +131,16 @@ describe("seasonStorySlides", () => {
       )
       return place?.kind === "place" ? place.language : undefined
     }
-    expect(language({ language: "TypeScript", rank: 9, total: 120 })).toEqual({
+    expect(language({ language: "TypeScript", rank: 9, total: 120, country: "TR" })).toEqual({
       name: "TypeScript",
-      rank: 9
+      rank: 9,
+      country: "TR"
     })
-    expect(language({ language: "TypeScript", rank: 90, total: 120 })).toBeNull()
-    expect(language({ language: "TypeScript", rank: 150, total: 1000 })).not.toBeNull()
-    expect(language({ language: "TypeScript", rank: 400, total: 1000 })).toBeNull()
+    expect(language({ language: "TypeScript", rank: 90, total: 120, country: null })).toBeNull()
+    expect(
+      language({ language: "TypeScript", rank: 150, total: 1000, country: null })
+    ).not.toBeNull()
+    expect(language({ language: "TypeScript", rank: 400, total: 1000, country: null })).toBeNull()
     expect(language(null)).toBeNull()
   })
 

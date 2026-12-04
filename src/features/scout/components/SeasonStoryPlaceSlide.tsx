@@ -9,7 +9,7 @@ import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.const
 import { number } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
-import { fieldPlaceText } from "@/features/scout/helpers/season-story-text"
+import { fieldPlaceText, languagePlaceText } from "@/features/scout/helpers/season-story-text"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -54,10 +54,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
             className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
           >
             <LanguageIcon name={slide.language.name} className="size-5" />
-            {m.season_story_place_language({
-              rank: number(slide.language.rank),
-              language: slide.language.name
-            })}
+            {languagePlaceText(slide.language)}
           </p>
         ) : null}
       </Part>

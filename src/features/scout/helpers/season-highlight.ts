@@ -41,15 +41,24 @@ export function seasonFieldRank(player: ListPlayer, all: readonly ListPlayer[]):
 }
 
 /** The card's place by rating among the developers of its main language, as on that language's page. */
-export type SeasonLanguageRank = { language: Language; rank: number; total: number }
+export type SeasonLanguageRank = {
+  language: Language
+  rank: number
+  total: number
+  /** The country the place is counted in; null when it is counted among everyone. */
+  country: CountryCode | null
+}
 
 /**
- * Null without a main language that has its own page, or when that language has too few developers for a
- * place to mean something. Ties share a place.
+ * Counted in the same country as the field place above it, so the two lines on one screen never mix a
+ * local and a worldwide place; among everyone when the field place is, or when the country has too few of
+ * the language's developers. Null without a main language that has its own page, or when that language has
+ * too few developers for a place to mean something. Ties share a place.
  */
 export function seasonLanguageRank(
   player: ListPlayer,
-  all: readonly ListPlayer[]
+  all: readonly ListPlayer[],
+  fieldCountry: CountryCode | null
 ): SeasonLanguageRank | null {
   const language = rankedLanguages(player)[0]
   if (!language) return null
@@ -58,12 +67,16 @@ export function seasonLanguageRank(
   const others = all.filter(
     (other) => other.login.toLowerCase() !== self && playerLanguages(other).includes(language)
   )
-  const total = others.length + 1
+  const local = fieldCountry ? others.filter((other) => playerCountry(other) === fieldCountry) : []
+  const inCountry = fieldCountry !== null && local.length + 1 >= LANGUAGE_PAGE_MIN
+  const pool = inCountry ? local : others
+  const total = pool.length + 1
   if (total < LANGUAGE_PAGE_MIN) return null
   return {
     language,
-    rank: others.filter((other) => other.ovr > player.ovr).length + 1,
-    total
+    rank: pool.filter((other) => other.ovr > player.ovr).length + 1,
+    total,
+    country: inCountry ? fieldCountry : null
   }
 }
 

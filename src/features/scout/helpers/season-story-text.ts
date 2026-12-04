@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, percent } from "@/features/scout/helpers/player-text"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
@@ -39,6 +40,22 @@ export function fieldPlaceText(
         countryIn: turkishLocativeAdjective(countryName(slide.country))
       })
     : m.season_story_place_world({ total: number(slide.total), position: slide.position })
+}
+
+/** The language place under the field place, saying where it is counted just as the field place does. */
+export function languagePlaceText(language: {
+  name: string
+  rank: number
+  country: CountryCode | null
+}): string {
+  return language.country
+    ? m.season_story_place_language_country({
+        rank: number(language.rank),
+        language: language.name,
+        country: countryName(language.country),
+        countryIn: turkishLocativeAdjective(countryName(language.country))
+      })
+    : m.season_story_place_language_world({ rank: number(language.rank), language: language.name })
 }
 
 /** A record first, then growth, then simply which year on GitHub this is. */
