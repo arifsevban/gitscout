@@ -57,6 +57,7 @@ describe("freezeSeason", () => {
         login: "me",
         yearly: [{ year: 2025, total: 851 }],
         repoCommits: [{ repo: "virastack/start", commits: 40 }],
+        languages: [{ name: "Crystal", share: 1 }],
         scored
       }
     ])
@@ -84,6 +85,8 @@ describe("freezeSeason", () => {
       reviews: 2,
       // Kept raw, so the summary picks the repos again on read.
       repoCommits: [{ repo: "virastack/start", commits: 40 }],
+      // The year's languages are kept too: read later, the live repos would describe the next year.
+      languages: [{ name: "Crystal", share: 1 }],
       card: {
         ovr: 78,
         rarity: "gold",
@@ -135,7 +138,7 @@ describe("freezeClosedSeasons", () => {
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
     vi.mocked(getFreezeInputs).mockImplementation(async (logins) =>
-      logins.map((login) => ({ login, yearly: [], repoCommits: [], scored }))
+      logins.map((login) => ({ login, yearly: [], repoCommits: [], languages: [], scored }))
     )
   })
 

@@ -48,7 +48,8 @@ const REPORT = {
   rival: null,
   rivalLocal: false,
   languageRank: null,
-  repos: []
+  repos: [],
+  languages: []
 } as unknown as SeasonReport
 
 vi.mock("@/features/scout/hooks/use-season", () => ({

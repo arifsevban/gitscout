@@ -86,6 +86,11 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     rivalLocal: true,
     languageRank: { language: "TypeScript", rank: 12, total: 480 },
     repos: ["gitscout", "virastack/start"],
+    languages: [
+      { name: "TypeScript", share: 0.61 },
+      { name: "JavaScript", share: 0.32 },
+      { name: "HTML", share: 0.03 }
+    ],
     ...overrides
   }) as SeasonReport
 
@@ -185,7 +190,7 @@ describe("seasonStorySlides", () => {
       rival: null,
       languageRank: null,
       repos: [],
-      player: { ...CARD, positionBreakdown: { languages: [] } } as unknown as SeasonReport["player"]
+      languages: []
     })
     const slides = seasonStorySlides(quiet)
     expect(slides.map((slide) => slide.kind)).toEqual(["open", "finale"])
@@ -273,11 +278,7 @@ describe("place and weekday thresholds", () => {
       { name: "JavaScript", share: 0.04 },
       { name: "Python", share: 0.01 }
     ]
-    const slides = seasonStorySlides(
-      report({
-        player: { ...CARD, positionBreakdown: { languages } } as unknown as SeasonReport["player"]
-      })
-    )
+    const slides = seasonStorySlides(report({ languages }))
     const screen = slides.find((slide) => slide.kind === "languages")
     const names = ["Crystal", "Ruby", "HTML", "Shell", "JavaScript"]
     expect(
@@ -297,11 +298,9 @@ describe("place and weekday thresholds", () => {
       { name: "SCSS", share: 0.03 },
       { name: "Less", share: 0.01 }
     ]
-    const screen = seasonStorySlides(
-      report({
-        player: { ...CARD, positionBreakdown: { languages } } as unknown as SeasonReport["player"]
-      })
-    ).find((slide) => slide.kind === "languages")
+    const screen = seasonStorySlides(report({ languages })).find(
+      (slide) => slide.kind === "languages"
+    )
     const shown = screen?.kind === "languages" ? screen.languages : []
     expect(shown.map((language) => language.name)).toEqual(["Go", "CSS", "PHP"])
     expect(shown[1]?.share).toBeCloseTo(0.07)

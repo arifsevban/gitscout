@@ -10,7 +10,7 @@ vi.mock("@/features/scout/api/season-store", () => ({
 vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
 
 const MINUTE = 60_000
-const facts = { calendar: [{ date: "2026-01-01", count: 3 }], yearly: [] }
+const facts = { calendar: [{ date: "2026-01-01", count: 3 }], yearly: [], yearRepos: [] }
 const row = { login: "Ada", year: 2026 } as FrozenSeason
 
 describe("season cache", () => {

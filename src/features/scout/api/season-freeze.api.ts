@@ -49,6 +49,7 @@ function frozenRow(
     // GitHub's rolling last-year window as of the card's last refresh; frozen right after the year ends,
     // it is as close to the calendar year as GitHub's per-repo counts get.
     repoCommits: inputs.repoCommits,
+    languages: inputs.languages,
     card
   }
 }

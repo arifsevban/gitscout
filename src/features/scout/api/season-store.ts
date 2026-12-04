@@ -5,10 +5,36 @@ import { getDb, getRefreshDb } from "@/lib/db"
 import { keyOf } from "@/features/scout/api/player-store-shared"
 import { sampleSeasonFacts } from "@/features/scout/api/sample-store"
 import { COUNTRIES } from "@/features/scout/constants/player-country.constants"
+import { seasonLanguages } from "@/features/scout/helpers/season-languages"
+import type { LanguageShare } from "@/features/scout/helpers/season-languages"
 import { listPlayerSchema, scoredPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 import type { FrozenSeason, RepoCommitCount } from "@/features/scout/types/season.types"
 import { usesSampleData } from "@/env.server"
+
+const seasonReposSchema = z
+  .array(
+    z.object({
+      languages: z.array(z.object({ name: z.string(), size: z.number() })),
+      commits: z.number()
+    })
+  )
+  .catch([])
+
+/**
+ * The repos the player committed to over the year, cut from the stored active repos to the two fields the
+ * season's languages need, so the rest of each repo (checks, file lists) stays in the database.
+ */
+const yearReposColumn = (sql: ReturnType<typeof getDb>) => sql`
+  coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'languages', coalesce(r -> 'languages', '[]'::jsonb),
+      'commits', (r ->> 'userCommitsLastYear')::int
+    ))
+    from jsonb_array_elements(coalesce(p.facts -> 'activeRepos', '[]'::jsonb)) r
+    where coalesce((r ->> 'userCommitsLastYear')::int, 0) > 0
+  ), '[]'::jsonb)
+`
 
 const seasonFactsSchema = z.object({
   calendar: z.array(z.object({ date: z.string(), count: z.number() })),
@@ -16,11 +42,13 @@ const seasonFactsSchema = z.object({
     z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })
   ),
   /** Public repos with commits in the last year; missing in older records. */
-  repoCommits: z.array(z.object({ repo: z.string(), commits: z.number() })).optional()
+  repoCommits: z.array(z.object({ repo: z.string(), commits: z.number() })).optional(),
+  /** Repos with the player's commits in the last year and their languages; the season's languages. */
+  yearRepos: seasonReposSchema
 })
 
 /**
- * The two raw fields the season page needs, read without the rest of the ~70 KB facts. Null when the
+ * The raw fields the season page needs, read without the rest of the ~70 KB facts. Null when the
  * player isn't stored or the stored record has another shape.
  */
 export async function getSeasonFacts(
@@ -29,13 +57,20 @@ export async function getSeasonFacts(
   if (usesSampleData) return sampleSeasonFacts(login)
   const sql = getDb()
   const rows = z
-    .array(z.object({ calendar: z.unknown(), yearly: z.unknown(), repoCommits: z.unknown() }))
+    .array(
+      z.object({
+        calendar: z.unknown(),
+        yearly: z.unknown(),
+        repoCommits: z.unknown(),
+        yearRepos: z.unknown()
+      })
+    )
     .parse(
       await sql`
-      select facts -> 'calendar' as calendar, facts -> 'yearly' as yearly,
-        facts -> 'repoCommits' as "repoCommits"
-      from players
-      where login = ${keyOf(login)}
+      select p.facts -> 'calendar' as calendar, p.facts -> 'yearly' as yearly,
+        p.facts -> 'repoCommits' as "repoCommits", ${yearReposColumn(sql)} as "yearRepos"
+      from players p
+      where p.login = ${keyOf(login)}
     `
     )
   const row = rows[0]
@@ -58,6 +93,7 @@ const frozenSeasonSchema = z.object({
     z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })
   ),
   repoCommits: z.array(z.object({ repo: z.string(), commits: z.number() })).optional(),
+  languages: z.array(z.object({ name: z.string(), share: z.number() })).optional(),
   card: listPlayerSchema
 }) satisfies z.ZodType<FrozenSeason>
 
@@ -94,6 +130,7 @@ export type FreezeInputs = {
   login: string
   yearly: FrozenSeason["yearly"]
   repoCommits: RepoCommitCount[]
+  languages: LanguageShare[]
   scored: ScoredPlayer
 }
 
@@ -115,6 +152,7 @@ export async function getFreezeInputs(
         login: z.string(),
         yearly: z.unknown(),
         repo_commits: z.unknown(),
+        year_repos: z.unknown(),
         scored: z.unknown(),
         claimed_country: z.string().nullable()
       })
@@ -122,6 +160,7 @@ export async function getFreezeInputs(
     .parse(
       await sql`
         select p.login, p.facts -> 'yearly' as yearly, p.facts -> 'repoCommits' as repo_commits,
+          ${yearReposColumn(sql)} as year_repos,
           coalesce(y.scored, p.scored) as scored,
           case when y.scored is null then p.country else y.country end as claimed_country
         from players p
@@ -147,6 +186,7 @@ export async function getFreezeInputs(
         login: row.login,
         yearly: yearly.success ? yearly.data : [],
         repoCommits: repoCommits.success ? (repoCommits.data ?? []) : [],
+        languages: seasonLanguages(seasonReposSchema.parse(row.year_repos)),
         scored: {
           ...scored.data,
           claimedCountry: COUNTRIES.find((code) => code === row.claimed_country)

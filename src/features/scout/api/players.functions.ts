@@ -22,6 +22,7 @@ import {
   seasonRival
 } from "@/features/scout/helpers/season-highlight"
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
+import { seasonLanguages } from "@/features/scout/helpers/season-languages"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
 import { similarPlayers, similarPlayersFrom } from "@/features/scout/helpers/similar-players"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
@@ -159,7 +160,12 @@ export const loadSeasonReport = createServerOnlyFn(
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all),
       // A frozen season keeps the repos it was frozen with; the live window would drift into the next year.
-      repos: seasonRepos((frozen ? frozen.repoCommits : facts?.repoCommits) ?? [], player.login)
+      repos: seasonRepos((frozen ? frozen.repoCommits : facts?.repoCommits) ?? [], player.login),
+      // The year's own languages; a season frozen before they were kept shows the card's all-time ones.
+      languages: frozen
+        ? (frozen.languages ??
+          player.positionBreakdown.languages.map(({ name, share }) => ({ name, share })))
+        : seasonLanguages(facts?.yearRepos ?? [])
     }
   }
 )

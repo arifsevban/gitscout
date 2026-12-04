@@ -246,7 +246,7 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
  * gets a short story that is still all good news; it always opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, fieldRank, rival, rivalLocal, final, player, languageRank } = report
+  const { season, career, fieldRank, rival, rivalLocal, final, languageRank } = report
   const busy = season.contributions >= MIN_VOLUME
   // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
@@ -303,7 +303,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  const languages = storyLanguages(player.positionBreakdown.languages)
+  const languages = storyLanguages(report.languages)
   if (languages.length > 0) slides.push({ kind: "languages", languages })
 
   if (readsAsAchievement(fieldRank)) {

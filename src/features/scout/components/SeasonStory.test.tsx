@@ -78,7 +78,8 @@ const REPORT = {
   rival: null,
   rivalLocal: false,
   languageRank: null,
-  repos: []
+  repos: [],
+  languages: []
 } as unknown as SeasonReport
 
 function mockReducedMotion(reduced: boolean) {

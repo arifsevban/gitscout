@@ -1,5 +1,6 @@
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
 import type { SeasonFieldRank, SeasonLanguageRank } from "@/features/scout/helpers/season-highlight"
+import type { LanguageShare } from "@/features/scout/helpers/season-languages"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
@@ -30,6 +31,11 @@ export type FrozenSeason = {
    * older rows simply show no repo line.
    */
   repoCommits?: RepoCommitCount[]
+  /**
+   * The languages of the code the player wrote over the year, as worked out when frozen. Optional like
+   * `repoCommits`: rows frozen before it existed fall back to the card's all-time languages.
+   */
+  languages?: LanguageShare[]
   /**
    * The card as it stood at freezing time: rating, six stats, tier, position, title and country. Fields
    * added at read time (verified, special days, chosen card face) are left out.
@@ -62,4 +68,6 @@ export type SeasonReport = {
   languageRank: SeasonLanguageRank | null
   /** Public repos the player committed to most over the last year, most first, by short name. */
   repos: string[]
+  /** The languages of the code the player wrote over the year, largest first. */
+  languages: LanguageShare[]
 }

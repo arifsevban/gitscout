@@ -56,8 +56,10 @@ export function sampleProfile(
 export function sampleSeasonFacts(login: string) {
   const sample = findSample(login)
   if (!sample) return null
-  const { calendar, yearly, repoCommits } = sampleFacts(sample, new Date()).facts
-  return { calendar, yearly, repoCommits }
+  const { calendar, yearly, repoCommits, ownedRepos } = sampleFacts(sample, new Date()).facts
+  // Sample players have no active repos, so their own repos stand in for the year's code.
+  const yearRepos = ownedRepos.map((repo) => ({ languages: repo.languages, commits: 1 }))
+  return { calendar, yearly, repoCommits, yearRepos }
 }
 
 /** One sample added every hour, the newest first. */
