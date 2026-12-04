@@ -1065,5 +1065,11 @@
   "risers_change_label": "from {before} to {after}",
   "home_risers_title": "Rising this week",
   "home_risers_all": "All ({count})",
-  "leaderboard_lead_risers": "The risers list updates every Monday."
+  "leaderboard_lead_risers": "The risers list updates every Monday.",
+  "about_faq_drop_q": "Why did my rating drop?",
+  "about_faq_drop_a": "Your rating counts **the last 365 days**. Each week the oldest week drops out; if you were very active that week a year ago and contributed less this week, your rating _can dip a little_.\n> When the formula is corrected, everyone's rating is recalculated and may change too.",
+  "risers_group_open": "+{min} or more",
+  "risers_group_range": "+{min} to +{max}",
+  "risers_group_single": "+{min}",
+  "risers_group_count": "{count} cards"
 }

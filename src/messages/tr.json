@@ -1030,5 +1030,11 @@
   "risers_change_label": "{before} puandan {after} puana",
   "home_risers_title": "Bu hafta yükselenler",
   "home_risers_all": "Tümü ({count})",
-  "leaderboard_lead_risers": "Yükselenler listesi her pazartesi güncellenir."
+  "leaderboard_lead_risers": "Yükselenler listesi her pazartesi güncellenir.",
+  "about_faq_drop_q": "Puanım neden düştü?",
+  "about_faq_drop_a": "Puan **son 365 günü** sayar. Her hafta en eski hafta hesaptan çıkar; bir yıl önceki o hafta çok aktifsen ve bu hafta daha az katkı yaptıysan puanın _biraz düşebilir_.\n> Formülde bir düzeltme yapıldığında da herkesin puanı yeniden hesaplanır ve değişebilir.",
+  "risers_group_open": "+{min} ve üzeri",
+  "risers_group_range": "+{min} ile +{max}",
+  "risers_group_single": "+{min}",
+  "risers_group_count": "{count} kart"
 }

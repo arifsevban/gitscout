@@ -83,8 +83,6 @@ export function ScoutHome() {
         generatedAt={data.generatedAt}
       />
 
-      <HomeRisers risers={data.risers} />
-
       <section className="flex flex-col gap-4" aria-labelledby="leaderboard-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -120,6 +118,9 @@ export function ScoutHome() {
 
       {/* The sections below the leaderboard get more air than the hero area above. */}
       <div className="flex flex-col gap-16 pt-4 sm:gap-20 sm:pt-8">
+        {/* The week's movers read as a follow-up to the top 10, before the panels. */}
+        <HomeRisers risers={data.risers} />
+
         {/* Right after the top 10, the two ways to measure yourself against others, side by side. */}
         <div className="grid gap-x-6 gap-y-12 lg:grid-cols-2">
           <HomeDuel

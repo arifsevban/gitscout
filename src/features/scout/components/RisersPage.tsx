@@ -3,9 +3,17 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { risersQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RiserItem } from "@/features/scout/components/RiserItem"
+import { number } from "@/features/scout/helpers/player-text"
+import { groupRisers } from "@/features/scout/helpers/riser-groups"
+import type { RiserGroup } from "@/features/scout/helpers/riser-groups"
 import { snapshotDate } from "@/features/scout/helpers/snapshot-date"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+
+const groupTitle = ({ min, max }: RiserGroup) => {
+  if (max === null) return m.risers_group_open({ min })
+  return max === min ? m.risers_group_single({ min }) : m.risers_group_range({ min, max })
+}
 
 /** Every card whose rating rose between the last two weekly snapshots. */
 export function RisersPage() {
@@ -36,13 +44,32 @@ export function RisersPage() {
       {data.entries.length === 0 ? (
         <p className="text-muted-foreground">{m.risers_empty()}</p>
       ) : (
-        <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
-          {data.entries.map((entry) => (
-            <li key={entry.player.login} className="flex flex-col gap-1.5">
-              <RiserItem {...entry} />
-            </li>
-          ))}
-        </ol>
+        groupRisers(data.entries).map((group) => (
+          <section
+            key={group.min}
+            className="flex flex-col gap-4"
+            aria-labelledby={`risers-${group.min}`}
+          >
+            <div className="flex items-baseline gap-3">
+              <h2
+                id={`risers-${group.min}`}
+                className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400"
+              >
+                {groupTitle(group)}
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {m.risers_group_count({ count: number(group.entries.length) })}
+              </span>
+            </div>
+            <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
+              {group.entries.map((entry) => (
+                <li key={entry.player.login} className="flex flex-col gap-1.5">
+                  <RiserItem {...entry} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
       )}
     </main>
   )

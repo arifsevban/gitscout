@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 import {
+  ArrowDownRight,
   Bot,
   Building2,
   Calculator,
@@ -59,6 +60,12 @@ function faqItems() {
   // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
   return [
     { id: "low", icon: TrendingDown, question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
+    {
+      id: "drop",
+      icon: ArrowDownRight,
+      question: m.about_faq_drop_q(),
+      answer: m.about_faq_drop_a()
+    },
     {
       id: "org",
       icon: Building2,
