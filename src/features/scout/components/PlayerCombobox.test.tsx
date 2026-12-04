@@ -3,11 +3,13 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { searchPlayers } from "@/features/scout/api/players.functions"
+import { searchPlayers } from "@/features/scout/api/player-list.functions"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-vi.mock("@/features/scout/api/players.functions", () => ({ searchPlayers: vi.fn() }))
+vi.mock("@/features/scout/api/player-list.functions", () => ({ searchPlayers: vi.fn() }))
+vi.mock("@/features/scout/api/players.functions", () => ({}))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
 
 const player = (login: string, name: string) =>
   ({

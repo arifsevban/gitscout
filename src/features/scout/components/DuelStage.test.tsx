@@ -10,6 +10,8 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/features/scout/api/players.functions", () => ({
   getPlayer: vi.fn()
 }))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
+vi.mock("@/features/scout/api/player-list.functions", () => ({}))
 
 const stat = (key: string, value: number) => ({ key, value })
 

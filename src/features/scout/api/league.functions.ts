@@ -20,7 +20,7 @@ import {
   saveMonthPoints
 } from "@/features/scout/api/league-store"
 import type { LeagueRow } from "@/features/scout/api/league-store"
-import { findListPlayers } from "@/features/scout/api/players.functions"
+import { findListPlayers } from "@/features/scout/api/player-list.functions"
 import { requireViewer } from "@/features/scout/api/viewer-guard"
 import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
 import {

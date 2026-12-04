@@ -1,19 +1,14 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import { getHome, getRisers, getTop, getTopHub } from "@/features/scout/api/home-top.functions"
 import {
   getDuelPresets,
-  getHome,
   getLeaderboardSlice,
-  getPlayer,
   getPlayersByLogin,
-  getRisers,
-  getSeason,
   getSpecialCardsSample,
-  getTop,
-  getTopHub,
-  getVerifiedProof,
   searchPlayers
-} from "@/features/scout/api/players.functions"
+} from "@/features/scout/api/player-list.functions"
+import { getPlayer, getSeason, getVerifiedProof } from "@/features/scout/api/players.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 import { getRecapLanding } from "@/features/scout/api/recap-landing.functions"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"

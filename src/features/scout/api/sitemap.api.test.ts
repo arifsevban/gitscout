@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { getTopPageSlugs } from "@/features/scout/api/home-top.functions"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
-import { getTopPageSlugs } from "@/features/scout/api/players.functions"
 import { sitemapResponse } from "@/features/scout/api/sitemap.api"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
@@ -9,7 +9,7 @@ vi.mock("@/features/scout/api/list-cache", () => ({
   cachedPlayers: vi.fn()
 }))
 
-vi.mock("@/features/scout/api/players.functions", () => ({
+vi.mock("@/features/scout/api/home-top.functions", () => ({
   getTopPageSlugs: vi.fn()
 }))
 

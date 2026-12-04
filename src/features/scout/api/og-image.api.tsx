@@ -2,6 +2,7 @@ import { isNotFound } from "@tanstack/react-router"
 
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
+import { findTop } from "@/features/scout/api/home-top.functions"
 import {
   cachedImage,
   drawnCard,
@@ -9,8 +10,9 @@ import {
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/scout/api/image-cache"
 import { findLeague } from "@/features/scout/api/league.functions"
+import { findListPlayers } from "@/features/scout/api/player-list.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findListPlayers, findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
+import { loadSeasonReport } from "@/features/scout/api/players.functions"
 import { OgDuelImage, OgOpenDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
 import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/scout/components/OgLeagueImage"

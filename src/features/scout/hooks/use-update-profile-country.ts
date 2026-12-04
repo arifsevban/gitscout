@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { viewerKeys } from "@/lib/auth.queries"
 
-import { updateProfileCountry } from "@/features/scout/api/players.functions"
+import { updateProfileCountry } from "@/features/scout/api/account.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 

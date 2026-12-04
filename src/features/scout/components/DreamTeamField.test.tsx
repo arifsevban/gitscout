@@ -4,9 +4,11 @@ import { describe, expect, it, vi } from "vitest"
 
 import { DreamTeamField } from "@/features/scout/components/DreamTeamField"
 
-vi.mock("@/features/scout/api/players.functions", () => ({
+vi.mock("@/features/scout/api/player-list.functions", () => ({
   searchPlayers: vi.fn().mockResolvedValue([])
 }))
+vi.mock("@/features/scout/api/players.functions", () => ({}))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
 vi.mock("@/features/scout/hooks/use-players-by-login", () => ({
   usePlayersByLogin: () => ({ data: [] })
 }))

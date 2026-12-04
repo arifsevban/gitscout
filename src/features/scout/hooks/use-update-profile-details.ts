@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { viewerKeys } from "@/lib/auth.queries"
 
-import { updateProfileDetails } from "@/features/scout/api/players.functions"
+import { updateProfileDetails } from "@/features/scout/api/account.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 import type { ProfileDetailsInput } from "@/features/scout/schemas/profile.schema"
 

@@ -12,6 +12,8 @@ import { server } from "@/test/server"
 vi.mock("@/features/scout/api/players.functions", () => ({
   getBadgePlayer: vi.fn()
 }))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
+vi.mock("@/features/scout/api/player-list.functions", () => ({}))
 
 vi.mock("@/lib/og-image", () => ({
   OG_FONT_FAMILY: "JetBrains Mono",

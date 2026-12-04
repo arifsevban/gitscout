@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db"
 import { githubApi } from "@/lib/github"
 import type { GithubIdentity } from "@/lib/supabase-auth"
 
-import { addPlayer } from "@/features/scout/api/players.functions"
+import { addPlayer } from "@/features/scout/api/add-player.functions"
 
 const githubUserSchema = z.object({
   id: z.number().int().positive(),

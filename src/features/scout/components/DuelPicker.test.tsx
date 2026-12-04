@@ -13,13 +13,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { addPlayerStream } from "@/features/scout/api/add-player.functions"
 import {
-  addPlayerStream,
   getDuelPresets,
-  getPlayer,
   getPlayersByLogin,
   searchPlayers
-} from "@/features/scout/api/players.functions"
+} from "@/features/scout/api/player-list.functions"
+import { getPlayer } from "@/features/scout/api/players.functions"
 import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
 import { DuelPicker } from "@/features/scout/components/DuelPicker"
 import { duelSearchSchema } from "@/features/scout/schemas/duel-search.schema"
@@ -33,15 +33,20 @@ vi.mock("@/hooks/use-viewer", () => ({
   useViewer: vi.fn()
 }))
 
-vi.mock("@/features/scout/api/players.functions", () => ({
+vi.mock("@/features/scout/api/add-player.functions", () => ({
   addPlayer: vi.fn(),
-  addPlayerStream: vi.fn(),
+  addPlayerStream: vi.fn()
+}))
+vi.mock("@/features/scout/api/player-list.functions", () => ({
   getDuelPresets: vi.fn(),
-  getPlayer: vi.fn(),
   getPlayersByLogin: vi.fn(),
   getRandomPlayer: vi.fn(),
   searchPlayers: vi.fn()
 }))
+vi.mock("@/features/scout/api/players.functions", () => ({
+  getPlayer: vi.fn()
+}))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
 
 const stat = (key: string, value: number) => ({ key, value })
 

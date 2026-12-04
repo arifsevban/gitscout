@@ -6,24 +6,27 @@ import type { Gender } from "@/constants/account.constants"
 import type { Team } from "@/constants/team.constants"
 
 import {
-  getPlayersByLogin,
-  searchPlayers,
   updateBirthDate,
   updateProfileCountry,
   updateProfileDetails
-} from "@/features/scout/api/players.functions"
+} from "@/features/scout/api/account.functions"
+import { getPlayersByLogin, searchPlayers } from "@/features/scout/api/player-list.functions"
 import { ProfileForm } from "@/features/scout/components/ProfileForm"
 import { useProfileForm } from "@/features/scout/hooks/use-profile-form"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/features/scout/api/players.functions", () => ({
+vi.mock("@/features/scout/api/player-list.functions", () => ({
   getPlayersByLogin: vi.fn(),
-  searchPlayers: vi.fn(),
+  searchPlayers: vi.fn()
+}))
+vi.mock("@/features/scout/api/account.functions", () => ({
   updateBirthDate: vi.fn(),
   updateProfileCountry: vi.fn(),
   updateProfileDetails: vi.fn()
 }))
+vi.mock("@/features/scout/api/players.functions", () => ({}))
+vi.mock("@/features/scout/api/home-top.functions", () => ({}))
 
 const player = (login: string) =>
   ({ login, name: login, avatarUrl: "", ovr: 70, rarity: "silver" }) as ListPlayer

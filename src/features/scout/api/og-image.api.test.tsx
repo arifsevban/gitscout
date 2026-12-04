@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { renderOgPng } from "@/lib/og-image"
 
+import { findTop } from "@/features/scout/api/home-top.functions"
 import { findLeague } from "@/features/scout/api/league.functions"
 import {
   duelOgResponse,
@@ -14,8 +15,9 @@ import {
   recapOgResponse,
   topOgResponse
 } from "@/features/scout/api/og-image.api"
+import { findListPlayers } from "@/features/scout/api/player-list.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findListPlayers, findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
+import { loadSeasonReport } from "@/features/scout/api/players.functions"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { dayStamp, ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import type { ListPlayer, ScoredPlayer, Top } from "@/features/scout/types/player.types"
@@ -30,9 +32,13 @@ vi.mock("@/features/scout/api/league.functions", () => ({
   findLeague: vi.fn()
 }))
 
+vi.mock("@/features/scout/api/home-top.functions", () => ({
+  findTop: vi.fn()
+}))
+vi.mock("@/features/scout/api/player-list.functions", () => ({
+  findListPlayers: vi.fn()
+}))
 vi.mock("@/features/scout/api/players.functions", () => ({
-  findListPlayers: vi.fn(),
-  findTop: vi.fn(),
   loadSeasonReport: vi.fn()
 }))
 

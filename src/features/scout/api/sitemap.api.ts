@@ -1,7 +1,7 @@
 import { localizedUrl } from "@/helpers/localized-url"
 
+import { getTopPageSlugs } from "@/features/scout/api/home-top.functions"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
-import { getTopPageSlugs } from "@/features/scout/api/players.functions"
 import { locales } from "@/paraglide/runtime.js"
 
 const PATHS = [

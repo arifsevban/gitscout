@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { addPlayerStream } from "@/features/scout/api/players.functions"
+import { addPlayerStream } from "@/features/scout/api/add-player.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 import type { ScoutingStage } from "@/features/scout/types/add-player.types"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"

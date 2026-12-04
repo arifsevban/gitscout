@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query"
 
-import { getRandomPlayer } from "@/features/scout/api/players.functions"
+import { getRandomPlayer } from "@/features/scout/api/player-list.functions"
 
 type RandomPlayerInput = {
   exclude: string[]
