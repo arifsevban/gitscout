@@ -52,17 +52,22 @@ export function RisersPage() {
     >
       <PageHeader title={m.risers_title()} className="max-w-3xl">
         <p className="max-w-prose font-mono text-pretty text-muted-foreground">{m.risers_lead()}</p>
-        <p className="text-sm text-muted-foreground">
-          {!showPicker && data.previousAt && data.takenAt
-            ? `${m.risers_period({
+        {/* The shown week on its own line, then the schedule balanced so it doesn't leave one word behind. */}
+        <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
+          {!showPicker && data.previousAt && data.takenAt ? (
+            <p>
+              {m.risers_period({
                 from: snapshotDate(data.previousAt, locale),
                 to: snapshotDate(data.takenAt, locale)
-              })} · `
-            : null}
-          {data.nextAt
-            ? m.risers_schedule({ date: snapshotDate(data.nextAt, locale, true) })
-            : null}
-        </p>
+              })}
+            </p>
+          ) : null}
+          {data.nextAt ? (
+            <p className="text-balance">
+              {m.risers_schedule({ date: snapshotDate(data.nextAt, locale, true) })}
+            </p>
+          ) : null}
+        </div>
         {showPicker ? (
           <Select
             items={items}
