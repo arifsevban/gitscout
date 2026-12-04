@@ -33,6 +33,8 @@
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
+  /* Fill behind white text: --destructive stays as the error text color, this one keeps white labels at 4.5:1. */
+  --destructive-strong: oklch(0.577 0.245 27.325);
 
   --success: oklch(0.6 0.15 150);
   --chart-home: #3f8fd8;
@@ -55,6 +57,8 @@
 
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
+  /* Field outlines need 3:1 against the page; --input stays as the faint fill and divider tone. */
+  --input-border: oklch(0.556 0 0);
   --ring: oklch(0.708 0 0);
 }
 
@@ -82,6 +86,7 @@
 
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
+  --destructive-strong: oklch(0.577 0.245 27.325);
 
   --success: oklch(0.72 0.17 150);
   /* Oyuncu renkleri: tek oyuncu ve ev sahibi mavi, deplasman turuncu. Renk körlüğünde de ayrışır (dataviz doğrulayıcısından geçti). Yeşil-kırmızı yalnızca puan kademeleri içindir. */
@@ -103,6 +108,7 @@
 
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
+  --input-border: oklch(1 0 0 / 38%);
   --ring: oklch(0.556 0 0);
 }
 
@@ -130,6 +136,7 @@
 
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-strong: var(--destructive-strong);
 
   --color-success: var(--success);
   --color-chart-home: var(--chart-home);
@@ -148,6 +155,7 @@
 
   --color-border: var(--border);
   --color-input: var(--input);
+  --border-color-field: var(--input-border);
   --color-ring: var(--ring);
 
   --radius-sm: calc(var(--radius) - 4px);

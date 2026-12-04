@@ -90,8 +90,7 @@ function ScoutingCard({ step, profile }: ScoutingProgressProps) {
               key={item.id}
               className={cn(
                 "flex items-center gap-2.5 text-sm transition-colors duration-300",
-                state === "pending" && "text-muted-foreground/60",
-                state === "done" && "text-muted-foreground"
+                state !== "active" && "text-muted-foreground"
               )}
             >
               <span className="grid size-4 shrink-0 place-items-center">

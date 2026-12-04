@@ -16,7 +16,7 @@ type PlayerLanguagesProps = {
 export function PlayerLanguages({ player, filtered }: PlayerLanguagesProps) {
   const languages = shownLanguages(player)
   const main = languages.find((language) => language === filtered) ?? languages[0]
-  if (!main) return <span className="text-muted-foreground/60">–</span>
+  if (!main) return <span className="text-muted-foreground">–</span>
   return (
     <span role="img" aria-label={main} title={main} className="inline-flex align-middle">
       <LanguageIcon name={main} className="size-5" />

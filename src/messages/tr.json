@@ -998,6 +998,8 @@
   "meta_league": "Arkadaş ligi · Gitscout",
   "meta_league_page": "{name} · Arkadaş ligi · Gitscout",
   "dialog_close": "Kapat",
+  "combobox_clear": "Temizle",
+  "combobox_open": "Seçenekleri göster",
   "duel_vs": "vs",
   "setup_title": "Kartını kişiselleştir",
   "setup_progress": "Adım {step} / {total} · İstediğin adımı atlayabilirsin",

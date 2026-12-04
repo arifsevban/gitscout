@@ -119,4 +119,16 @@ describe("PlayerCombobox", () => {
     expect(input).toHaveAttribute("aria-expanded", "false")
     expect(screen.getByRole("button", { name: "Next action" })).toBeInTheDocument()
   })
+
+  it("names the clear and open buttons", () => {
+    vi.mocked(searchPlayers).mockResolvedValue([])
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <PlayerCombobox id="search" value={OCTOCAT} onChange={vi.fn()} placeholder="Search" />
+      </QueryClientProvider>
+    )
+    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show options" })).toBeInTheDocument()
+  })
 })

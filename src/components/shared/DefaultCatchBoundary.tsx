@@ -16,7 +16,11 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   console.error(error)
 
   return (
-    <div className="mx-auto flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto flex flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center outline-none"
+    >
       <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {m.error_title()}
       </h1>
@@ -39,6 +43,6 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
           </Button>
         )}
       </div>
-    </div>
+    </main>
   )
 }

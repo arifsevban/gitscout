@@ -9,6 +9,7 @@ import { LanguageFilterMenu } from "@/features/scout/components/LanguageFilterMe
 import { LeaderboardColumnsMenu } from "@/features/scout/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/scout/components/LeaderboardFilters"
 import { LeaderboardLead } from "@/features/scout/components/LeaderboardLead"
+import { LeaderboardResultStatus } from "@/features/scout/components/LeaderboardResultStatus"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { PageHeader } from "@/features/scout/components/PageHeader"
@@ -102,14 +103,7 @@ export function LeaderboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <RarityFilterChips counts={facets.rarityCounts} />
-            <span className="text-sm text-muted-foreground">
-              {slice.matched === facets.total
-                ? m.players_count({ count: number(slice.matched) })
-                : m.players_count_filtered({
-                    shown: number(slice.matched),
-                    total: number(facets.total)
-                  })}
-            </span>
+            <LeaderboardResultStatus matched={slice.matched} total={facets.total} />
           </div>
         </div>
       ) : null}

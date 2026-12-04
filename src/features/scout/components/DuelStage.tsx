@@ -92,7 +92,7 @@ function StatLadder({ left, right, preselectedLogin }: StatLadderProps) {
         {player.stats[key].value}
       </span>
     ) : (
-      <span className="font-bold text-muted-foreground/50">?</span>
+      <span className="font-bold text-muted-foreground">?</span>
     )
 
   return (

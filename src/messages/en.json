@@ -1033,6 +1033,8 @@
   "meta_league": "Friend league · Gitscout",
   "meta_league_page": "{name} · Friend league · Gitscout",
   "dialog_close": "Close",
+  "combobox_clear": "Clear",
+  "combobox_open": "Show options",
   "duel_vs": "vs",
   "setup_title": "Personalize your card",
   "setup_progress": "Step {step} of {total} · Skip any step you like",
