@@ -330,7 +330,9 @@ export function SeasonStory({
               ) : slide ? (
                 <button
                   type="button"
-                  onClick={() => void saveScreen(index, slide.kind)}
+                  onClick={() =>
+                    slide.kind === "finale" ? saveSummary() : void saveScreen(index, slide.kind)
+                  }
                   disabled={savingScreen !== null}
                   aria-label={
                     savingScreen !== null
