@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  catchUpStart,
   latestSnapshotSlot,
   nextSnapshotSlot,
   snapshotDecision
@@ -72,5 +73,36 @@ describe("snapshotDecision", () => {
   it("ignores players awaiting rescoring when nothing is due", () => {
     const now = at("2026-12-08T12:00:00Z")
     expect(snapshotDecision({ ...base, now, last, unsettled: 3 })).toBe("not-due")
+  })
+})
+
+describe("catchUpStart", () => {
+  const catchUp = { hoursBefore: 12, maxWaitHours: 6 }
+  const monday = { takenAt: at("2026-12-07T10:00:00Z"), scoreVersion: 7 }
+
+  it("opens the given hours before the next slot", () => {
+    expect(catchUpStart(at("2026-12-13T22:00:00Z"), monday, schedule, catchUp)).toEqual(
+      at("2026-12-13T22:00:00Z")
+    )
+    expect(catchUpStart(at("2026-12-14T15:59:00Z"), monday, schedule, catchUp)).toEqual(
+      at("2026-12-13T22:00:00Z")
+    )
+  })
+
+  it("is closed before the window and once the wait is over", () => {
+    expect(catchUpStart(at("2026-12-13T21:59:00Z"), monday, schedule, catchUp)).toBeNull()
+    expect(catchUpStart(at("2026-12-14T16:00:00Z"), monday, schedule, catchUp)).toBeNull()
+  })
+
+  it("follows the skipped slot after an off-schedule snapshot", () => {
+    // Friday 4 December is too close to Monday 7 December, so the window is the one before 14 December.
+    expect(catchUpStart(at("2026-12-06T23:00:00Z"), last, schedule, catchUp)).toBeNull()
+    expect(catchUpStart(at("2026-12-13T23:00:00Z"), last, schedule, catchUp)).toEqual(
+      at("2026-12-13T22:00:00Z")
+    )
+  })
+
+  it("has no window before the first snapshot", () => {
+    expect(catchUpStart(at("2026-12-13T23:00:00Z"), null, schedule, catchUp)).toBeNull()
   })
 })

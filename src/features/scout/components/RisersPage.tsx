@@ -1,5 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select"
 import { risersQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RiserItem } from "@/features/scout/components/RiserItem"
@@ -7,18 +15,34 @@ import { number } from "@/features/scout/helpers/player-text"
 import { groupRisers } from "@/features/scout/helpers/riser-groups"
 import type { RiserGroup } from "@/features/scout/helpers/riser-groups"
 import { snapshotDate } from "@/features/scout/helpers/snapshot-date"
+import type { RiserWeekOption } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+import type { Locale } from "@/paraglide/runtime.js"
+
+const routeApi = getRouteApi("/{-$lang}/risers")
+
+const weekLabel = ({ previousAt, takenAt }: RiserWeekOption, locale: Locale) =>
+  m.risers_week_option({
+    from: snapshotDate(previousAt, locale),
+    to: snapshotDate(takenAt, locale)
+  })
 
 const groupTitle = ({ min, max }: RiserGroup) => {
   if (max === null) return m.risers_group_open({ min })
   return max === min ? m.risers_group_single({ min }) : m.risers_group_range({ min, max })
 }
 
-/** Every card whose rating rose between the last two weekly snapshots. */
+/** Every card whose rating rose in one week; the newest week anyone rose in unless another is picked. */
 export function RisersPage() {
-  const { data } = useSuspenseQuery(risersQueryOptions())
+  const { week } = routeApi.useSearch()
+  const navigate = routeApi.useNavigate()
+  const { data } = useSuspenseQuery(risersQueryOptions(week))
   const locale = getLocale()
+  const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
+  const [newest] = data.weeks
+  // With more than one week the picker names the shown week, so the line below leaves its dates out.
+  const showPicker = items.length > 1 && data.week !== null
 
   return (
     <main
@@ -29,7 +53,7 @@ export function RisersPage() {
       <PageHeader title={m.risers_title()} className="max-w-3xl">
         <p className="max-w-prose font-mono text-pretty text-muted-foreground">{m.risers_lead()}</p>
         <p className="text-sm text-muted-foreground">
-          {data.previousAt && data.takenAt
+          {!showPicker && data.previousAt && data.takenAt
             ? `${m.risers_period({
                 from: snapshotDate(data.previousAt, locale),
                 to: snapshotDate(data.takenAt, locale)
@@ -39,6 +63,34 @@ export function RisersPage() {
             ? m.risers_schedule({ date: snapshotDate(data.nextAt, locale, true) })
             : null}
         </p>
+        {showPicker ? (
+          <Select
+            items={items}
+            value={data.week}
+            onValueChange={(value) => {
+              if (typeof value !== "string") return
+              // The newest week is the page's own address, so it has no parameter.
+              void navigate({
+                search: { week: value === newest?.id ? undefined : value },
+                resetScroll: false
+              })
+            }}
+          >
+            <SelectTrigger aria-label={m.risers_week_label()} className="min-w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+        {data.fallback ? (
+          <p className="text-sm text-muted-foreground">{m.risers_fallback()}</p>
+        ) : null}
       </PageHeader>
 
       {data.entries.length === 0 ? (

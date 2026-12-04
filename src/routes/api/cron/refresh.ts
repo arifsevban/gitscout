@@ -1,15 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { getLatestSnapshot } from "@/features/scout/api/player-write-store"
 import { isAuthorizedCron, refreshStalePlayers } from "@/features/scout/api/refresh-players.api"
 import { rescoreOutdatedPlayers } from "@/features/scout/api/rescore-players.api"
 import { freezeClosedSeasons } from "@/features/scout/api/season-freeze.api"
 import { snapshotPlayers } from "@/features/scout/api/snapshot-players.api"
 import { captureYearEndCards } from "@/features/scout/api/year-end-cards.api"
-import { REFRESH } from "@/features/scout/constants/scoring.constants"
+import {
+  REFRESH,
+  SNAPSHOT_CATCH_UP,
+  SNAPSHOT_SCHEDULE
+} from "@/features/scout/constants/scoring.constants"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
+import { catchUpStart } from "@/features/scout/helpers/snapshot-decision"
 
 /** Runs that start in the hour's first minutes also do the hourly database steps; the cron runs every two. */
 const HOURLY_WINDOW_MINUTES = 2
+
+/** Before the weekly snapshot every card not refreshed since the window opened is due; otherwise the default. */
+async function staleBefore(): Promise<Date | undefined> {
+  try {
+    const start = catchUpStart(
+      new Date(),
+      await getLatestSnapshot(),
+      SNAPSHOT_SCHEDULE,
+      SNAPSHOT_CATCH_UP
+    )
+    return start ?? undefined
+  } catch (error) {
+    // The usual seven-day rule still runs; only the early refresh before the snapshot is skipped.
+    console.error(
+      "[refresh] snapshot time unreadable",
+      error instanceof Error ? error.message : error
+    )
+    return undefined
+  }
+}
 
 /**
  * Vercel Cron calls this every two minutes so stale cards refresh as fast as the GitHub reserve allows. The
@@ -38,7 +64,9 @@ export const Route = createFileRoute("/api/cron/refresh")({
         // The steps above spend part of the refresh's budget, so the whole run stays as long as before.
         const refresh = await refreshStalePlayers(
           Date.now,
-          REFRESH.timeBudgetMs - (Date.now() - startedAt)
+          REFRESH.timeBudgetMs - (Date.now() - startedAt),
+          REFRESH.concurrency,
+          await staleBefore()
         )
         return Response.json(
           { ...refresh, rescore, snapshot, yearEnd, seasons },

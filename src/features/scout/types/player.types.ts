@@ -395,6 +395,19 @@ export type RecentEntry = { player: ListPlayer; addedAt: string }
 /** One card whose score rose between the last two weekly snapshots. */
 export type RiserEntry = { player: ListPlayer; before: number; after: number }
 
+/** A week the risers page can show, named by its newer snapshot's UTC date. */
+export type RiserWeekOption = { id: string; takenAt: string; previousAt: string }
+
+/** The risers page: one week's risers, every week there is, and which one is shown. */
+export type RisersPageData = WeeklyRisers & {
+  /** Newest first. */
+  weeks: RiserWeekOption[]
+  /** The shown week's id; null until there are two comparable snapshots. */
+  week: string | null
+  /** True when nobody rose in the newest week, so the newest week someone did is shown instead. */
+  fallback: boolean
+}
+
 /** The weekly risers: cards whose score rose between the last two snapshots, biggest gain first. */
 export type WeeklyRisers = {
   entries: RiserEntry[]

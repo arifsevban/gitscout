@@ -77,6 +77,14 @@ export const SEASON_FREEZE = {
 export const SNAPSHOT_SCHEDULE = { weekday: 1, hourUtc: 10, minGapDays: 5 }
 
 /**
+ * Before each weekly snapshot every card is refreshed, so the snapshot holds this week's ratings rather than
+ * ones up to `REFRESH.maxAgeDays` old. From `hoursBefore` the slot on, cards not refreshed since then are due;
+ * the snapshot waits for them, at most `maxWaitHours` past the slot, so a card that keeps failing can't hold it
+ * back. The refresh manages ~350 cards an hour, so 12 hours cover ~4,000 cards.
+ */
+export const SNAPSHOT_CATCH_UP = { hoursBefore: 12, maxWaitHours: 6 }
+
+/**
  * Age of the snapshot the leaderboard's change column compares with. With a weekly snapshot it is four to eleven
  * days old: comparing with the newest one would empty the column on the day it is taken. The maximum only keeps
  * a stopped job from passing an old ranking off as last week's.

@@ -19,7 +19,10 @@ type SnapshotState = {
   schedule: SnapshotSchedule
 }
 
-const DAY_MS = 24 * 60 * 60_000
+const HOUR_MS = 60 * 60_000
+const DAY_MS = 24 * HOUR_MS
+
+type SnapshotCatchUp = { hoursBefore: number; maxWaitHours: number }
 
 /** The latest weekly slot (weekday at the hour, UTC) at or before `now`. */
 export function latestSnapshotSlot(now: Date, { weekday, hourUtc }: SnapshotSchedule): Date {
@@ -38,6 +41,24 @@ export function nextSnapshotSlot(last: Date, schedule: SnapshotSchedule): Date {
   do slot = new Date(slot.getTime() + 7 * DAY_MS)
   while (slot.getTime() - last.getTime() < schedule.minGapDays * DAY_MS)
   return slot
+}
+
+/**
+ * While the refresh before the next weekly snapshot runs, its start: cards fetched before it are due, and the
+ * snapshot waits for them. Null outside that window, or before the first snapshot.
+ */
+export function catchUpStart(
+  now: Date,
+  last: LastSnapshot | null,
+  schedule: SnapshotSchedule,
+  { hoursBefore, maxWaitHours }: SnapshotCatchUp
+): Date | null {
+  if (!last) return null
+  const slot = nextSnapshotSlot(last.takenAt, schedule).getTime()
+  const start = slot - hoursBefore * HOUR_MS
+  return now.getTime() >= start && now.getTime() < slot + maxWaitHours * HOUR_MS
+    ? new Date(start)
+    : null
 }
 
 /** Puan ve sıra geçmişine yeni bir tur yazılıp yazılmayacağı. Tablo boşsa ilk tur hemen alınır. */

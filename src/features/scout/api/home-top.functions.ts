@@ -5,8 +5,10 @@ import { z } from "zod"
 import {
   cachedList,
   cachedPlayers,
+  cachedRiserWeeks,
   cachedRises,
-  cachedTrends
+  cachedTrends,
+  cachedWeekRises
 } from "@/features/scout/api/list-cache"
 import {
   COUNTRY_PAGE_MIN,
@@ -28,11 +30,14 @@ import { countrySummary } from "@/features/scout/helpers/country-summary"
 import { featuredOrder } from "@/features/scout/helpers/featured-players"
 import { countPlayerCountries, playerCountry } from "@/features/scout/helpers/player-country"
 import { languageFromSlug, playersByLanguage } from "@/features/scout/helpers/player-language"
+import { weekId } from "@/features/scout/helpers/riser-weeks"
 import { specialSample } from "@/features/scout/helpers/special-sample"
 import { weeklyRisers } from "@/features/scout/helpers/weekly-risers"
+import { risersSearchSchema } from "@/features/scout/schemas/risers-search.schema"
 import type {
   HomeData,
   ListPlayer,
+  RisersPageData,
   Top,
   TopEntry,
   TopHub,
@@ -107,13 +112,38 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   }
 })
 
-/** Every card whose score rose between the last two weekly snapshots, for the risers page. */
-export const getRisers = createServerFn({ method: "GET" }).handler(
-  async (): Promise<WeeklyRisers> => {
-    const players = await cachedPlayers()
-    return weeklyRisers(await cachedRises(), players)
-  }
-)
+/** Weeks looked back through for one where someone rose, when nobody did in the newest. */
+const RISERS_FALLBACK_WEEKS = 8
+
+/**
+ * One week's risers for the risers page: the asked week, or by default the newest week anyone rose in. The
+ * next update always comes from the newest snapshot, whichever week is shown.
+ */
+export const getRisers = createServerFn({ method: "GET" })
+  .validator(risersSearchSchema)
+  .handler(async ({ data }): Promise<RisersPageData> => {
+    const [players, weeks] = await Promise.all([cachedPlayers(), cachedRiserWeeks()])
+    const options = weeks.map((week) => ({ id: weekId(week.takenAt), ...week }))
+    const newest = weeklyRisers(await cachedRises(), players)
+    const page = (risers: WeeklyRisers, week: string | null, fallback: boolean) => ({
+      ...risers,
+      nextAt: newest.nextAt,
+      weeks: options,
+      week,
+      fallback
+    })
+
+    const asked = data.week ? weeks.find((week) => weekId(week.takenAt) === data.week) : undefined
+    if (asked) {
+      return page(weeklyRisers(await cachedWeekRises(asked), players), weekId(asked.takenAt), false)
+    }
+    for (const [index, week] of weeks.slice(0, RISERS_FALLBACK_WEEKS).entries()) {
+      const risers = weeklyRisers(await cachedWeekRises(week), players)
+      if (risers.entries.length > 0) return page(risers, weekId(week.takenAt), index > 0)
+    }
+    const [latest] = weeks
+    return page(newest, latest ? weekId(latest.takenAt) : null, false)
+  })
 
 type TopGroup = TopSubject & { slug: string; min: number; players: ListPlayer[] }
 

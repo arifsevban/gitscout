@@ -33,10 +33,10 @@ export const homeQueryOptions = () =>
   })
 
 /** The risers change once a week; an hour keeps an open tab from missing a new snapshot for long. */
-export const risersQueryOptions = () =>
+export const risersQueryOptions = (week?: string) =>
   queryOptions({
-    queryKey: playerKeys.risers(),
-    queryFn: ({ signal }) => getRisers({ signal }),
+    queryKey: playerKeys.risers(week),
+    queryFn: ({ signal }) => getRisers({ data: { week }, signal }),
     staleTime: 60 * 60 * 1000
   })
 

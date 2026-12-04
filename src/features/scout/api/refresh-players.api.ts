@@ -35,6 +35,8 @@ async function hasRoomForRefresh(): Promise<boolean> {
   return left.core > REFRESH.reserve.core && left.graphql > REFRESH.reserve.graphql
 }
 
+const DAY_MS = 24 * 60 * 60_000
+
 /** Kota ya da token hatası bir sonraki kartta da tekrarlanır; çalışma orada durur. */
 const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
@@ -47,7 +49,9 @@ const isFatal = (error: unknown) =>
 export async function refreshStalePlayers(
   clock: () => number = Date.now,
   timeBudgetMs: number = REFRESH.timeBudgetMs,
-  concurrency: number = REFRESH.concurrency
+  concurrency: number = REFRESH.concurrency,
+  /** Cards fetched before this are stale; `maxAgeDays` ago by default, later before the weekly snapshot. */
+  staleBefore: Date = new Date(clock() - REFRESH.maxAgeDays * DAY_MS)
 ): Promise<RefreshResult> {
   const result: RefreshResult = {
     refreshed: [],
@@ -57,7 +61,7 @@ export async function refreshStalePlayers(
     reserved: false
   }
   const startedAt = clock()
-  const logins = await getStaleLogins(REFRESH.maxPerRun)
+  const logins = await getStaleLogins(REFRESH.maxPerRun, staleBefore)
   let next = 0
   let stopped = false
 

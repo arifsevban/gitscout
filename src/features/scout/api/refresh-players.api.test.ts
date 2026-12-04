@@ -42,13 +42,22 @@ describe("refreshStalePlayers", () => {
     vi.mocked(fetchRateLimit).mockResolvedValue({ core: 5000, graphql: 5000 })
   })
 
+  it("haftalık kayıttan önce verilen andan önce yenilenmiş kartları sıraya alır", async () => {
+    vi.mocked(getStaleLogins).mockResolvedValue([])
+    const before = new Date("2026-12-13T22:00:00Z")
+
+    await refreshStalePlayers(fakeClock(1_000), REFRESH.timeBudgetMs, 1, before)
+
+    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, before)
+  })
+
   it("süre yettiği sürece bütün eskimiş kartları yeniler", async () => {
     vi.mocked(getStaleLogins).mockResolvedValue(["a", "b", "c", "d", "e"])
     const clock = fakeClock(1_000)
 
     const result = await refreshStalePlayers(clock)
 
-    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun)
+    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, expect.any(Date))
     expect(result.refreshed).toEqual(["a", "b", "c", "d", "e"])
     expect(result.skipped).toEqual([])
     expect(replacePlayerFacts).toHaveBeenCalledTimes(5)

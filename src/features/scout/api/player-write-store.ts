@@ -4,7 +4,7 @@ import { getDb, getRefreshDb } from "@/lib/db"
 
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { keyOf, rescore, scoreStored } from "@/features/scout/api/player-store-shared"
-import { REFRESH, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { storedPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
 
@@ -48,19 +48,28 @@ export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
 
 /* ---------- Haftalık yenileme (yalnızca gitscout_refresher rolüyle) ---------- */
 
-/** Kartlar `maxAgeDays` günü geçince sıraya girer: önce Türkiye, sonra verisi en eski olanlar. */
-export async function getStaleLogins(limit: number): Promise<string[]> {
+/** Cards fetched before `before` join the queue: Türkiye first, then the oldest data. */
+export async function getStaleLogins(limit: number, before: Date): Promise<string[]> {
   const sql = getRefreshDb()
   const rows = z.array(z.object({ login: z.string() })).parse(
     await sql`
       select login from players
-      where fetched_at < now() - make_interval(days => ${REFRESH.maxAgeDays})
+      where fetched_at < ${before}
       -- Türkiye first: most of the site's visitors are there, so their cards go stale the least.
       order by coalesce(country = 'TR', false) desc, fetched_at asc
       limit ${limit}
     `
   )
   return rows.map((row) => row.login)
+}
+
+/** Cards fetched before `before`; the snapshot waits for them while the pre-snapshot refresh runs. */
+export async function countStaleBefore(before: Date): Promise<number> {
+  const sql = getRefreshDb()
+  const [row] = z
+    .array(z.object({ count: z.coerce.number() }))
+    .parse(await sql`select count(*) as count from players where fetched_at < ${before}`)
+  return row?.count ?? 0
 }
 
 /** Cards scored by an older formula, best first; `exclude` skips the ones this run already tried. */

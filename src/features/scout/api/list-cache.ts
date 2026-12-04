@@ -5,10 +5,11 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 import {
   countRecentPlayers,
   getLatestAdditions,
-  getLatestRises,
   getRankBaseline,
   getRecentLogins,
   getRecentProfileViews,
+  getRisesBetween,
+  getSnapshotWeeks,
   getWeeklyTrends
 } from "@/features/scout/api/player-activity-store"
 import { getListPlayers, mergeListPlayers } from "@/features/scout/api/player-store"
@@ -59,22 +60,42 @@ const trendsSchema = z.record(z.string(), z.array(z.number()))
 
 const rankBaselineSchema = z.record(z.string(), z.number())
 
+const storedRiseSchema = z.object({ login: z.string(), before: z.number(), after: z.number() })
+
+const weekSchema = z.object({ takenAt: z.string(), previousAt: z.string() })
+
+/** One week's rises, between the snapshots it names; both null until there are two comparable ones. */
+export type Rises = {
+  rises: z.infer<typeof storedRiseSchema>[]
+  takenAt: string | null
+  previousAt: string | null
+}
+
+/** Every week there is, newest first, with the newest week's rises. */
 const risesSchema = z.object({
-  rises: z.array(z.object({ login: z.string(), before: z.number(), after: z.number() })),
-  takenAt: z.string().nullable(),
-  previousAt: z.string().nullable()
+  weeks: z.array(weekSchema),
+  rises: z.array(storedRiseSchema)
 })
 
-type Rises = z.infer<typeof risesSchema>
+type RisesData = z.infer<typeof risesSchema>
 
-const loadRises = async (): Promise<Rises> => {
-  const { rises, takenAt, previousAt } = await getLatestRises()
+/** A snapshot week as the shared copy keeps it. */
+export type RiserWeek = z.infer<typeof weekSchema>
+
+const loadRises = async (): Promise<RisesData> => {
+  const weeks = await getSnapshotWeeks()
+  const [latest] = weeks
   return {
-    rises,
-    takenAt: takenAt?.toISOString() ?? null,
-    previousAt: previousAt?.toISOString() ?? null
+    weeks: weeks.map((week) => ({
+      takenAt: week.takenAt.toISOString(),
+      previousAt: week.previousAt.toISOString()
+    })),
+    rises: latest ? await getRisesBetween(latest) : []
   }
 }
+
+/** Older weeks never change once the next snapshot is in, so each server keeps them once read. */
+const pastRises = new Map<string, Rises["rises"]>()
 
 /**
  * Shared copies outlive deployments, so a new deployment starts from the previous one's list instead of reading
@@ -154,10 +175,11 @@ const rankBaseline = createSharedSnapshot<Record<string, number>>({
 })
 
 /** The weekly risers change once a week; an hourly read picks up a new snapshot soon enough. */
-const rises = createSharedSnapshot<Rises>({
+const rises = createSharedSnapshot<RisesData>({
   freshMs: FULL_LIST_MS,
   fullMs: FULL_LIST_MS,
-  ...sharedStore("rises", risesSchema),
+  // A new key: copies kept under the old one have another shape.
+  ...sharedStore("rises-weeks", risesSchema),
   loadFull: loadRises,
   update: loadRises
 })
@@ -195,12 +217,39 @@ export async function cachedRankBaseline(): Promise<Record<string, number>> {
   }
 }
 
+/** Every snapshot week, newest first; a failed read shows none instead of failing the page. */
+export async function cachedRiserWeeks(): Promise<RiserWeek[]> {
+  try {
+    return (await rises.get()).data.weeks
+  } catch (error) {
+    console.error("Could not read the risers weeks", error)
+    return []
+  }
+}
+
 /** The last week's score rises; a failed read shows none instead of failing the page. */
 export async function cachedRises(): Promise<Rises> {
   try {
-    return (await rises.get()).data
+    const { weeks, rises: latest } = (await rises.get()).data
+    const [week] = weeks
+    return { rises: latest, takenAt: week?.takenAt ?? null, previousAt: week?.previousAt ?? null }
   } catch (error) {
     console.error("Could not read the weekly risers", error)
     return { rises: [], takenAt: null, previousAt: null }
   }
+}
+
+/** One week's rises: the newest from the shared copy, an older one read once per server and kept. */
+export async function cachedWeekRises(week: RiserWeek): Promise<Rises> {
+  const latest = await cachedRises()
+  if (latest.takenAt === week.takenAt) return latest
+  let stored = pastRises.get(week.takenAt)
+  if (!stored) {
+    stored = await getRisesBetween({
+      takenAt: new Date(week.takenAt),
+      previousAt: new Date(week.previousAt)
+    })
+    pastRises.set(week.takenAt, stored)
+  }
+  return { rises: stored, takenAt: week.takenAt, previousAt: week.previousAt }
 }
