@@ -136,7 +136,13 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <SocialLinks login={player.login} links={player.socialLinks} owner={player.name} />
           <span aria-hidden className="h-4 w-px bg-border" />
-          <CountryLink player={player} />
+          {/* Without a country, one divider is enough between the links and the date. */}
+          {playerCountry(player) ? (
+            <>
+              <CountryLink player={player} />
+              <span aria-hidden className="h-4 w-px bg-border" />
+            </>
+          ) : null}
           <span className="text-xs text-muted-foreground">
             {m.last_updated({
               date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(
