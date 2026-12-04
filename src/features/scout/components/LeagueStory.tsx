@@ -2,6 +2,7 @@ import { Crown, Link2 } from "lucide-react"
 import { cn } from "cn"
 
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
 import type { Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -98,8 +99,13 @@ type LeagueStoryProps = {
 export function LeagueStory({ className, fill = false }: LeagueStoryProps) {
   const names = NAMES[getLocale()]
   const day = dayParts()
+  const ref = usePauseOffscreen<HTMLDivElement>()
   return (
-    <div aria-hidden className={cn("flex w-full max-w-sm flex-col items-center gap-3", className)}>
+    <div
+      ref={ref}
+      aria-hidden
+      className={cn("league-story flex w-full max-w-sm flex-col items-center gap-3", className)}
+    >
       <div
         className={cn("surface relative w-full overflow-hidden", fill && "flex flex-1 flex-col")}
       >

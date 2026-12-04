@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { renderBadgeSvg } from "@/features/scout/helpers/badge-svg"
+import { badgeSvgSize, renderBadgeSvg } from "@/features/scout/helpers/badge-svg"
 
 describe("README rozeti", () => {
   it("nadirliğin rengini ve metni taşır", () => {
@@ -21,5 +21,16 @@ describe("README rozeti", () => {
     const svg = renderBadgeSvg({ label: "<a&b>", value: "x", tone: "none" })
     expect(svg).not.toContain("<a&b>")
     expect(svg).toContain("&#60;a&#38;b&#62;")
+  })
+
+  it.each([
+    { label: "Gitscout", value: "81 rating · gold" },
+    { label: "Gitscout", value: "64 puan · bronz" },
+    { label: "Gitscout", value: "no rating" },
+    { label: "<a&b>", value: "x" }
+  ])("reports the size the SVG declares for $value", ({ label, value }) => {
+    const svg = renderBadgeSvg({ label, value, tone: "gold" })
+    const size = badgeSvgSize({ label, value })
+    expect(svg).toContain(`width="${size.width}" height="${size.height}"`)
   })
 })

@@ -380,7 +380,7 @@ export function ProfileSetup({
                     selected && CHOICE_SELECTED_CLASS
                   )}
                 >
-                  <TeamCrest team={item} adaptive className="size-6 shrink-0" />
+                  <TeamCrest team={item} adaptive loading="lazy" className="size-6 shrink-0" />
                   <span className="min-w-0 truncate">{TEAM_NAMES[item]}</span>
                   {selected ? <Check aria-hidden className="ms-auto size-4 shrink-0" /> : null}
                 </button>

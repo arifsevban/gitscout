@@ -26,6 +26,11 @@ const escapeXml = (text: string) => text.replace(/[<>&"']/g, (char) => `&#${char
 
 const partWidth = (text: string) => Math.ceil(text.length * CHAR_WIDTH + PADDING_X * 2)
 
+/** Pixel size of the badge `renderBadgeSvg` draws, so an `<img>` can reserve its space before it decodes. */
+export function badgeSvgSize({ label, value }: Pick<BadgeInput, "label" | "value">) {
+  return { width: partWidth(label) + partWidth(value), height: HEIGHT }
+}
+
 /**
  * shields.io tarzı iki bölmeli README rozeti; solda marka, sağda puan ve nadirlik adı.
  * İnce açık kenar çizgisi, koyu GitHub temasında koyu bölmelerin sayfa zeminine karışmasını önler.
@@ -34,7 +39,7 @@ export function renderBadgeSvg({ label, value, tone }: BadgeInput): string {
   const { fill, ink } = TONES[tone]
   const left = partWidth(label)
   const right = partWidth(value)
-  const width = left + right
+  const { width } = badgeSvgSize({ label, value })
   const textY = HEIGHT / 2 + FONT_SIZE * 0.35
   const title = escapeXml(`${label}: ${value}`)
 

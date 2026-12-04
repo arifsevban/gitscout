@@ -4,7 +4,7 @@ import { FileText } from "lucide-react"
 
 import { sampleListPlayers } from "@/features/scout/api/sample-store"
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
-import { playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
+import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import type { BadgeLocale } from "@/features/scout/schemas/badge.schema"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -45,7 +45,7 @@ export function AboutBadgeExamples() {
           <img
             src={svgDataUri(playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale }))}
             alt={m.about_badge_example({ ovr: player.ovr })}
-            height={20}
+            {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale })}
             className="h-5 w-auto drop-shadow-sm"
           />
         </Example>

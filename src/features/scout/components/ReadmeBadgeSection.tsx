@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
 import { BADGE_CARD_SIZES, BADGE_SIZES } from "@/features/scout/constants/badge.constants"
-import { playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
+import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import { readmeBadgeParts, readmeBadgeSnippet } from "@/features/scout/helpers/readme-badge"
 import { badgeLocaleSchema, badgeSizeSchema } from "@/features/scout/schemas/badge.schema"
 import type { BadgeLocale, BadgeSize } from "@/features/scout/schemas/badge.schema"
@@ -178,7 +178,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
               <img
                 src={svgDataUri(playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale }))}
                 alt={m.readme_badge_preview({ username: login })}
-                height={28}
+                {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale })}
                 className="my-2 h-7 w-fit drop-shadow-sm"
               />
             ) : (

@@ -270,8 +270,9 @@ export const TEAM_CREST_ASPECT = {
 export const MONOCHROME_CRESTS: ReadonlySet<Team> = new Set<Team>(["juventus", "tottenham"])
 
 /**
- * SVG yerine görsel olarak tutulan armalar. Sevilla ve Roma'nın kaynak SVG'leri çok büyük (1,3 MB ve 240 KB);
- * kart filigranında yirmiden fazla kez çizildikleri için 500 px yüksekliğinde şeffaf WebP'ye çevrildi.
+ * Crests kept as raster images instead of SVG. The Sevilla and Roma source SVGs are huge (1.3 MB and 240 KB)
+ * and the card watermark draws them more than twenty times, so they are transparent WebP files 320 px high
+ * whose widths keep TEAM_CREST_ASPECT within one pixel.
  */
 export const TEAM_CREST_FILES: Partial<Record<Team, string>> = {
   sevilla: "sevilla.webp",

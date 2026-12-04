@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { playerBadgeSvg, svgDataUri, unrankedBadgeSvg } from "@/features/scout/helpers/player-badge"
+import {
+  playerBadgeSize,
+  playerBadgeSvg,
+  svgDataUri,
+  unrankedBadgeSvg
+} from "@/features/scout/helpers/player-badge"
 
 describe("oyuncu rozeti", () => {
   it("puanı ve nadirlik adını nadirliğin renginde yazar", () => {
@@ -24,5 +29,15 @@ describe("oyuncu rozeti", () => {
     const uri = svgDataUri(playerBadgeSvg({ ovr: 94, rarity: "icon" }))
     expect(uri.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true)
     expect(decodeURIComponent(uri)).toContain("94 rating · icon")
+  })
+
+  it.each([
+    { ovr: 94, rarity: "icon", locale: "en" },
+    { ovr: 82, rarity: "gold", locale: "tr" },
+    { ovr: 71, rarity: "silver", locale: "en" },
+    { ovr: 58, rarity: "bronze", locale: "tr" }
+  ] as const)("sizes the $rarity badge in $locale as its SVG declares", (input) => {
+    const { width, height } = playerBadgeSize(input)
+    expect(playerBadgeSvg(input)).toContain(`width="${width}" height="${height}"`)
   })
 })

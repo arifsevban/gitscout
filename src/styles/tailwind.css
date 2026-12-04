@@ -2086,6 +2086,11 @@
   }
 }
 
+/* Offscreen the whole loop pauses together (see usePauseOffscreen): the counters animate registered custom properties, which restyle on the main thread every frame even when nothing is painted. */
+.league-story[data-paused] * {
+  animation-play-state: paused;
+}
+
 /* Only the table fades between loops; the card and its header stay put. */
 @keyframes league-story-rows {
   0%,

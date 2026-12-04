@@ -230,7 +230,7 @@ function TeamGrid({ teams, selected, onPick }: TeamGridProps) {
               "aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
             )}
           >
-            <TeamCrest team={item} adaptive className="size-full" />
+            <TeamCrest team={item} adaptive loading="lazy" className="size-full" />
           </button>
         </li>
       ))}

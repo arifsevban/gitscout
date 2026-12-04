@@ -1,4 +1,4 @@
-import { renderBadgeSvg } from "@/features/scout/helpers/badge-svg"
+import { badgeSvgSize, renderBadgeSvg } from "@/features/scout/helpers/badge-svg"
 import type { BadgeLocale } from "@/features/scout/schemas/badge.schema"
 import type { Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -16,22 +16,28 @@ const TIER_NAMES = {
   bronze: m.badge_tier_bronze
 } as const
 
-/** Kartı olan oyuncunun rozeti; sunucu yanıtı ve profil sayfasındaki önizleme aynı çıktıyı kullanır. */
-export function playerBadgeSvg({
-  ovr,
-  rarity,
-  locale = "en"
-}: {
+type PlayerBadgeInput = {
   ovr: number
   rarity: Rarity
   locale?: BadgeLocale
-}): string {
+}
+
+function playerBadgeText({ ovr, rarity, locale = "en" }: PlayerBadgeInput) {
   const options = { locale }
-  return renderBadgeSvg({
+  return {
     label: m.badge_label({}, options),
-    value: m.badge_value({ ovr, tier: TIER_NAMES[rarity]({}, options) }, options),
-    tone: rarity
-  })
+    value: m.badge_value({ ovr, tier: TIER_NAMES[rarity]({}, options) }, options)
+  }
+}
+
+/** Kartı olan oyuncunun rozeti; sunucu yanıtı ve profil sayfasındaki önizleme aynı çıktıyı kullanır. */
+export function playerBadgeSvg(input: PlayerBadgeInput): string {
+  return renderBadgeSvg({ ...playerBadgeText(input), tone: input.rarity })
+}
+
+/** Pixel size of `playerBadgeSvg` for the same input, for the `<img>` width and height. */
+export function playerBadgeSize(input: PlayerBadgeInput) {
+  return badgeSvgSize(playerBadgeText(input))
 }
 
 /** Kartı olmayan ya da geçersiz kullanıcı adı için gri rozet. */
