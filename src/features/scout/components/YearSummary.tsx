@@ -49,8 +49,8 @@ const HEIGHT = 80
 
 /**
  * The year's weekly contributions as a line, like the leaderboard's trend column, filling the block's free
- * height. Drawn on a square-root scale so one record week doesn't flatten the rest; the peak and the hovered
- * week give the real numbers.
+ * height. Drawn on a square-root scale so one record week doesn't flatten the rest; hovering a week gives its real
+ * count.
  */
 function WeeklyLine({ totals }: { totals: number[] }) {
   const [hovered, setHovered] = useState<number | null>(null)
@@ -76,10 +76,7 @@ function WeeklyLine({ totals }: { totals: number[] }) {
         }
 
   return (
-    <div className="mt-auto flex min-h-16 flex-1 flex-col gap-1.5">
-      <p className="font-mono text-xs text-muted-foreground tabular-nums">
-        {m.year_weekly_summary({ max: number(max) })}
-      </p>
+    <div className="mt-auto flex min-h-16 flex-1 flex-col">
       <div
         role="img"
         aria-label={m.year_weekly_label({ weeks: totals.length, max: number(max) })}

@@ -354,7 +354,6 @@
   "forks_label": "Fork:",
   "year_title": "Son 1 yıl",
   "year_weekly_label": "Son {weeks} haftanın haftalık katkıları; en yoğun hafta {max} katkı",
-  "year_weekly_summary": "En yoğun hafta: {max} katkı",
   "year_week_this": "Bu hafta · {count} katkı",
   "year_week_ago": "{weeks} hafta önce · {count} katkı",
   "year_prs": "PR",
