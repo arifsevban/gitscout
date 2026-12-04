@@ -35,12 +35,14 @@ export function SeasonStoryRhythmSlide({
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
-        <BigNumber index={1} text={plain(slide.streak)}>
+        <BigNumber index={1} text={plain(slide.streak)} enter="zoom">
           <Count still={still} value={slide.streak} format={plain} />
         </BigNumber>
-        <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
+        <Unit index={2} enter="left">
+          {m.season_story_rhythm_unit()}
+        </Unit>
         {slide.span ? (
-          <p style={step(3)} className="font-mono text-base text-(--ink-soft)">
+          <p style={step(3)} data-enter="reveal" className="font-mono text-base text-(--ink-soft)">
             {m.season_story_rhythm_span({
               start: dayMonth(slide.span.start),
               end: dayMonth(slide.span.end)

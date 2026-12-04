@@ -37,7 +37,7 @@ export function SeasonStoryRivalSlide({
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
-        <div style={step(1)}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline
             as="p"
             text={
@@ -56,11 +56,27 @@ export function SeasonStoryRivalSlide({
       <Part kind="visual">
         <div
           style={step(2)}
+          data-enter="none"
           className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "my-auto")}
         >
-          <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
-          <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
-          <Face name={rival.name} avatar={rival.avatarUrl} ovr={rival.ovr} rarity={rival.rarity} />
+          {/* The two sides come in from either edge and meet in the middle. */}
+          <Face
+            name={card.name}
+            avatar={card.avatarUrl}
+            ovr={card.ovr}
+            rarity={card.rarity}
+            enter="left"
+          />
+          <span style={step(4)} data-enter="slam" className="mt-[min(3.5rem,13cqw)]">
+            <Swords aria-hidden className="size-7 text-(--ink-soft)" />
+          </span>
+          <Face
+            name={rival.name}
+            avatar={rival.avatarUrl}
+            ovr={rival.ovr}
+            rarity={rival.rarity}
+            enter="right"
+          />
         </div>
         {/* Under the two faces, the way into the duel between them. */}
         {still ? null : (
@@ -86,15 +102,21 @@ function Face({
   name,
   avatar,
   ovr,
-  rarity
+  rarity,
+  enter
 }: {
   name: string
   avatar: string
   ovr: number
   rarity: SeasonReport["card"]["rarity"]
+  enter: "left" | "right"
 }) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-2 text-center">
+    <div
+      style={step(enter === "left" ? 2 : 3)}
+      data-enter={enter}
+      className="flex min-w-0 flex-col items-center gap-2 text-center"
+    >
       <img
         src={avatarSrc(avatar, 288)}
         alt=""

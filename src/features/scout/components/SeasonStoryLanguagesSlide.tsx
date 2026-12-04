@@ -38,6 +38,7 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
         languages would leave the lower half empty, so a short list sits in the middle instead.
       */}
         <div
+          data-enter="none"
           className={cn(
             "flex flex-col",
             slide.languages.length <= 2 && "flex-1 justify-center pb-[12cqh]"
@@ -49,7 +50,13 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
               const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
               const top = index === 0
               return (
-                <li key={language.name} style={step(index + 1)} className="flex flex-col gap-3">
+                <li
+                  key={language.name}
+                  style={step(index + 1)}
+                  // The main language tips down into place, the others slide in after it.
+                  data-enter={top ? "flip" : "right"}
+                  className="flex flex-col gap-3"
+                >
                   <span
                     className={cn(
                       "season-share-headline flex min-w-0 items-center gap-3",

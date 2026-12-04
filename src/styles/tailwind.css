@@ -1493,25 +1493,6 @@
   background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.2px);
 }
 
-/* The corner badge: the screen's colour with dark marks over a dark screen, the other way round over a
-   filled one, tilted like a sticker. */
-.season-story-badge {
-  background: var(--screen, var(--tier));
-  color: #0a0a0a;
-  rotate: 8deg;
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
-}
-
-.season-story-frame[data-tone="fill"] .season-story-badge {
-  background: var(--ink);
-  color: var(--screen, var(--tier));
-}
-
-.season-story-watermark {
-  opacity: 0.1;
-  rotate: -12deg;
-}
-
 /* Two sides of a duel: the frame split on a slant between the two cards' colours. */
 .season-story-frame[data-tone="split"] {
   background:
@@ -1763,6 +1744,24 @@
   }
 }
 
+/* The marquee's rows: one line of large, faint words, wider than the frame. */
+.season-story-marquee-row {
+  display: flex;
+  width: max-content;
+  font-size: 18cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--screen, var(--tier));
+  opacity: 0.18;
+}
+
+.season-story-marquee-row[data-row="1"] {
+  margin-left: -25%;
+}
+
 .season-story-outline {
   position: absolute;
   top: 50%;
@@ -1816,14 +1815,64 @@
     animation-delay: calc(400ms + var(--i, 0) * 60ms);
   }
 
-  .season-story-badge {
-    animation:
-      season-story-badge-in 520ms cubic-bezier(0.3, 1.4, 0.5, 1) 200ms both,
-      season-story-badge-sway 4s ease-in-out 1s infinite;
+  /*
+    Each screen moves its pieces its own way (`data-enter`), so a run of screens doesn't rise from below
+    every time. The stagger (`--i`) stays the same, and nothing waits longer than the default rise.
+  */
+  .season-story-screen [data-enter="none"] {
+    animation: none;
   }
 
-  .season-story-watermark {
-    animation: season-story-fade 900ms ease-out 200ms both;
+  .season-story-screen [data-enter="left"] {
+    animation: season-enter-left 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="right"] {
+    animation: season-enter-right 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .season-story-screen [data-enter="flip"] {
+    transform-origin: 50% 0;
+    animation: season-enter-flip 760ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="drop"] {
+    transform-origin: 50% 100%;
+    animation: season-enter-drop 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="slam"] {
+    animation: season-enter-slam 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="zoom"] {
+    animation: season-enter-zoom 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="reveal"] {
+    animation: season-enter-reveal 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .season-story-screen [data-enter="letter"] {
+    transform-origin: 50% 100%;
+    animation: season-enter-letter 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+    animation-delay: calc(120ms + var(--l, 0) * 45ms);
+  }
+
+  .season-story-marquee-row {
+    animation: season-marquee 36s linear infinite;
+  }
+
+  .season-story-marquee-row[data-row="1"] {
+    animation-direction: reverse;
+    animation-duration: 44s;
   }
 
   .season-story-dot {
@@ -1870,18 +1919,89 @@
   }
 }
 
-@keyframes season-story-badge-in {
+@keyframes season-enter-left {
   from {
     opacity: 0;
-    scale: 0.4;
-    rotate: -20deg;
+    translate: -110% 0;
   }
 }
 
-@keyframes season-story-badge-sway {
-  50% {
-    rotate: 2deg;
-    translate: 0 -3px;
+@keyframes season-enter-right {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}
+
+@keyframes season-enter-flip {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-92deg);
+  }
+}
+
+@keyframes season-enter-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -70cqh;
+    rotate: -9deg;
+  }
+  55% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1.06 0.88;
+  }
+  78% {
+    scale: 0.97 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes season-enter-slam {
+  0% {
+    opacity: 0;
+    scale: 2.3;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes season-enter-zoom {
+  from {
+    opacity: 0;
+    scale: 0.55;
+    filter: blur(10px);
+  }
+}
+
+@keyframes season-enter-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.5em;
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+
+@keyframes season-enter-letter {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(95deg);
+  }
+}
+
+@keyframes season-marquee {
+  to {
+    translate: -50% 0;
   }
 }
 

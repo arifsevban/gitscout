@@ -1,10 +1,23 @@
 import type { ReactNode } from "react"
 
 import { step } from "@/features/scout/helpers/season-story-step"
+import type { StoryEnter } from "@/features/scout/types/season-story.types"
 
-export function SeasonStoryUnit({ children, index }: { children: ReactNode; index: number }) {
+export function SeasonStoryUnit({
+  children,
+  index,
+  enter
+}: {
+  children: ReactNode
+  index: number
+  enter?: StoryEnter
+}) {
   return (
-    <p style={step(index)} className="season-share-headline text-[clamp(1.75rem,9cqw,3rem)]">
+    <p
+      style={step(index)}
+      data-enter={enter}
+      className="season-share-headline text-[clamp(1.75rem,9cqw,3rem)]"
+    >
       {children}
     </p>
   )

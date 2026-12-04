@@ -1,5 +1,4 @@
 import { SeasonStoryCareerSlide } from "@/features/scout/components/SeasonStoryCareerSlide"
-import { SeasonStoryDecor } from "@/features/scout/components/SeasonStoryDecor"
 import { SeasonStoryFinaleSlide } from "@/features/scout/components/SeasonStoryFinaleSlide"
 import { SeasonStoryLanguagesSlide } from "@/features/scout/components/SeasonStoryLanguagesSlide"
 import { SeasonStoryMonthSlide } from "@/features/scout/components/SeasonStoryMonthSlide"
@@ -34,16 +33,7 @@ type SeasonStorySlideProps = {
  * One full-frame screen of the season story. Each screen says one thing in large type, drawn from the card
  * or the season, with a small picture of the same data under it.
  */
-export function SeasonStorySlide(props: SeasonStorySlideProps) {
-  return (
-    <>
-      <SeasonStoryDecor slide={props.slide} wide={props.wide ?? false} />
-      <SlideScreen {...props} />
-    </>
-  )
-}
-
-function SlideScreen({
+export function SeasonStorySlide({
   slide,
   report,
   voice,

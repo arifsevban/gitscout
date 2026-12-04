@@ -30,27 +30,35 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         </Eyebrow>
       </Part>
       <Part kind="visual">
-        <div style={step(1)} className="my-auto flex flex-col gap-6">
+        <div style={step(1)} data-enter="none" className="my-auto flex flex-col gap-6">
           {slide.country ? (
-            // Eager: screens are captured while off screen, where a lazy flag may never load.
-            <FlagImage
-              src={COUNTRY_FLAG_URLS[slide.country]}
-              loading="eager"
-              className="inline-block size-auto h-[min(4.5rem,18cqw)] max-w-none shrink-0 self-start rounded-md shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_10px_24px_rgb(0_0_0/0.3)]"
-            />
+            // The flag drops in like a sticker.
+            <span style={step(1)} data-enter="drop" className="self-start">
+              {/* Eager: screens are captured while off screen, where a lazy flag may never load. */}
+              <FlagImage
+                src={COUNTRY_FLAG_URLS[slide.country]}
+                loading="eager"
+                className="inline-block size-auto h-[min(4.5rem,18cqw)] max-w-none shrink-0 rounded-md shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_10px_24px_rgb(0_0_0/0.3)]"
+              />
+            </span>
           ) : null}
-          <BigNumber index={1} text={`#${plain(slide.rank)}`}>
+          <BigNumber index={2} text={`#${plain(slide.rank)}`} enter="slam">
             <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
           </BigNumber>
         </div>
       </Part>
       <Part kind="tail">
-        <p style={step(2)} className="max-w-[20ch] text-2xl font-bold text-balance">
+        <p
+          style={step(3)}
+          data-enter="reveal"
+          className="max-w-[20ch] text-2xl font-bold text-balance"
+        >
           {fieldPlaceText(slide)}
         </p>
         {slide.language ? (
           <p
-            style={step(3)}
+            style={step(4)}
+            data-enter="right"
             className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
           >
             <LanguageIcon name={slide.language.name} className="size-5" />

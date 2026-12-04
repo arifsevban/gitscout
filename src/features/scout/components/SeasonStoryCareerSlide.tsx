@@ -30,7 +30,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_career_eyebrow()}</Eyebrow>
-        <div style={step(1)}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
         </div>
       </Part>

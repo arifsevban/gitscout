@@ -22,7 +22,7 @@ export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOp
       <Outline year={season.year} />
       <Part kind="lead" alone>
         <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
-        <div style={step(1)}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline
             as="p"
             text={
@@ -36,7 +36,7 @@ export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOp
         <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
           {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
         </p>
-        <div style={step(3)} className="mt-auto flex items-center gap-3">
+        <div style={step(3)} data-enter="drop" className="mt-auto flex items-center gap-3">
           <img
             src={avatarSrc(card.avatarUrl, 112)}
             alt=""

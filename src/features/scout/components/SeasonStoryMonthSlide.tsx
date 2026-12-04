@@ -1,6 +1,8 @@
 import { cn } from "cn"
 
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
+import { SeasonStoryLetters as Letters } from "@/features/scout/components/SeasonStoryLetters"
+import { SeasonStoryMarquee as Marquee } from "@/features/scout/components/SeasonStoryMarquee"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { number } from "@/features/scout/helpers/player-text"
@@ -22,15 +24,19 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
   const max = Math.max(1, ...slide.monthly)
   return (
     <Screen wide={wide}>
+      <Marquee
+        words={slide.monthly.map((_count, month) => capitalize(monthShort(month, season.year)))}
+      />
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
         <p
           style={step(1)}
+          data-enter="none"
           className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
         >
-          {capitalize(monthName(slide.best, season.year))}
+          <Letters text={capitalize(monthName(slide.best, season.year))} />
         </p>
-        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+        <p style={step(2)} data-enter="left" className="text-xl font-semibold text-(--ink-soft)">
           {m.season_story_month_count({
             count: number(slide.monthly[slide.best] ?? 0),
             month: capitalize(monthName(slide.best, season.year))
