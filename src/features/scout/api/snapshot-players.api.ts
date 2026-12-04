@@ -2,7 +2,7 @@ import {
   countUnsettledScores,
   getLatestSnapshot,
   insertSnapshot
-} from "@/features/scout/api/player-store"
+} from "@/features/scout/api/player-write-store"
 import { SCORE_VERSION, SNAPSHOT_SCHEDULE } from "@/features/scout/constants/scoring.constants"
 import { snapshotDecision } from "@/features/scout/helpers/snapshot-decision"
 import type { SnapshotDecision } from "@/features/scout/helpers/snapshot-decision"

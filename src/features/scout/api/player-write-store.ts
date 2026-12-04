@@ -1,0 +1,146 @@
+import { z } from "zod"
+
+import { getDb, getRefreshDb } from "@/lib/db"
+
+import { getScoredPlayer } from "@/features/scout/api/player-store"
+import { keyOf, rescore, scoreStored } from "@/features/scout/api/player-store-shared"
+import { REFRESH, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { storedPlayerSchema } from "@/features/scout/schemas/player.schema"
+import type { ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
+
+/**
+ * IP kovası için bir yeni kart sorgusu hakkı harcar. Sınır doluysa hak harcanmaz ve `false` döner.
+ * Sayım veritabanında tutulur; sunucu örnekleri arasında ortaktır ve eşzamanlı isteklerde aşılamaz.
+ */
+export async function takeLookup(
+  bucket: string,
+  limits: { hour: number; day: number }
+): Promise<boolean> {
+  const sql = getDb()
+  const [row] = z
+    .array(z.object({ ok: z.boolean() }))
+    .parse(await sql`select gitscout.take_lookup(${bucket}, ${limits.hour}, ${limits.day}) as ok`)
+  return row?.ok ?? false
+}
+
+/**
+ * Yeni oyuncuyu kaydeder. Kayıt zaten varsa hiçbir şey değişmez ve var olan özet döner:
+ * aynı anda gelen iki istekten ilki kazanır.
+ */
+export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
+  const stored = storedPlayerSchema.parse(input)
+  const player = scoreStored(stored)
+  const sql = getDb()
+  await sql`
+    insert into players (login, facts, scored, score_version, ovr, fetched_at)
+    values (
+      ${keyOf(stored.facts.login)},
+      ${sql.json(stored.facts)},
+      ${sql.json(player)},
+      ${SCORE_VERSION},
+      ${player.ovr},
+      ${stored.fetchedAt}
+    )
+    on conflict (login) do nothing
+  `
+  return (await getScoredPlayer(stored.facts.login)) ?? player
+}
+
+/* ---------- Haftalık yenileme (yalnızca gitscout_refresher rolüyle) ---------- */
+
+/** Kartlar `maxAgeDays` günü geçince sıraya girer: önce Türkiye, sonra verisi en eski olanlar. */
+export async function getStaleLogins(limit: number): Promise<string[]> {
+  const sql = getRefreshDb()
+  const rows = z.array(z.object({ login: z.string() })).parse(
+    await sql`
+      select login from players
+      where fetched_at < now() - make_interval(days => ${REFRESH.maxAgeDays})
+      -- Türkiye first: most of the site's visitors are there, so their cards go stale the least.
+      order by coalesce(country = 'TR', false) desc, fetched_at asc
+      limit ${limit}
+    `
+  )
+  return rows.map((row) => row.login)
+}
+
+/** Cards scored by an older formula, best first; `exclude` skips the ones this run already tried. */
+export async function getOutdatedLogins(limit: number, exclude: string[]): Promise<string[]> {
+  const sql = getRefreshDb()
+  const rows = z.array(z.object({ login: z.string() })).parse(
+    await sql`
+      select login from players
+      where score_version < ${SCORE_VERSION}
+        ${exclude.length > 0 ? sql`and login not in ${sql(exclude)}` : sql``}
+      order by ovr desc, login
+      limit ${limit}
+    `
+  )
+  return rows.map((row) => row.login)
+}
+
+/** Rescores the given cards from their raw data; returns how many were rescored. */
+export async function rescorePlayers(logins: string[]): Promise<number> {
+  return (await rescore(logins, getRefreshDb())).length
+}
+
+/** Kartın ham verisini ve puan özetini GitHub'dan yeni çekilen veriyle değiştirir. */
+export async function replacePlayerFacts(login: string, input: StoredPlayer): Promise<void> {
+  const stored = storedPlayerSchema.parse(input)
+  const player = scoreStored(stored)
+  const sql = getRefreshDb()
+  await sql`
+    update players
+    set facts = ${sql.json(stored.facts)},
+        scored = ${sql.json(player)},
+        score_version = ${SCORE_VERSION},
+        ovr = ${player.ovr},
+        fetched_at = ${stored.fetchedAt}
+    where login = ${keyOf(login)}
+  `
+}
+
+/** GitHub'da artık bulunamayan hesap sıranın sonuna alınır; veri olduğu gibi kalır. */
+export async function postponePlayer(login: string): Promise<void> {
+  const sql = getRefreshDb()
+  await sql`update players set fetched_at = now() where login = ${keyOf(login)}`
+}
+
+/* ---------- Puan ve sıra geçmişi (yalnızca gitscout_refresher rolüyle) ---------- */
+
+/** Son turun anı ve formül sürümü; tablo boşsa `null`. */
+export async function getLatestSnapshot(): Promise<{ takenAt: Date; scoreVersion: number } | null> {
+  const sql = getRefreshDb()
+  const [row] = z
+    .array(z.object({ taken_at: z.date(), score_version: z.number() }))
+    .parse(
+      await sql`select taken_at, score_version from player_snapshots order by taken_at desc limit 1`
+    )
+  return row ? { takenAt: row.taken_at, scoreVersion: row.score_version } : null
+}
+
+/** Puanı bu kodun formül sürümünden farklı bir sürümle yazılmış oyuncu sayısı. */
+export async function countUnsettledScores(): Promise<number> {
+  const sql = getRefreshDb()
+  const [row] = z
+    .array(z.object({ count: z.coerce.number() }))
+    .parse(await sql`select count(*) as count from players where score_version <> ${SCORE_VERSION}`)
+  return row?.count ?? 0
+}
+
+/**
+ * Bütün oyuncuların puanını ve sırasını tek turda, aynı anla yazar; yazılan satır sayısını döner.
+ * Sıra liderlik tablosuyla aynı: yuvarlanmamış puana, eşitlikte kullanıcı adına göre. Sayımdan sonra
+ * puanı başka bir sürümle yazılan oyuncu çıkarsa tur yazılmaz (0 döner).
+ */
+export async function insertSnapshot(takenAt: Date): Promise<number> {
+  const sql = getRefreshDb()
+  const result = await sql`
+    insert into player_snapshots (login, taken_at, ovr, rank, score_version)
+    select login, ${takenAt}, ovr,
+      row_number() over (order by coalesce((scored ->> 'ovrExact')::float8, ovr) desc, login),
+      score_version
+    from players
+    where not exists (select 1 from players where score_version <> ${SCORE_VERSION})
+  `
+  return result.count
+}

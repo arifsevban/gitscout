@@ -33,6 +33,7 @@ vi.mock("@vercel/functions", () => ({
 }))
 
 vi.mock("@/features/scout/api/player-store", () => db)
+vi.mock("@/features/scout/api/player-activity-store", () => db)
 
 /** A fresh module: what a new deployment or a cold server starts with. */
 async function freshListCache() {

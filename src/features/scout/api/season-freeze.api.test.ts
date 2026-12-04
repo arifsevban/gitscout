@@ -5,12 +5,12 @@ import {
   fetchSeasonCalendars,
   GithubError
 } from "@/features/scout/api/get-github-data.api"
+import { freezeClosedSeasons, freezeSeason } from "@/features/scout/api/season-freeze.api"
 import {
   getFreezeInputs,
   getUnfrozenLogins,
   insertFrozenSeason
-} from "@/features/scout/api/player-store"
-import { freezeClosedSeasons, freezeSeason } from "@/features/scout/api/season-freeze.api"
+} from "@/features/scout/api/season-store"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 
 vi.mock("@/features/scout/api/get-github-data.api", async (importOriginal) => ({
@@ -18,7 +18,7 @@ vi.mock("@/features/scout/api/get-github-data.api", async (importOriginal) => ({
   fetchSeasonCalendar: vi.fn(),
   fetchSeasonCalendars: vi.fn()
 }))
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/season-store", () => ({
   getFreezeInputs: vi.fn(),
   getUnfrozenLogins: vi.fn(),
   insertFrozenSeason: vi.fn()

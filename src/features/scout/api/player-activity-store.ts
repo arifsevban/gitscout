@@ -1,0 +1,162 @@
+import { z } from "zod"
+
+import { getDb } from "@/lib/db"
+
+import { keyOf } from "@/features/scout/api/player-store-shared"
+import {
+  sampleAdditions,
+  sampleRankBaseline,
+  sampleRisers,
+  sampleTrends
+} from "@/features/scout/api/sample-store"
+import { RANK_CHANGE_DAYS, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { usesSampleData } from "@/env.server"
+
+/** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */
+export async function getRecentLogins(): Promise<string[]> {
+  if (usesSampleData) return sampleAdditions().map((entry) => entry.login)
+  const sql = getDb()
+  const rows = z
+    .array(z.object({ login: z.string() }))
+    .parse(await sql`select login from players where created_at > now() - interval '24 hours'`)
+  return rows.map((row) => row.login)
+}
+
+/** En son eklenen oyuncular, yeniden eskiye; ana sayfadaki "Son eklenenler" şeridi için. */
+export async function getLatestAdditions(
+  limit: number
+): Promise<{ login: string; addedAt: string }[]> {
+  if (usesSampleData) return sampleAdditions().slice(0, limit)
+  const sql = getDb()
+  const rows = z
+    .array(z.object({ login: z.string(), created_at: z.date() }))
+    .parse(await sql`select login, created_at from players order by created_at desc limit ${limit}`)
+  return rows.map((row) => ({ login: row.login, addedAt: row.created_at.toISOString() }))
+}
+
+/** Son `hours` saatte eklenen oyuncu sayısı. Saatlik sayım kişisel veri tutmadan toplu eklemeyi sınırlar; günlük sayım ana sayfada gösterilir. */
+export async function countRecentPlayers(hours = 1): Promise<number> {
+  if (usesSampleData) return sampleAdditions().length
+  const sql = getDb()
+  const [row] = z
+    .array(z.object({ count: z.coerce.number() }))
+    .parse(
+      await sql`select count(*) as count from players where created_at > now() - make_interval(hours => ${hours})`
+    )
+  return row?.count ?? 0
+}
+
+/**
+ * Profile views over the last `days` UTC days by lowercase login, for the `limit` most viewed people (null: everyone).
+ * Weighs the ready-made duels and fills the leaderboard's views column. The counters are side data: when they
+ * can't be read the error is reported and the result is empty, so the pages keep working without them.
+ */
+export async function getRecentProfileViews(
+  days: number,
+  limit: number | null
+): Promise<Record<string, number>> {
+  if (usesSampleData) return {}
+  try {
+    const sql = getDb()
+    const rows = z.array(z.object({ login: z.string(), views: z.coerce.number() })).parse(
+      await sql`
+        select login, sum(views) as views
+        from profile_views
+        where day > (now() at time zone 'utc')::date - ${days}::int
+        group by login
+        order by views desc
+        limit ${limit}::int
+      `
+    )
+    return Object.fromEntries(rows.map((row) => [row.login, row.views]))
+  } catch (error) {
+    console.error("Could not read profile views", error)
+    return {}
+  }
+}
+
+/**
+ * Everyone's contributions per week over the last `weeks` full weeks by lowercase login, oldest first. The
+ * newest stored week is left out: it is still running, so every line would end in a fall.
+ */
+export async function getWeeklyTrends(weeks: number): Promise<Map<string, number[]>> {
+  if (usesSampleData) return sampleTrends(weeks)
+  const sql = getDb()
+  const rows = z.array(z.object({ login: z.string(), weeks: z.array(z.number()) })).parse(
+    await sql`
+      select login, jsonb_path_query_array(
+        scored -> 'year' -> 'weeklyTotals',
+        '$[last - $weeks to last - 1]',
+        jsonb_build_object('weeks', ${weeks}::int)
+      ) as weeks
+      from players
+      where scored -> 'year' ? 'weeklyTotals'
+    `
+  )
+  return new Map(rows.map((row) => [row.login, row.weeks]))
+}
+
+/**
+ * The ranks the leaderboard's change column compares with, by lowercase login: the newest snapshot old enough to
+ * show movement. Empty when there is none, or when it was scored by another formula.
+ */
+export async function getRankBaseline(): Promise<Record<string, number>> {
+  if (usesSampleData) return sampleRankBaseline()
+  const sql = getDb()
+  const rows = z.array(z.object({ login: z.string(), rank: z.number() })).parse(
+    await sql`
+      select login, rank
+      from player_snapshots
+      where score_version = ${SCORE_VERSION}
+        and taken_at = (
+          select max(taken_at)
+          from player_snapshots
+          where taken_at between now() - make_interval(days => ${RANK_CHANGE_DAYS.max})
+            and now() - make_interval(days => ${RANK_CHANGE_DAYS.min})
+        )
+    `
+  )
+  return Object.fromEntries(rows.map((row) => [keyOf(row.login), row.rank]))
+}
+
+/** A score change between the last two snapshots; ranks are left out, as the list grows between them. */
+export type StoredRise = { login: string; before: number; after: number }
+
+/**
+ * Cards whose score rose between the two newest snapshots, biggest gain first, with both snapshots' times. No
+ * rows when there are fewer than two, or when they were scored by different formulas: those do not compare.
+ */
+export async function getLatestRises(): Promise<{
+  rises: StoredRise[]
+  takenAt: Date | null
+  previousAt: Date | null
+}> {
+  if (usesSampleData) return sampleRisers()
+  const sql = getDb()
+  const rounds = z.array(z.object({ taken_at: z.date(), score_version: z.number() })).parse(
+    await sql`
+        select taken_at, min(score_version) as score_version
+        from player_snapshots
+        group by taken_at
+        order by taken_at desc
+        limit 2
+      `
+  )
+  const [latest, previous] = rounds
+  if (!latest || !previous || latest.score_version !== previous.score_version) {
+    return { rises: [], takenAt: latest?.taken_at ?? null, previousAt: null }
+  }
+  const rows = z
+    .array(z.object({ login: z.string(), before: z.number(), after: z.number() }))
+    .parse(
+      await sql`
+        select now_.login, before_.ovr as before, now_.ovr as after
+        from player_snapshots now_
+        join player_snapshots before_
+          on before_.login = now_.login and before_.taken_at = ${previous.taken_at}
+        where now_.taken_at = ${latest.taken_at} and now_.ovr > before_.ovr
+        order by now_.ovr - before_.ovr desc, now_.ovr desc, now_.login
+      `
+    )
+  return { rises: rows, takenAt: latest.taken_at, previousAt: previous.taken_at }
+}

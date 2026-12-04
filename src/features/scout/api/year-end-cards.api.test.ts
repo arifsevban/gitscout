@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { hasYearEndCards, insertYearEndCards } from "@/features/scout/api/player-store"
+import { hasYearEndCards, insertYearEndCards } from "@/features/scout/api/year-card-store"
 import { captureYearEndCards } from "@/features/scout/api/year-end-cards.api"
 
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/year-card-store", () => ({
   hasYearEndCards: vi.fn(),
   insertYearEndCards: vi.fn()
 }))

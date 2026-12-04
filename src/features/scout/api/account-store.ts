@@ -1,0 +1,187 @@
+import { z } from "zod"
+
+import type { CardFace, Gender } from "@/constants/account.constants"
+import type { Team } from "@/constants/team.constants"
+
+import { getDb } from "@/lib/db"
+
+import { usesSampleData } from "@/env.server"
+
+/**
+ * Onaylı hesabın doğum tarihini yazar. İlk kayıt ve bir düzeltme: en fazla iki kez yazılabilir.
+ * Aynı tarihi yeniden göndermek hak harcatmaz. Yazılamadıysa `false`.
+ */
+export async function updateAccountBirthDate(
+  githubId: number,
+  birthDate: string
+): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    update accounts
+    set birth_date = ${birthDate}::date, birth_date_changes = birth_date_changes + 1, updated_at = now()
+    where github_id = ${githubId}
+      and eligible
+      and birth_date_changes < 2
+      and birth_date is distinct from ${birthDate}::date
+    returning github_id
+  `
+  return rows.length > 0
+}
+
+/**
+ * Writes the verified owner's country to `players.country`, the single source the cards read; `null` falls back to
+ * the GitHub location. The rate limit lives in SQL: nothing is written until this many seconds pass since the last change.
+ */
+export async function updateAccountCountry(
+  githubId: number,
+  country: string | null,
+  minIntervalSeconds: number
+): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    with account as (
+      update accounts
+      set country_updated_at = now(), updated_at = now()
+      where github_id = ${githubId}
+        and eligible
+        and login is not null
+        and (country_updated_at is null
+          or country_updated_at < now() - make_interval(secs => ${minIntervalSeconds}))
+      returning github_id
+    )
+    update players as p
+    set country = ${country}
+    from account
+    where p.github_id = account.github_id
+    returning p.login
+  `
+  return rows.length > 0
+}
+
+/** Profil bilgileri kayıtları arasında en az bu kadar saniye geçer; art arda yazmayı keser. */
+const PROFILE_UPDATE_INTERVAL_SECONDS = 3
+
+/** Remembers that the owner closed the profile setup box; the first close is kept. */
+export async function dismissAccountProfileSetup(githubId: number): Promise<void> {
+  const sql = getDb()
+  await sql`
+    update accounts set profile_setup_dismissed_at = now()
+    where github_id = ${githubId} and profile_setup_dismissed_at is null
+  `
+}
+
+/** Which emails the owner agreed to receive. */
+export type EmailPrefs = { weekly: boolean; news: boolean }
+
+/** The owner's email choices; both off for an unknown account. */
+export async function getAccountEmailPrefs(githubId: number): Promise<EmailPrefs> {
+  if (usesSampleData) return { weekly: false, news: false }
+  const sql = getDb()
+  const [row] = z.array(z.object({ weekly: z.boolean(), news: z.boolean() })).parse(
+    await sql`
+      select email_weekly_at is not null as weekly, email_news_at is not null as news
+      from accounts where github_id = ${githubId}
+    `
+  )
+  return row ?? { weekly: false, news: false }
+}
+
+/** Saves the given choices; turning one on records when, and an already given consent keeps its first date. */
+export async function setAccountEmailPrefs(
+  githubId: number,
+  prefs: Partial<EmailPrefs>
+): Promise<void> {
+  const sql = getDb()
+  if (prefs.weekly !== undefined) {
+    await sql`
+      update accounts
+      set email_weekly_at = ${prefs.weekly ? sql`coalesce(email_weekly_at, now())` : null}
+      where github_id = ${githubId}
+    `
+  }
+  if (prefs.news !== undefined) {
+    await sql`
+      update accounts
+      set email_news_at = ${prefs.news ? sql`coalesce(email_news_at, now())` : null}
+      where github_id = ${githubId}
+    `
+  }
+}
+
+export type AccountProfileDetails = {
+  city?: string | null
+  gender?: Gender | null
+  /** Kullanıcı adları, seçilen sırayla; boş dizi kadroyu temizler. */
+  dreamTeam?: string[]
+  favoriteTeam?: Team | null
+  cardFace?: CardFace | null
+}
+
+/**
+ * Onaylı hesabın isteğe bağlı profil bilgilerini tek işlemde yazar; yalnızca gönderilen alanlar değişir.
+ * Kadro silinip yeniden yazılır. Hesap onaylı değilse ya da kadroda listede olmayan bir oyuncu varsa
+ * hiçbir şey yazılmaz: denetimler yazmadan önce yapılır.
+ */
+export async function updateAccountProfileDetails(
+  githubId: number,
+  details: AccountProfileDetails
+): Promise<"ok" | "not-eligible" | "unknown-player" | "rate-limit"> {
+  const sql = getDb()
+  return sql.begin(async (tx) => {
+    // Satır kilitlenir: aynı anda gelen iki kayıt sırayla işlenir, sıklık sınırı atlanamaz.
+    const [account] = z.array(z.object({ recent: z.boolean() })).parse(
+      await tx`
+          select coalesce(profile_updated_at > now() - make_interval(secs => ${PROFILE_UPDATE_INTERVAL_SECONDS}), false) as recent
+          from accounts where github_id = ${githubId} and eligible
+          for update
+        `
+    )
+    if (!account) return "not-eligible"
+    if (account.recent) return "rate-limit"
+
+    const logins = details.dreamTeam
+    if (logins && logins.length > 0) {
+      const [found] = z
+        .array(z.object({ count: z.coerce.number() }))
+        .parse(await tx`select count(*) from players where login in ${tx(logins)}`)
+      if (found?.count !== logins.length) return "unknown-player"
+    }
+
+    if (details.city !== undefined) {
+      await tx`
+        update accounts set city = ${details.city}, city_updated_at = now(), updated_at = now()
+        where github_id = ${githubId} and city is distinct from ${details.city}
+      `
+    }
+    if (details.gender !== undefined) {
+      await tx`
+        update accounts set gender = ${details.gender}, gender_updated_at = now(), updated_at = now()
+        where github_id = ${githubId} and gender is distinct from ${details.gender}
+      `
+    }
+    if (details.favoriteTeam !== undefined) {
+      await tx`
+        update accounts
+        set favorite_team = ${details.favoriteTeam}, favorite_team_updated_at = now(), updated_at = now()
+        where github_id = ${githubId} and favorite_team is distinct from ${details.favoriteTeam}
+      `
+    }
+    if (details.cardFace !== undefined) {
+      await tx`
+        update accounts set card_face = ${details.cardFace}, updated_at = now()
+        where github_id = ${githubId} and card_face is distinct from ${details.cardFace}
+      `
+    }
+    if (logins !== undefined) {
+      await tx`delete from dream_team_picks where github_id = ${githubId}`
+      for (const [index, login] of logins.entries()) {
+        await tx`
+          insert into dream_team_picks (github_id, slot, player_login)
+          values (${githubId}, ${index + 1}, ${login})
+        `
+      }
+    }
+    await tx`update accounts set profile_updated_at = now(), updated_at = now() where github_id = ${githubId}`
+    return "ok"
+  })
+}

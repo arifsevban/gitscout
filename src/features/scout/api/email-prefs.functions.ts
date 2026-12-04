@@ -3,8 +3,8 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
 
-import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/features/scout/api/player-store"
-import type { EmailPrefs } from "@/features/scout/api/player-store"
+import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/features/scout/api/account-store"
+import type { EmailPrefs } from "@/features/scout/api/account-store"
 import { requireViewer } from "@/features/scout/api/viewer-guard"
 import { emailPrefsInputSchema } from "@/features/scout/schemas/email-prefs.schema"
 

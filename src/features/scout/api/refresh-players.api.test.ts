@@ -7,7 +7,7 @@ import {
   getStaleLogins,
   postponePlayer,
   replacePlayerFacts
-} from "@/features/scout/api/player-store"
+} from "@/features/scout/api/player-write-store"
 import { refreshStalePlayers } from "@/features/scout/api/refresh-players.api"
 import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import type { PlayerFacts } from "@/features/scout/types/player.types"
@@ -17,7 +17,7 @@ vi.mock("@/features/scout/api/get-github-data.api", async (importOriginal) => ({
   ...(await importOriginal<typeof GithubApi>()),
   fetchRateLimit: vi.fn()
 }))
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/player-write-store", () => ({
   getStaleLogins: vi.fn(),
   postponePlayer: vi.fn(),
   replacePlayerFacts: vi.fn()

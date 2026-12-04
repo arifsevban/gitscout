@@ -1,4 +1,4 @@
-import { hasYearEndCards, insertYearEndCards } from "@/features/scout/api/player-store"
+import { hasYearEndCards, insertYearEndCards } from "@/features/scout/api/year-card-store"
 import { yearEndDue } from "@/features/scout/helpers/year-end"
 
 type YearEndResult =

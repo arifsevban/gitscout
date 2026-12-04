@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { getFrozenSeason, getSeasonFacts } from "@/features/scout/api/player-store"
+import { getFrozenSeason, getSeasonFacts } from "@/features/scout/api/season-store"
 import type { FrozenSeason } from "@/features/scout/types/season.types"
 
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/season-store", () => ({
   getFrozenSeason: vi.fn(),
   getSeasonFacts: vi.fn()
 }))

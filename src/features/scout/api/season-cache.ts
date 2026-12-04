@@ -1,4 +1,4 @@
-import { getFrozenSeason, getSeasonFacts } from "@/features/scout/api/player-store"
+import { getFrozenSeason, getSeasonFacts } from "@/features/scout/api/season-store"
 import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
 import type { FrozenSeason } from "@/features/scout/types/season.types"
 import { usesSampleData } from "@/env.server"

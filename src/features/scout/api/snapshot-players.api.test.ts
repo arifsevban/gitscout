@@ -4,11 +4,11 @@ import {
   countUnsettledScores,
   getLatestSnapshot,
   insertSnapshot
-} from "@/features/scout/api/player-store"
+} from "@/features/scout/api/player-write-store"
 import { snapshotPlayers } from "@/features/scout/api/snapshot-players.api"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/player-write-store", () => ({
   countUnsettledScores: vi.fn(),
   getLatestSnapshot: vi.fn(),
   insertSnapshot: vi.fn()

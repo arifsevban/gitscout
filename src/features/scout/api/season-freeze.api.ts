@@ -8,8 +8,8 @@ import {
   getFreezeInputs,
   getUnfrozenLogins,
   insertFrozenSeason
-} from "@/features/scout/api/player-store"
-import type { FreezeInputs } from "@/features/scout/api/player-store"
+} from "@/features/scout/api/season-store"
+import type { FreezeInputs } from "@/features/scout/api/season-store"
 import { SEASON_FREEZE } from "@/features/scout/constants/scoring.constants"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { isFreezeRush, isFreezeWindow, seasonCounts } from "@/features/scout/helpers/season-freeze"

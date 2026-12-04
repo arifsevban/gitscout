@@ -1,4 +1,4 @@
-import { getOutdatedLogins, rescorePlayers } from "@/features/scout/api/player-store"
+import { getOutdatedLogins, rescorePlayers } from "@/features/scout/api/player-write-store"
 import { RESCORE } from "@/features/scout/constants/scoring.constants"
 
 type RescoreResult = { status: "done" | "out-of-time" | "failed"; rescored: number }

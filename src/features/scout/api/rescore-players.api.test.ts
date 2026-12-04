@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { getOutdatedLogins, rescorePlayers } from "@/features/scout/api/player-store"
+import { getOutdatedLogins, rescorePlayers } from "@/features/scout/api/player-write-store"
 import { rescoreOutdatedPlayers } from "@/features/scout/api/rescore-players.api"
 import { RESCORE } from "@/features/scout/constants/scoring.constants"
 
-vi.mock("@/features/scout/api/player-store", () => ({
+vi.mock("@/features/scout/api/player-write-store", () => ({
   getOutdatedLogins: vi.fn(),
   rescorePlayers: vi.fn()
 }))

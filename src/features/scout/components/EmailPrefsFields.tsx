@@ -1,6 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import type { EmailPrefs } from "@/features/scout/api/player-store"
+import type { EmailPrefs } from "@/features/scout/api/account-store"
 import * as m from "@/paraglide/messages.js"
 
 type EmailPrefsFieldsProps = {

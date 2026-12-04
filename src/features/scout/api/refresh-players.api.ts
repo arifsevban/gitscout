@@ -6,7 +6,7 @@ import {
   getStaleLogins,
   postponePlayer,
   replacePlayerFacts
-} from "@/features/scout/api/player-store"
+} from "@/features/scout/api/player-write-store"
 import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import { serverEnv } from "@/env.server"
 

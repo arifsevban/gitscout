@@ -6,13 +6,12 @@ import {
   countRecentPlayers,
   getLatestAdditions,
   getLatestRises,
-  getListPlayers,
   getRankBaseline,
   getRecentLogins,
   getRecentProfileViews,
-  getWeeklyTrends,
-  mergeListPlayers
-} from "@/features/scout/api/player-store"
+  getWeeklyTrends
+} from "@/features/scout/api/player-activity-store"
+import { getListPlayers, mergeListPlayers } from "@/features/scout/api/player-store"
 import { createSharedSnapshot } from "@/features/scout/api/shared-snapshot"
 import type { Snapshot } from "@/features/scout/api/shared-snapshot"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
