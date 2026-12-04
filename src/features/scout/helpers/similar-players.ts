@@ -1,3 +1,5 @@
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 /** How many similar developers a profile shows. */
@@ -26,4 +28,27 @@ export function similarPlayers(
     )
     .slice(0, limit)
     .map(({ candidate }) => candidate)
+}
+
+/**
+ * Like {@link similarPlayers}, but players from `country` come first; when the country has fewer than
+ * `limit` in the position, the closest of everyone else fill the rest.
+ */
+export function similarPlayersFrom(
+  player: Parameters<typeof similarPlayers>[0],
+  players: readonly ListPlayer[],
+  country: CountryCode,
+  limit: number = SIMILAR_LIMIT
+): ListPlayer[] {
+  const local = similarPlayers(
+    player,
+    players.filter((other) => playerCountry(other) === country),
+    limit
+  )
+  if (local.length === limit) return local
+  const picked = new Set(local.map((other) => other.login.toLowerCase()))
+  const rest = similarPlayers(player, players, limit + local.length).filter(
+    (other) => !picked.has(other.login.toLowerCase())
+  )
+  return [...local, ...rest].slice(0, limit)
 }

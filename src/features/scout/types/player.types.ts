@@ -514,6 +514,8 @@ export type PlayerDetail = ScoredPlayer & {
   dreamTeam: ListPlayer[]
   /** A few developers in the same position with the closest overall score. */
   similar: ListPlayer[]
+  /** The same, players in Türkiye first; the duel picker suggests these on Turkish pages. */
+  similarTr: ListPlayer[]
   /** Years with a frozen season report, newest first. */
   seasons: number[]
   /** The rating before and after the last weekly snapshot, as on the risers page; null unless it rose. */

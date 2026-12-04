@@ -240,7 +240,6 @@ export function DuelPicker() {
             left={left}
             right={right}
             preselectedLogin={preselectedLogin}
-            isChallenge={isChallenge}
             inputIds={INPUT_IDS}
             onPick={choose}
             action={actions()}
@@ -254,11 +253,9 @@ export function DuelPicker() {
               ? m.add_preparing()
               : isOpening
                 ? m.duel_preparing()
-                : isChallenge
-                  ? null
-                  : isStarted
-                    ? m.duel_rivals_hint()
-                    : m.duel_missing()}
+                : isStarted
+                  ? m.duel_rivals_hint()
+                  : m.duel_missing()}
           </p>
         </div>
       </div>

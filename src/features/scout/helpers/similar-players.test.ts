@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { similarPlayers } from "@/features/scout/helpers/similar-players"
+import { similarPlayers, similarPlayersFrom } from "@/features/scout/helpers/similar-players"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 const player = (login: string, position: ListPlayer["position"], ovrExact: number) =>
@@ -26,5 +26,32 @@ describe("similarPlayers", () => {
   it("breaks ties by leaderboard order", () => {
     const me = { login: "ME", position: "Backend" as const, ovrExact: 85 }
     expect(similarPlayers(me, players, 2).map((entry) => entry.login)).toEqual(["d", "c"])
+  })
+})
+
+describe("similarPlayersFrom", () => {
+  const withCountry = (login: string, ovrExact: number, country?: string) =>
+    ({ login, position: "Backend", ovrExact, claimedCountry: country }) as ListPlayer
+  const field = [
+    withCountry("a", 95, "TR"),
+    withCountry("d", 86),
+    withCountry("me", 85, "TR"),
+    withCountry("c", 84),
+    withCountry("e", 70, "TR"),
+    withCountry("f", 60)
+  ]
+  const me = { login: "me", position: "Backend" as const, ovrExact: 85 }
+
+  it("puts the country first and fills the rest from everyone", () => {
+    expect(similarPlayersFrom(me, field, "TR").map((entry) => entry.login)).toEqual([
+      "a",
+      "e",
+      "d",
+      "c"
+    ])
+  })
+
+  it("keeps only the country when it has enough", () => {
+    expect(similarPlayersFrom(me, field, "TR", 2).map((entry) => entry.login)).toEqual(["a", "e"])
   })
 })

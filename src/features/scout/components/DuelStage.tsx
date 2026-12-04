@@ -3,21 +3,17 @@ import type { ReactNode } from "react"
 import { cn } from "cn"
 
 import { DuelCardFlip } from "@/features/scout/components/DuelCardFlip"
-import { DuelEmptySide } from "@/features/scout/components/DuelEmptySide"
 import { DuelRivals } from "@/features/scout/components/DuelRivals"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import type { DuelSide } from "@/features/scout/helpers/duel"
 import { statShort } from "@/features/scout/helpers/player-text"
 import type { ListPlayer } from "@/features/scout/types/player.types"
-import * as m from "@/paraglide/messages.js"
 
 type DuelStageProps = {
   left: ListPlayer | null
   right: ListPlayer | null
   /** Login already picked when the page opened; that card does not flip. */
   preselectedLogin: string | undefined
-  /** A challenge link waits for the visitor's own card, so it suggests nobody. */
-  isChallenge: boolean
   inputIds: Record<DuelSide, string>
   onPick: (side: DuelSide, player: ListPlayer) => void
   /** Sits under the stat ladder on wide screens. */
@@ -29,7 +25,6 @@ export function DuelStage({
   left,
   right,
   preselectedLogin,
-  isChallenge,
   inputIds,
   onPick,
   action
@@ -48,9 +43,7 @@ export function DuelStage({
       )
     }
     if (!other) return null
-    return isChallenge ? (
-      <DuelEmptySide inputId={inputIds[side]} text={m.challenge_slot()} />
-    ) : (
+    return (
       <DuelRivals player={other} inputId={inputIds[side]} onPick={(rival) => onPick(side, rival)} />
     )
   }

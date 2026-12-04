@@ -49,12 +49,18 @@ describe("DuelStage", () => {
     vi.clearAllMocks()
     vi.mocked(getPlayer).mockResolvedValue({
       ...LEFT,
-      similar: [RIVAL]
+      similar: [RIVAL],
+      similarTr: []
     } as unknown as PlayerDetail)
   })
 
-  it("renders DuelEmptySide as a focusable button that moves focus to the empty input without taking its label", async () => {
+  it("shows an empty slot that focuses the waiting search when nobody is close", async () => {
     const user = userEvent.setup()
+    vi.mocked(getPlayer).mockResolvedValue({
+      ...LEFT,
+      similar: [],
+      similarTr: []
+    } as unknown as PlayerDetail)
     renderWithProviders(
       <>
         <label htmlFor="duel-right">Developer 2</label>
@@ -63,7 +69,6 @@ describe("DuelStage", () => {
           left={LEFT}
           right={null}
           preselectedLogin="octocat"
-          isChallenge
           inputIds={{ left: "duel-left", right: "duel-right" }}
           onPick={vi.fn()}
           action={null}
@@ -72,11 +77,7 @@ describe("DuelStage", () => {
     )
 
     const input = screen.getByRole("textbox", { name: "Developer 2" })
-    const slotButton = screen.getByRole("button", {
-      name: "Type your username and your card lands here"
-    })
-
-    await user.click(slotButton)
+    await user.click(await screen.findByRole("button", { name: "Pick a rival" }))
     expect(input).toHaveFocus()
   })
 
@@ -88,7 +89,6 @@ describe("DuelStage", () => {
         left={LEFT}
         right={null}
         preselectedLogin="octocat"
-        isChallenge={false}
         inputIds={{ left: "duel-left", right: "duel-right" }}
         onPick={onPick}
         action={null}

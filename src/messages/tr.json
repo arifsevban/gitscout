@@ -367,7 +367,6 @@
   "challenge_share_text": "GitHub kartımla seni kapışmaya çağırıyorum! Kartını oluştur, kim kazanıyor görelim:",
   "challenge_copied": "Meydan okuma linki kopyalandı",
   "challenge_title": "{name} seni kapışmaya çağırıyor",
-  "challenge_slot": "Kullanıcı adını yaz, kartın buraya gelsin",
   "meta_challenge": "{name} seni kapışmaya çağırıyor · Gitscout",
   "meta_challenge_description": "GitHub kullanıcı adını yaz, kartını oluştur ve {name} ile altı istatistikte kapış.",
   "duel_title": "Kapışma",

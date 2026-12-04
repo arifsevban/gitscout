@@ -388,7 +388,6 @@
   "challenge_share_text": "I'm challenging you to a duel with my GitHub card! Make yours and let's see who wins:",
   "challenge_copied": "Challenge link copied",
   "challenge_title": "{name} challenges you to a duel",
-  "challenge_slot": "Type your username and your card lands here",
   "meta_challenge": "{name} challenges you · Gitscout",
   "meta_challenge_description": "Type your GitHub username, get your card and take on {name} across six stats.",
   "duel_title": "Duel",

@@ -145,19 +145,25 @@ describe("DuelPicker", () => {
     vi.restoreAllMocks()
   })
 
-  it("keeps single labels on search inputs and focuses the empty side when clicking the challenge slot", async () => {
+  it("suggests close rivals on a challenge link too", async () => {
     const user = userEvent.setup()
     const octocat = makePlayer("octocat", "The Octocat")
+    const ada = makePlayer("ada", "Ada Lovelace")
+    vi.mocked(getPlayer).mockResolvedValue({
+      ...octocat,
+      similar: [ada],
+      similarTr: []
+    } as unknown as PlayerDetail)
 
-    await renderDuelPicker("/vs?left=octocat&challenge=1", [octocat])
+    const { router } = await renderDuelPicker("/vs?left=octocat&challenge=1", [octocat])
 
     expect(screen.getByRole("combobox", { name: "Developer 1" })).toBeInTheDocument()
-    const awayInput = screen.getByRole("combobox", { name: "Developer 2" })
+    expect(screen.getByRole("combobox", { name: "Developer 2" })).toBeInTheDocument()
 
-    await user.click(
-      screen.getByRole("button", { name: "Type your username and your card lands here" })
-    )
-    expect(awayInput).toHaveFocus()
+    await user.click(await screen.findByRole("button", { name: "Pick Ada Lovelace as the rival" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe("/vs/octocat/ada"), {
+      timeout: 5000
+    })
   })
 
   it("prevents picking the same player across both sides regardless of login casing", async () => {
@@ -172,7 +178,8 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayersByLogin).mockResolvedValue([octocatMixed])
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocatLower,
-      similar: [octocatMixed]
+      similar: [octocatMixed],
+      similarTr: []
     } as unknown as PlayerDetail)
 
     await renderDuelPicker("/vs?left=octocat", [octocatLower])
@@ -197,7 +204,8 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayersByLogin).mockResolvedValue([ada])
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocat,
-      similar: []
+      similar: [],
+      similarTr: []
     } as unknown as PlayerDetail)
 
     const { router } = await renderDuelPicker("/vs?left=octocat", [octocat])
