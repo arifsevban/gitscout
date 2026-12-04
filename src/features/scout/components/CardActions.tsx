@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react"
-
 import { Link } from "@tanstack/react-router"
 import {
   Download,
@@ -34,6 +32,7 @@ import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
+import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -46,17 +45,6 @@ type CardActionsProps = {
   isCopying: boolean
   /** Id of the ready-made share texts section further down the page. */
   shareTextsId: string
-}
-
-const noop = () => () => {}
-
-/** Whether the browser has a system share sheet; always false on the server so hydration matches. */
-function useCanShareNatively() {
-  return useSyncExternalStore(
-    noop,
-    () => typeof navigator.share === "function",
-    () => false
-  )
 }
 
 export function CardActions({

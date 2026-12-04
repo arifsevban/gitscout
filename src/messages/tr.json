@@ -401,7 +401,6 @@
   "duel_copy_link": "Linki kopyala",
   "duel_link_copied": "Link kopyalandı",
   "duel_link_failed": "Link kopyalanamadı",
-  "duel_share_x": "X'te paylaş",
   "duel_swap": "Yer değiştir",
   "duel_share_winner": "Gitscout kapışması: {left} {leftScore}–{rightScore} {right}. Kazanan: {winner}",
   "duel_share_draw": "Gitscout kapışması: {left} {leftScore}–{rightScore} {right}. Berabere!",

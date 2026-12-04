@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
-import { ArrowLeftRight, ImageIcon, Link2, Share2 } from "lucide-react"
+import { ArrowLeftRight, ImageIcon, Link2, Share2, Smartphone } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -13,8 +13,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { X } from "@/components/ui/svgs/x"
+import { XDark } from "@/components/ui/svgs/xDark"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { DuelRadar } from "@/features/scout/components/DuelRadar"
 import { GetYourCard } from "@/features/scout/components/GetYourCard"
@@ -28,10 +32,12 @@ import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { computeDuel } from "@/features/scout/helpers/duel"
 import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
 import { statTier } from "@/features/scout/helpers/stat-tier"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
+import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import { useCountUp } from "@/features/scout/hooks/use-count-up"
 import { useImageCopy } from "@/features/scout/hooks/use-image-copy"
 import { usePlayer } from "@/features/scout/hooks/use-player"
@@ -56,6 +62,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   } = useImageCopy(`gitscout-${leftLogin}-vs-${rightLogin}`)
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
+  const canShareNatively = useCanShareNatively()
   const addPlayer = useAddPlayer()
   // Seçim sayfasından geçişle gelindiyse kartlar zaten yerine kaydı; giriş animasyonu ikinci kez oynamaz.
   const fromPicker = useLocation({ select: (location) => location.state.duelTransition === true })
@@ -117,7 +124,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     )
   }
 
-  const duelEvent = (via: "image" | "link" | "x") =>
+  const duelEvent = (via: "image" | "link" | "x" | "linkedin" | "native") =>
     trackEvent({ name: "duel_shared", left: left.login, right: right.login, via })
 
   const copyImage = () => {
@@ -138,19 +145,41 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       .catch(() => toast.error(m.duel_link_failed()))
   }
 
-  const shareOnX = () => {
-    duelEvent("x")
-    const x = SHARE_TARGETS[0]
+  const shareText = () => {
     const score = {
       left: left.name,
       right: right.name,
       leftScore: duel.score.left,
       rightScore: duel.score.right
     }
-    const text = winner
+    return winner
       ? m.duel_share_winner({ ...score, winner: winner.name })
       : m.duel_share_draw(score)
-    window.open(x.buildUrl(window.location.href, text), "_blank", "noopener,noreferrer")
+  }
+
+  const shareOnX = () => {
+    duelEvent("x")
+    const x = SHARE_TARGETS[0]
+    window.open(x.buildUrl(window.location.href, shareText()), "_blank", "noopener,noreferrer")
+  }
+
+  // LinkedIn's composer takes only text; the duel link inside it becomes the OG image preview.
+  const shareOnLinkedin = () => {
+    duelEvent("linkedin")
+    window.open(
+      linkedInShareUrl(`${shareText()} ${window.location.href}`),
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+
+  const shareNatively = () => {
+    duelEvent("native")
+    navigator.share({ text: shareText(), url: window.location.href }).catch((error: unknown) => {
+      // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return
+      toast.error(m.share_failed())
+    })
   }
 
   return (
@@ -220,10 +249,25 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
                 align="center"
                 className="w-auto overscroll-contain whitespace-nowrap"
               >
+                {canShareNatively ? (
+                  <>
+                    <DropdownMenuItem onClick={shareNatively}>
+                      <Smartphone aria-hidden />
+                      {m.share_native()}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuItem onClick={shareOnX}>
-                  <Share2 aria-hidden />
-                  {m.duel_share_x()}
+                  <X aria-hidden className="dark:hidden" />
+                  <XDark aria-hidden className="hidden dark:block" />
+                  {m.share_on_x()}
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={shareOnLinkedin}>
+                  <Linkedin aria-hidden />
+                  {m.share_on_linkedin()}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={copyLink}>
                   <Link2 aria-hidden />
                   {m.duel_copy_link()}

@@ -422,7 +422,6 @@
   "duel_copy_link": "Copy link",
   "duel_link_copied": "Link copied",
   "duel_link_failed": "Couldn't copy the link",
-  "duel_share_x": "Share on X",
   "duel_swap": "Swap sides",
   "duel_share_winner": "Gitscout duel: {left} {leftScore}–{rightScore} {right}. Winner: {winner}",
   "duel_share_draw": "Gitscout duel: {left} {leftScore}–{rightScore} {right}. It's a draw!",
