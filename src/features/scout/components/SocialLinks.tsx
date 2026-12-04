@@ -1,9 +1,17 @@
 import type { ReactNode } from "react"
 
-import { Globe } from "lucide-react"
+import { ChevronDown, Globe } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
 import { GithubLight } from "@/components/ui/svgs/githubLight"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
@@ -23,7 +31,12 @@ type SocialLinksProps = {
    * website's domain from `lg` up. X and LinkedIn stay icons, their address in the tooltip.
    */
   showHandles?: boolean
+  /** The player's name, heading the menu that holds the links when there are more than `INLINE_LIMIT`. */
+  owner?: string
 }
+
+/** With `showHandles`, up to this many links sit in the row; more fold into one menu. */
+const INLINE_LIMIT = 2
 
 /** The address a link opens, without the scheme, `www.` or a trailing slash: `github.com/ada`. */
 const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
@@ -41,7 +54,7 @@ type LinkItem = {
 const hostOf = (url: string) => shortUrl(url).split("/")[0] ?? ""
 
 /** A player's own links, on the profile and the duel page: always GitHub, then the website, X and LinkedIn when known. */
-export function SocialLinks({ login, links, showHandles = false }: SocialLinksProps) {
+export function SocialLinks({ login, links, showHandles = false, owner }: SocialLinksProps) {
   const github: LinkItem = {
     label: "GitHub",
     url: `https://github.com/${login}`,
@@ -75,7 +88,11 @@ export function SocialLinks({ login, links, showHandles = false }: SocialLinksPr
         icon: <Linkedin aria-hidden className="size-4" />
       }
     ] satisfies LinkItem[]
-  ).flatMap((item: LinkItem) => (item.url ? [{ ...item, url: item.url }] : []))
+  ).flatMap((item: LinkItem): ResolvedLinkItem[] => (item.url ? [{ ...item, url: item.url }] : []))
+
+  if (showHandles && items.length > INLINE_LIMIT) {
+    return <SocialLinksMenu items={items} owner={owner ?? login} />
+  }
 
   return (
     <ul className="flex flex-wrap items-center gap-1">
@@ -107,5 +124,49 @@ export function SocialLinks({ login, links, showHandles = false }: SocialLinksPr
         </li>
       ))}
     </ul>
+  )
+}
+
+type ResolvedLinkItem = LinkItem & { url: string }
+
+/** Many links in one "Links" button: the icons preview what's inside, the menu lists each address. */
+function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: string }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={m.profile_links_open({ name: owner, count: items.length })}
+        className="inline-flex h-8 items-center gap-2 rounded-md px-2 text-xs text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:bg-accent data-popup-open:text-foreground"
+      >
+        <span aria-hidden className="flex items-center gap-1.5">
+          {items.map(({ label, icon }) => (
+            <span key={label} className="inline-flex size-4 items-center justify-center">
+              {icon}
+            </span>
+          ))}
+        </span>
+        <span>{m.profile_links()}</span>
+        <ChevronDown aria-hidden className="size-3.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{m.profile_links_heading({ name: owner })}</DropdownMenuLabel>
+          {items.map(({ label, url, icon, rel = PLAYER_LINK_REL }) => (
+            <DropdownMenuItem
+              key={label}
+              render={<a href={url} target="_blank" rel={rel} />}
+              aria-label={m.social_link({ name: `${label}, ${shortUrl(url)}` })}
+            >
+              <span className="inline-flex size-4 items-center justify-center">{icon}</span>
+              <span className="flex min-w-0 flex-col">
+                <span>{label}</span>
+                <span className="max-w-56 truncate font-mono text-xs text-muted-foreground">
+                  {shortUrl(url)}
+                </span>
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

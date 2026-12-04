@@ -28,3 +28,24 @@ it("lists GitHub first, then the links the player has", () => {
     "https://www.linkedin.com/in/ada/"
   ])
 })
+
+it("keeps two links in the row on the profile", () => {
+  renderWithProviders(<SocialLinks login="ada" links={{ x: "https://x.com/ada" }} showHandles />)
+
+  expect(screen.getAllByRole("link")).toHaveLength(2)
+  expect(screen.queryByRole("button")).not.toBeInTheDocument()
+})
+
+it("folds three or more links into one menu on the profile", () => {
+  renderWithProviders(
+    <SocialLinks
+      login="ada"
+      owner="Ada Lovelace"
+      links={{ website: "https://ada.dev/", x: "https://x.com/ada" }}
+      showHandles
+    />
+  )
+
+  expect(screen.queryAllByRole("link")).toHaveLength(0)
+  expect(screen.getByRole("button", { name: /Ada Lovelace/ })).toBeInTheDocument()
+})
