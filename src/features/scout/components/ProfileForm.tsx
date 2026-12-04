@@ -38,7 +38,8 @@ import { CardFaceField } from "@/features/scout/components/CardFaceField"
 import { DreamTeamField } from "@/features/scout/components/DreamTeamField"
 import { FavoriteTeamField } from "@/features/scout/components/FavoriteTeamField"
 import { FieldHeading } from "@/features/scout/components/FieldHeading"
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { FIELD_TRIGGER_CLASS } from "@/features/scout/constants/form.constants"
 import { COUNTRIES } from "@/features/scout/constants/player-country.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
@@ -471,8 +472,6 @@ export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
   const countries = COUNTRIES.filter((country) => country !== PINNED_COUNTRY).sort((a, b) =>
     collator.compare(countryName(a), countryName(b))
   )
-  const PinnedFlag = COUNTRY_FLAGS[PINNED_COUNTRY]
-  const Flag = value ? COUNTRY_FLAGS[value] : undefined
 
   return (
     <DropdownMenu>
@@ -483,7 +482,11 @@ export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
         className={FIELD_TRIGGER_CLASS}
       >
         <span className="flex min-w-0 items-center gap-2">
-          {Flag ? <Flag aria-hidden className={FLAG_CLASS} /> : <Globe aria-hidden />}
+          {value ? (
+            <FlagImage src={COUNTRY_FLAG_URLS[value]} className={FLAG_CLASS} />
+          ) : (
+            <Globe aria-hidden />
+          )}
           <span id="country-value" className="truncate">
             {value ? countryName(value) : m.owner_country_auto()}
           </span>
@@ -500,15 +503,14 @@ export function CountryField({ value, onChange, disabled }: CountryFieldProps) {
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           <DropdownMenuRadioItem value={PINNED_COUNTRY} closeOnClick>
-            <PinnedFlag aria-hidden className={FLAG_CLASS} />
+            <FlagImage src={COUNTRY_FLAG_URLS[PINNED_COUNTRY]} className={FLAG_CLASS} />
             <span className="whitespace-nowrap">{countryName(PINNED_COUNTRY)}</span>
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           {countries.map((country) => {
-            const ItemFlag = COUNTRY_FLAGS[country]
             return (
               <DropdownMenuRadioItem key={country} value={country} closeOnClick>
-                <ItemFlag aria-hidden className={FLAG_CLASS} />
+                <FlagImage src={COUNTRY_FLAG_URLS[country]} className={FLAG_CLASS} />
                 <span className="whitespace-nowrap">{countryName(country)}</span>
               </DropdownMenuRadioItem>
             )

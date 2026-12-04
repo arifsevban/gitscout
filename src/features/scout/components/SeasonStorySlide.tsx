@@ -8,12 +8,13 @@ import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { CountUp } from "@/features/scout/components/CountUp"
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
-import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LANGUAGE_COLOR_FALLBACK,
   LANGUAGE_COLORS
@@ -503,7 +504,6 @@ export function SeasonStorySlide({
       )
 
     case "place": {
-      const Flag = slide.country ? COUNTRY_FLAGS[slide.country] : undefined
       return (
         <Screen wide={wide}>
           <Part kind="lead">
@@ -513,10 +513,12 @@ export function SeasonStorySlide({
           </Part>
           <Part kind="visual">
             <div style={step(1)} className="my-auto flex flex-col gap-6">
-              {Flag ? (
-                <Flag
-                  aria-hidden
-                  className="inline-block size-auto h-[min(4.5rem,18cqw)] shrink-0 self-start rounded-md"
+              {slide.country ? (
+                // Eager: screens are captured while off screen, where a lazy flag may never load.
+                <FlagImage
+                  src={COUNTRY_FLAG_URLS[slide.country]}
+                  loading="eager"
+                  className="inline-block size-auto h-[min(4.5rem,18cqw)] max-w-none shrink-0 self-start rounded-md"
                 />
               ) : null}
               <BigNumber index={1} text={`#${plain(slide.rank)}`}>
@@ -691,8 +693,13 @@ export function SeasonStorySlide({
 /** The country of a field place, as a small flag beside the number. */
 function SummaryFlag({ fact }: { fact: SummaryFact }) {
   if (fact.kind !== "place" || !fact.country) return null
-  const Flag = COUNTRY_FLAGS[fact.country]
-  return <Flag aria-hidden className="inline-block size-auto h-[0.8em] shrink-0 rounded-[3px]" />
+  return (
+    <FlagImage
+      src={COUNTRY_FLAG_URLS[fact.country]}
+      loading="eager"
+      className="inline-block size-auto h-[0.8em] max-w-none shrink-0 rounded-[3px]"
+    />
+  )
 }
 
 /** Where a field place is counted: among the field's developers in the country, or on Gitscout. */

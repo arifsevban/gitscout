@@ -1,7 +1,9 @@
-import { DE, ES, FR, GB_ENG, IT, TR } from "country-flag-icons/react/3x2"
-
 import type { TeamCountry } from "@/constants/team.constants"
 
+import {
+  COUNTRY_FLAG_URLS,
+  ENGLAND_FLAG_URL
+} from "@/features/scout/constants/country-flag.constants"
 import * as m from "@/paraglide/messages.js"
 
 /** Takım ülkelerinin adları; mesajlar okunduğu anda geçerli dilde yazılır. */
@@ -14,12 +16,12 @@ export const TEAM_COUNTRY_NAMES = {
   france: m.team_country_france
 } as const satisfies Record<TeamCountry, () => string>
 
-/** Takım ülkelerinin bayrakları. İngiltere, Birleşik Krallık değil İngiltere bayrağıyla gösterilir. */
-export const TEAM_COUNTRY_FLAGS = {
-  turkey: TR,
-  england: GB_ENG,
-  spain: ES,
-  germany: DE,
-  italy: IT,
-  france: FR
-} as const satisfies Record<TeamCountry, typeof TR>
+/** Flag addresses of the team countries. England shows England's flag, not the United Kingdom's. */
+export const TEAM_COUNTRY_FLAG_URLS = {
+  turkey: COUNTRY_FLAG_URLS.TR,
+  england: ENGLAND_FLAG_URL,
+  spain: COUNTRY_FLAG_URLS.ES,
+  germany: COUNTRY_FLAG_URLS.DE,
+  italy: COUNTRY_FLAG_URLS.IT,
+  france: COUNTRY_FLAG_URLS.FR
+} as const satisfies Record<TeamCountry, string>

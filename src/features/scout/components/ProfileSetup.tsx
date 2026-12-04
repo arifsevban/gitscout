@@ -34,6 +34,7 @@ import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { BirthDateField } from "@/features/scout/components/BirthDateField"
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { CountryField } from "@/features/scout/components/ProfileForm"
 import { FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
@@ -43,7 +44,7 @@ import { PROFILE_SETUP_STEPS } from "@/features/scout/constants/profile-setup.co
 import type { ProfileSetupStep } from "@/features/scout/constants/profile-setup.constants"
 import { CITY_LENGTH } from "@/features/scout/constants/profile.constants"
 import {
-  TEAM_COUNTRY_FLAGS,
+  TEAM_COUNTRY_FLAG_URLS,
   TEAM_COUNTRY_NAMES
 } from "@/features/scout/constants/team-country.constants"
 import { TURKEY_CITIES } from "@/features/scout/constants/turkey-cities.constants"
@@ -323,7 +324,6 @@ export function ProfileSetup({
             className="flex flex-wrap gap-1.5"
           >
             {sortedTeamCountries().map((item) => {
-              const Flag = TEAM_COUNTRY_FLAGS[item]
               const active = item === teamCountry
               return (
                 <Button
@@ -333,8 +333,10 @@ export function ProfileSetup({
                   size="sm"
                   variant={active ? "secondary" : "ghost"}
                   onClick={() => setTeamCountry(item)}
+                  // The button's icon padding keys on a direct svg; the flag is an img.
+                  className="has-[>img]:px-2.5"
                 >
-                  <Flag aria-hidden className={FLAG_CLASS} />
+                  <FlagImage src={TEAM_COUNTRY_FLAG_URLS[item]} className={FLAG_CLASS} />
                   {TEAM_COUNTRY_NAMES[item]()}
                 </Button>
               )

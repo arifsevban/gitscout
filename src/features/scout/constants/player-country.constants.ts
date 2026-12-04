@@ -1,4 +1,4 @@
-/** Bayrağı gösterilen ülkeler. Yeni ülke eklenince bayrağı `COUNTRY_FLAGS` içine de eklenir. */
+/** Countries with a flag. After adding one, run `pnpm flags:sync` to copy its flag into `src/assets/flags`. */
 export const COUNTRIES = [
   "TR",
   "AE",

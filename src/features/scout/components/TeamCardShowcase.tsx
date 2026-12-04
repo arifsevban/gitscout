@@ -11,11 +11,12 @@ import { siteConfig } from "@/config/site.config"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { SampleCardWithActions } from "@/features/scout/components/SpecialCardSample"
 import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
 import { FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import {
-  TEAM_COUNTRY_FLAGS,
+  TEAM_COUNTRY_FLAG_URLS,
   TEAM_COUNTRY_NAMES
 } from "@/features/scout/constants/team-country.constants"
 import { matchesText } from "@/features/scout/helpers/search-text"
@@ -154,7 +155,6 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
             // sağ taraf soldaki kart önizlemesinden uzun olmasın.
             <div className="grid items-start gap-3 sm:grid-cols-[repeat(2,max-content)]">
               {countries.map((item) => {
-                const Flag = TEAM_COUNTRY_FLAGS[item]
                 const teams = sortedTeams(item)
                 return (
                   <section
@@ -166,7 +166,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
                       id={`team-country-${item}`}
                       className="flex items-center gap-2 text-xs font-semibold"
                     >
-                      <Flag aria-hidden className={FLAG_CLASS} />
+                      <FlagImage src={TEAM_COUNTRY_FLAG_URLS[item]} className={FLAG_CLASS} />
                       {TEAM_COUNTRY_NAMES[item]()}
                       <span className="font-normal text-muted-foreground tabular-nums">
                         {teams.length}
