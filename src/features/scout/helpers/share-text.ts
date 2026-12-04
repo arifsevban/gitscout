@@ -18,9 +18,14 @@ const SHARED_BADGES = 3
 /**
  * Kartı sosyal medyada paylaşmak için hazır metin. LinkedIn sürümü ikonlu maddelerle kartın
  * özetini, scout notunun en güçlü maddesini ve rozetleri taşır; X sürümü 280 karaktere sığar
- * (link X'te 23 karakter sayılır).
+ * (link X'te 23 karakter sayılır). WhatsApp sürümü X'in kısasıdır, ama emoji yerine WhatsApp'ın
+ * *kalın* yazısını kullanır ve hesap etiketlemez.
  */
-export function shareText(player: PlayerDetail, platform: SharePlatform, locale: ShareLocale) {
+export function shareText(
+  player: PlayerDetail,
+  platform: SharePlatform | "whatsapp",
+  locale: ShareLocale
+) {
   const options = { locale }
   const format = new Intl.NumberFormat(locale)
   const url = localizedUrl(`/u/${player.login}`, locale)
@@ -34,6 +39,16 @@ export function shareText(player: PlayerDetail, platform: SharePlatform, locale:
   const strongLine = strong
     ? m.share_line_strong({ text: strongStatText(strong, locale), value: strong.value }, options)
     : null
+
+  if (platform === "whatsapp") {
+    const strongPart = strong
+      ? `${m.share_whatsapp_strong({ text: strongStatText(strong, locale), value: strong.value }, options)}\n`
+      : ""
+    return m.share_whatsapp_text(
+      { ovr, role, title, strong: strongPart, rank, total, url },
+      options
+    )
+  }
 
   if (platform === "x") {
     const strongPart = strongLine ? `${strongLine}\n` : ""

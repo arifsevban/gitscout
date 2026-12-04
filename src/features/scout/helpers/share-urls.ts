@@ -15,3 +15,11 @@ export function xIntentUrl({ text, url, via }: XIntent) {
   if (via) params.set("via", via)
   return `${X_INTENT}?${params.toString()}`
 }
+
+/**
+ * Opens WhatsApp with the text filled in. `encodeURIComponent` writes spaces as %20 rather than
+ * the "+" of URLSearchParams, which some WhatsApp clients show literally.
+ */
+export function whatsappShareUrl(text: string) {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`
+}

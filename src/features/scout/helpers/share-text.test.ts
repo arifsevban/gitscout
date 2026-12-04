@@ -35,6 +35,15 @@ describe("shareText", () => {
     expect(text).toContain(`@${siteConfig.xHandle}`)
   })
 
+  it.each(["tr", "en"] as const)("WhatsApp metni emojisiz, kalın ve etiketsiz (%s)", (locale) => {
+    const text = shareText(player, "whatsapp", locale)
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
+    expect(text).not.toContain("@")
+    expect(text).toContain("*87 ")
+    expect(text).toMatch(/\*#1[.,]234\*/)
+    expect(text).toContain(`/${locale === "tr" ? "tr/" : ""}u/octocat`)
+  })
+
   it("seçilen dilde yazar ve o dilin linkini koyar", () => {
     expect(shareText(player, "linkedin", "tr")).toContain("/tr/u/octocat")
     expect(shareText(player, "linkedin", "tr")).toContain("Rol: Full Stack")

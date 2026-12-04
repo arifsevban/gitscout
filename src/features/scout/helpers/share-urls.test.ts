@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { xIntentUrl } from "@/features/scout/helpers/share-urls"
+import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 
 describe("xIntentUrl", () => {
   it("fills in only the text when nothing else is given", () => {
@@ -25,5 +25,16 @@ describe("xIntentUrl", () => {
 
     expect(url.searchParams.has("url")).toBe(false)
     expect(url.searchParams.has("via")).toBe(false)
+  })
+})
+
+describe("whatsappShareUrl", () => {
+  it("encodes spaces as %20 and keeps the emoji-free text intact", () => {
+    const url = whatsappShareUrl("*87 overall* · Full Stack\nhttps://gitscout.io/u/octocat")
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true)
+    expect(url).not.toContain("+")
+    expect(decodeURIComponent(url.slice("https://wa.me/?text=".length))).toBe(
+      "*87 overall* · Full Stack\nhttps://gitscout.io/u/octocat"
+    )
   })
 })

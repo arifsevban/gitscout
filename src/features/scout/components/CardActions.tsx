@@ -24,6 +24,7 @@ import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
+import { whatsappShareUrl } from "@/features/scout/helpers/share-urls"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -70,9 +71,9 @@ export function CardActions({
   const shareOnLinkedin = () =>
     openUrl("linkedin", linkedInShareUrl(shareText(player, "linkedin", getLocale())))
 
-  // The short text ends with the card's link, so the chat shows the card's OG image as its preview.
+  // The text ends with the card's link, so the chat shows the card's OG image as its preview.
   const shareOnWhatsapp = () =>
-    openUrl("whatsapp", `https://wa.me/?${new URLSearchParams({ text: text() }).toString()}`)
+    openUrl("whatsapp", whatsappShareUrl(shareText(player, "whatsapp", getLocale())))
 
   // An invite to the duel picker with this card already in the home corner; the friend adds theirs.
   const challenge = () => {
