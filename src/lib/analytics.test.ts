@@ -34,6 +34,18 @@ describe("firstTimeThisSession", () => {
     expect(firstTimeThisSession("recap_image:octocat:2026:page:share_image", broken)).toBe(true)
     expect(firstTimeThisSession("recap_image:octocat:2026:page:share_image", broken)).toBe(false)
   })
+
+  it("sends once and leaves storage alone when it holds something other than a list of keys", () => {
+    const foreign = JSON.stringify({ not: "a list" })
+    sessionStorage.setItem("gitscout-events-sent", foreign)
+    try {
+      expect(firstTimeThisSession("recap_story:foreign-value:2026", sessionStorage)).toBe(true)
+      expect(firstTimeThisSession("recap_story:foreign-value:2026", sessionStorage)).toBe(false)
+      expect(sessionStorage.getItem("gitscout-events-sent")).toBe(foreign)
+    } finally {
+      sessionStorage.removeItem("gitscout-events-sent")
+    }
+  })
 })
 
 describe("trackRecapEventOnce", () => {

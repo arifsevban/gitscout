@@ -7,16 +7,24 @@ import { downloadBlob } from "@/features/scout/helpers/save-image"
 import { storyScreenName } from "@/features/scout/helpers/season-story"
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import {
-  assertVisible,
   shouldShareScreen,
   STORY_FRAME,
   STORY_IMAGE_SIZE,
   storyScreenFileName
 } from "@/features/scout/helpers/story-frame"
 
+/** Thrown when a capture can't run because the tab is in the background, where drawing stops. */
+class StoryHidden extends Error {}
+
+/** Throws when the tab is hidden, before work that needs it on screen. */
+function assertVisible() {
+  if (document.visibilityState === "hidden") throw new StoryHidden()
+}
+
 /** Every image inside `root`, loaded and decoded, so no frame is captured with a blank avatar. */
 async function imagesReady(root: HTMLElement) {
   await Promise.all(
+    // decode() rejects for a broken image; that is not fatal here: the capture goes on and the image paints as it does on screen.
     Array.from(root.querySelectorAll("img")).map((image) => image.decode().catch(() => undefined))
   )
 }

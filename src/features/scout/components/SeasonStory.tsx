@@ -253,10 +253,10 @@ export function SeasonStory({
     share: <RecapShareButton input={shareInput} onSaveSummary={saveSummary} />
   }
 
-  const style = {
+  const style: CSSProperties = {
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
     "--accent": SEASON_SHARE_ACCENT
-  } as CSSProperties
+  }
 
   return (
     <div

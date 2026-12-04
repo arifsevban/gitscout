@@ -28,12 +28,12 @@ type SeasonStoryStillProps = {
  * left as an empty row.
  */
 export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
-  const style = {
+  const style: CSSProperties = {
     width: STORY_FRAME.width,
     height: STORY_FRAME.height,
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
     "--accent": SEASON_SHARE_ACCENT
-  } as CSSProperties
+  }
 
   return (
     <div

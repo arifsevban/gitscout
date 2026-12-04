@@ -5,6 +5,8 @@ import type { Team } from "@/constants/team.constants"
 
 import { getDb } from "@/lib/db"
 
+import { emailPrefsSchema } from "@/features/scout/schemas/email-prefs.schema"
+import type { EmailPrefs } from "@/features/scout/schemas/email-prefs.schema"
 import { usesSampleData } from "@/env.server"
 
 /**
@@ -70,14 +72,11 @@ export async function dismissAccountProfileSetup(githubId: number): Promise<void
   `
 }
 
-/** Which emails the owner agreed to receive. */
-export type EmailPrefs = { weekly: boolean; news: boolean }
-
 /** The owner's email choices; both off for an unknown account. */
 export async function getAccountEmailPrefs(githubId: number): Promise<EmailPrefs> {
   if (usesSampleData) return { weekly: false, news: false }
   const sql = getDb()
-  const [row] = z.array(z.object({ weekly: z.boolean(), news: z.boolean() })).parse(
+  const [row] = z.array(emailPrefsSchema).parse(
     await sql`
       select email_weekly_at is not null as weekly, email_news_at is not null as news
       from accounts where github_id = ${githubId}

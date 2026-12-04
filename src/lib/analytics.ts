@@ -1,4 +1,5 @@
 import { track } from "@vercel/analytics"
+import { z } from "zod"
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
 import type { AnalyticsEvent } from "@/schemas/analytics.schema"
@@ -20,6 +21,7 @@ export function trackEvent(event: AnalyticsEvent) {
 
 /** The keys of events already sent in this tab's session. */
 const SENT_KEY = "gitscout-events-sent"
+const sentKeysSchema = z.array(z.string())
 
 /**
  * Sends an event at most once per browser session for the same `key`, so opening a story again or saving
@@ -47,7 +49,10 @@ export function firstTimeThisSession(key: string, storage: Storage | null): bool
   sentThisLoad.add(key)
   if (!storage) return true
   try {
-    const sent = new Set<string>(JSON.parse(storage.getItem(SENT_KEY) ?? "[]") as string[])
+    const stored = sentKeysSchema.safeParse(JSON.parse(storage.getItem(SENT_KEY) ?? "[]"))
+    // A value this code did not write: as with unreadable storage, the in-memory set has let it through once.
+    if (!stored.success) return true
+    const sent = new Set(stored.data)
     if (sent.has(key)) return false
     sent.add(key)
     storage.setItem(SENT_KEY, JSON.stringify([...sent]))

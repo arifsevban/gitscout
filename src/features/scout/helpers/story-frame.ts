@@ -12,11 +12,3 @@ export function storyScreenFileName(login: string, year: number, kind: string): 
 export function shouldShareScreen(canShareFiles: boolean, coarsePointer: boolean): boolean {
   return canShareFiles && coarsePointer
 }
-
-/** Thrown when a capture can't run because the tab is in the background, where drawing stops. */
-class StoryHidden extends Error {}
-
-/** Throws when the tab is hidden, before work that needs it on screen. */
-export function assertVisible() {
-  if (document.visibilityState === "hidden") throw new StoryHidden()
-}
