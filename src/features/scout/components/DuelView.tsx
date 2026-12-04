@@ -27,10 +27,10 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SocialLinks } from "@/features/scout/components/SocialLinks"
-import { SHARE_TARGETS } from "@/features/scout/constants/share.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { computeDuel } from "@/features/scout/helpers/duel"
 import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
+import { duelShareText } from "@/features/scout/helpers/duel-share-text"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
@@ -145,29 +145,22 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       .catch(() => toast.error(m.duel_link_failed()))
   }
 
-  const shareText = () => {
-    const score = {
-      left: left.name,
-      right: right.name,
-      leftScore: duel.score.left,
-      rightScore: duel.score.right
-    }
-    return winner
-      ? m.duel_share_winner({ ...score, winner: winner.name })
-      : m.duel_share_draw(score)
-  }
-
   const shareOnX = () => {
     duelEvent("x")
-    const x = SHARE_TARGETS[0]
-    window.open(x.buildUrl(window.location.href, shareText()), "_blank", "noopener,noreferrer")
+    // The text already tags @gitscoutio and ends with the duel link, so no via or url parameter.
+    const text = duelShareText(left, right, duel, "x", getLocale())
+    window.open(
+      `https://x.com/intent/post?${new URLSearchParams({ text }).toString()}`,
+      "_blank",
+      "noopener,noreferrer"
+    )
   }
 
-  // LinkedIn's composer takes only text; the duel link inside it becomes the OG image preview.
+  // The duel link inside the text becomes LinkedIn's OG image preview.
   const shareOnLinkedin = () => {
     duelEvent("linkedin")
     window.open(
-      linkedInShareUrl(`${shareText()} ${window.location.href}`),
+      linkedInShareUrl(duelShareText(left, right, duel, "linkedin", getLocale())),
       "_blank",
       "noopener,noreferrer"
     )
@@ -175,11 +168,13 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
 
   const shareNatively = () => {
     duelEvent("native")
-    navigator.share({ text: shareText(), url: window.location.href }).catch((error: unknown) => {
-      // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
-      if (error instanceof DOMException && error.name === "AbortError") return
-      toast.error(m.share_failed())
-    })
+    navigator
+      .share({ text: duelShareText(left, right, duel, "x", getLocale()) })
+      .catch((error: unknown) => {
+        // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
+        if (error instanceof DOMException && error.name === "AbortError") return
+        toast.error(m.share_failed())
+      })
   }
 
   return (
