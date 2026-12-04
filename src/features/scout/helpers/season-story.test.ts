@@ -5,7 +5,6 @@ import {
   calendarBands,
   dailyCell,
   dailyLevels,
-  readsAsAchievement,
   seasonRepos,
   seasonStorySlideMs,
   seasonStorySlides,
@@ -124,7 +123,7 @@ describe("seasonStorySlides", () => {
     })
   })
 
-  it("adds the language place as a second line only when it reads as an achievement", () => {
+  it("adds the language place as a second line whenever there is one", () => {
     const language = (languageRank: SeasonReport["languageRank"]) => {
       const place = seasonStorySlides(report({ languageRank })).find(
         (slide) => slide.kind === "place"
@@ -136,11 +135,11 @@ describe("seasonStorySlides", () => {
       rank: 9,
       country: "TR"
     })
-    expect(language({ language: "TypeScript", rank: 90, total: 120, country: null })).toBeNull()
-    expect(
-      language({ language: "TypeScript", rank: 150, total: 1000, country: null })
-    ).not.toBeNull()
-    expect(language({ language: "TypeScript", rank: 400, total: 1000, country: null })).toBeNull()
+    expect(language({ language: "TypeScript", rank: 400, total: 1000, country: null })).toEqual({
+      name: "TypeScript",
+      rank: 400,
+      country: null
+    })
     expect(language(null)).toBeNull()
   })
 
@@ -168,16 +167,18 @@ describe("seasonStorySlides", () => {
     })
   })
 
-  it("shows the place in the player's field, and leaves out one that isn't worth showing", () => {
+  it("shows the place in the player's field, however low", () => {
     const place = seasonStorySlides(report()).find((slide) => slide.kind === "place")
     expect(place).toMatchObject({ position: "Frontend", rank: 7, total: 210, country: "TR" })
     const low = report({
       fieldRank: { position: "Frontend", rank: 800, total: 1000, country: null }
     })
-    expect(seasonStorySlides(low).map((slide) => slide.kind)).not.toContain("place")
+    expect(seasonStorySlides(low).find((slide) => slide.kind === "place")).toMatchObject({
+      rank: 800
+    })
   })
 
-  it("keeps a quiet year short and positive", () => {
+  it("shows a quiet year's screens too, leaving out only what has no data", () => {
     const quiet = report({
       season: {
         ...SEASON,
@@ -195,10 +196,33 @@ describe("seasonStorySlides", () => {
       repos: [],
       languages: []
     })
-    const slides = seasonStorySlides(quiet)
-    expect(slides.map((slide) => slide.kind)).toEqual(["open", "finale"])
-    // The summary then has nothing to list but still shows the card.
-    expect(slides.at(-1)).toEqual({ kind: "finale", facts: [] })
+    expect(seasonStorySlides(quiet).map((slide) => slide.kind)).toEqual([
+      "open",
+      "volume",
+      "month",
+      "weekday",
+      "rhythm",
+      "place",
+      "finale"
+    ])
+  })
+
+  it("leaves the year's screens out of a year without contributions", () => {
+    const empty = report({
+      season: {
+        ...SEASON,
+        contributions: 0,
+        activeDays: 0,
+        longestStreak: 0,
+        bestMonth: null,
+        weekdays: [0, 0, 0, 0, 0, 0, 0]
+      },
+      career: [{ year: 2026, total: 0 }],
+      rival: null,
+      languageRank: null,
+      languages: []
+    })
+    expect(seasonStorySlides(empty).map((slide) => slide.kind)).toEqual(["open", "place", "finale"])
   })
 })
 
@@ -259,17 +283,12 @@ describe("summary", () => {
   })
 })
 
-describe("place and weekday thresholds", () => {
-  it("shows a place within the top quarter, or within the top ten of a small pool", () => {
-    expect(readsAsAchievement({ rank: 250, total: 1000 })).toBe(true)
-    expect(readsAsAchievement({ rank: 251, total: 1000 })).toBe(false)
-    expect(readsAsAchievement({ rank: 9, total: 20 })).toBe(true)
-    expect(readsAsAchievement({ rank: 11, total: 30 })).toBe(false)
-  })
-
-  it("leaves out a weekday that doesn't stand out from the rest", () => {
+describe("seasonStorySlides screens", () => {
+  it("names the busiest day even when the week is nearly flat", () => {
     const flat = report({ season: { ...SEASON, weekdays: [100, 100, 100, 105, 100, 100, 100] } })
-    expect(seasonStorySlides(flat).map((slide) => slide.kind)).not.toContain("weekday")
+    expect(seasonStorySlides(flat).find((slide) => slide.kind === "weekday")).toMatchObject({
+      best: 3
+    })
   })
 
   it("shows the five biggest languages, and the summary lists the same ones", () => {

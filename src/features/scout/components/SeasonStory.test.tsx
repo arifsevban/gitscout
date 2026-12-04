@@ -132,15 +132,15 @@ describe("SeasonStory", () => {
     renderStory()
 
     expect(screen.getByRole("dialog")).toHaveFocus()
-    // open, volume, weekday, rhythm, finale: no month, career, languages, place or rival here.
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
+    // open, volume, weekday, rhythm, place, finale: no month, career, languages or rival here.
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 5:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 6:/)
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
   })
 
   it("keeps the side arrows in the page on phones for keyboards and screen readers", () => {
@@ -166,15 +166,15 @@ describe("SeasonStory", () => {
     const user = userEvent.setup()
     renderStory()
 
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 5 of 5:/)
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 6 of 6:/)
 
     await user.click(screen.getByRole("button", { name: "Watch again" }))
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
     expect(screen.getByRole("dialog")).toHaveFocus()
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 5:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 6:/)
   })
 
   it("runs each screen's timer for its own length, and not at all under reduced motion", () => {
@@ -217,7 +217,7 @@ describe("SeasonStory", () => {
       2026,
       expect.objectContaining({ name: "recap_finale_reached" })
     )
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_finale_reached",
       login: "octocat"

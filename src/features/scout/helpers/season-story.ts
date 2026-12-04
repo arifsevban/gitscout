@@ -6,10 +6,6 @@ import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
 import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
-/** Below this many contributions a count reads as a boast about very little; the story leaves it out. */
-const MIN_VOLUME = 50
-/** A month or weekday screen needs this many active months to be a picture rather than one bar. */
-const MIN_ACTIVE_MONTHS = 2
 /** As many as the languages screen and a half-width summary line hold at 375px. */
 const MAX_LANGUAGES = 5
 /** Style sheet languages: one craft, so they count as one CSS line. */
@@ -36,19 +32,6 @@ function foldStyleLanguages(languages: readonly StoryLanguageShare[]): StoryLang
     (a, b) => b.share - a.share
   )
 }
-/** A place reads as an achievement within this share of its pool, or in a small pool within its top ten. */
-const RANK_TOP_SHARE = 0.25
-const RANK_TOP_PLACES = 10
-
-/** Whether a place is worth a screen or a line: shared by the field place and the language place. */
-export const readsAsAchievement = (place: { rank: number; total: number }) =>
-  place.rank / place.total <= RANK_TOP_SHARE || place.rank <= RANK_TOP_PLACES
-
-/** The busiest weekday needs to stand this far above the average day to be a finding. */
-const WEEKDAY_PEAK_RATIO = 1.15
-/** A streak this short or this few active days aren't worth a whole screen. */
-const MIN_STREAK = 3
-const MIN_ACTIVE_DAYS = 10
 
 /** A language's share of the player's public code (0-1), biggest first. */
 type StoryLanguage = { name: string; share: number }
@@ -242,12 +225,13 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
 }
 
 /**
- * The story's screens for one season, in order. Screens without real data are left out, so a quiet year
- * gets a short story that is still all good news; it always opens on the season and ends on the card.
+ * The story's screens for one season, in order. Every screen with data is shown, so every card tells the
+ * same story; only a screen with nothing to show (no contributions, no languages) is left out. It always
+ * opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   const { season, career, fieldRank, rival, rivalLocal, final, languageRank } = report
-  const busy = season.contributions >= MIN_VOLUME
+  const busy = season.contributions > 0
   // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
 
@@ -261,14 +245,12 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  const activeMonths = season.monthly.filter((count) => count > 0).length
-  if (busy && season.bestMonth !== null && activeMonths >= MIN_ACTIVE_MONTHS) {
+  if (busy && season.bestMonth !== null) {
     slides.push({ kind: "month", monthly: season.monthly, best: season.bestMonth })
   }
 
   const peakDay = Math.max(...season.weekdays)
-  const averageDay = season.weekdays.reduce((sum, count) => sum + count, 0) / 7
-  if (busy && season.activeDays >= MIN_ACTIVE_DAYS && peakDay >= averageDay * WEEKDAY_PEAK_RATIO) {
+  if (busy && peakDay > 0) {
     slides.push({
       kind: "weekday",
       weekdays: season.weekdays,
@@ -276,7 +258,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  if (season.longestStreak >= MIN_STREAK && season.activeDays >= MIN_ACTIVE_DAYS) {
+  if (season.longestStreak > 0) {
     slides.push({
       kind: "rhythm",
       streak: season.longestStreak,
@@ -306,20 +288,17 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   const languages = storyLanguages(report.languages)
   if (languages.length > 0) slides.push({ kind: "languages", languages })
 
-  if (readsAsAchievement(fieldRank)) {
-    slides.push({
-      kind: "place",
-      ...fieldRank,
-      language:
-        languageRank && readsAsAchievement(languageRank)
-          ? {
-              name: languageRank.language,
-              rank: languageRank.rank,
-              country: languageRank.country
-            }
-          : null
-    })
-  }
+  slides.push({
+    kind: "place",
+    ...fieldRank,
+    language: languageRank
+      ? {
+          name: languageRank.language,
+          rank: languageRank.rank,
+          country: languageRank.country
+        }
+      : null
+  })
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
 
