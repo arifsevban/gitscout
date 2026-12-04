@@ -21,6 +21,7 @@ export function FlagImage({ src, label, title, className, loading = "lazy" }: Fl
       height={20}
       loading={loading}
       decoding="async"
+      draggable={false}
       // React preloads the first images that are neither lazy nor low priority; a flag never earns one.
       fetchPriority="low"
       className={className}
