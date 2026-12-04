@@ -42,8 +42,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     if (!hydrated) return
     trackRecapEventOnce(season.year, {
       name: "recap_story_opened",
-      login: player.login,
-      from: "button"
+      login: player.login
     })
   }, [hydrated, season.year, player.login])
 

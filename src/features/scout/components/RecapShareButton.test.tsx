@@ -6,8 +6,10 @@ import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { computeSeason } from "@/features/scout/helpers/season"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 
-const trackEvent = vi.fn()
-vi.mock("@/lib/analytics", () => ({ trackEvent: (...args: unknown[]) => trackEvent(...args) }))
+const trackRecapEventOnce = vi.fn()
+vi.mock("@/lib/analytics", () => ({
+  trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
+}))
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const season = computeSeason({
@@ -30,7 +32,7 @@ describe("RecapShareButton", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
-    trackEvent.mockClear()
+    trackRecapEventOnce.mockClear()
   })
 
   it("offers X, LinkedIn and copying on a desktop, and copies the longer text", async () => {
@@ -45,12 +47,12 @@ describe("RecapShareButton", () => {
 
     await user.click(screen.getByRole("button", { name: "Copy text" }))
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/u/octocat/recap"))
-    await waitFor(() => expect(trackEvent).toHaveBeenCalledOnce())
-    expect(trackEvent).toHaveBeenCalledWith({
-      name: "card_shared",
-      login: "octocat",
-      target: "copy_linkedin"
-    })
+    await waitFor(() => expect(trackRecapEventOnce).toHaveBeenCalledOnce())
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(
+      season.year,
+      { name: "recap_shared", login: "octocat", target: "copy" },
+      "copy"
+    )
   })
 
   it("opens the phone's share sheet with the text and link", async () => {
@@ -62,11 +64,11 @@ describe("RecapShareButton", () => {
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(share).toHaveBeenCalledWith({ text: expect.stringContaining("/u/octocat/recap") })
-    expect(trackEvent).toHaveBeenCalledWith({
-      name: "card_shared",
-      login: "octocat",
-      target: "native"
-    })
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(
+      season.year,
+      { name: "recap_shared", login: "octocat", target: "native" },
+      "native"
+    )
     expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
   })
 
@@ -106,11 +108,11 @@ describe("RecapShareButton", () => {
     expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
     expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
     expect(writeText).not.toHaveBeenCalled()
-    expect(trackEvent).toHaveBeenCalledWith({
-      name: "card_shared",
-      login: "octocat",
-      target: "linkedin"
-    })
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(
+      season.year,
+      { name: "recap_shared", login: "octocat", target: "linkedin" },
+      "linkedin"
+    )
   })
 
   it("opens X's composer with only the short text, which already carries the link", async () => {
@@ -129,7 +131,11 @@ describe("RecapShareButton", () => {
     expect(shareUrl.searchParams.has("url")).toBe(false)
     expect(shareUrl.searchParams.has("via")).toBe(false)
     expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
-    expect(trackEvent).toHaveBeenCalledWith({ name: "card_shared", login: "octocat", target: "x" })
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(
+      season.year,
+      { name: "recap_shared", login: "octocat", target: "x" },
+      "x"
+    )
   })
 
   it("falls back to the list, and logs why, when the phone's share sheet fails", async () => {
@@ -146,7 +152,7 @@ describe("RecapShareButton", () => {
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(await screen.findByRole("button", { name: "Copy text" })).toBeInTheDocument()
     expect(consoleError).toHaveBeenCalledWith(expect.objectContaining({ cause: failure }))
-    expect(trackEvent).not.toHaveBeenCalled()
+    expect(trackRecapEventOnce).not.toHaveBeenCalled()
   })
 
   it("does nothing more when the phone's share sheet is closed", async () => {
@@ -158,7 +164,7 @@ describe("RecapShareButton", () => {
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(share).toHaveBeenCalledOnce()
-    expect(trackEvent).not.toHaveBeenCalled()
+    expect(trackRecapEventOnce).not.toHaveBeenCalled()
     expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
   })
 })

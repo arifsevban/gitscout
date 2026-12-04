@@ -68,6 +68,12 @@ export function DuelPicker() {
     right?.login.toLowerCase() !== ownLogin &&
     !isOpening
 
+  // Counts who opens a challenge link, which the page view can't: its query string is never recorded.
+  const challengerLogin = challenger?.login
+  useEffect(() => {
+    if (challengerLogin) trackEvent({ name: "challenge_opened", login: challengerLogin })
+  }, [challengerLogin])
+
   // Going anywhere else while the cards are being revealed cancels the jump to the duel.
   useEffect(() => {
     const unsubscribe = router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {

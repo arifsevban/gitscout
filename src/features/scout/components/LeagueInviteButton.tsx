@@ -3,6 +3,7 @@ import { useId, useState } from "react"
 import { Check, Copy, Link2, Share } from "lucide-react"
 import { toast } from "sonner"
 
+import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
 import { localizedUrl } from "@/helpers/localized-url"
 
@@ -56,17 +57,20 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
   const [message, setMessage] = useState<string>(() => m.league_invite_message({ name, url }))
   const linkId = useId()
   const messageId = useId()
-  const link = useCopy(m.league_invite_copied)
-  const text = useCopy(m.league_invite_message_copied)
+  const link = useCopy(m.league_invite_copied, () => trackInvite("copy_link"))
+  const text = useCopy(m.league_invite_message_copied, () => trackInvite("copy_message"))
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
 
   const share = () => {
-    navigator.share({ text: message }).catch((error: unknown) => {
-      // Closing the share sheet rejects too; only a real failure is worth a message.
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        reportAndToast(error, m.league_invite_failed(), "Could not share the league invite")
-      }
-    })
+    navigator
+      .share({ text: message })
+      .then(() => trackInvite("native"))
+      .catch((error: unknown) => {
+        // Closing the share sheet rejects too; only a real failure is worth a message.
+        if (!(error instanceof DOMException && error.name === "AbortError")) {
+          reportAndToast(error, m.league_invite_failed(), "Could not share the league invite")
+        }
+      })
   }
 
   return (
@@ -117,8 +121,12 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
   )
 }
 
+function trackInvite(via: "native" | "copy_link" | "copy_message") {
+  trackEvent({ name: "invite_shared", kind: "league", via })
+}
+
 /** Copies text, shows a toast and keeps a check mark on the button for a moment. */
-function useCopy(copiedMessage: () => string) {
+function useCopy(copiedMessage: () => string, onCopied: () => void) {
   const [copied, setCopied] = useState(false)
 
   const copy = (value: string) => {
@@ -128,6 +136,7 @@ function useCopy(copiedMessage: () => string) {
         setCopied(true)
         setTimeout(() => setCopied(false), COPIED_MS)
         toast.success(copiedMessage())
+        onCopied()
       })
       .catch((error: unknown) =>
         reportAndToast(error, m.league_invite_copy_failed(), "Could not copy the league invite")

@@ -4,7 +4,7 @@ import { Copy, ImageDown, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
-import { trackEvent } from "@/lib/analytics"
+import { trackRecapEventOnce } from "@/lib/analytics"
 import { reportAndToast, reportError } from "@/lib/report-error"
 
 import { Linkedin } from "@/components/ui/svgs/linkedin"
@@ -35,6 +35,9 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
   const listId = useId()
   const locale = getLocale()
   const login = input.card.login
+  // Sharing again in the same session doesn't add a count; a past year's recap sends nothing.
+  const track = (target: "native" | "x" | "linkedin" | "copy") =>
+    trackRecapEventOnce(input.season.year, { name: "recap_shared", login, target }, target)
 
   // The list closes on a click anywhere else.
   useEffect(() => {
@@ -77,7 +80,7 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
     }
     try {
       await navigator.share({ text: seasonShareText(input, "x", locale) })
-      trackEvent({ name: "card_shared", login, target: "native" })
+      track("native")
     } catch (error) {
       // Closing the sheet is a choice; anything else falls back to the list.
       if (error instanceof DOMException && error.name === "AbortError") return
@@ -89,7 +92,7 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
   const onX = () => {
     const text = seasonShareText(input, "x", locale)
     window.open(xIntentUrl({ text }), "_blank", "noopener,noreferrer")
-    trackEvent({ name: "card_shared", login, target: "x" })
+    track("x")
     close(true)
   }
 
@@ -97,13 +100,13 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
     close(true)
     const text = seasonShareText(input, "linkedin", locale)
     window.open(linkedInShareUrl(text), "_blank", "noopener,noreferrer")
-    trackEvent({ name: "card_shared", login, target: "linkedin" })
+    track("linkedin")
   }
 
   const onCopy = async () => {
     close(true)
     if (await copy(seasonShareText(input, "linkedin", locale), m.share_copied())) {
-      trackEvent({ name: "card_shared", login, target: "copy_linkedin" })
+      track("copy")
     }
   }
 

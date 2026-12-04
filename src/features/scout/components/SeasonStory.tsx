@@ -117,7 +117,6 @@ export function SeasonStory({
         {
           name: "recap_image_downloaded",
           login: report.card.login,
-          source: "story",
           image: storyScreenName(kind)
         },
         `story:${storyScreenName(kind)}`

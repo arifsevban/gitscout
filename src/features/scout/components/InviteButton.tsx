@@ -1,6 +1,7 @@
 import { UserPlus } from "lucide-react"
 import { toast } from "sonner"
 
+import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
 import { localizedUrl } from "@/helpers/localized-url"
 
@@ -22,17 +23,23 @@ export function InviteButton({ name, slug, variant = "outline" }: InviteButtonPr
     const url = localizedUrl(`/top/${slug}`, getLocale())
     const text = m.top_invite_text({ name })
     if (typeof navigator.share === "function") {
-      navigator.share({ text, url }).catch((error: unknown) => {
-        // Closing the share sheet rejects too; only a real failure is worth a message.
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          reportAndToast(error, m.top_invite_failed(), "Could not share the top page invite")
-        }
-      })
+      navigator
+        .share({ text, url })
+        .then(() => trackEvent({ name: "invite_shared", kind: "top", via: "native" }))
+        .catch((error: unknown) => {
+          // Closing the share sheet rejects too; only a real failure is worth a message.
+          if (!(error instanceof DOMException && error.name === "AbortError")) {
+            reportAndToast(error, m.top_invite_failed(), "Could not share the top page invite")
+          }
+        })
       return
     }
     navigator.clipboard
       .writeText(`${text} ${url}`)
-      .then(() => toast.success(m.top_invite_copied()))
+      .then(() => {
+        toast.success(m.top_invite_copied())
+        trackEvent({ name: "invite_shared", kind: "top", via: "copy_message" })
+      })
       .catch((error: unknown) =>
         reportAndToast(error, m.top_invite_failed(), "Could not copy the top page invite")
       )

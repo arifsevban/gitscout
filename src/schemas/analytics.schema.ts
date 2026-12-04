@@ -11,6 +11,9 @@ const FIXED_PAGES = [
   "about",
   "special-cards",
   "recap",
+  "history",
+  "risers",
+  "thanks",
   "login",
   "settings",
   "top",
@@ -45,18 +48,14 @@ export const CARD_FAILURE_REASONS = [
   "other"
 ] as const
 
-/** Where a card was shared from: the card menu or a copied ready-made text. */
-export const CARD_SHARE_TARGETS = [
-  "native",
-  "whatsapp",
-  "x",
-  "linkedin",
-  "link",
-  "image",
-  "copy_x",
-  "copy_linkedin",
-  "challenge"
-] as const
+/** Where a card was shared from its menu. */
+export const CARD_SHARE_TARGETS = ["whatsapp", "x", "linkedin", "link", "challenge"] as const
+
+/** Where a year recap was shared: the phone's share sheet, X, LinkedIn or its copied text. */
+const RECAP_SHARE_TARGETS = ["native", "x", "linkedin", "copy"] as const
+
+/** How an invite to a top page or a league left the page. */
+const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const
 
 /** Where a GitHub sign-in was started from. */
 const SIGN_IN_PLACEMENTS = [
@@ -104,25 +103,32 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   z.object({
     name: z.literal("github_star_clicked"),
-    placement: z.enum(["header", "hero", "card"])
+    placement: z.enum(["header", "hero"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
-  z.object({
-    name: z.literal("recap_story_opened"),
-    login,
-    year: recapYear,
-    // Only the page's button opens the story now; kept so the events stay comparable over time.
-    from: z.literal("button")
-  }),
+  z.object({ name: z.literal("recap_story_opened"), login, year: recapYear }),
   // The story reached its last screen; skipping ahead with the arrows counts.
   z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
   z.object({
     name: z.literal("recap_image_downloaded"),
     login,
     year: recapYear,
-    source: z.literal("story"),
     image: z.enum(RECAP_IMAGES)
   }),
+  z.object({
+    name: z.literal("recap_shared"),
+    login,
+    year: recapYear,
+    target: z.enum(RECAP_SHARE_TARGETS)
+  }),
+  // A league's code is its invite, so only the kind of page goes out, never which one.
+  z.object({
+    name: z.literal("invite_shared"),
+    kind: z.enum(["top", "league"]),
+    via: z.enum(INVITE_VIAS)
+  }),
+  // Someone opened a challenge link; `login` is the player who sent it.
+  z.object({ name: z.literal("challenge_opened"), login }),
   z.object({
     name: z.literal("readme_badge_copied"),
     login,

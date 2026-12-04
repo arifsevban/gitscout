@@ -10,6 +10,9 @@ describe("pagePathSchema", () => {
       "/leaderboard",
       "/special-cards",
       "/recap",
+      "/history",
+      "/tr/risers",
+      "/thanks",
       "/tr/recap",
       "/tr/login",
       "/settings",
@@ -74,15 +77,48 @@ describe("analyticsEventSchema", () => {
   })
 })
 
+describe("removed values", () => {
+  it("rejects share targets and placements the site no longer has", () => {
+    for (const event of [
+      { name: "card_shared", login: "shadcn", target: "image" },
+      { name: "card_shared", login: "shadcn", target: "copy_x" },
+      { name: "card_shared", login: "shadcn", target: "native" },
+      { name: "github_star_clicked", placement: "card" }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(false)
+    }
+  })
+})
+
+describe("invite and challenge events", () => {
+  it("accepts an invite without saying which page and a challenge with its sender", () => {
+    for (const event of [
+      { name: "invite_shared", kind: "top", via: "native" },
+      { name: "invite_shared", kind: "league", via: "copy_link" },
+      { name: "challenge_opened", login: "shadcn" }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(true)
+    }
+    expect(
+      analyticsEventSchema.safeParse({ name: "invite_shared", kind: "profile", via: "native" })
+        .success
+    ).toBe(false)
+    expect(
+      analyticsEventSchema.safeParse({ name: "challenge_opened", login: "not a login!" }).success
+    ).toBe(false)
+  })
+})
+
 describe("recap events", () => {
   const base = { login: "shadcn", year: 2026 }
 
   it("accepts the recap events with a login and a year", () => {
     for (const event of [
-      { name: "recap_story_opened", ...base, from: "button" },
+      { name: "recap_story_opened", ...base },
       { name: "recap_finale_reached", ...base },
-      { name: "recap_image_downloaded", ...base, source: "story", image: "place" },
-      { name: "recap_image_downloaded", ...base, source: "story", image: "languages" }
+      { name: "recap_image_downloaded", ...base, image: "place" },
+      { name: "recap_image_downloaded", ...base, image: "languages" },
+      { name: "recap_shared", ...base, target: "copy" }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(true)
     }
@@ -94,10 +130,8 @@ describe("recap events", () => {
       { name: "recap_finale_reached", login: "shadcn", year: 1999 },
       { name: "recap_finale_reached", login: "shadcn", year: 2025 },
       { name: "recap_finale_reached", login: "shadcn" },
-      { name: "recap_story_opened", ...base, from: "email" },
-      { name: "recap_image_downloaded", ...base, source: "story", image: "anything" },
-      // Saving happens only inside the story now; the page buttons and the video are gone.
-      { name: "recap_image_downloaded", ...base, source: "page", image: "place" },
+      { name: "recap_image_downloaded", ...base, image: "anything" },
+      { name: "recap_shared", ...base, target: "copy_linkedin" },
       { name: "recap_video_downloaded", ...base }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)

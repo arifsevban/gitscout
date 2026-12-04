@@ -105,8 +105,7 @@ describe("SeasonPage", () => {
     expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_story_opened",
-      login: "octocat",
-      from: "button"
+      login: "octocat"
     })
   })
 
