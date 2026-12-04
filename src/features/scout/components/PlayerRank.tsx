@@ -12,12 +12,12 @@ type PlayerRankProps = {
   position: ScoredPlayer["position"]
 }
 
-/** Sıralama oyunun en güçlü hissi: genel ve mevki sırası büyük rakamla, iki hücrede. */
+/** Overall and position rank side by side in one slim row, each opening the leaderboard it counts in. */
 export function PlayerRank({ ranking, position }: PlayerRankProps) {
   const format = new Intl.NumberFormat(getLocale())
 
   return (
-    <div className="surface grid w-full max-w-80 grid-cols-2 divide-x text-center">
+    <div className="surface grid w-full max-w-80 grid-cols-2 divide-x">
       <p className="sr-only">
         {m.ranking({
           overall: ranking.overall,
@@ -64,14 +64,17 @@ function RankCell({ label, rank, total, lang, linkLabel, pos }: RankCellProps) {
       params={{ lang: getLangParam() }}
       search={pos ? { pos } : {}}
       aria-label={linkLabel}
-      className="flex flex-col items-center gap-0.5 px-3 py-2.5 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="flex items-baseline justify-center gap-1.5 px-2 py-1.5 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      <span lang={lang} className="text-xs tracking-widest text-muted-foreground uppercase">
+      <span
+        lang={lang}
+        className="text-[0.6875rem] tracking-wider whitespace-nowrap text-muted-foreground uppercase"
+      >
         {label}
       </span>
-      <span className="font-mono text-2xl leading-none font-semibold tabular-nums">
+      <span className="font-mono text-base leading-none font-semibold tabular-nums">
         #{rank}
-        <span className="ms-1 text-xs font-normal text-muted-foreground">/ {total}</span>
+        <span className="ms-0.5 text-xs font-normal text-muted-foreground">/{total}</span>
       </span>
     </Link>
   )
