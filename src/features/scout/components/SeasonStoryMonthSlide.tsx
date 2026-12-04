@@ -1,0 +1,67 @@
+import { cn } from "cn"
+
+import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
+import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
+import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { number } from "@/features/scout/helpers/player-text"
+import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
+import { step } from "@/features/scout/helpers/season-story-step"
+import { monthShort } from "@/features/scout/helpers/season-story-text"
+import { capitalize, monthName } from "@/features/scout/helpers/season-summary-text"
+import type { SeasonReport } from "@/features/scout/types/season.types"
+import * as m from "@/paraglide/messages.js"
+
+type SeasonStoryMonthSlideProps = {
+  slide: Extract<Slide, { kind: "month" }>
+  report: SeasonReport
+  wide: boolean
+}
+
+export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthSlideProps) {
+  const { season } = report
+  const max = Math.max(1, ...slide.monthly)
+  return (
+    <Screen wide={wide}>
+      <Part kind="lead">
+        <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
+        <p
+          style={step(1)}
+          className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
+        >
+          {capitalize(monthName(slide.best, season.year))}
+        </p>
+        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+          {m.season_story_month_count({
+            count: number(slide.monthly[slide.best] ?? 0),
+            month: capitalize(monthName(slide.best, season.year))
+          })}
+        </p>
+      </Part>
+      <Part kind="visual">
+        <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-1.5">
+          {slide.monthly.map((count, month) => (
+            <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
+              <span className="flex flex-1 flex-col justify-end">
+                <span
+                  style={{ ...step(month * 2), height: `${(count / max) * 100}%` }}
+                  className={cn(
+                    "season-story-bar block min-h-0.5 rounded-t-[4px]",
+                    month === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                  )}
+                />
+              </span>
+              <span
+                className={cn(
+                  "truncate text-center font-mono text-[10px]",
+                  month === slide.best ? "font-bold" : "text-(--ink-soft)"
+                )}
+              >
+                {monthShort(month, season.year)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Part>
+    </Screen>
+  )
+}

@@ -23,11 +23,7 @@ import { trackRecapEventOnce } from "@/lib/analytics"
 
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
-import {
-  SeasonStorySlide,
-  seasonStorySlideTitle
-} from "@/features/scout/components/SeasonStorySlide"
-import type { SeasonStoryActions } from "@/features/scout/components/SeasonStorySlide"
+import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
 import { SeasonStoryStill } from "@/features/scout/components/SeasonStoryStill"
 import {
   SEASON_SHARE_ACCENT,
@@ -47,9 +43,11 @@ import {
   storyCardScale,
   storyScreenName
 } from "@/features/scout/helpers/season-story"
+import { seasonStorySlideTitle } from "@/features/scout/helpers/season-story-text"
 import { useSeasonMusic } from "@/features/scout/hooks/use-season-music"
 import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
+import type { SeasonStoryActions } from "@/features/scout/types/season-story.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
