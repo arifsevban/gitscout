@@ -23,13 +23,13 @@ import {
   REFRESH,
   SCORE_VERSION
 } from "@/features/scout/constants/scoring.constants"
-import { isBirthdayToday } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { gitscoutBadges } from "@/features/scout/helpers/gitscout-badges"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { listLanguages } from "@/features/scout/helpers/player-language"
 import { scorePlayer } from "@/features/scout/helpers/score-player"
-import { isWomensDay } from "@/features/scout/helpers/special-days"
+import { specialDayFlags } from "@/features/scout/helpers/special-days"
+import type { DayInputs } from "@/features/scout/helpers/special-days"
 import {
   listPlayerSchema,
   scoredPlayerSchema,
@@ -291,24 +291,34 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
   )
 }
 
-function toProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
-  // Doğum tarihinin kendisi tarayıcıya gitmez; yalnızca bugün doğum günü olup olmadığı.
-  const birthday =
-    row.birth_month_day !== null &&
-    isBirthdayToday(row.birth_month_day, new Date(), row.utc_offset_minutes)
-  // Cinsiyetin kendisi de gitmez; yalnızca bugün Kadınlar Günü kartının çıkıp çıkmayacağı.
-  const womensDay = row.female && isWomensDay(new Date())
+function dayInputsOf(row: ProfileRow): DayInputs {
+  return {
+    birthMonthDay: row.birth_month_day,
+    utcOffsetMinutes: row.utc_offset_minutes,
+    female: row.female
+  }
+}
+
+/** A profile without the flags that depend on the day, so it can be kept across days. */
+function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
   const cardFace = resolveCardFace(row.login, row.card_face, row.favorite_team)
   return {
     player: {
       ...withAccount(scored, row),
-      ...(birthday ? { birthdayToday: true } : {}),
-      ...(womensDay ? { womensDayToday: true } : {}),
       ...(cardFace ? { cardFace } : {}),
       ...(row.social_links ? { socialLinks: row.social_links } : {})
     },
     dreamTeam: row.dream_team,
     seasons: row.seasons
+  }
+}
+
+function toProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
+  const profile = toStableProfile(row, scored)
+  // Only whether today is a special day reaches the browser, never the birth date or gender.
+  return {
+    ...profile,
+    player: { ...profile.player, ...specialDayFlags(dayInputsOf(row), new Date()) }
   }
 }
 
@@ -322,17 +332,31 @@ export async function getProfile(login: string): Promise<Profile | null> {
 }
 
 /**
- * The profiles that can be kept for a day, by lowercase login. Left out: cards whose look depends on the day
- * (a birthday, Women's Day) and cards scored by an older formula; `complete` says whether any of the latter was.
+ * A profile as kept in the shared cache. `day` holds what the special-day flags are derived from, so they are
+ * worked out when the profile is served rather than when it was stored; it must never reach the browser.
+ */
+export type CacheableProfile = Profile & { day?: DayInputs }
+
+/**
+ * The profiles that can be kept for a day, by lowercase login, without the day-dependent flags. Left out: cards
+ * scored by an older formula; `complete` says whether any was.
  */
 export async function getCacheableProfiles(
   logins: string[]
-): Promise<{ profiles: Record<string, Profile>; complete: boolean }> {
+): Promise<{ profiles: Record<string, CacheableProfile>; complete: boolean }> {
   const rows = await readProfileRows(logins)
   const current = rows.filter((row) => !isOutdated(row.score_version))
-  const cacheable = current.filter((row) => row.birth_month_day === null && !row.female)
   return {
-    profiles: Object.fromEntries(cacheable.map((row) => [row.login, toProfile(row, row.scored)])),
+    profiles: Object.fromEntries(
+      current.map((row) => {
+        const day = dayInputsOf(row)
+        const profile: CacheableProfile = {
+          ...toStableProfile(row, row.scored),
+          ...(day.birthMonthDay !== null || day.female ? { day } : {})
+        }
+        return [row.login, profile]
+      })
+    ),
     complete: current.length === rows.length
   }
 }

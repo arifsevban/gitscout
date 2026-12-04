@@ -1,3 +1,5 @@
+import { isBirthdayToday } from "@/features/scout/helpers/birthday"
+
 /** Türkiye saati (UTC+3, 2016'dan beri yaz saati yok). Cumhuriyet Bayramı Türkiye'nin gününe göre kutlanır. */
 const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000
 
@@ -29,4 +31,25 @@ export function isNewYear(now: Date): boolean {
 /** `now` anı (UTC) 8 Mart mı? Kadınlar Günü kartı yalnızca cinsiyetini kadın seçenlerde çıkar. */
 export function isWomensDay(now: Date): boolean {
   return isMonthDay(now, 3, 8)
+}
+
+/** What a card's day-dependent look is derived from; the birth date and gender themselves never leave the server. */
+export type DayInputs = {
+  birthMonthDay: string | null
+  utcOffsetMinutes: number | null
+  female: boolean
+}
+
+/** The special-day flags a card shows at `now`; a flag that does not apply is left out rather than set to false. */
+export function specialDayFlags(
+  day: DayInputs,
+  now: Date
+): { birthdayToday?: true; womensDayToday?: true } {
+  const birthday =
+    day.birthMonthDay !== null && isBirthdayToday(day.birthMonthDay, now, day.utcOffsetMinutes)
+  const womensDay = day.female && isWomensDay(now)
+  return {
+    ...(birthday ? { birthdayToday: true } : {}),
+    ...(womensDay ? { womensDayToday: true } : {})
+  }
 }

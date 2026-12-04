@@ -1,10 +1,9 @@
 import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
-import { getCookie, getRequestIP } from "@tanstack/react-start/server"
+import { getRequestIP } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
-import { sessionCookie } from "@/lib/session"
 import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
@@ -22,7 +21,6 @@ import {
   countRecentPlayers,
   dismissAccountProfileSetup,
   getFrozenSeason,
-  getProfile,
   getScoredPlayer,
   getSeasonFacts,
   insertPlayer,
@@ -142,11 +140,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const username = usernameSchema.safeParse(data.username)
     if (!username.success) throw notFound()
     const list = await cachedList()
-    // Signed-in people see their own edits at once, whichever server answers.
-    const signedIn = getCookie(sessionCookie.name) !== undefined
-    const profile = signedIn
-      ? await getProfile(username.data)
-      : await cachedProfile(username.data, list)
+    const profile = await cachedProfile(username.data, list)
     if (!profile) throw notFound()
     const { player, dreamTeam, seasons } = profile
     const all = list.players

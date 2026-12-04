@@ -5,6 +5,7 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 import { getCacheableProfiles, getProfile } from "@/features/scout/api/player-store"
 import type { Profile } from "@/features/scout/api/player-store"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { specialDayFlags } from "@/features/scout/helpers/special-days"
 import { scoredPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { usesSampleData } from "@/env.server"
@@ -22,7 +23,7 @@ const SPREAD_MS = 4 * HOUR_MS
 const CLOCK_MARGIN_MS = 2 * 60_000
 
 /** Raise when the stored shape of a profile changes without `SCORE_VERSION`; the cache outlives deployments. */
-const FORMAT = 1
+const FORMAT = 2
 
 const groupSchema = z.object({
   at: z.number(),
@@ -32,7 +33,14 @@ const groupSchema = z.object({
     z.object({
       player: scoredPlayerSchema,
       dreamTeam: z.array(z.string()),
-      seasons: z.array(z.number())
+      seasons: z.array(z.number()),
+      day: z
+        .object({
+          birthMonthDay: z.string().nullable(),
+          utcOffsetMinutes: z.number().nullable(),
+          female: z.boolean()
+        })
+        .optional()
     })
   )
 })
@@ -84,8 +92,9 @@ async function cachedGroup(index: number, players: ListPlayer[]): Promise<Group>
 }
 
 /**
- * A profile for someone who isn't signed in: up to a day old, but read again once the list says the player
- * changed. Country and verification follow the list when it is newer, as they can be edited in the database.
+ * A profile for any visitor: up to a day old, but read again once the list says the player changed. Country and
+ * verification follow the list when it is newer, as they can be edited in the database. Special-day flags are
+ * worked out at each read, since a group outlives the day it was built on.
  */
 export async function cachedProfile(login: string, list: ListState): Promise<Profile | null> {
   const key = login.toLowerCase()
@@ -93,10 +102,17 @@ export async function cachedProfile(login: string, list: ListState): Promise<Pro
   // The shared cache outlives deployments, so samples never go into it.
   if (!entry || usesSampleData) return getProfile(key)
   const group = await cachedGroup(groupOf(key), list.players)
-  const profile = group.profiles[key]
+  const stored = group.profiles[key]
   const changedAt = list.changedAt[key] ?? 0
-  if (!profile || changedAt > group.at - CLOCK_MARGIN_MS) return getProfile(key)
-  if (list.fullAt <= group.at) return profile
+  if (!stored || changedAt > group.at - CLOCK_MARGIN_MS) return getProfile(key)
+  // `day` stays on the server, and the group entry is never changed: every read builds its own player.
+  const { day, ...profile } = stored
   const { country, claimedCountry, verified } = entry
-  return { ...profile, player: { ...profile.player, country, claimedCountry, verified } }
+  const player =
+    list.fullAt <= group.at
+      ? { ...profile.player }
+      : { ...profile.player, country, claimedCountry, verified }
+  // Day inputs exist only for verified accounts, so a list that has since dropped verification drops the flags.
+  const flags = day && player.verified ? specialDayFlags(day, new Date()) : {}
+  return { ...profile, player: { ...player, ...flags } }
 }
