@@ -506,21 +506,6 @@ export async function updateAccountProfileDetails(
   })
 }
 
-/** Site haritası için bütün oyuncuların kullanıcı adı ve verinin tarihi; özet ya da ham veri okunmaz. */
-export async function getSitemapPlayers(): Promise<{ login: string; fetchedAt: Date }[]> {
-  if (usesSampleData) {
-    return sampleListPlayers().map(({ login, fetchedAt }) => ({
-      login,
-      fetchedAt: new Date(fetchedAt)
-    }))
-  }
-  const sql = getDb()
-  const rows = z
-    .array(z.object({ login: z.string(), fetched_at: z.date() }))
-    .parse(await sql`select login, fetched_at from players order by ovr desc, login`)
-  return rows.map((row) => ({ login: row.login, fetchedAt: row.fetched_at }))
-}
-
 /** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */
 export async function getRecentLogins(): Promise<string[]> {
   if (usesSampleData) return sampleAdditions().map((entry) => entry.login)
