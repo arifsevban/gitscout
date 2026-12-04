@@ -1,19 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import * as m from "@/paraglide/messages.js"
+import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 
 /** Shown while the duel picker loads; same layout as `DuelPicker` before a pick. */
 export function DuelPickerSkeleton() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      aria-busy="true"
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <p role="status" className="sr-only">
-        {m.page_loading()}
-      </p>
-
+    <PageSkeleton className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6">
       <Skeleton aria-hidden className="mx-auto h-9 w-80 max-w-full max-lg:hidden sm:h-10" />
 
       <div aria-hidden className="flex flex-col gap-2 lg:gap-3">
@@ -41,6 +32,6 @@ export function DuelPickerSkeleton() {
           ))}
         </div>
       </div>
-    </main>
+    </PageSkeleton>
   )
 }

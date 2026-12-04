@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { cn } from "cn"
 
 import { Skeleton } from "@/components/ui/skeleton"
+import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 import * as m from "@/paraglide/messages.js"
 
 /** Bölüm kutusu: gerçek sayfadaki `surface` kartlarıyla aynı çerçeve ve iç boşluk. */
@@ -29,16 +30,10 @@ function BarRow() {
  */
 export function PlayerDetailSkeleton() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      aria-busy="true"
+    <PageSkeleton
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:px-6"
+      label={m.player_loading()}
     >
-      <p role="status" className="sr-only">
-        {m.player_loading()}
-      </p>
-
       <div aria-hidden className="flex flex-col gap-6">
         <Skeleton className="h-7 w-40" />
 
@@ -139,6 +134,6 @@ export function PlayerDetailSkeleton() {
           </div>
         </div>
       </div>
-    </main>
+    </PageSkeleton>
   )
 }

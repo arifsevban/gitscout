@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 import * as m from "@/paraglide/messages.js"
 
 /** As many bars as a typical story has screens; the real count only shows once the report is in. */
@@ -11,16 +12,10 @@ const PROGRESS_BARS = 9
  */
 export function SeasonPageSkeleton() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      aria-busy="true"
+    <PageSkeleton
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col outline-none"
+      label={m.player_loading()}
     >
-      <p role="status" className="sr-only">
-        {m.player_loading()}
-      </p>
-
       <div
         aria-hidden
         className="fixed inset-0 z-[60] flex items-center justify-center bg-black sm:gap-6"
@@ -54,6 +49,6 @@ export function SeasonPageSkeleton() {
           </div>
         </div>
       </div>
-    </main>
+    </PageSkeleton>
   )
 }

@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { LeaderboardTableSkeleton } from "@/features/scout/components/LeaderboardTableSkeleton"
-import * as m from "@/paraglide/messages.js"
+import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 
 /**
  * Sıralama sayfası yüklenirken gösterilir. Yerleşim `LeaderboardPage` ile aynı: başlık ve özet, arama ile
@@ -8,16 +8,7 @@ import * as m from "@/paraglide/messages.js"
  */
 export function LeaderboardSkeleton() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      aria-busy="true"
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <p role="status" className="sr-only">
-        {m.page_loading()}
-      </p>
-
+    <PageSkeleton className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6">
       <div aria-hidden className="flex flex-col gap-3">
         <Skeleton className="h-9 w-48 sm:h-10" />
         <div className="flex max-w-prose flex-col gap-2">
@@ -45,6 +36,6 @@ export function LeaderboardSkeleton() {
       <div aria-hidden>
         <LeaderboardTableSkeleton rows={12} />
       </div>
-    </main>
+    </PageSkeleton>
   )
 }

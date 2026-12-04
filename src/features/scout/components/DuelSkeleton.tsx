@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import * as m from "@/paraglide/messages.js"
+import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 
 /** Kapışmadaki bir taraf: seçici, kart ve kullanıcı adı. Dar ekranda ortadaki sütun öne geçer. */
 function SideSkeleton() {
@@ -18,16 +18,7 @@ function SideSkeleton() {
  */
 export function DuelSkeleton() {
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      aria-busy="true"
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
-    >
-      <p role="status" className="sr-only">
-        {m.page_loading()}
-      </p>
-
+    <PageSkeleton className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6">
       <div aria-hidden className="flex flex-col items-center gap-1.5">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-9 w-96 max-w-full sm:h-10" />
@@ -69,6 +60,6 @@ export function DuelSkeleton() {
       </div>
 
       <Skeleton aria-hidden className="mx-auto h-38 w-full max-w-xl rounded-xl" />
-    </main>
+    </PageSkeleton>
   )
 }
