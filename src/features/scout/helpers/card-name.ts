@@ -3,7 +3,7 @@
  * stands in for the width. Every size keeps the name on one line, so all cards share one layout; on the
  * full card that leaves room for the verified seal.
  */
-export const CARD_NAME_BUDGET = {
+const CARD_NAME_BUDGET = {
   full: 19,
   medium: 18,
   mini: 12

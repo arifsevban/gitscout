@@ -49,7 +49,7 @@ const DEV_RESCORE_LIMIT = 25
 const isOutdated = (version: number) => version < SCORE_VERSION
 
 /** How far back `changedAt` reaches; longer than a kept profile may live. */
-export const CHANGED_HOURS = 30
+const CHANGED_HOURS = 30
 
 const byRank = (a: ListPlayer, b: ListPlayer) =>
   b.ovrExact - a.ovrExact || a.login.localeCompare(b.login)

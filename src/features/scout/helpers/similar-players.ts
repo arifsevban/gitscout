@@ -1,7 +1,7 @@
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 /** How many similar developers a profile shows. */
-export const SIMILAR_LIMIT = 4
+const SIMILAR_LIMIT = 4
 
 /**
  * Developers in the same position whose overall score is closest to `player`'s, nearest first. Ties keep

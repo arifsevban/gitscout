@@ -15,7 +15,7 @@ import {
 } from "@/features/scout/helpers/story-frame"
 
 /** Every image inside `root`, loaded and decoded, so no frame is captured with a blank avatar. */
-export async function imagesReady(root: HTMLElement) {
+async function imagesReady(root: HTMLElement) {
   await Promise.all(
     Array.from(root.querySelectorAll("img")).map((image) => image.decode().catch(() => undefined))
   )
@@ -25,7 +25,7 @@ export async function imagesReady(root: HTMLElement) {
 let fontEmbedCSS: Promise<string> | null = null
 
 /** Embedding the fonts is the slow part of a capture; every saved screen shares one copy. */
-export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
+function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
   fontEmbedCSS ??= import("html-to-image")
     .then(({ getFontEmbedCSS }) => getFontEmbedCSS(node))
     .catch((error: unknown) => {
@@ -37,7 +37,7 @@ export function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
 }
 
 /** Draws one still story screen (540×960 on the page) as a 1080×1920 canvas. */
-export async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
+async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
   // A hidden tab never finishes drawing a screen; stop at once instead of waiting forever.
   assertVisible()
   // Loaded on the first capture, so html-to-image stays out of the page's own bundle.

@@ -85,5 +85,3 @@ export const TURKEY_CITIES = [
   "Osmaniye",
   "Düzce"
 ] as const
-
-export type TurkeyCity = (typeof TURKEY_CITIES)[number]

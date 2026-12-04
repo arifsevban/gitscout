@@ -195,7 +195,7 @@ function computeClub(facts: PlayerFacts): string | null {
  * Genel puanın yuvarlanmamış hali (iki ondalık). Kartta görünmez; aynı tam sayıda
  * buluşan oyuncuları sıralamak ve kimin gerçekten önde olduğunu görmek için saklanır.
  */
-export function computeOvrExact(stats: Record<StatKey, Stat>): number {
+function computeOvrExact(stats: Record<StatKey, Stat>): number {
   const keys = Object.keys(STAT_WEIGHTS).filter((key): key is StatKey => key in stats)
   const raw = keys.reduce((sum, key) => sum + stats[key].raw * STAT_WEIGHTS[key], 0)
   return Math.round(toExactDisplayScore(raw) * 100) / 100

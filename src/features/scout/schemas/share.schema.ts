@@ -3,7 +3,7 @@ import { z } from "zod"
 import { locales } from "@/paraglide/runtime.js"
 
 /** Hazır paylaşım metninin gideceği yer. */
-export const sharePlatformSchema = z.enum(["linkedin", "x"])
+const sharePlatformSchema = z.enum(["linkedin", "x"])
 
 export type SharePlatform = z.infer<typeof sharePlatformSchema>
 

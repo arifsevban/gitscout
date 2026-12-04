@@ -1,7 +1,7 @@
 import type { RiserEntry } from "@/features/scout/types/player.types"
 
 /** The smallest gain of each section on the risers page, biggest first. */
-export const RISER_GROUP_MINS = [10, 5, 2, 1] as const
+const RISER_GROUP_MINS = [10, 5, 2, 1] as const
 
 export type RiserGroup = {
   min: number

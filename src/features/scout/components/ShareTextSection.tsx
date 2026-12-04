@@ -30,7 +30,7 @@ const TAB_LABELS = {
 } as const satisfies Record<ShareTab, () => string>
 
 /** Sekme logosu; X ve GitHub'ın koyu logoları koyu temada beyaza döner. */
-export function TabLogo({ tab }: { tab: ShareTab }) {
+function TabLogo({ tab }: { tab: ShareTab }) {
   if (tab === "linkedin") return <Linkedin aria-hidden className="size-3.5" />
   if (tab === "readme") return <GithubLight aria-hidden className="size-3.5 dark:invert" />
   return (
@@ -106,7 +106,7 @@ type SharePostProps = {
 }
 
 /** Seçilen platformun hazır metni, sağ üstünde dil seçimi ve kopyalama butonu. */
-export function SharePost({ login, text, platform, locale, onLocaleChange }: SharePostProps) {
+function SharePost({ login, text, platform, locale, onLocaleChange }: SharePostProps) {
   const [copied, setCopied] = useState(false)
 
   const copy = () => {

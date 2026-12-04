@@ -1,7 +1,7 @@
 const HOUR_MS = 3_600_000
 
 /** The first year with a kept year-end card; the history page starts here. */
-export const FIRST_CARD_YEAR = 2026
+const FIRST_CARD_YEAR = 2026
 
 /**
  * The year ends at midnight in Istanbul (UTC+3, no daylight saving), 31 December 21:00 UTC. The hourly job
@@ -11,7 +11,7 @@ export const FIRST_CARD_YEAR = 2026
 const CAPTURE_WINDOW_MS = 24 * HOUR_MS
 
 /** When `year` ends, in UTC. */
-export function yearEndCutoff(year: number): Date {
+function yearEndCutoff(year: number): Date {
   return new Date(Date.UTC(year, 11, 31, 21))
 }
 

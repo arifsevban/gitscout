@@ -25,7 +25,7 @@ const SENT_KEY = "gitscout-events-sent"
  * Sends an event at most once per browser session for the same `key`, so opening a story again or saving
  * the same image twice costs no extra writes. Without session storage it still sends, once per page load.
  */
-export function trackEventOnce(event: AnalyticsEvent, key: string) {
+function trackEventOnce(event: AnalyticsEvent, key: string) {
   if (!firstTimeThisSession(key, sessionStorageOrNull())) return
   trackEvent(event)
 }

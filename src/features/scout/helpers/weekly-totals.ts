@@ -1,5 +1,5 @@
 /** Grafikte gösterilen hafta sayısı; "Son 1 yıl" başlığıyla uyuşsun diye 52. */
-export const CHART_WEEKS = 52
+const CHART_WEEKS = 52
 
 type Day = { date: string; count: number }
 

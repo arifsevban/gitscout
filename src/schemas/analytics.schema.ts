@@ -58,7 +58,7 @@ export const CARD_SHARE_TARGETS = [
 ] as const
 
 /** Where a GitHub sign-in was started from. */
-export const SIGN_IN_PLACEMENTS = [
+const SIGN_IN_PLACEMENTS = [
   "login",
   "settings",
   "season",
@@ -73,7 +73,7 @@ export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 const recapYear = z.literal(RECAP_YEAR)
 
 /** The recap story's screens, each of which can be saved as an image from inside the story. */
-export const RECAP_IMAGES = [
+const RECAP_IMAGES = [
   "open",
   "volume",
   "month",

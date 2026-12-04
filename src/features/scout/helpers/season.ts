@@ -209,7 +209,7 @@ export function seasonGrowth(season: Pick<Season, "contributions" | "previous">)
   return Math.round(((season.contributions - season.previous) / season.previous) * 100)
 }
 
-export type SeasonPool =
+type SeasonPool =
   | { scope: "country-position"; country: CountryCode; position: Position }
   | { scope: "country"; country: CountryCode }
   | { scope: "position"; position: Position }

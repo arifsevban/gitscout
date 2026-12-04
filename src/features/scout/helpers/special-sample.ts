@@ -3,7 +3,7 @@ import { seededRandom } from "@/features/scout/helpers/seeded-random"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 /** Only strong cards model the special looks on the home page. */
-export const SPECIAL_SAMPLE_MIN_OVR = 81
+const SPECIAL_SAMPLE_MIN_OVR = 81
 
 /**
  * The developer whose card shows the special looks on the home page: a random card above 80, from

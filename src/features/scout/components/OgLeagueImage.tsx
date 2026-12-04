@@ -20,7 +20,7 @@ const DIM = "#6b6b6b"
 const DASH = "#4a4a52"
 
 /** Rows in the table; everyone after them joins the crowd. */
-export const OG_LEAGUE_ROWS = 5
+const OG_LEAGUE_ROWS = 5
 
 /** The crowd is five faces wide. Satori adds the ring to the size: 52 + 2×3 = 58 per face. */
 const CROWD_FACE = 52

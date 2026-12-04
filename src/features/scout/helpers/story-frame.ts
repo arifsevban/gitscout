@@ -14,7 +14,7 @@ export function shouldShareScreen(canShareFiles: boolean, coarsePointer: boolean
 }
 
 /** Thrown when a capture can't run because the tab is in the background, where drawing stops. */
-export class StoryHidden extends Error {}
+class StoryHidden extends Error {}
 
 /** Throws when the tab is hidden, before work that needs it on screen. */
 export function assertVisible() {

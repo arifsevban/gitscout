@@ -12,7 +12,7 @@ import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/ty
 
 /** Pieces every player store file shares: row keys, rescoring and the account columns added to each read. */
 
-export const factsRowSchema = z.object({
+const factsRowSchema = z.object({
   login: z.string(),
   facts: z.unknown(),
   fetched_at: z.date()

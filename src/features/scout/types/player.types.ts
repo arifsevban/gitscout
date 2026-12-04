@@ -346,7 +346,7 @@ export type ScoredPlayer = {
 }
 
 /** Listelerde bir statın yalnızca kartta görünen puanı; ham puan ve parçalar detay sayfasında. */
-export type ListStat = Pick<Stat, "key" | "value">
+type ListStat = Pick<Stat, "key" | "value">
 
 /**
  * Liste ekranlarının (ana sayfa, liderlik, kapışma) ihtiyacı kadar oyuncu verisi. Rol dağılımı,

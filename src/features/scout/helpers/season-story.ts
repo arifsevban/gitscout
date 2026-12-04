@@ -71,7 +71,7 @@ const MIN_STREAK = 3
 const MIN_ACTIVE_DAYS = 10
 
 /** A language's share of the player's public code (0-1), biggest first. */
-export type StoryLanguage = { name: string; share: number }
+type StoryLanguage = { name: string; share: number }
 
 /**
  * One screen of the recap story. Every screen shows something the page or the card can back up. The year's

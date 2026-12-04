@@ -1,7 +1,7 @@
 import type { Rarity } from "@/features/scout/types/player.types"
 
 /** Sağ bölmenin rengi: kartın nadirliği ya da sırada olmayan kullanıcı için nötr gri. */
-export type BadgeTone = Rarity | "none"
+type BadgeTone = Rarity | "none"
 
 type BadgeInput = { label: string; value: string; tone: BadgeTone }
 

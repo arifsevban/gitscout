@@ -23,7 +23,7 @@ export type League = {
 }
 
 /** A member's face in the league list. */
-export type LeagueFace = { login: string; avatarUrl: string }
+type LeagueFace = { login: string; avatarUrl: string }
 
 export type MyLeague = {
   code: string
