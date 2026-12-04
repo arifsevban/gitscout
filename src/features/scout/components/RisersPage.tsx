@@ -92,7 +92,8 @@ export function RisersPage() {
             <SelectTrigger aria-label={m.risers_week_label()} className="min-w-56">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            {/* Opens below the trigger like a menu, instead of laying the chosen week over it. */}
+            <SelectContent alignItemWithTrigger={false} align="start">
               {upcoming ? (
                 <SelectItem value="upcoming" disabled>
                   {upcoming}
