@@ -39,7 +39,8 @@ export function LeaderboardLead({ total, rarityCounts }: LeaderboardLeadProps) {
           </span>
         )
       })}{" "}
-      {m.leaderboard_lead_cards()} {m.leaderboard_lead_refresh({ days: REFRESH.maxAgeDays })}
+      {m.leaderboard_lead_cards()} {m.leaderboard_lead_refresh({ days: REFRESH.maxAgeDays })}{" "}
+      {m.leaderboard_lead_risers()}
     </p>
   )
 }

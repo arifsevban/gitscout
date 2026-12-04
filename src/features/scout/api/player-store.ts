@@ -13,6 +13,7 @@ import {
   sampleListPlayers,
   sampleProfile,
   sampleRankBaseline,
+  sampleRisers,
   sampleSeasonFacts,
   sampleTrends
 } from "@/features/scout/api/sample-store"
@@ -641,6 +642,48 @@ export async function getRankBaseline(): Promise<Record<string, number>> {
     `
   )
   return Object.fromEntries(rows.map((row) => [keyOf(row.login), row.rank]))
+}
+
+/** A score change between the last two snapshots; ranks are left out, as the list grows between them. */
+export type StoredRise = { login: string; before: number; after: number }
+
+/**
+ * Cards whose score rose between the two newest snapshots, biggest gain first, with both snapshots' times. No
+ * rows when there are fewer than two, or when they were scored by different formulas: those do not compare.
+ */
+export async function getLatestRises(): Promise<{
+  rises: StoredRise[]
+  takenAt: Date | null
+  previousAt: Date | null
+}> {
+  if (usesSampleData) return sampleRisers()
+  const sql = getDb()
+  const rounds = z.array(z.object({ taken_at: z.date(), score_version: z.number() })).parse(
+    await sql`
+        select taken_at, min(score_version) as score_version
+        from player_snapshots
+        group by taken_at
+        order by taken_at desc
+        limit 2
+      `
+  )
+  const [latest, previous] = rounds
+  if (!latest || !previous || latest.score_version !== previous.score_version) {
+    return { rises: [], takenAt: latest?.taken_at ?? null, previousAt: null }
+  }
+  const rows = z
+    .array(z.object({ login: z.string(), before: z.number(), after: z.number() }))
+    .parse(
+      await sql`
+        select now_.login, before_.ovr as before, now_.ovr as after
+        from player_snapshots now_
+        join player_snapshots before_
+          on before_.login = now_.login and before_.taken_at = ${previous.taken_at}
+        where now_.taken_at = ${latest.taken_at} and now_.ovr > before_.ovr
+        order by now_.ovr - before_.ovr desc, now_.ovr desc, now_.login
+      `
+    )
+  return { rises: rows, takenAt: latest.taken_at, previousAt: previous.taken_at }
 }
 
 /**

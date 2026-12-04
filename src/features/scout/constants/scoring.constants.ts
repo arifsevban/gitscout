@@ -51,10 +51,12 @@ export const RESCORE = { batchSize: 25, timeBudgetMs: 20_000 }
 export const SEASON_FREEZE = { maxPerRun: 40, timeBudgetMs: 15_000 }
 
 /**
- * Puan ve sıra geçmişi: saatlik yenileme işi son kayıttan bu kadar gün geçince bütün oyuncuların puanını ve
- * sırasını kaydeder. `SCORE_VERSION` değişince süre beklenmeden yeni bir kayıt alınır.
+ * Score and rank history: the hourly job records every player's score and rank once a week, on `weekday`
+ * (0 = Sunday) from `hourUtc` on, so the weekly risers change on a day people can remember (Monday 13:00 in
+ * Türkiye). A slot closer than `minGapDays` to the previous snapshot is skipped, so a snapshot taken off
+ * schedule is not followed by a near-empty week. A `SCORE_VERSION` change still takes one at once.
  */
-export const SNAPSHOT_INTERVAL_DAYS = 7
+export const SNAPSHOT_SCHEDULE = { weekday: 1, hourUtc: 10, minGapDays: 5 }
 
 /**
  * Age of the snapshot the leaderboard's change column compares with. With a weekly snapshot it is four to eleven

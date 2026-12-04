@@ -109,3 +109,22 @@ export function sampleRankBaseline(): Record<string, number> {
     others.map((login, index) => [login, SAMPLE_BASELINE_RANKS[index] ?? index + 1])
   )
 }
+
+/** Two sample cards that rose last week, so the risers strip has something to draw without a database. */
+export function sampleRisers(): {
+  rises: { login: string; before: number; after: number }[]
+  takenAt: Date | null
+  previousAt: Date | null
+} {
+  const players = sampleListPlayers().slice(0, 2)
+  const takenAt = new Date(Date.UTC(2026, 11, 14, 10))
+  return {
+    rises: players.map((player, index) => ({
+      login: player.login,
+      before: player.ovr - (index + 2),
+      after: player.ovr
+    })),
+    takenAt,
+    previousAt: new Date(takenAt.getTime() - 7 * 24 * HOUR_MS)
+  }
+}

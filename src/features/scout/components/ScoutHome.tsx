@@ -13,6 +13,7 @@ import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HomeDuel } from "@/features/scout/components/HomeDuel"
 import { HomeLeague } from "@/features/scout/components/HomeLeague"
+import { HomeRisers } from "@/features/scout/components/HomeRisers"
 import { HomeSpecialCards } from "@/features/scout/components/HomeSpecialCards"
 import { HomeSupport } from "@/features/scout/components/HomeSupport"
 import { HomeTopCountries } from "@/features/scout/components/HomeTopCountries"
@@ -81,6 +82,8 @@ export function ScoutHome() {
         lastDayCount={data.lastDayCount}
         generatedAt={data.generatedAt}
       />
+
+      <HomeRisers risers={data.risers} />
 
       <section className="flex flex-col gap-4" aria-labelledby="leaderboard-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">

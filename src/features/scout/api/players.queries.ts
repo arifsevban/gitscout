@@ -6,6 +6,7 @@ import {
   getLeaderboardSlice,
   getPlayer,
   getPlayersByLogin,
+  getRisers,
   getSeason,
   getSpecialCardsSample,
   getTop,
@@ -34,6 +35,14 @@ export const homeQueryOptions = () =>
     queryFn: ({ signal }) => getHome({ signal }),
     // The featured card turns over every hour; shorter than the list's day so it isn't stuck.
     staleTime: 5 * 60 * 1000
+  })
+
+/** The risers change once a week; an hour keeps an open tab from missing a new snapshot for long. */
+export const risersQueryOptions = () =>
+  queryOptions({
+    queryKey: playerKeys.risers(),
+    queryFn: ({ signal }) => getRisers({ signal }),
+    staleTime: 60 * 60 * 1000
   })
 
 // As long as the server keeps its list, so profile views on an open tab don't stay a day old.

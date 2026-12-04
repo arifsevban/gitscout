@@ -392,6 +392,22 @@ export type LeaderboardSlice = {
 /** A card in the home page's "recently added" strip. */
 export type RecentEntry = { player: ListPlayer; addedAt: string }
 
+/** One card whose score rose between the last two weekly snapshots. */
+export type RiserEntry = { player: ListPlayer; before: number; after: number }
+
+/** The weekly risers: cards whose score rose between the last two snapshots, biggest gain first. */
+export type WeeklyRisers = {
+  entries: RiserEntry[]
+  /** Every riser, including those a limit left out of `entries`. */
+  total: number
+  /** The newer snapshot compared; null until there are two comparable ones. */
+  takenAt: string | null
+  /** The older snapshot compared. */
+  previousAt: string | null
+  /** When the next snapshot is due, for the "updated every Monday" note. */
+  nextAt: string | null
+}
+
 /** Everything the home page renders, resolved on the server so the full list never reaches the page. */
 export type HomeData = {
   /** Top players overall and in Türkiye, each ranked inside its own pool. */
@@ -422,6 +438,8 @@ export type HomeData = {
   /** Languages with their own top page, biggest first; optional for the same reason. */
   topLanguages?: TopEntry[]
   recent: RecentEntry[]
+  /** The week's biggest risers for the home strip; optional for the same reason as above. */
+  risers?: WeeklyRisers
   /** The most common countries (most players first) and how many countries the leaderboard spans. */
   countries: { top: CountryCode[]; total: number }
   lastDayCount: number

@@ -3,7 +3,7 @@ import {
   getLatestSnapshot,
   insertSnapshot
 } from "@/features/scout/api/player-store"
-import { SCORE_VERSION, SNAPSHOT_INTERVAL_DAYS } from "@/features/scout/constants/scoring.constants"
+import { SCORE_VERSION, SNAPSHOT_SCHEDULE } from "@/features/scout/constants/scoring.constants"
 import { snapshotDecision } from "@/features/scout/helpers/snapshot-decision"
 import type { SnapshotDecision } from "@/features/scout/helpers/snapshot-decision"
 
@@ -24,7 +24,7 @@ export async function snapshotPlayers(clock: () => number = Date.now): Promise<S
       unsettled: await countUnsettledScores(),
       now: new Date(clock()),
       scoreVersion: SCORE_VERSION,
-      intervalDays: SNAPSHOT_INTERVAL_DAYS
+      schedule: SNAPSHOT_SCHEDULE
     })
     if (decision !== "due") return { status: decision }
     const players = await insertSnapshot(new Date(clock()))

@@ -5,6 +5,7 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 import {
   countRecentPlayers,
   getLatestAdditions,
+  getLatestRises,
   getListPlayers,
   getRankBaseline,
   getRecentLogins,
@@ -58,6 +59,23 @@ type ListData = z.infer<typeof listDataSchema>
 const trendsSchema = z.record(z.string(), z.array(z.number()))
 
 const rankBaselineSchema = z.record(z.string(), z.number())
+
+const risesSchema = z.object({
+  rises: z.array(z.object({ login: z.string(), before: z.number(), after: z.number() })),
+  takenAt: z.string().nullable(),
+  previousAt: z.string().nullable()
+})
+
+type Rises = z.infer<typeof risesSchema>
+
+const loadRises = async (): Promise<Rises> => {
+  const { rises, takenAt, previousAt } = await getLatestRises()
+  return {
+    rises,
+    takenAt: takenAt?.toISOString() ?? null,
+    previousAt: previousAt?.toISOString() ?? null
+  }
+}
 
 /**
  * Shared copies outlive deployments, so a new deployment starts from the previous one's list instead of reading
@@ -136,6 +154,15 @@ const rankBaseline = createSharedSnapshot<Record<string, number>>({
   update: () => getRankBaseline()
 })
 
+/** The weekly risers change once a week; an hourly read picks up a new snapshot soon enough. */
+const rises = createSharedSnapshot<Rises>({
+  freshMs: FULL_LIST_MS,
+  fullMs: FULL_LIST_MS,
+  ...sharedStore("rises", risesSchema),
+  loadFull: loadRises,
+  update: loadRises
+})
+
 export async function cachedList(): Promise<ListData & { at: number; fullAt: number }> {
   const { at, fullAt, data } = await list.get()
   return { ...data, at, fullAt }
@@ -166,5 +193,15 @@ export async function cachedRankBaseline(): Promise<Record<string, number>> {
   } catch (error) {
     console.error("Could not read the rank baseline", error)
     return {}
+  }
+}
+
+/** The last week's score rises; a failed read shows none instead of failing the page. */
+export async function cachedRises(): Promise<Rises> {
+  try {
+    return (await rises.get()).data
+  } catch (error) {
+    console.error("Could not read the weekly risers", error)
+    return { rises: [], takenAt: null, previousAt: null }
   }
 }

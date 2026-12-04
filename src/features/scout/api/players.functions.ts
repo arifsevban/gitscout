@@ -12,6 +12,7 @@ import {
   cachedList,
   cachedPlayers,
   cachedRankBaseline,
+  cachedRises,
   cachedTrends,
   markListStale
 } from "@/features/scout/api/list-cache"
@@ -85,6 +86,7 @@ import {
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
 import { specialSample } from "@/features/scout/helpers/special-sample"
+import { weeklyRisers } from "@/features/scout/helpers/weekly-risers"
 import { leaderboardSearchSchema } from "@/features/scout/schemas/leaderboard-search.schema"
 import { addPlayerSchema, usernameSchema } from "@/features/scout/schemas/player.schema"
 import { profileDetailsSchema } from "@/features/scout/schemas/profile.schema"
@@ -100,7 +102,8 @@ import type {
   TopEntry,
   TopHub,
   TopProgress,
-  TopSubject
+  TopSubject,
+  WeeklyRisers
 } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import { usesSampleData } from "@/env.server"
@@ -236,6 +239,8 @@ export const loadSeasonReport = createServerOnlyFn(
 const HOME_TOP_LIMIT = 10
 /** Cards in the "recently added" strip; the wide grid fits eight in one row. */
 const HOME_RECENT_LIMIT = 8
+/** Risers on the home strip: one row of the wide grid. */
+const HOME_RISERS_LIMIT = 8
 /** Featured cards sent with the page; "Another card" cycles through them. */
 const HOME_FEATURED_LIMIT = 12
 /** Cards per tab in the home page's "top by country / language" section; two rows of three. */
@@ -255,6 +260,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
   const { at, players, recentLogins, latest, lastDayCount } = await cachedList()
   // Read after the list: queries share one connection.
   const trends = await cachedTrends()
+  const rises = await cachedRises()
   const byLogin = new Map(players.map((player) => [player.login.toLowerCase(), player]))
   const turkish = players.filter((player) => playerCountry(player) === "TR")
   const seed = Math.floor(Date.now() / HOUR_MS)
@@ -283,6 +289,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
         return player ? [{ player, addedAt: entry.addedAt }] : []
       })
       .slice(0, HOME_RECENT_LIMIT),
+    risers: weeklyRisers(rises, players, HOME_RISERS_LIMIT),
     countries: {
       top: countries.slice(0, HOME_COUNTRY_FLAGS).map((entry) => entry.country),
       total: countries.length
@@ -291,6 +298,14 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
     generatedAt: new Date(at).toISOString()
   }
 })
+
+/** Every card whose score rose between the last two weekly snapshots, for the risers page. */
+export const getRisers = createServerFn({ method: "GET" }).handler(
+  async (): Promise<WeeklyRisers> => {
+    const players = await cachedPlayers()
+    return weeklyRisers(await cachedRises(), players)
+  }
+)
 
 type TopGroup = TopSubject & { slug: string; min: number; players: ListPlayer[] }
 

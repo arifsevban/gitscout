@@ -1,38 +1,76 @@
 import { describe, expect, it } from "vitest"
 
-import { snapshotDecision } from "@/features/scout/helpers/snapshot-decision"
+import {
+  latestSnapshotSlot,
+  nextSnapshotSlot,
+  snapshotDecision
+} from "@/features/scout/helpers/snapshot-decision"
 
-const DAY = 24 * 60 * 60_000
-const now = new Date("2026-12-01T12:00:00Z")
-const daysAgo = (days: number) => new Date(now.getTime() - days * DAY)
-const base = { now, scoreVersion: 6, intervalDays: 14, unsettled: 0 }
+const schedule = { weekday: 1, hourUtc: 10, minGapDays: 5 }
+const at = (iso: string) => new Date(iso)
+// The second snapshot was taken on Friday 4 December 2026, off the Monday schedule.
+const last = { takenAt: at("2026-12-04T10:00:49Z"), scoreVersion: 6 }
+const base = { scoreVersion: 6, unsettled: 0, schedule }
+
+describe("latestSnapshotSlot", () => {
+  it("returns this Monday's slot once its hour has passed", () => {
+    expect(latestSnapshotSlot(at("2026-12-14T10:30:00Z"), schedule)).toEqual(
+      at("2026-12-14T10:00:00Z")
+    )
+  })
+
+  it("returns last Monday's slot before this Monday's hour", () => {
+    expect(latestSnapshotSlot(at("2026-12-14T09:59:00Z"), schedule)).toEqual(
+      at("2026-12-07T10:00:00Z")
+    )
+  })
+})
+
+describe("nextSnapshotSlot", () => {
+  it("skips a Monday that comes too soon after an off-schedule snapshot", () => {
+    expect(nextSnapshotSlot(last.takenAt, schedule)).toEqual(at("2026-12-14T10:00:00Z"))
+  })
+
+  it("is the following Monday after an on-schedule snapshot", () => {
+    expect(nextSnapshotSlot(at("2026-12-14T10:00:30Z"), schedule)).toEqual(
+      at("2026-12-21T10:00:00Z")
+    )
+  })
+})
 
 describe("snapshotDecision", () => {
-  it("tablo boşsa ilk turu hemen alır", () => {
-    expect(snapshotDecision({ ...base, last: null })).toBe("due")
+  it("takes the first snapshot at once when the table is empty", () => {
+    expect(snapshotDecision({ ...base, now: at("2026-12-09T12:00:00Z"), last: null })).toBe("due")
   })
 
-  it("süre dolmadıysa beklemez", () => {
-    const last = { takenAt: daysAgo(13), scoreVersion: 6 }
-    expect(snapshotDecision({ ...base, last })).toBe("not-due")
+  it("does not take one on 7 December, three days after the last", () => {
+    expect(snapshotDecision({ ...base, now: at("2026-12-07T11:00:00Z"), last })).toBe("not-due")
   })
 
-  it("süre dolunca yeni tur alır", () => {
-    const last = { takenAt: daysAgo(14), scoreVersion: 6 }
-    expect(snapshotDecision({ ...base, last })).toBe("due")
+  it("waits until Monday's hour", () => {
+    expect(snapshotDecision({ ...base, now: at("2026-12-14T09:00:00Z"), last })).toBe("not-due")
   })
 
-  it("formül sürümü değişince süreyi beklemez", () => {
-    const last = { takenAt: daysAgo(1), scoreVersion: 5 }
-    expect(snapshotDecision({ ...base, last })).toBe("due")
+  it("takes one on 14 December from 10:00 UTC", () => {
+    expect(snapshotDecision({ ...base, now: at("2026-12-14T10:00:00Z"), last })).toBe("due")
   })
 
-  it("puanı yeniden hesaplanmayı bekleyen oyuncu varken yazmaz", () => {
-    expect(snapshotDecision({ ...base, last: null, unsettled: 3 })).toBe("pending-rescore")
+  it("catches up later the same week if the Monday run failed", () => {
+    expect(snapshotDecision({ ...base, now: at("2026-12-15T03:00:00Z"), last })).toBe("due")
   })
 
-  it("zamanı gelmediyse bekleyen oyuncu sonucu değiştirmez", () => {
-    const last = { takenAt: daysAgo(2), scoreVersion: 6 }
-    expect(snapshotDecision({ ...base, last, unsettled: 3 })).toBe("not-due")
+  it("does not wait when the formula version changed", () => {
+    const old = { takenAt: at("2026-12-08T10:00:00Z"), scoreVersion: 5 }
+    expect(snapshotDecision({ ...base, now: at("2026-12-09T12:00:00Z"), last: old })).toBe("due")
+  })
+
+  it("does not write while some players await rescoring", () => {
+    const now = at("2026-12-14T10:00:00Z")
+    expect(snapshotDecision({ ...base, now, last, unsettled: 3 })).toBe("pending-rescore")
+  })
+
+  it("ignores players awaiting rescoring when nothing is due", () => {
+    const now = at("2026-12-08T12:00:00Z")
+    expect(snapshotDecision({ ...base, now, last, unsettled: 3 })).toBe("not-due")
   })
 })

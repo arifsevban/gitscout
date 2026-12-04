@@ -48,6 +48,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/{-$lang}/risers" params={{ lang }} className={navLinkClass}>
+                    {m.nav_risers()}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
                     {m.nav_duel()}
                   </Link>
