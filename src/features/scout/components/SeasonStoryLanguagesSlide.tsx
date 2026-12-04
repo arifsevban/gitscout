@@ -53,7 +53,9 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
                   <span
                     className={cn(
                       "season-share-headline flex min-w-0 items-center gap-3",
-                      top ? "text-[clamp(3rem,17cqw,6rem)]" : "text-[clamp(1.75rem,9cqw,3rem)]"
+                      top
+                        ? "text-[clamp(2.25rem,11cqw,4.5rem)]"
+                        : "text-[clamp(1.5rem,7cqw,2.5rem)]"
                     )}
                   >
                     <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
