@@ -36,7 +36,16 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
  * Kota: 30 kart × ~9 puan ≈ 270 puan/saat, yeni kart payının (~2700) yanında rahat sığar.
  * Süre sınırı yeni bir karta başlamadan önce kontrol edilir; son kart bu sürenin biraz üstüne taşabilir.
  */
-export const REFRESH = { maxAgeDays: 7, maxPerRun: 30, timeBudgetMs: 50_000 }
+export const REFRESH = {
+  maxAgeDays: 7,
+  maxPerRun: 30,
+  timeBudgetMs: 50_000,
+  /**
+   * GitHub requests per hour kept free for visitors creating cards: the refresh stops while either limit has
+   * fewer left, so it uses up to ~3,500 of the 5,000 an hour and never what a new card needs.
+   */
+  reserve: { core: 1_500, graphql: 1_500 }
+}
 
 /**
  * After a formula change the same hourly job rescores the older summaries, `batchSize` at a time so a batch

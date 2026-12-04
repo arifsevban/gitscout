@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
-import { GithubError } from "@/features/scout/api/get-github-data.api"
+import { fetchRateLimit, GithubError } from "@/features/scout/api/get-github-data.api"
 import {
   getStaleLogins,
   postponePlayer,
@@ -25,6 +25,14 @@ type RefreshResult = {
   failed: string[]
   /** Süre dolduğu ya da GitHub kotası bittiği için bu çalışmada denenmeyenler; sonraki çalışmada sıradalar. */
   skipped: string[]
+  /** True when the run stopped to keep the visitors' share of the GitHub limit. */
+  reserved: boolean
+}
+
+/** Whether both GitHub limits still hold more than the visitors' reserve. */
+async function hasRoomForRefresh(): Promise<boolean> {
+  const left = await fetchRateLimit()
+  return left.core > REFRESH.reserve.core && left.graphql > REFRESH.reserve.graphql
 }
 
 /** Kota ya da token hatası bir sonraki kartta da tekrarlanır; çalışma orada durur. */
@@ -39,7 +47,13 @@ export async function refreshStalePlayers(
   clock: () => number = Date.now,
   timeBudgetMs: number = REFRESH.timeBudgetMs
 ): Promise<RefreshResult> {
-  const result: RefreshResult = { refreshed: [], postponed: [], failed: [], skipped: [] }
+  const result: RefreshResult = {
+    refreshed: [],
+    postponed: [],
+    failed: [],
+    skipped: [],
+    reserved: false
+  }
   const startedAt = clock()
   const logins = await getStaleLogins(REFRESH.maxPerRun)
 
@@ -49,6 +63,12 @@ export async function refreshStalePlayers(
       break
     }
     try {
+      // Checked before every card: visitors share the same token and may be spending it meanwhile.
+      if (!(await hasRoomForRefresh())) {
+        result.reserved = true
+        result.skipped.push(...logins.slice(index))
+        break
+      }
       const facts = await fetchPlayerFacts(login)
       await replacePlayerFacts(login, {
         login: facts.login,

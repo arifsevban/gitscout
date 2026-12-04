@@ -5,11 +5,14 @@ import { cn } from "cn"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast, reportError } from "@/lib/report-error"
 
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { XDark } from "@/components/ui/svgs/xDark"
+import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
+import { xIntentUrl } from "@/features/scout/helpers/share-urls"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -60,8 +63,8 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
         toast.success(done)
         return true
       },
-      () => {
-        toast.error(m.share_copy_failed())
+      (error: unknown) => {
+        reportAndToast(error, m.share_copy_failed(), "Could not copy the recap text")
         return false
       }
     )
@@ -78,31 +81,22 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
     } catch (error) {
       // Closing the sheet is a choice; anything else falls back to the list.
       if (error instanceof DOMException && error.name === "AbortError") return
+      reportError(error, "Could not open the share sheet for the recap")
       setOpen(true)
     }
   }
 
   const onX = () => {
     const text = seasonShareText(input, "x", locale)
-    window.open(
-      `https://twitter.com/intent/tweet?${new URLSearchParams({ text }).toString()}`,
-      "_blank",
-      "noopener,noreferrer"
-    )
+    window.open(xIntentUrl({ text }), "_blank", "noopener,noreferrer")
     trackEvent({ name: "card_shared", login, target: "x" })
     close(true)
   }
 
   const onLinkedIn = () => {
     close(true)
-    // The composer link fills in the post's text, link included. The older share-offsite link takes only
-    // a URL and now leaves an empty page.
     const text = seasonShareText(input, "linkedin", locale)
-    window.open(
-      `https://www.linkedin.com/feed/?${new URLSearchParams({ shareActive: "true", text }).toString()}`,
-      "_blank",
-      "noopener,noreferrer"
-    )
+    window.open(linkedInShareUrl(text), "_blank", "noopener,noreferrer")
     trackEvent({ name: "card_shared", login, target: "linkedin" })
   }
 

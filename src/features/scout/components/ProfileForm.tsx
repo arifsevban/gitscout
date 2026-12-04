@@ -10,6 +10,8 @@ import { toast } from "sonner"
 import { GENDERS } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
 
+import { reportError } from "@/lib/report-error"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -172,7 +174,8 @@ export function ProfileForm({
     for (const step of steps) {
       try {
         await step.run()
-      } catch {
+      } catch (error) {
+        reportError(error, "Could not save the profile")
         // Hata formda gösterilir. Ondan önce kaydedilen adımlar artık "değişmemiş" sayılır.
         form.setError("root.server", { message: step.error })
         setConfirming(false)

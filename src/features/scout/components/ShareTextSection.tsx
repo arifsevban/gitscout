@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
 import { GithubLight } from "@/components/ui/svgs/githubLight"
@@ -117,7 +118,9 @@ export function SharePost({ login, text, platform, locale, onLocaleChange }: Sha
         setTimeout(() => setCopied(false), COPIED_MS)
         toast.success(m.share_copied())
       })
-      .catch(() => toast.error(m.share_copy_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.share_copy_failed(), "Could not copy the share text")
+      )
   }
 
   return (

@@ -6,7 +6,6 @@ import { z } from "zod"
 import { LEAGUE_LIMITS } from "@/constants/league.constants"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
-import type { Viewer } from "@/lib/session"
 
 import { fetchCalendars } from "@/features/scout/api/get-github-data.api"
 import {
@@ -22,6 +21,7 @@ import {
 } from "@/features/scout/api/league-store"
 import type { LeagueRow } from "@/features/scout/api/league-store"
 import { findListPlayers } from "@/features/scout/api/players.functions"
+import { requireViewer } from "@/features/scout/api/viewer-guard"
 import {
   champions,
   daysLeft,
@@ -38,13 +38,6 @@ type Member = LeagueRow["members"][number]
 const DAY_MS = 24 * 60 * 60_000
 
 const codeInput = z.object({ code: z.string() })
-
-/** Who is asking, read only from the session cookie; the request never names an account. */
-const requireViewer = createServerOnlyFn(async (): Promise<Viewer> => {
-  const viewer = await getCurrentViewer()
-  if (!viewer) throw new Error("account:signed-out")
-  return viewer
-})
 
 /** A month's points for these members, asking GitHub only for the stale ones. Old points beat none. */
 const loadPoints = createServerOnlyFn(

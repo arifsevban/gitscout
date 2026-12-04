@@ -3,6 +3,8 @@ import type { Ref } from "react"
 import { Copy, Download } from "lucide-react"
 import { toast } from "sonner"
 
+import { reportAndToast } from "@/lib/report-error"
+
 import { Button } from "@/components/ui/button"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
@@ -46,14 +48,18 @@ export function SampleCardWithActions({
   )
 
   const handleDownload = () => {
-    download().catch(() => toast.error(m.download_failed()))
+    download().catch((error: unknown) =>
+      reportAndToast(error, m.download_failed(), "Could not download the sample card")
+    )
   }
   const handleCopy = () => {
     copy()
       .then((result) => {
         if (result === "copied") toast.success(m.card_copied())
       })
-      .catch(() => toast.error(m.card_copy_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.card_copy_failed(), "Could not copy the sample card")
+      )
   }
 
   return (

@@ -2,6 +2,8 @@ import { useRef, useState } from "react"
 
 import { toBlob } from "html-to-image"
 
+import { copyOrDownloadPng } from "@/features/scout/helpers/save-image"
+
 /** Görselde istenmeyen öğeler (ör. düğmeler) bu işaretle dışarıda kalır. */
 const EXCLUDE_ATTRIBUTE = "data-export-hidden"
 
@@ -71,20 +73,8 @@ export function useImageCopy(fileName: string) {
         if (!result) throw new Error("Görsel oluşturulamadı")
         return result
       })
-      try {
-        // Safari panoya yazmayı kullanıcı etkileşimi sırasında başlatmayı ister; Promise doğrudan verilir.
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
-        return "copied"
-      } catch {
-        // Pano izni olmayan tarayıcılarda görsel kaybolmasın: dosya olarak indirilir.
-        const url = URL.createObjectURL(await blob)
-        const link = document.createElement("a")
-        link.href = url
-        link.download = `${fileName}.png`
-        link.click()
-        URL.revokeObjectURL(url)
-        return "downloaded"
-      }
+      // `return await` keeps the copy on the page until the PNG is drawn; `finally` removes it after.
+      return await copyOrDownloadPng(blob, `${fileName}.png`)
     } finally {
       host.remove()
       setIsCopying(false)

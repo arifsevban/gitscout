@@ -3,6 +3,8 @@ import { useRef, useState } from "react"
 import { getFontEmbedCSS, toCanvas } from "html-to-image"
 import { flushSync } from "react-dom"
 
+import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
+import { downloadBlob } from "@/features/scout/helpers/save-image"
 import { storyScreenName } from "@/features/scout/helpers/season-story"
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import {
@@ -12,7 +14,6 @@ import {
   STORY_IMAGE_SIZE,
   storyScreenFileName
 } from "@/features/scout/helpers/story-frame"
-import { freezeForCapture } from "@/features/scout/hooks/use-card-download"
 
 /** Every image inside `root`, loaded and decoded, so no frame is captured with a blank avatar. */
 export async function imagesReady(root: HTMLElement) {
@@ -58,17 +59,6 @@ function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No PNG from the canvas"))))
   })
-}
-
-/** Hands a file to the browser as a download; the address is freed once the download has started. */
-function downloadFile(file: File) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = file.name
-  link.click()
-  // Freed right away, some browsers cancel the download before it starts.
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 type StoryScreenOptions = {
@@ -123,7 +113,7 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
         setReady({ index, kind, file })
         return
       }
-      downloadFile(file)
+      downloadBlob(file, file.name)
       onSaved?.(kind)
     } catch (error) {
       fail(index, error)
@@ -151,7 +141,7 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
           type: "image/png"
         }
       )
-      downloadFile(file)
+      downloadBlob(file, file.name)
       onSaved?.(kind)
     } catch (error) {
       fail(index, error)
@@ -175,7 +165,7 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
       if (error instanceof DOMException && error.name === "NotAllowedError") {
         // The browser still refuses the sheet; the file is saved instead of being lost.
         setReady(null)
-        downloadFile(ready.file)
+        downloadBlob(ready.file, ready.file.name)
         onSaved?.(ready.kind)
         return
       }

@@ -94,7 +94,9 @@ describe("ProfileSetup", () => {
   })
 
   it("keeps the step open with a message when a save fails", async () => {
-    updateDetails.mockRejectedValue(new Error("down"))
+    const failure = new Error("down")
+    updateDetails.mockRejectedValue(failure)
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     renderSetup()
 
     fireEvent.click(screen.getByRole("radio", { name: /Arsenal/ }))
@@ -102,6 +104,8 @@ describe("ProfileSetup", () => {
 
     expect(await screen.findByRole("alert")).toBeInTheDocument()
     expect(screen.getByText("Which team do you support?")).toBeInTheDocument()
+    expect(consoleError).toHaveBeenCalledWith(expect.objectContaining({ cause: failure }))
+    consoleError.mockRestore()
   })
 
   it("walks every step in the preview without saving anything", async () => {

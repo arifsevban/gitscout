@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
@@ -157,8 +158,8 @@ export function DuelPicker() {
       const nextLeft = left ?? (await draw(right))
       const nextRight = right ?? (await draw(nextLeft))
       open(nextLeft, nextRight)
-    } catch {
-      toast.error(m.error_generic())
+    } catch (error) {
+      reportAndToast(error, m.error_generic(), "Could not draw a random rival")
     }
   }
 
