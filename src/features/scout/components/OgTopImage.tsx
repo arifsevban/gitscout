@@ -1,12 +1,10 @@
 import type { ReactNode } from "react"
 
-import * as FLAG_SVGS from "country-flag-icons/string/3x2"
-
 import { OG_FONT_FAMILY, OG_SIZE } from "@/lib/og-image"
 
+import { OgFlag } from "@/features/scout/components/OgFlag"
 import { OgLink } from "@/features/scout/components/OgLink"
-import { RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
-import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { topName } from "@/features/scout/helpers/top-text"
 import type { RankedPlayer, Top } from "@/features/scout/types/player.types"
@@ -233,12 +231,4 @@ function Brand() {
       <span style={{ color: GOLD }}>{m.footer_top().toLocaleUpperCase(getLocale())}</span>
     </div>
   )
-}
-
-/** The country flag from the same flag set the site uses, as an embedded SVG; 3:2, sized by its height. */
-export function OgFlag({ country, height = 36 }: { country: CountryCode; height?: number }) {
-  const svg = (FLAG_SVGS as Record<string, string>)[country]
-  if (!svg) return null
-  const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
-  return <img src={src} width={height * 1.5} height={height} style={{ borderRadius: height / 6 }} />
 }

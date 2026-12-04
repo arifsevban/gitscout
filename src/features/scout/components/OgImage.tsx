@@ -1,7 +1,8 @@
 import { OG_FONT_FAMILY } from "@/lib/og-image"
 
 import { OgLink } from "@/features/scout/components/OgLink"
-import { OgPlayerCard, RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
+import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
+import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
 import { drawableName, fitCardName } from "@/features/scout/helpers/card-name"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import type { ListPlayer } from "@/features/scout/types/player.types"

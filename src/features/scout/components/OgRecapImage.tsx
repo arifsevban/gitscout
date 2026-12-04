@@ -1,7 +1,7 @@
 import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY } from "@/lib/og-image"
 
+import { OgFlag } from "@/features/scout/components/OgFlag"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
-import { OgFlag } from "@/features/scout/components/OgTopImage"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { LANGUAGE_ICONS } from "@/features/scout/constants/language-icons.constants"
 import {

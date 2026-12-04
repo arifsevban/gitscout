@@ -1,5 +1,5 @@
-import { RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
 import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
+import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { drawableName, fitCardName } from "@/features/scout/helpers/card-name"
 import { statShort, titleText } from "@/features/scout/helpers/player-text"

@@ -1,7 +1,7 @@
 import { OG_FONT_FAMILY } from "@/lib/og-image"
 
 import { OgLink } from "@/features/scout/components/OgLink"
-import { RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
+import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import type { League, LeagueMember } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
