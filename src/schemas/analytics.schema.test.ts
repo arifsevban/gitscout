@@ -118,7 +118,7 @@ describe("recap events", () => {
       { name: "recap_finale_reached", ...base },
       { name: "recap_image_downloaded", ...base, image: "place" },
       { name: "recap_image_downloaded", ...base, image: "languages" },
-      { name: "recap_shared", ...base, target: "copy" }
+      { name: "recap_shared", ...base, target: "whatsapp" }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(true)
     }
@@ -132,6 +132,7 @@ describe("recap events", () => {
       { name: "recap_finale_reached", login: "shadcn" },
       { name: "recap_image_downloaded", ...base, image: "anything" },
       { name: "recap_shared", ...base, target: "copy_linkedin" },
+      { name: "recap_shared", ...base, target: "copy" },
       { name: "recap_video_downloaded", ...base }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)

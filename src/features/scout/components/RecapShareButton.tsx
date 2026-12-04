@@ -1,33 +1,31 @@
 import { useEffect, useId, useRef, useState } from "react"
 
-import { Copy, ImageDown, Share2 } from "lucide-react"
+import { Share2 } from "lucide-react"
 import { cn } from "cn"
-import { toast } from "sonner"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
-import { reportAndToast, reportError } from "@/lib/report-error"
+import { reportError } from "@/lib/report-error"
 
 import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
-import { xIntentUrl } from "@/features/scout/helpers/share-urls"
+import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 type RecapShareButtonProps = {
   input: SeasonShareInput
-  /** The story's finale offers its summary image in the list too; saving reuses the per-screen path. */
-  onSaveSummary?: () => void
   className?: string
 }
 
 /**
  * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
- * elsewhere a small list offers X, LinkedIn (with the longer text) and copying the text.
+ * elsewhere a small list offers X, LinkedIn (with the longer text) and WhatsApp.
  */
-export function RecapShareButton({ input, onSaveSummary, className }: RecapShareButtonProps) {
+export function RecapShareButton({ input, className }: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -36,7 +34,7 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
   const locale = getLocale()
   const login = input.card.login
   // Sharing again in the same session doesn't add a count; a past year's recap sends nothing.
-  const track = (target: "native" | "x" | "linkedin" | "copy") =>
+  const track = (target: "native" | "x" | "linkedin" | "whatsapp") =>
     trackRecapEventOnce(input.season.year, { name: "recap_shared", login, target }, target)
 
   // The list closes on a click anywhere else.
@@ -58,19 +56,6 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
     setOpen(false)
     if (returnFocus) buttonRef.current?.focus()
   }
-
-  /** Copies the text; resolves to whether it worked, having said so either way. */
-  const copy = (text: string, done: string) =>
-    navigator.clipboard.writeText(text).then(
-      () => {
-        toast.success(done)
-        return true
-      },
-      (error: unknown) => {
-        reportAndToast(error, m.share_copy_failed(), "Could not copy the recap text")
-        return false
-      }
-    )
 
   const share = async () => {
     const native = matchMedia("(pointer: coarse)").matches && "share" in navigator
@@ -103,11 +88,12 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
     track("linkedin")
   }
 
-  const onCopy = async () => {
+  // WhatsApp gets the short text: it already ends with the link and reads well in a chat.
+  const onWhatsapp = () => {
     close(true)
-    if (await copy(seasonShareText(input, "linkedin", locale), m.share_copied())) {
-      track("copy")
-    }
+    const text = seasonShareText(input, "x", locale)
+    window.open(whatsappShareUrl(text), "_blank", "noopener,noreferrer")
+    track("whatsapp")
   }
 
   const item =
@@ -154,23 +140,10 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
             <Linkedin aria-hidden className="size-4" />
             {m.share_on_linkedin()}
           </button>
-          <button type="button" className={item} onClick={() => void onCopy()}>
-            <Copy aria-hidden className="size-4" />
-            {m.share_copy()}
+          <button type="button" className={item} onClick={onWhatsapp}>
+            <Whatsapp aria-hidden className="size-4" />
+            {m.share_on_whatsapp()}
           </button>
-          {onSaveSummary ? (
-            <button
-              type="button"
-              className={item}
-              onClick={() => {
-                close(true)
-                onSaveSummary()
-              }}
-            >
-              <ImageDown aria-hidden className="size-4" />
-              {m.season_story_share_summary()}
-            </button>
-          ) : null}
         </div>
       ) : null}
     </div>

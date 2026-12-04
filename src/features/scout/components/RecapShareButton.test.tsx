@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -10,7 +10,6 @@ const trackRecapEventOnce = vi.fn()
 vi.mock("@/lib/analytics", () => ({
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const season = computeSeason({
   calendar: Array.from({ length: 30 }, (_, index) => ({
@@ -35,23 +34,36 @@ describe("RecapShareButton", () => {
     trackRecapEventOnce.mockClear()
   })
 
-  it("offers X, LinkedIn and copying on a desktop, and copies the longer text", async () => {
+  it("offers only X, LinkedIn and WhatsApp on a desktop", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
     const user = userEvent.setup()
-    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
     render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
-    expect(screen.getByRole("button", { name: "Share on X" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Share on LinkedIn" })).toBeInTheDocument()
+    const list = screen.getByRole("button", { name: "Share on X" }).parentElement
+    expect(
+      Array.from(list?.querySelectorAll("button") ?? [], (button) => button.textContent)
+    ).toEqual(["Share on X", "Share on LinkedIn", "Share on WhatsApp"])
+  })
 
-    await user.click(screen.getByRole("button", { name: "Copy text" }))
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/u/octocat/recap"))
-    await waitFor(() => expect(trackRecapEventOnce).toHaveBeenCalledOnce())
+  it("opens WhatsApp with the short text, which already carries the link", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    const open = vi.spyOn(window, "open").mockReturnValue(null)
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    await user.click(screen.getByRole("button", { name: "Share on WhatsApp" }))
+    expect(open).toHaveBeenCalledOnce()
+    const [url, target, features] = open.mock.calls[0] ?? []
+    const shareUrl = new URL(String(url))
+    expect(shareUrl.origin + shareUrl.pathname).toBe("https://wa.me/")
+    expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
+    expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
     expect(trackRecapEventOnce).toHaveBeenCalledWith(
       season.year,
-      { name: "recap_shared", login: "octocat", target: "copy" },
-      "copy"
+      { name: "recap_shared", login: "octocat", target: "whatsapp" },
+      "whatsapp"
     )
   })
 
@@ -69,7 +81,7 @@ describe("RecapShareButton", () => {
       { name: "recap_shared", login: "octocat", target: "native" },
       "native"
     )
-    expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Share on WhatsApp" })).toBeNull()
   })
 
   it("focuses the first choice, and closes on Esc without closing what is around it", async () => {
@@ -93,7 +105,6 @@ describe("RecapShareButton", () => {
 
   it("opens LinkedIn's composer with the longer text and link filled in", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
     const open = vi.spyOn(window, "open").mockReturnValue(null)
     const user = userEvent.setup()
     render(<RecapShareButton input={INPUT} />)
@@ -107,7 +118,6 @@ describe("RecapShareButton", () => {
     expect(shareUrl.searchParams.get("shareActive")).toBe("true")
     expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
     expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
-    expect(writeText).not.toHaveBeenCalled()
     expect(trackRecapEventOnce).toHaveBeenCalledWith(
       season.year,
       { name: "recap_shared", login: "octocat", target: "linkedin" },
@@ -150,7 +160,7 @@ describe("RecapShareButton", () => {
     render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
-    expect(await screen.findByRole("button", { name: "Copy text" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Share on WhatsApp" })).toBeInTheDocument()
     expect(consoleError).toHaveBeenCalledWith(expect.objectContaining({ cause: failure }))
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
   })
@@ -165,6 +175,6 @@ describe("RecapShareButton", () => {
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(share).toHaveBeenCalledOnce()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
-    expect(screen.queryByRole("button", { name: "Copy text" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Share on WhatsApp" })).toBeNull()
   })
 })

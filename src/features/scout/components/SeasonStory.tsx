@@ -249,7 +249,7 @@ export function SeasonStory({
   }
 
   const actions: SeasonStoryActions = {
-    share: <RecapShareButton input={shareInput} onSaveSummary={saveSummary} />
+    share: <RecapShareButton input={shareInput} />
   }
 
   const style: CSSProperties = {
