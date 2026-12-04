@@ -1130,6 +1130,42 @@
   }
 }
 
+/* The recap banner's light snow: a few dots drifting down on a loop. Hidden without motion, since still dots
+   would only read as specks. */
+.recap-snow-flake {
+  position: absolute;
+  top: -6px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recap-snow-flake {
+    animation: recap-snow-fall var(--duration) linear var(--delay) infinite;
+  }
+}
+
+@keyframes recap-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: var(--alpha);
+  }
+  85% {
+    opacity: var(--alpha);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 110px, 0);
+  }
+}
+
 /* Özel gün kartı açılınca süsler (balon, çiçek, kod işareti) biraz aşağıdan süzülüp yerine oturur. `translate` ayrı özellik:
    balonun kendi eğimi (`rotate`) bozulmaz. Hareketi azaltma tercihinde balonlar doğrudan yerinde durur. */
 @media (prefers-reduced-motion: no-preference) {

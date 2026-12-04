@@ -24,7 +24,7 @@ import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
-import { RecapCardLink } from "@/features/scout/components/RecapCardLink"
+import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -194,7 +194,6 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             isDownloading={isDownloading}
             readmeBadgeId={README_BADGE_ID}
           />
-          <RecapCardLink login={player.login} />
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} />
           <SeasonLinks login={player.login} seasons={player.seasons} />
@@ -221,6 +220,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               onClose={setup.close}
             />
           ) : null}
+
+          <RecapPreviewPanel login={player.login} />
 
           <section aria-labelledby="stats-heading">
             <h2 id="stats-heading" className="sr-only">
@@ -258,7 +259,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           size="lg"
           className="mx-auto w-full max-w-3xl scroll-mt-20 p-5"
         />
-        <GetYourCard className="max-w-3xl" />
+        <GetYourCard source="profile" className="max-w-3xl" />
       </div>
     </main>
   )
