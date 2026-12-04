@@ -1,4 +1,4 @@
-import type { z } from "zod"
+import { z } from "zod"
 
 import { ApiError } from "@/lib/api"
 import { githubApi, hasGithubToken } from "@/lib/github"
@@ -603,5 +603,20 @@ export async function fetchCommitUtcOffset(repo: string, sha: string): Promise<n
       error instanceof Error ? error.message : error
     )
     return null
+  }
+}
+
+const rateResourceSchema = z.object({ remaining: z.number(), reset: z.number() })
+const rateLimitSchema = z.object({
+  resources: z.object({ core: rateResourceSchema, graphql: rateResourceSchema })
+})
+
+/** Requests left this hour on the REST and GraphQL limits. Reading it does not count against either. */
+export async function fetchRateLimit(): Promise<{ core: number; graphql: number }> {
+  try {
+    const { resources } = await githubApi.get("/rate_limit", { schema: rateLimitSchema })
+    return { core: resources.core.remaining, graphql: resources.graphql.remaining }
+  } catch (error) {
+    throw toGithubError(error)
   }
 }

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
-import { GithubError } from "@/features/scout/api/get-github-data.api"
+import { fetchRateLimit, GithubError } from "@/features/scout/api/get-github-data.api"
+import type * as GithubApi from "@/features/scout/api/get-github-data.api"
 import {
   getStaleLogins,
   postponePlayer,
@@ -12,6 +13,10 @@ import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import type { PlayerFacts } from "@/features/scout/types/player.types"
 
 vi.mock("@/features/scout/api/fetch-player-facts.api", () => ({ fetchPlayerFacts: vi.fn() }))
+vi.mock("@/features/scout/api/get-github-data.api", async (importOriginal) => ({
+  ...(await importOriginal<typeof GithubApi>()),
+  fetchRateLimit: vi.fn()
+}))
 vi.mock("@/features/scout/api/player-store", () => ({
   getStaleLogins: vi.fn(),
   postponePlayer: vi.fn(),
@@ -34,6 +39,7 @@ describe("refreshStalePlayers", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.mocked(fetchRateLimit).mockResolvedValue({ core: 5000, graphql: 5000 })
   })
 
   it("süre yettiği sürece bütün eskimiş kartları yeniler", async () => {
@@ -74,7 +80,8 @@ describe("refreshStalePlayers", () => {
       refreshed: ["ok"],
       postponed: ["gone"],
       failed: ["broken"],
-      skipped: []
+      skipped: [],
+      reserved: false
     })
   })
 
@@ -87,7 +94,41 @@ describe("refreshStalePlayers", () => {
 
     const result = await refreshStalePlayers(() => 0)
 
-    expect(result).toEqual({ refreshed: ["a"], postponed: [], failed: ["b"], skipped: ["c"] })
+    expect(result).toEqual({
+      refreshed: ["a"],
+      postponed: [],
+      failed: ["b"],
+      skipped: ["c"],
+      reserved: false
+    })
     expect(fetchPlayerFacts).toHaveBeenCalledTimes(2)
+  })
+
+  it("stops before the visitors' share of the GitHub limit is touched", async () => {
+    vi.mocked(getStaleLogins).mockResolvedValue(["a", "b", "c"])
+    vi.mocked(fetchPlayerFacts).mockImplementation(async (login) => facts(login))
+    vi.mocked(fetchRateLimit)
+      .mockResolvedValueOnce({ core: 1600, graphql: 4000 })
+      .mockResolvedValueOnce({ core: REFRESH.reserve.core, graphql: 4000 })
+
+    const result = await refreshStalePlayers(() => 0)
+
+    expect(result).toEqual({
+      refreshed: ["a"],
+      postponed: [],
+      failed: [],
+      skipped: ["b", "c"],
+      reserved: true
+    })
+  })
+
+  it("also keeps the GraphQL reserve", async () => {
+    vi.mocked(getStaleLogins).mockResolvedValue(["a"])
+    vi.mocked(fetchRateLimit).mockResolvedValue({ core: 4000, graphql: 1000 })
+
+    const result = await refreshStalePlayers(() => 0)
+
+    expect(result.reserved).toBe(true)
+    expect(fetchPlayerFacts).not.toHaveBeenCalled()
   })
 })

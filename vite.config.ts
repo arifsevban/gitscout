@@ -38,7 +38,7 @@ const config = defineConfig({
         "/llms.txt": STATIC_CACHE
       },
       vercel: {
-        config: { version: 3, crons: [{ path: "/api/cron/refresh", schedule: "0 * * * *" }] }
+        config: { version: 3, crons: [{ path: "/api/cron/refresh", schedule: "*/2 * * * *" }] }
       }
     }),
     viteReact(),
