@@ -11,6 +11,7 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Rust: "#dea584",
   PHP: "#4f5d95",
   Ruby: "#701516",
+  Crystal: "#000000",
   Swift: "#f05138",
   Kotlin: "#a97bff",
   Dart: "#00b4ab",
