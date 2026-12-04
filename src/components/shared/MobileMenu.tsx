@@ -56,9 +56,6 @@ export function MobileMenu() {
         <DropdownMenuItem render={<SeasonNavLink />}>
           <Snowflake aria-hidden />
           {m.nav_season()}
-          <span className="ms-auto rounded-full bg-primary px-1.5 py-px text-[10px] leading-4 font-semibold text-primary-foreground">
-            {m.nav_new()}
-          </span>
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/{-$lang}/special-cards" params={{ lang }} />}>
           <Sparkles aria-hidden />

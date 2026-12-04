@@ -36,10 +36,6 @@ export function SiteHeader() {
           <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
             <Snowflake aria-hidden className="size-4 shrink-0" />
             <span className="max-sm:sr-only">{m.nav_season()}</span>
-            {/* December only: a still badge, no motion, so it never competes with the page. */}
-            <span className="rounded-full bg-primary px-1.5 py-px font-sans text-[10px] leading-4 font-semibold text-primary-foreground max-sm:sr-only">
-              {m.nav_new()}
-            </span>
           </SeasonNavLink>
           <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
             {m.nav_leaderboard()}
