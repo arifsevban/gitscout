@@ -3,7 +3,6 @@ import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequestIP } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
 import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
@@ -32,6 +31,7 @@ import {
 } from "@/features/scout/api/player-store"
 import { cachedProfile } from "@/features/scout/api/profile-cache"
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
+import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewer-guard"
 import {
   COUNTRY_PAGE_MIN,
   TOP_PAGE_LIMIT,
@@ -724,9 +724,7 @@ const updateCountrySchema = z.object({ country: z.enum(COUNTRIES).nullable() })
 export const updateProfileCountry = createServerFn({ method: "POST" })
   .validator(updateCountrySchema)
   .handler(async ({ data }): Promise<void> => {
-    const viewer = await getCurrentViewer()
-    if (!viewer) throw new Error("account:signed-out")
-    if (!viewer.eligible) throw new Error("account:not-eligible")
+    const viewer = await requireEligibleViewer()
     const updated = await updateAccountCountry(
       viewer.githubId,
       data.country,
@@ -753,9 +751,7 @@ const updateBirthDateSchema = z.object({
 export const updateBirthDate = createServerFn({ method: "POST" })
   .validator(updateBirthDateSchema)
   .handler(async ({ data }): Promise<void> => {
-    const viewer = await getCurrentViewer()
-    if (!viewer) throw new Error("account:signed-out")
-    if (!viewer.eligible) throw new Error("account:not-eligible")
+    const viewer = await requireEligibleViewer()
     const updated = await updateAccountBirthDate(viewer.githubId, data.birthDate)
     if (!updated) throw new Error("account:birth-date-locked")
     markListStale()
@@ -768,9 +764,7 @@ export const updateBirthDate = createServerFn({ method: "POST" })
 export const updateProfileDetails = createServerFn({ method: "POST" })
   .validator(profileDetailsSchema)
   .handler(async ({ data }): Promise<void> => {
-    const viewer = await getCurrentViewer()
-    if (!viewer) throw new Error("account:signed-out")
-    if (!viewer.eligible) throw new Error("account:not-eligible")
+    const viewer = await requireEligibleViewer()
     if (data.dreamTeam?.includes(viewer.login.toLowerCase()))
       throw new Error("account:dream-team-self")
     // Kalıcı kart yüzü: GitHub Star kartı yalnızca programdakilere, takım kartı favori takım seçiliyken.
@@ -788,8 +782,7 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
 /** Closes the profile setup box for the signed-in owner on every device. */
 export const dismissProfileSetup = createServerFn({ method: "POST" }).handler(
   async (): Promise<void> => {
-    const viewer = await getCurrentViewer()
-    if (!viewer) throw new Error("account:signed-out")
+    const viewer = await requireViewer()
     await dismissAccountProfileSetup(viewer.githubId)
   }
 )

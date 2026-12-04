@@ -1170,7 +1170,7 @@
   }
 }
 
-/* Kart görseli alınırken süsler animasyonsuz, son hallerinde durur; `use-card-download` bu özniteliği koyar. */
+/* Kart görseli alınırken süsler animasyonsuz, son hallerinde durur; `freezeForCapture` bu özniteliği koyar. */
 [data-capturing],
 [data-capturing] * {
   animation: none !important;

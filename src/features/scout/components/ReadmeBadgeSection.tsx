@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -91,7 +92,9 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeSectionProps) {
               : m.readme_markdown_copied()
         )
       })
-      .catch(() => toast.error(m.readme_copy_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.readme_copy_failed(), "Could not copy the README badge")
+      )
   }
 
   const copyLabel = isCard ? m.readme_copy_html() : m.readme_copy_markdown()

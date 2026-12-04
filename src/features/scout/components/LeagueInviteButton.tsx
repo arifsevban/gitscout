@@ -3,6 +3,7 @@ import { useId, useState } from "react"
 import { Check, Copy, Link2, Share } from "lucide-react"
 import { toast } from "sonner"
 
+import { reportAndToast } from "@/lib/report-error"
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
@@ -63,7 +64,7 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
     navigator.share({ text: message }).catch((error: unknown) => {
       // Closing the share sheet rejects too; only a real failure is worth a message.
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        toast.error(m.league_invite_failed())
+        reportAndToast(error, m.league_invite_failed(), "Could not share the league invite")
       }
     })
   }
@@ -128,7 +129,9 @@ function useCopy(copiedMessage: () => string) {
         setTimeout(() => setCopied(false), COPIED_MS)
         toast.success(copiedMessage())
       })
-      .catch(() => toast.error(m.league_invite_copy_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.league_invite_copy_failed(), "Could not copy the league invite")
+      )
   }
 
   return { copied, copy }

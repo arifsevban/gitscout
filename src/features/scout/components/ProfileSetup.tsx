@@ -9,6 +9,7 @@ import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team, TeamCountry } from "@/constants/team.constants"
 
 import type { PublicViewer } from "@/lib/auth.functions"
+import { reportError } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 
 import {
@@ -219,7 +220,8 @@ export function ProfileSetup({
         for (const save of saves) await withRateLimitRetry(save)
       }
       next()
-    } catch {
+    } catch (saveError) {
+      reportError(saveError, "Could not save the profile setup step")
       setError(m.profile_save_failed())
     } finally {
       setSaving(false)

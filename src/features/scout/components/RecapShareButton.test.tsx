@@ -113,6 +113,42 @@ describe("RecapShareButton", () => {
     })
   })
 
+  it("opens X's composer with only the short text, which already carries the link", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    const open = vi.spyOn(window, "open").mockReturnValue(null)
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    await user.click(screen.getByRole("button", { name: "Share on X" }))
+    expect(open).toHaveBeenCalledOnce()
+    const [url, target, features] = open.mock.calls[0] ?? []
+    const shareUrl = new URL(String(url))
+    expect(shareUrl.origin + shareUrl.pathname).toBe("https://twitter.com/intent/tweet")
+    expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
+    expect(shareUrl.searchParams.has("url")).toBe(false)
+    expect(shareUrl.searchParams.has("via")).toBe(false)
+    expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
+    expect(trackEvent).toHaveBeenCalledWith({ name: "card_shared", login: "octocat", target: "x" })
+  })
+
+  it("falls back to the list, and logs why, when the phone's share sheet fails", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }))
+    const failure = new DOMException("blocked", "NotAllowedError")
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: vi.fn().mockRejectedValue(failure)
+    })
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<RecapShareButton input={INPUT} />)
+
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    expect(await screen.findByRole("button", { name: "Copy text" })).toBeInTheDocument()
+    expect(consoleError).toHaveBeenCalledWith(expect.objectContaining({ cause: failure }))
+    expect(trackEvent).not.toHaveBeenCalled()
+  })
+
   it("does nothing more when the phone's share sheet is closed", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }))
     const share = vi.fn().mockRejectedValue(new DOMException("closed", "AbortError"))

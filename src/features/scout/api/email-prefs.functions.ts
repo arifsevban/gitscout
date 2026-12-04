@@ -5,6 +5,7 @@ import { getCurrentViewer } from "@/lib/auth.functions"
 
 import { getAccountEmailPrefs, setAccountEmailPrefs } from "@/features/scout/api/player-store"
 import type { EmailPrefs } from "@/features/scout/api/player-store"
+import { requireViewer } from "@/features/scout/api/viewer-guard"
 import { emailPrefsInputSchema } from "@/features/scout/schemas/email-prefs.schema"
 
 /** The signed-in owner's email choices; null when signed out. */
@@ -21,7 +22,6 @@ export const getEmailPrefs = createServerFn({ method: "GET" }).handler(
 export const updateEmailPrefs = createServerFn({ method: "POST" })
   .validator(emailPrefsInputSchema)
   .handler(async ({ data }): Promise<void> => {
-    const viewer = await getCurrentViewer()
-    if (!viewer) throw new Error("account:signed-out")
+    const viewer = await requireViewer()
     await setAccountEmailPrefs(viewer.githubId, data)
   })

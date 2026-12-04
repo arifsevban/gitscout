@@ -1,6 +1,7 @@
 import { UserPlus } from "lucide-react"
 import { toast } from "sonner"
 
+import { reportAndToast } from "@/lib/report-error"
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
@@ -24,7 +25,7 @@ export function InviteButton({ name, slug, variant = "outline" }: InviteButtonPr
       navigator.share({ text, url }).catch((error: unknown) => {
         // Closing the share sheet rejects too; only a real failure is worth a message.
         if (!(error instanceof DOMException && error.name === "AbortError")) {
-          toast.error(m.top_invite_failed())
+          reportAndToast(error, m.top_invite_failed(), "Could not share the top page invite")
         }
       })
       return
@@ -32,7 +33,9 @@ export function InviteButton({ name, slug, variant = "outline" }: InviteButtonPr
     navigator.clipboard
       .writeText(`${text} ${url}`)
       .then(() => toast.success(m.top_invite_copied()))
-      .catch(() => toast.error(m.top_invite_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.top_invite_failed(), "Could not copy the top page invite")
+      )
   }
 
   return (

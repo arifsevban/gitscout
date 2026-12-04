@@ -18,6 +18,7 @@ import { toast } from "sonner"
 import type { CARD_SHARE_TARGETS } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast } from "@/lib/report-error"
 import { getLangParam, localizedUrl } from "@/helpers/localized-url"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -32,8 +33,8 @@ import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
+import { linkedInShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -74,9 +75,9 @@ export function CardActions({
   const handleDownload = () => {
     onDownload()
       .then(() => trackEvent({ name: "card_downloaded", login: player.login }))
-      .catch(() => {
-        toast.error(m.download_failed())
-      })
+      .catch((error: unknown) =>
+        reportAndToast(error, m.download_failed(), "Could not download the card image")
+      )
   }
 
   // The short X text already ends with the card's link, so no target adds the URL a second time.
@@ -89,8 +90,7 @@ export function CardActions({
     window.open(url, "_blank", "noopener,noreferrer")
   }
 
-  const shareOnX = () =>
-    openUrl("x", `https://x.com/intent/post?${new URLSearchParams({ text: text() }).toString()}`)
+  const shareOnX = () => openUrl("x", xIntentUrl({ text: text() }))
 
   // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
   const shareOnLinkedin = () =>
@@ -101,7 +101,7 @@ export function CardActions({
     navigator.share({ text: text() }).catch((error: unknown) => {
       // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
       if (error instanceof DOMException && error.name === "AbortError") return
-      toast.error(m.share_failed())
+      reportAndToast(error, m.share_failed(), "Could not open the share sheet")
     })
   }
 
@@ -113,14 +113,16 @@ export function CardActions({
     if (canShareNatively) {
       navigator.share({ text: message, url }).catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return
-        toast.error(m.share_failed())
+        reportAndToast(error, m.share_failed(), "Could not open the share sheet")
       })
       return
     }
     navigator.clipboard
       .writeText(`${message} ${url}`)
       .then(() => toast.success(m.challenge_copied()))
-      .catch(() => toast.error(m.duel_link_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.duel_link_failed(), "Could not copy the challenge link")
+      )
   }
 
   const copyLink = () => {
@@ -128,7 +130,9 @@ export function CardActions({
     navigator.clipboard
       .writeText(cardUrl())
       .then(() => toast.success(m.duel_link_copied()))
-      .catch(() => toast.error(m.duel_link_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.duel_link_failed(), "Could not copy the card link")
+      )
   }
 
   const copyImage = () => {
@@ -138,7 +142,9 @@ export function CardActions({
         if (result === "copied") toast.success(m.card_copied())
         if (result === "downloaded") toast.success(m.duel_image_downloaded())
       })
-      .catch(() => toast.error(m.duel_image_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.duel_image_failed(), "Could not copy the card image")
+      )
   }
 
   const showTexts = () => {

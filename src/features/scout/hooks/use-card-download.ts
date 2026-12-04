@@ -2,36 +2,10 @@ import { useRef, useState } from "react"
 
 import { toCanvas } from "html-to-image"
 
-const PIXEL_RATIO = 2
-/** SVG parçalarının rengini veren özellikler; görselde çözülmüş değerleriyle yazılır. */
-const SVG_PAINT = ["fill", "stroke"] as const
+import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
+import { copyOrDownloadPng } from "@/features/scout/helpers/save-image"
 
-/**
- * Görsel alınırken kartı ekrandaki son haliyle sabitler ve geri almak için bir fonksiyon döner.
- * - Süslerin süzülme animasyonu durdurulur; yoksa kopyada animasyon baştan başlar ve süsler ilk karede,
- *   yani görünmez yakalanır.
- * - SVG parçalarının `fill`/`stroke` değerleri `var(--card-accent)` gibi CSS değişkenleri. Görsel
- *   kütüphanesi SVG'nin iç parçalarına değişkenleri taşımadığı için renk çözülemez ve siyaha düşer;
- *   bu yüzden her parçaya hesaplanmış rengi satır içi yazılır.
- */
-export function freezeForCapture(node: HTMLElement): () => void {
-  node.setAttribute("data-capturing", "")
-  const restores = Array.from(node.querySelectorAll<SVGElement>("svg *")).flatMap((element) => {
-    const computed = getComputedStyle(element)
-    return SVG_PAINT.map((property) => {
-      const previous = element.style.getPropertyValue(property)
-      element.style.setProperty(property, computed.getPropertyValue(property))
-      return () => {
-        if (previous) element.style.setProperty(property, previous)
-        else element.style.removeProperty(property)
-      }
-    })
-  })
-  return () => {
-    node.removeAttribute("data-capturing")
-    for (const restore of restores) restore()
-  }
-}
+const PIXEL_RATIO = 2
 
 /** The card already prints its address in the nameplate band, so the capture is the card as shown. */
 async function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
@@ -78,17 +52,8 @@ export function useCardDownload(fileName: string) {
     if (!node) return "skipped"
     setIsCopying(true)
     try {
-      // Safari panoya yazmayı kullanıcı etkileşimi sırasında başlatmayı ister; Promise doğrudan verilir.
-      const blob = renderShareCanvas(node).then(canvasToBlob)
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
-        return "copied"
-      } catch {
-        const url = URL.createObjectURL(await blob)
-        saveFile(url, fileName)
-        URL.revokeObjectURL(url)
-        return "downloaded"
-      }
+      // `return await` keeps a failed PNG inside this try, so it is wrapped below.
+      return await copyOrDownloadPng(renderShareCanvas(node).then(canvasToBlob), `${fileName}.png`)
     } catch (error) {
       throw new Error("Kart görseli kopyalanamadı", { cause: error })
     } finally {
