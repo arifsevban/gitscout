@@ -72,6 +72,7 @@ export const COUNTRIES = [
   "MK",
   "MM",
   "MN",
+  "MR",
   "MT",
   "MX",
   "MY",

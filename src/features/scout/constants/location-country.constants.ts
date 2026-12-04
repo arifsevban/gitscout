@@ -197,6 +197,7 @@ export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
   MK: ["north macedonia", "macedonia", "skopje"],
   MM: ["myanmar", "yangon"],
   MN: ["mongolia", "ulaanbaatar"],
+  MR: ["mauritania", "mauritanie", "nouakchott", "nouadhibou"],
   MT: ["malta", "valletta"],
   MX: ["mexico", "cdmx", "ciudad de mexico", "guadalajara", "monterrey"],
   MY: ["malaysia", "kuala lumpur", "penang", "johor bahru"],
