@@ -58,12 +58,7 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
                         : "text-[clamp(1.5rem,7cqw,2.5rem)]"
                     )}
                   >
-                    <LanguageIcon
-                      name={language.name}
-                      tone="recap"
-                      loading="eager"
-                      className="size-[0.75em]"
-                    />
+                    <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
                     <span className="truncate">{language.name}</span>
                   </span>
                   <div className="flex items-center gap-3">

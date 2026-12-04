@@ -1,11 +1,3 @@
-/**
- * Icons the recap draws in place of the dark theme ones: its warm background reads a dark logo better, and a
- * logo matching its bar's colour.
- */
-export const RECAP_LANGUAGE_ICONS: Record<string, string> = {
-  Crystal: "crystal-black"
-}
-
 /** GitHub dil adı → `public/icons/languages/` altındaki svgl.app ikonu (koyu tema varyantı). */
 export const LANGUAGE_ICONS: Record<string, string> = {
   TypeScript: "typescript",
