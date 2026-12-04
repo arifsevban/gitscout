@@ -51,7 +51,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         <p
           style={step(3)}
           data-enter="reveal"
-          className="max-w-[20ch] text-2xl font-bold text-balance"
+          className="max-w-[24ch] text-xl font-semibold text-balance"
         >
           {fieldPlaceText(slide)}
         </p>
@@ -59,7 +59,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
           <p
             style={step(4)}
             data-enter="right"
-            className="flex items-center gap-2 text-lg font-semibold text-(--ink-soft)"
+            className="flex items-center gap-2 text-base text-(--ink-soft)"
           >
             <LanguageIcon name={slide.language.name} className="size-5" />
             {languagePlaceText(slide.language)}

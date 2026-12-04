@@ -25,8 +25,7 @@ describe("storyScreenColor", () => {
     expect(color({ kind: "languages", languages: [{ name: "TypeScript", share: 1 }] }).color).toBe(
       "#3178c6"
     )
-    expect(color({ kind: "place", country: "TR" }).color).toBe("#e30a17")
-    expect(color({ kind: "place", country: null }).color).toBe("#e9bf55")
+    expect(color({ kind: "place", country: null })).toMatchObject({ color: "#e9bf55", ink: "dark" })
   })
 
   it("lifts a colour too dark to show on the black frame", () => {
@@ -36,12 +35,27 @@ describe("storyScreenColor", () => {
   })
 
   it("sets type light over a dark colour and dark over a light one", () => {
-    expect(color({ kind: "place", country: "TR" }).ink).toBe("light")
-    expect(color({ kind: "volume" }).ink).toBe("dark")
+    expect(color({ kind: "rival", rival: { rarity: "gold" } }).ink).toBe("dark")
+    expect(color({ kind: "rhythm" }).ink).toBe("dark")
+    expect(color({ kind: "languages", languages: [{ name: "Crystal", share: 1 }] }).ink).toBe(
+      "light"
+    )
   })
 
-  it("splits the rival screen only between two different colours", () => {
-    expect(color({ kind: "rival", rival: { rarity: "silver" } }).second).toBe("#c9d1da")
-    expect(color({ kind: "rival", rival: { rarity: "gold" } }).second).toBeUndefined()
+  it("lays any country's flag behind its place, with light type", () => {
+    for (const country of ["TR", "BR", "JP"]) {
+      expect(color({ kind: "place", country })).toMatchObject({
+        backdrop: expect.stringContaining(".svg"),
+        tone: "flag",
+        ink: "light"
+      })
+    }
+  })
+
+  it("lights each side of the rival screen in its card's colour", () => {
+    expect(color({ kind: "rival", rival: { rarity: "silver" } })).toMatchObject({
+      color: "#e9bf55",
+      second: "#c9d1da"
+    })
   })
 })

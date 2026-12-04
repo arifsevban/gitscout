@@ -55,7 +55,8 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
                   style={step(index + 1)}
                   // The main language tips down into place, the others slide in after it.
                   data-enter={top ? "flip" : "right"}
-                  className="flex flex-col gap-3"
+                  // The smaller rows keep their name close to their bar.
+                  className={cn("flex flex-col", top ? "gap-3" : "gap-1.5")}
                 >
                   <span
                     className={cn(

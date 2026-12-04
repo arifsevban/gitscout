@@ -42,11 +42,18 @@ export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStory
   return (
     <div
       data-rarity={report.card.rarity}
-      data-tone={SEASON_STORY_TONE[slide.kind]}
+      data-tone={screenColor.tone ?? SEASON_STORY_TONE[slide.kind]}
       data-ink={screenColor.ink}
       style={style}
       className="season-share season-story-frame season-story-still relative flex flex-col overflow-hidden"
     >
+      {screenColor.backdrop ? (
+        <div
+          aria-hidden
+          style={{ backgroundImage: `url(${screenColor.backdrop})` }}
+          className="season-story-backdrop"
+        />
+      ) : null}
       <div className="relative z-10 flex flex-col gap-3 px-3 pt-3">
         <div className="h-[3px]" />
         <SeasonStoryBrand login={report.card.login} year={report.season.year} />

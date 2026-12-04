@@ -1,10 +1,11 @@
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 
-export type SeasonStoryTone = "top" | "bottom" | "center" | "fill" | "split" | "full"
+export type SeasonStoryTone = "top" | "bottom" | "center" | "fill" | "duel" | "flag" | "full"
 
 /**
  * Where the screen's colour sits on each screen, so consecutive screens don't look alike; "fill" paints the
- * whole screen in it, for the two big numbers, and "split" halves the screen between two colours.
+ * whole screen in it, for the two big numbers; "duel" lights each side in its card's colour; "flag" lays a
+ * blurred flag behind the screen.
  */
 export const SEASON_STORY_TONE: Record<SeasonStoryKind, SeasonStoryTone> = {
   open: "top",
@@ -15,7 +16,7 @@ export const SEASON_STORY_TONE: Record<SeasonStoryKind, SeasonStoryTone> = {
   career: "bottom",
   languages: "center",
   place: "fill",
-  rival: "split",
+  rival: "duel",
   finale: "full"
 }
 

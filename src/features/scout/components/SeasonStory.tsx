@@ -309,10 +309,17 @@ export function SeasonStory({
       <div
         ref={frameRef}
         data-rarity={report.card.rarity}
-        data-tone={slide ? SEASON_STORY_TONE[slide.kind] : undefined}
+        data-tone={slide ? (screenColor?.tone ?? SEASON_STORY_TONE[slide.kind]) : undefined}
         data-ink={screenColor?.ink}
         className="season-share season-story-frame season-story-live relative flex h-dvh w-full flex-col overflow-clip sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
+        {screenColor?.backdrop ? (
+          <div
+            aria-hidden
+            style={{ backgroundImage: `url(${screenColor.backdrop})` }}
+            className="season-story-backdrop"
+          />
+        ) : null}
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
           <ol aria-hidden className="flex gap-1">

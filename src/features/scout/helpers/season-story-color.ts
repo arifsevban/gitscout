@@ -1,9 +1,10 @@
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LANGUAGE_COLOR_FALLBACK,
   LANGUAGE_COLORS
 } from "@/features/scout/constants/language-colors.constants"
-import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
+import type { SeasonStoryTone } from "@/features/scout/constants/season-story.constants"
 import type { SeasonStorySlide } from "@/features/scout/helpers/season-story"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
@@ -23,44 +24,16 @@ const LIGHT_LUMINANCE = 0.3
 /** What a too-dark colour is lifted to: a cool graphite that still reads as "dark". */
 const LIFTED_DARK = "#6b7280"
 
-/**
- * The main colour of a country's flag, for the place screen. Only the countries with the most players are
- * listed; any other one falls back to the card's colour.
- */
-const FLAG_COLORS: Partial<Record<CountryCode, string>> = {
-  TR: "#e30a17",
-  US: "#3c3b6e",
-  GB: "#012169",
-  DE: "#ffce00",
-  FR: "#0055a4",
-  IT: "#009246",
-  ES: "#c60b1e",
-  NL: "#ff6c00",
-  BR: "#009c3b",
-  IN: "#ff9933",
-  CN: "#de2910",
-  JP: "#bc002d",
-  KR: "#0047a0",
-  RU: "#0039a6",
-  UA: "#ffd500",
-  PL: "#dc143c",
-  CA: "#d80621",
-  AU: "#00843d",
-  SE: "#006aa7",
-  CH: "#da291c",
-  PT: "#006600",
-  AZ: "#00b5e2",
-  IR: "#239f40",
-  PK: "#01411c",
-  ID: "#ce1126"
-}
-
 /** A screen's colour and whether type set on it, when it fills the screen, reads best dark or light. */
 export type StoryScreenColor = {
   color: string
-  /** The second half of a split screen. */
+  /** The second card's colour on the rival screen. */
   second?: string
   ink: "dark" | "light"
+  /** A picture painted behind the screen, blurred: the flag of the country a place is counted in. */
+  backdrop?: string
+  /** Replaces the screen's usual tone, as when a backdrop takes the screen. */
+  tone?: SeasonStoryTone
 }
 
 function luminance(hex: string): number {
@@ -79,7 +52,7 @@ const seasonOf = (month: number) => Math.floor(((month + 1) % 12) / 3)
 /**
  * Each screen's colour, taken from what the screen is about rather than a fixed palette: the calendar's
  * green for the year's count, the busiest month's season, the main language's own colour, the flag of the
- * country the place is counted in. Screens about the card itself keep the card's rarity colour.
+ * country the place is counted in, blurred behind it. Screens about the card itself keep the card's rarity colour.
  */
 export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport): StoryScreenColor {
   const tier = SEASON_SHARE_TIER[report.card.rarity]
@@ -101,17 +74,19 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
         return { color: lifted((top && LANGUAGE_COLORS[top.name]) ?? LANGUAGE_COLOR_FALLBACK) }
       }
       case "place":
-        return { color: (slide.country && FLAG_COLORS[slide.country]) ?? tier }
-      case "rival": {
-        // Two cards of the same rarity share a colour; the frame then darkens the second half instead.
-        const rival = SEASON_SHARE_TIER[slide.rival.rarity]
-        return rival === tier ? { color: tier } : { color: tier, second: rival }
-      }
+        // Any country's own colours, straight from its flag, so no country needs a colour of its own here.
+        return slide.country
+          ? { color: tier, backdrop: COUNTRY_FLAG_URLS[slide.country], tone: "flag" }
+          : { color: tier }
+      case "rival":
+        return { color: tier, second: SEASON_SHARE_TIER[slide.rival.rarity] }
       case "open":
       case "finale":
         return { color: tier }
     }
   }
   const picked = pick()
-  return { ...picked, ink: luminance(picked.color) >= LIGHT_LUMINANCE ? "dark" : "light" }
+  // Over a blurred picture the type stays light, whatever its colours.
+  const light = picked.backdrop !== undefined || luminance(picked.color) < LIGHT_LUMINANCE
+  return { ...picked, ink: light ? "light" : "dark" }
 }

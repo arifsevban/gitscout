@@ -24,8 +24,11 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
   const max = Math.max(1, ...slide.monthly)
   return (
     <Screen wide={wide}>
+      {/* The year in three rows of four months, so each row shows its own. */}
       <Marquee
-        words={slide.monthly.map((_count, month) => capitalize(monthShort(month, season.year)))}
+        rows={[0, 4, 8].map((first) =>
+          [0, 1, 2, 3].map((offset) => capitalize(monthShort(first + offset, season.year)))
+        )}
       />
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
