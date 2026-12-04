@@ -35,6 +35,7 @@ import { errorText } from "@/features/scout/helpers/error-text"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
+import { xIntentUrl } from "@/features/scout/helpers/share-urls"
 import { statTier } from "@/features/scout/helpers/stat-tier"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
@@ -149,11 +150,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     duelEvent("x")
     // The text already tags @gitscoutio and ends with the duel link, so no via or url parameter.
     const text = duelShareText(left, right, duel, "x", getLocale())
-    window.open(
-      `https://x.com/intent/post?${new URLSearchParams({ text }).toString()}`,
-      "_blank",
-      "noopener,noreferrer"
-    )
+    window.open(xIntentUrl({ text }), "_blank", "noopener,noreferrer")
   }
 
   // The duel link inside the text becomes LinkedIn's OG image preview.

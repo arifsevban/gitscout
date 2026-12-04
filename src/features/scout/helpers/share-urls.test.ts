@@ -14,7 +14,7 @@ describe("xIntentUrl", () => {
   it("matches the duel share link format, byte for byte", () => {
     const text = "octocat 3 - 2 torvalds"
     const pageUrl = "https://gitscout.io/vs?left=octocat&right=torvalds"
-    // The format of SHARE_TARGETS[0].buildUrl.
+    // The format the duel share link used before it moved to a text-only intent.
     const previous = `https://twitter.com/intent/tweet?${new URLSearchParams({ text, url: pageUrl, via: "gitscoutio" }).toString()}`
 
     expect(xIntentUrl({ text, url: pageUrl, via: "gitscoutio" })).toBe(previous)
