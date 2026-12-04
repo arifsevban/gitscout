@@ -19,12 +19,12 @@ export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({
       context.queryClient.ensureQueryData(playerQueryOptions(params.right))
     ]),
   head: ({ params, loaderData }) => {
-    const meta = pageMeta(
-      m.meta_duel_pair({ left: params.left, right: params.right }),
-      m.meta_duel_pair_description({ left: params.left, right: params.right })
-    )
+    const title = m.meta_duel_pair({ left: params.left, right: params.right })
+    const description = m.meta_duel_pair_description({ left: params.left, right: params.right })
     const links = hreflangLinks(`/vs/${params.left}/${params.right}`)
-    if (!loaderData) return { meta, links }
+    // Without both cards there is no pair to draw, so the duel page's own preview stands in.
+    if (!loaderData) return { meta: pageMeta(title, description, "vs"), links }
+    const meta = pageMeta(title, description)
 
     // Görsel adresi iki kartın en son yenilenme tarihini taşır: biri yenilenince platformlar yeni görseli çeker.
     const [left, right] = loaderData

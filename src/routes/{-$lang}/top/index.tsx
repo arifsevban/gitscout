@@ -12,7 +12,7 @@ import * as m from "@/paraglide/messages.js"
 export const Route = createFileRoute("/{-$lang}/top/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(topHubQueryOptions()),
   head: () => ({
-    meta: pageMeta(m.meta_top(), m.meta_top_description(), "leaderboard"),
+    meta: pageMeta(m.meta_top(), m.meta_top_description(), "top"),
     links: hreflangLinks("/top")
   }),
   pendingComponent: LeaderboardSkeleton,

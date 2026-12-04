@@ -37,9 +37,11 @@ export type PageOgImage =
   | "league"
   | "login"
   | "recap"
+  | "risers"
   | "settings"
   | "special-cards"
   | "thanks"
+  | "top"
   | "vs"
 
 function pageOgImage(page: PageOgImage): string {

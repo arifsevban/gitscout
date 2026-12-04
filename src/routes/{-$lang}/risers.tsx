@@ -11,7 +11,7 @@ import * as m from "@/paraglide/messages.js"
 export const Route = createFileRoute("/{-$lang}/risers")({
   loader: ({ context }) => context.queryClient.ensureQueryData(risersQueryOptions()),
   head: () => ({
-    meta: pageMeta(m.meta_risers(), m.meta_risers_description()),
+    meta: pageMeta(m.meta_risers(), m.meta_risers_description(), "risers"),
     links: hreflangLinks("/risers")
   }),
   component: RisersPage
