@@ -1538,6 +1538,20 @@
   padding-block: 4cqh;
 }
 
+/* A flipped screen mirrors the columns: the visual on the left, the words on the right. */
+.season-story-screen[data-wide][data-flipped] {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+
+.season-story-screen[data-wide][data-flipped] > [data-part="lead"],
+.season-story-screen[data-wide][data-flipped] > [data-part="tail"] {
+  grid-column: 2;
+}
+
+.season-story-screen[data-wide][data-flipped] > [data-part="visual"] {
+  grid-column: 1;
+}
+
 /* Saved screens: drawn in their final state, so a capture never catches an entrance half way. */
 .season-story-still,
 .season-story-still * {

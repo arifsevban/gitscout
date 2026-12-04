@@ -606,9 +606,10 @@ export function SeasonStorySlide({
 
     case "finale": {
       // The recap in one picture, the one people share most: the card at its centre, the year's lines
-      // under it in plain type, the address at the foot when saved.
+      // under it in plain type, the address at the foot when saved. On a landscape frame the card sits on
+      // the left, as in the recap's link preview.
       return (
-        <Screen wide={wide} className={wide ? undefined : "items-center gap-3 text-center"}>
+        <Screen wide={wide} flipped className={wide ? undefined : "items-center gap-3 text-center"}>
           <Part kind="lead">
             <div
               style={step(0)}
@@ -784,15 +785,19 @@ export function seasonStorySlideTitle(
 function Screen({
   children,
   className,
-  wide
+  wide,
+  flipped
 }: {
   children: ReactNode
   className?: string
   wide: boolean
+  /** On a landscape frame the visual takes the left and the words the right. */
+  flipped?: boolean
 }) {
   return (
     <div
       data-wide={wide || undefined}
+      data-flipped={flipped || undefined}
       className={cn("season-story-screen relative flex h-full flex-col gap-4", className)}
     >
       {children}
