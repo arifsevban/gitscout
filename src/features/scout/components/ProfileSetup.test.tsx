@@ -8,10 +8,11 @@ import type { PublicViewer } from "@/lib/auth.functions"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-const { updateDetails, updateCountry, updateBirthDate } = vi.hoisted(() => ({
+const { updateDetails, updateCountry, updateBirthDate, updateEmail } = vi.hoisted(() => ({
   updateDetails: vi.fn(),
   updateCountry: vi.fn(),
-  updateBirthDate: vi.fn()
+  updateBirthDate: vi.fn(),
+  updateEmail: vi.fn()
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -29,6 +30,12 @@ vi.mock("@/features/scout/hooks/use-update-profile-country", () => ({
 }))
 vi.mock("@/features/scout/hooks/use-update-birth-date", () => ({
   useUpdateBirthDate: () => ({ mutateAsync: updateBirthDate })
+}))
+vi.mock("@/features/scout/hooks/use-update-email-prefs", () => ({
+  useUpdateEmailPrefs: () => ({ mutateAsync: updateEmail })
+}))
+vi.mock("@/features/scout/hooks/use-email-prefs", () => ({
+  useEmailPrefs: () => ({ prefs: { weekly: false, news: false }, loaded: true })
 }))
 // The small card copy for phones isn't what these tests are about.
 vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
@@ -104,12 +111,15 @@ describe("ProfileSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Weekly report/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Done" }))
 
     expect(onClose).toHaveBeenCalled()
     expect(updateDetails).not.toHaveBeenCalled()
     expect(updateCountry).not.toHaveBeenCalled()
     expect(updateBirthDate).not.toHaveBeenCalled()
+    expect(updateEmail).not.toHaveBeenCalled()
   })
 
   it("offers the 81 provinces as a menu for Türkiye and a text field elsewhere", async () => {
@@ -161,7 +171,33 @@ describe("ProfileSetup", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Woman" }))
     expect(screen.getByRole("radio", { name: "Woman" })).toHaveAttribute("aria-checked", "true")
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    expect(await screen.findByText("Thanks, your profile is complete")).toBeInTheDocument()
+    expect(await screen.findByText("Last step: want emails from Gitscout?")).toBeInTheDocument()
     expect(updateDetails).toHaveBeenCalledWith({ gender: "female" })
+  })
+
+  it("starts both emails unticked and saves only what was ticked", async () => {
+    updateEmail.mockResolvedValue(undefined)
+    renderSetup()
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
+
+    const weekly = await screen.findByRole("checkbox", { name: /Weekly report/ })
+    expect(weekly).not.toBeChecked()
+    expect(screen.getByRole("checkbox", { name: /Gitscout news/ })).not.toBeChecked()
+    fireEvent.click(weekly)
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+
+    expect(await screen.findByText("Thanks, your profile is complete")).toBeInTheDocument()
+    expect(updateEmail).toHaveBeenCalledWith({ weekly: true, news: false })
+  })
+
+  it("saves no email choice when the email step is skipped", async () => {
+    renderSetup()
+    for (let step = 0; step < 4; step++) {
+      fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
+    }
+    expect(await screen.findByText("Thanks, your profile is complete")).toBeInTheDocument()
+    expect(updateEmail).not.toHaveBeenCalled()
   })
 })

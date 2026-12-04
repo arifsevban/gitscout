@@ -11,7 +11,8 @@ const PEOPLE = {
   ohualtex: { login: "Ohualtex", name: "Miraç Duran", githubId: 230626673 },
   erkamyaman: { login: "erkamyaman", name: "erKam", githubId: 88717125 },
   ozankonuskan: { login: "OzanKonuskan", name: "Ozan Konuşkan", githubId: 9309882 },
-  f: { login: "f", name: "Fatih Kadir Akın", githubId: 196477 }
+  f: { login: "f", name: "Fatih Kadir Akın", githubId: 196477 },
+  muhammetsk: { login: "muhammetsk", name: "Muhammet ŞIK", githubId: 22572902 }
 } as const satisfies Record<string, ThanksPerson>
 
 export type ThanksMilestoneId = "pr" | "issue" | "coffee" | "verified"
@@ -49,4 +50,8 @@ export const THANKS_IDEAS: { person: ThanksPerson; ideas: ThanksIdea[] }[] = [
 ]
 
 /** Buy Me a Coffee supporters who left their name public; private supporters are never listed. */
-export const THANKS_SUPPORTERS: ThanksPerson[] = [PEOPLE.enderahmetyurt]
+export const THANKS_SUPPORTERS: ThanksPerson[] = [
+  PEOPLE.enderahmetyurt,
+  PEOPLE.muhammetsk,
+  PEOPLE.ozankonuskan
+]

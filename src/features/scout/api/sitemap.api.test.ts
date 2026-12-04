@@ -1,0 +1,55 @@
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { cachedPlayers } from "@/features/scout/api/list-cache"
+import { getTopPageSlugs } from "@/features/scout/api/players.functions"
+import { sitemapResponse } from "@/features/scout/api/sitemap.api"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+
+vi.mock("@/features/scout/api/list-cache", () => ({
+  cachedPlayers: vi.fn()
+}))
+
+vi.mock("@/features/scout/api/players.functions", () => ({
+  getTopPageSlugs: vi.fn()
+}))
+
+const player = (login: string, fetchedAt: string) => ({ login, fetchedAt }) as unknown as ListPlayer
+
+const FETCHED_AT = "2026-11-29T08:30:00Z"
+
+describe("sitemapResponse", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getTopPageSlugs).mockResolvedValue(["turkey"])
+  })
+
+  it("lists profiles under lowercase logins with the fetch date", async () => {
+    vi.mocked(cachedPlayers).mockResolvedValue([player("Octocat", FETCHED_AT)])
+
+    const response = await sitemapResponse()
+    const body = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get("Content-Type")).toBe("application/xml; charset=utf-8")
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
+    )
+    expect(body).toContain("/u/octocat</loc>")
+    expect(body).toContain("/tr/u/octocat</loc>")
+    expect(body).not.toContain("/u/Octocat")
+    expect(body).toContain(`<lastmod>${new Date(FETCHED_AT).toISOString()}</lastmod>`)
+    expect(body).toContain("/top/turkey</loc>")
+    expect(body).toContain("/leaderboard</loc>")
+  })
+
+  it("falls back to now when a fetch date is malformed", async () => {
+    vi.mocked(cachedPlayers).mockResolvedValue([player("Ada", "not a date")])
+
+    const response = await sitemapResponse()
+    const body = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(body).toContain("/u/ada</loc>")
+    expect(body).not.toContain("Invalid Date")
+  })
+})

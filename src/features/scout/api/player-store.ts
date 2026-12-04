@@ -429,6 +429,44 @@ export async function dismissAccountProfileSetup(githubId: number): Promise<void
   `
 }
 
+/** Which emails the owner agreed to receive. */
+export type EmailPrefs = { weekly: boolean; news: boolean }
+
+/** The owner's email choices; both off for an unknown account. */
+export async function getAccountEmailPrefs(githubId: number): Promise<EmailPrefs> {
+  if (usesSampleData) return { weekly: false, news: false }
+  const sql = getDb()
+  const [row] = z.array(z.object({ weekly: z.boolean(), news: z.boolean() })).parse(
+    await sql`
+      select email_weekly_at is not null as weekly, email_news_at is not null as news
+      from accounts where github_id = ${githubId}
+    `
+  )
+  return row ?? { weekly: false, news: false }
+}
+
+/** Saves the given choices; turning one on records when, and an already given consent keeps its first date. */
+export async function setAccountEmailPrefs(
+  githubId: number,
+  prefs: Partial<EmailPrefs>
+): Promise<void> {
+  const sql = getDb()
+  if (prefs.weekly !== undefined) {
+    await sql`
+      update accounts
+      set email_weekly_at = ${prefs.weekly ? sql`coalesce(email_weekly_at, now())` : null}
+      where github_id = ${githubId}
+    `
+  }
+  if (prefs.news !== undefined) {
+    await sql`
+      update accounts
+      set email_news_at = ${prefs.news ? sql`coalesce(email_news_at, now())` : null}
+      where github_id = ${githubId}
+    `
+  }
+}
+
 export type AccountProfileDetails = {
   city?: string | null
   gender?: Gender | null
@@ -505,21 +543,6 @@ export async function updateAccountProfileDetails(
     await tx`update accounts set profile_updated_at = now(), updated_at = now() where github_id = ${githubId}`
     return "ok"
   })
-}
-
-/** Site haritası için bütün oyuncuların kullanıcı adı ve verinin tarihi; özet ya da ham veri okunmaz. */
-export async function getSitemapPlayers(): Promise<{ login: string; fetchedAt: Date }[]> {
-  if (usesSampleData) {
-    return sampleListPlayers().map(({ login, fetchedAt }) => ({
-      login,
-      fetchedAt: new Date(fetchedAt)
-    }))
-  }
-  const sql = getDb()
-  const rows = z
-    .array(z.object({ login: z.string(), fetched_at: z.date() }))
-    .parse(await sql`select login, fetched_at from players order by ovr desc, login`)
-  return rows.map((row) => ({ login: row.login, fetchedAt: row.fetched_at }))
 }
 
 /** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */

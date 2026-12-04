@@ -11,7 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { UNKNOWN_COUNTRY } from "@/features/scout/constants/player-country.constants"
 import { parseCountry } from "@/features/scout/helpers/filter-params"
 import { countryName, sortCountryCounts } from "@/features/scout/helpers/player-country"
@@ -36,18 +37,21 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
   const countries = sortCountryCounts(facets.countries)
   const unknown = facets.unknownCountry
   const selected = filters.country
-  const SelectedFlag =
-    selected && selected !== UNKNOWN_COUNTRY ? COUNTRY_FLAGS[selected] : undefined
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={m.filter_country()}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
+        // The button's icon padding keys on a direct svg; the flag is an img, so it gets the same padding.
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "has-[>img]:px-2.5"
+        })}
       >
-        {selected && SelectedFlag && selected !== UNKNOWN_COUNTRY ? (
+        {selected && selected !== UNKNOWN_COUNTRY ? (
           <>
-            <SelectedFlag aria-hidden className={FLAG_CLASS} />
+            <FlagImage src={COUNTRY_FLAG_URLS[selected]} className={FLAG_CLASS} />
             {countryName(selected)}
           </>
         ) : (
@@ -69,10 +73,9 @@ export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
               <Count value={facets.countryTotal} />
             </DropdownMenuRadioItem>
             {countries.map(({ country, count }) => {
-              const Flag = COUNTRY_FLAGS[country]
               return (
                 <DropdownMenuRadioItem key={country} value={country}>
-                  <Flag aria-hidden className={FLAG_CLASS} />
+                  <FlagImage src={COUNTRY_FLAG_URLS[country]} className={FLAG_CLASS} />
                   <span className="whitespace-nowrap">{countryName(country)}</span>
                   <Count value={count} />
                 </DropdownMenuRadioItem>

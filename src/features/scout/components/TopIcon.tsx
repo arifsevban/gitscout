@@ -1,7 +1,8 @@
 import { cn } from "cn"
 
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import type { TopSubject } from "@/features/scout/types/player.types"
 
 type TopIconProps = {
@@ -16,6 +17,7 @@ export function TopIcon({ subject, flagClassName, languageClassName }: TopIconPr
   if (subject.kind === "language") {
     return <LanguageIcon name={subject.language} className={languageClassName} />
   }
-  const Flag = COUNTRY_FLAGS[subject.country]
-  return <Flag aria-hidden className={cn(FLAG_CLASS, flagClassName)} />
+  return (
+    <FlagImage src={COUNTRY_FLAG_URLS[subject.country]} className={cn(FLAG_CLASS, flagClassName)} />
+  )
 }

@@ -27,7 +27,7 @@ export function RankChangeBadge({ change }: RankChangeBadgeProps) {
   }
   if (change === 0) {
     return (
-      <span title={m.change_same()} className={cn(PILL, "text-muted-foreground/60")}>
+      <span title={m.change_same()} className={cn(PILL, "text-muted-foreground")}>
         <Minus aria-hidden className="size-3.5" />
         <span className="sr-only">{m.change_same()}</span>
       </span>

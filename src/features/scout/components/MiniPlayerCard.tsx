@@ -5,7 +5,8 @@ import { cn } from "cn"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { fitCardName } from "@/features/scout/helpers/card-name"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
@@ -21,7 +22,6 @@ type MiniPlayerCardProps = {
 /** A small card linking to a profile, used by the card strips. */
 export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps) {
   const country = showFlag ? playerCountry(player) : undefined
-  const Flag = country ? COUNTRY_FLAGS[country] : undefined
   return (
     <Link
       to="/{-$lang}/u/$username"
@@ -32,10 +32,10 @@ export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps)
     >
       <span className="scout-card-inner relative flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-3">
         {/* Avatar ortada durur; bayrak sol üst, GitHub Star yıldızı sağ üst köşedeki boşluğa yerleşir, akışı itmez. */}
-        {country && Flag ? (
-          <Flag
-            role="img"
-            aria-label={countryName(country)}
+        {country ? (
+          <FlagImage
+            src={COUNTRY_FLAG_URLS[country]}
+            label={countryName(country)}
             title={countryName(country)}
             className={cn(FLAG_CLASS, "absolute top-2 left-2 h-3")}
           />

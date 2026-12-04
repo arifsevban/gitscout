@@ -28,7 +28,8 @@ const pageCacheMiddleware = createMiddleware().server(async ({ next, request }) 
   const isPage = response.headers.get("Content-Type")?.startsWith("text/html")
 
   if (
-    request.method === "GET" &&
+    // Vercel keeps HEAD under its own key, so monitors and link checkers stop reaching the server too.
+    (request.method === "GET" || request.method === "HEAD") &&
     response.status === 200 &&
     isPage &&
     !response.headers.has("Set-Cookie") &&

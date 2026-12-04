@@ -6,6 +6,12 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 
+// Files in public/ keep their names across deployments, so they are never immutable: a day in the browser, then a
+// background refresh. Vercel's CDN already keeps them per deployment.
+const STATIC_CACHE = {
+  headers: { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }
+}
+
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   // Önizleme görselini çizen resvg native (.node) bir modül; paketlenmez, Node'dan doğrudan yüklenir.
@@ -17,6 +23,20 @@ const config = defineConfig({
     // Sunucu çıktısını barındırma ortamına (Vercel) uygun üretir. Haftalık yenileme saatte bir çalışır;
     // derleme Vercel'in kendi çıktı biçimini ürettiği için cron tanımı buradan config.json'a yazılır.
     nitro({
+      routeRules: {
+        "/crests/**": STATIC_CACHE,
+        "/icons/**": STATIC_CACHE,
+        "/og-pages/**": STATIC_CACHE,
+        "/og.png": STATIC_CACHE,
+        "/og-tr.png": STATIC_CACHE,
+        "/favicon.ico": STATIC_CACHE,
+        "/icon-192.png": STATIC_CACHE,
+        "/icon-512.png": STATIC_CACHE,
+        "/icon-maskable-512.png": STATIC_CACHE,
+        "/apple-touch-icon.png": STATIC_CACHE,
+        "/logo.svg": STATIC_CACHE,
+        "/llms.txt": STATIC_CACHE
+      },
       vercel: {
         config: { version: 3, crons: [{ path: "/api/cron/refresh", schedule: "0 * * * *" }] }
       }

@@ -19,13 +19,14 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { GithubStarIcon } from "@/features/scout/components/GithubStarIcon"
 import { PlayerLanguages } from "@/features/scout/components/PlayerLanguages"
 import { RankChangeBadge } from "@/features/scout/components/RankChangeBadge"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
@@ -230,7 +231,6 @@ function RankMedal({ rank, medal }: { rank: number; medal: (typeof MEDALS)[1 | 2
 
 function PlayerCell({ player }: { player: ListPlayer }) {
   const country = playerCountry(player)
-  const Flag = country ? COUNTRY_FLAGS[country] : undefined
   return (
     <Link
       to="/{-$lang}/u/$username"
@@ -251,10 +251,10 @@ function PlayerCell({ player }: { player: ListPlayer }) {
           <span className="min-w-0 truncate font-medium text-foreground">{player.name}</span>
           {player.verified && <VerifiedIcon />}
           {isGithubStar(player.login) && <GithubStarIcon />}
-          {country && Flag ? (
-            <Flag
-              role="img"
-              aria-label={countryName(country)}
+          {country ? (
+            <FlagImage
+              src={COUNTRY_FLAG_URLS[country]}
+              label={countryName(country)}
               title={countryName(country)}
               className={FLAG_CLASS}
             />

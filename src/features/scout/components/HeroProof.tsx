@@ -1,6 +1,7 @@
 import { cn } from "cn"
 
-import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
@@ -27,7 +28,6 @@ export function HeroProof({ countries, total, lastDayCount }: HeroProofProps) {
       {countries.top.length > 0 ? (
         <ul className="flex shrink-0 -space-x-1.5">
           {countries.top.map((country, index) => {
-            const Flag = COUNTRY_FLAGS[country]
             return (
               <li
                 key={country}
@@ -38,9 +38,9 @@ export function HeroProof({ countries, total, lastDayCount }: HeroProofProps) {
                 )}
               >
                 {/* 3:2 flags are cropped to a circle from the middle, so the emblem stays visible. */}
-                <Flag
-                  role="img"
-                  aria-label={countryName(country)}
+                <FlagImage
+                  src={COUNTRY_FLAG_URLS[country]}
+                  label={countryName(country)}
                   className="h-full w-auto max-w-none shrink-0"
                 />
               </li>

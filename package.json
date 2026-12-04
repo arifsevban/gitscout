@@ -30,6 +30,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "flags:sync": "node scripts/sync-flags.ts",
     "prepare": "husky",
     "postinstall": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide"
   },

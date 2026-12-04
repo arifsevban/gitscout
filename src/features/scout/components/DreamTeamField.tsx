@@ -91,6 +91,9 @@ export function DreamTeamField({
             if (event.key === "Enter") event.preventDefault()
           }}
         >
+          <label htmlFor="dream-team-search" className="sr-only">
+            {m.dream_team_add()}
+          </label>
           <PlayerCombobox
             key={searchKey}
             id="dream-team-search"

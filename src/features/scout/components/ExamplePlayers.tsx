@@ -27,6 +27,9 @@ export function ExamplePlayers({ players }: { players: ListPlayer[] }) {
                 alt=""
                 width={24}
                 height={24}
+                // Above the fold, so not lazy; low priority keeps React from preloading every avatar.
+                fetchPriority="low"
+                decoding="async"
                 className="size-6 rounded-full"
               />
               {player.login}

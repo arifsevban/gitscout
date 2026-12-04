@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { CardOccasionPicker } from "@/features/scout/components/CardOccasionPicker"
+import { EmailPrefsSection } from "@/features/scout/components/EmailPrefsSection"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
@@ -280,6 +281,8 @@ function SettingsContent({
             {m.owner_not_eligible()}
           </p>
         )}
+        <EmailPrefsSection />
+
         {player ? <ReadmeBadgeSection player={player} /> : null}
       </div>
     </div>

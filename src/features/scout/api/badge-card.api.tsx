@@ -91,7 +91,7 @@ export async function playerBadgeCardResponse(
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
       "Cache-Control": complete
-        ? "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+        ? "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
         : INCOMPLETE_IMAGE_CACHE_CONTROL,
       ...imageCacheHeader(hit)
     }

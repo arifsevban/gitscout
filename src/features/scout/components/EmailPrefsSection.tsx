@@ -1,0 +1,35 @@
+import { Mail } from "lucide-react"
+import { toast } from "sonner"
+
+import { EmailPrefsFields } from "@/features/scout/components/EmailPrefsFields"
+import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
+import { useUpdateEmailPrefs } from "@/features/scout/hooks/use-update-email-prefs"
+import * as m from "@/paraglide/messages.js"
+
+/** Settings section for the email choices; each tick saves at once. */
+export function EmailPrefsSection() {
+  const { prefs, loaded } = useEmailPrefs()
+  const update = useUpdateEmailPrefs()
+
+  return (
+    <section aria-labelledby="email-prefs-heading" className="surface flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
+          <Mail aria-hidden className="size-4" />
+          {m.settings_email_title()}
+        </h2>
+        <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>
+      </div>
+      <EmailPrefsFields
+        value={prefs}
+        disabled={!loaded || update.isPending}
+        onChange={(change) =>
+          update.mutate(change, {
+            onSuccess: () => toast.success(m.settings_email_saved()),
+            onError: () => toast.error(m.profile_save_failed())
+          })
+        }
+      />
+    </section>
+  )
+}

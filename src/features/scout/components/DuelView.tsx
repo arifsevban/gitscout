@@ -86,10 +86,14 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const picker = (side: DuelSide, idSuffix = "") => {
     const current = side === "left" ? left : right
     const other = side === "left" ? right : left
+    const id = `duel-${side}${idSuffix}`
     return (
       <div {...excludeProps} className="w-full max-w-80">
+        <label htmlFor={id} className="sr-only">
+          {side === "left" ? m.duel_home() : m.duel_away()}
+        </label>
         <PlayerCombobox
-          id={`duel-${side}${idSuffix}`}
+          id={id}
           exclude={[other.login]}
           value={toListPlayer(current)}
           onChange={(player) => {
