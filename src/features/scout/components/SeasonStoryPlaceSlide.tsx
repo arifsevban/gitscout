@@ -36,7 +36,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
             <FlagImage
               src={COUNTRY_FLAG_URLS[slide.country]}
               loading="eager"
-              className="inline-block size-auto h-[min(4.5rem,18cqw)] max-w-none shrink-0 self-start rounded-md"
+              className="inline-block size-auto h-[min(4.5rem,18cqw)] max-w-none shrink-0 self-start rounded-md shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_10px_24px_rgb(0_0_0/0.3)]"
             />
           ) : null}
           <BigNumber index={1} text={`#${plain(slide.rank)}`}>

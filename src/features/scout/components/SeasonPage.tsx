@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
 
 import {
   useCanGoBack,
@@ -15,6 +15,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { useSeason } from "@/features/scout/hooks/use-season"
@@ -23,12 +24,14 @@ type SeasonPageProps = {
   username: string
   /** A past season to show; the current one when missing. */
   year?: number
+  /** The story screen from the address (`?s=`). */
+  screen?: SeasonStoryScreenId
 }
 
 /** Whose report it is: the person's own reads "you", anyone else's reads "they". */
 type Voice = "own" | "other"
 
-export function SeasonPage({ username, year }: SeasonPageProps) {
+export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   const { data } = useSeason(username, year)
   const { player, season } = data
   const lang = getLangParam()
@@ -73,6 +76,19 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     })
   }
 
+  // The address follows the story without adding to the history, so Back still leaves the recap.
+  const showScreen = useCallback(
+    (next: SeasonStoryScreenId) => {
+      void navigate({
+        to: ".",
+        search: (previous) => ({ ...previous, s: next }),
+        replace: true,
+        resetScroll: false
+      })
+    },
+    [navigate]
+  )
+
   if (!hydrated) return <SeasonPageSkeleton />
 
   return (
@@ -89,6 +105,8 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
         // Browsers only let sound start after a tap; a cold link starts quiet with the switch at hand.
         startMuted={!canGoBack}
         shareInput={shareInput}
+        initialScreen={screen}
+        onScreenChange={showScreen}
       />
     </main>
   )

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { SEASON_MUSIC_ENERGY } from "@/features/scout/constants/season-music.constants"
+import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import en from "@/messages/en.json"
@@ -94,9 +95,16 @@ function mockReducedMotion(reduced: boolean) {
   )
 }
 
-function renderStory(onClose = vi.fn()) {
+function renderStory(
+  onClose = vi.fn(),
+  address?: {
+    initialScreen?: SeasonStoryScreenId
+    onScreenChange?: (id: SeasonStoryScreenId) => void
+  }
+) {
   const rendered = render(
     <SeasonStory
+      {...address}
       report={REPORT}
       voice="own"
       occasion={null}
@@ -140,6 +148,24 @@ describe("SeasonStory", () => {
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
+  })
+
+  it("opens on the screen the address names and reports each screen it moves to", async () => {
+    const user = userEvent.setup()
+    const onScreenChange = vi.fn()
+    renderStory(vi.fn(), { initialScreen: "streak", onScreenChange })
+
+    // open, volume, weekday, rhythm, place, finale: the streak is the fourth.
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 4 of 6:/)
+    expect(onScreenChange).toHaveBeenLastCalledWith("streak")
+
+    await user.keyboard("{ArrowRight}")
+    expect(onScreenChange).toHaveBeenLastCalledWith("rank")
+  })
+
+  it("opens on the first screen when the address names one this story doesn't have", () => {
+    renderStory(vi.fn(), { initialScreen: "languages" })
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
   })
 

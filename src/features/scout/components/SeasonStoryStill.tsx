@@ -9,6 +9,7 @@ import {
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
 import { STORY_STILL_FINALE_CHROME, storyCardScale } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
+import { storyScreenColor } from "@/features/scout/helpers/season-story-color"
 import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -28,17 +29,21 @@ type SeasonStoryStillProps = {
  * left as an empty row.
  */
 export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
+  const screenColor = storyScreenColor(slide, report)
   const style: CSSProperties = {
     width: STORY_FRAME.width,
     height: STORY_FRAME.height,
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
-    "--accent": SEASON_SHARE_ACCENT
+    "--accent": SEASON_SHARE_ACCENT,
+    "--screen": screenColor.color,
+    ...(screenColor.second ? { "--screen-2": screenColor.second } : {})
   }
 
   return (
     <div
       data-rarity={report.card.rarity}
       data-tone={SEASON_STORY_TONE[slide.kind]}
+      data-ink={screenColor.ink}
       style={style}
       className="season-share season-story-frame season-story-still relative flex flex-col overflow-hidden"
     >
