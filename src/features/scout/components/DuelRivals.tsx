@@ -53,7 +53,7 @@ export function DuelRivals({ player, inputId, onPick }: DuelRivalsProps) {
                   type="button"
                   onClick={() => onPick(rival)}
                   aria-label={m.duel_pick_rival_named({ name: rival.name })}
-                  className="absolute inset-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="absolute inset-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 />
               </li>
             ))

@@ -37,7 +37,7 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
             <Link
               to="/{-$lang}/u/$username"
               params={{ lang, username: player.login }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <img
                 src={avatarSrc(player.avatarUrl, 32)}
@@ -60,7 +60,7 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
               params={{ lang, left: login, right: player.login }}
               aria-label={m.similar_duel({ name: player.name })}
               title={m.similar_duel({ name: player.name })}
-              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <Swords aria-hidden className="size-4" />
             </Link>

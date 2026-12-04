@@ -36,7 +36,7 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
             lang="en"
             data-role={position}
             aria-label={m.rank_open_position({ position })}
-            className="role-tint rounded-full px-2 py-0.5 text-xs outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="role-tint rounded-full px-2 py-0.5 text-xs outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {position}
           </Link>

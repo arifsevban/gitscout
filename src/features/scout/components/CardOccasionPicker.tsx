@@ -99,7 +99,7 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
       <Link
         to="/{-$lang}/special-cards"
         params={{ lang: getLangParam() }}
-        className="group inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="group inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {m.special_cards_all()}
         <ArrowRight

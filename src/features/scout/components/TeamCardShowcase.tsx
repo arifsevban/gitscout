@@ -29,7 +29,7 @@ import * as m from "@/paraglide/messages.js"
 const DEFAULT_TEAM: Team = "barcelona"
 
 const LINK_CLASS =
-  "rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
 /** Yeni takım talebi için GitHub'da önceden doldurulmuş bir issue açar; depo herkese açık olduğu için metin İngilizce. */
 const teamRequestUrl = () => {
@@ -226,7 +226,7 @@ function TeamGrid({ teams, selected, onPick }: TeamGridProps) {
             onClick={() => onPick(item)}
             className={cn(
               "grid size-16 place-items-center rounded-lg border border-transparent p-2 transition-colors outline-none hover:bg-muted",
-              "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "focus-visible:ring-[3px] focus-visible:ring-ring",
               "aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
             )}
           >

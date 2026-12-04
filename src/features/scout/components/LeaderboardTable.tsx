@@ -235,7 +235,7 @@ function PlayerCell({ player }: { player: ListPlayer }) {
     <Link
       to="/{-$lang}/u/$username"
       params={{ lang: getLangParam(), username: player.login }}
-      className="flex items-center gap-3 rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex items-center gap-3 rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <img
         src={avatarSrc(player.avatarUrl, 36)}
@@ -377,8 +377,8 @@ export function LeaderboardTable({
                         title={label ? m.sort_by({ label }) : undefined}
                         className={
                           sorted
-                            ? "inline-flex min-h-6 items-center gap-1 rounded-sm text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                            : "inline-flex min-h-6 items-center gap-1 rounded-sm uppercase outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            ? "inline-flex min-h-6 items-center gap-1 rounded-sm text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                            : "inline-flex min-h-6 items-center gap-1 rounded-sm uppercase outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
                         }
                       >
                         <table.FlexRender header={header} />

@@ -235,7 +235,7 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
         params={{ lang, username: player.login }}
         search={{}}
         aria-label={m.recap_landing_showcase_open({ name: player.name })}
-        className="w-full rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="w-full rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {/* `key` restarts the swap animation on each change; the first card has none, so LCP isn't held. */}
         <div key={offset} className={cn("flex justify-center", offset > 0 && "card-swap")}>

@@ -6,7 +6,9 @@ import {
   ScriptOnce,
   Scripts
 } from "@tanstack/react-router"
+import displayLatin from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url"
 import displayCss from "@fontsource-variable/bricolage-grotesque/index.css?url"
+import sansLatinExt from "@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url"
 import sansLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url"
 import sansCss from "@fontsource-variable/geist/index.css?url"
 import monoCss from "@fontsource-variable/jetbrains-mono/index.css?url"
@@ -51,6 +53,26 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         type: "font/woff2",
         crossOrigin: "anonymous"
       },
+      // The home headline is the largest paint; its font loads with the document, not after the CSS.
+      {
+        rel: "preload",
+        href: displayLatin,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous"
+      },
+      // Turkish body text needs ş, ğ and İ, which live in the latin-ext file.
+      ...(getLocale() === "tr"
+        ? [
+            {
+              rel: "preload",
+              href: sansLatinExt,
+              as: "font",
+              type: "font/woff2",
+              crossOrigin: "anonymous" as const
+            }
+          ]
+        : []),
       { rel: "stylesheet", href: sansCss },
       { rel: "stylesheet", href: monoCss },
       { rel: "stylesheet", href: displayCss },

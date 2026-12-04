@@ -30,7 +30,7 @@ export function SeasonLinks({ login, seasons }: SeasonLinksProps) {
           to="/{-$lang}/u/$username/recap"
           params={{ lang, username: login }}
           search={{ year }}
-          className="rounded-sm font-mono underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="rounded-sm font-mono underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {year}
         </Link>

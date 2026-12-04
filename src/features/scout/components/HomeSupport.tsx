@@ -30,7 +30,7 @@ export function HomeSupport() {
           <Link
             to="/{-$lang}/thanks"
             params={{ lang: getLangParam() }}
-            className="inline-flex items-center gap-1 rounded-sm text-sm font-medium underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="inline-flex items-center gap-1 rounded-sm text-sm font-medium underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {m.home_support_thanks()}
             <ArrowRight aria-hidden className="size-3.5" />
@@ -51,7 +51,7 @@ export function HomeSupport() {
                 <Link
                   to="/{-$lang}/u/$username"
                   params={{ lang: getLangParam(), username: person.login.toLowerCase() }}
-                  className="block rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="block rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   <img
                     src={avatarSrc(

@@ -22,7 +22,7 @@ export function GithubStarButton() {
       target="_blank"
       rel="noreferrer"
       onClick={() => trackEvent({ name: "github_star_clicked", placement: "header" })}
-      className="inline-flex h-7 items-center gap-1.5 rounded-md border px-1.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-2"
+      className="inline-flex h-7 items-center gap-1.5 rounded-md border px-1.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2"
     >
       <GithubMark />
       <span className="sr-only">{m.github_star_button()}</span>

@@ -293,7 +293,7 @@ function DuelCorner({ player, isWinner, side, picker, socialLinks, animateIn }: 
         params={{ lang: getLangParam(), username: player.login }}
         aria-label={m.duel_open_card({ name: player.name })}
         className={cn(
-          "card-lift flex w-full max-w-80 justify-center rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "card-lift flex w-full max-w-80 justify-center rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
           side === "left"
             ? "[view-transition-name:duel-card-left]"
             : "[view-transition-name:duel-card-right]",
@@ -325,7 +325,7 @@ function MiniCorner({
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: player.login }}
         aria-label={m.duel_open_card({ name: player.name })}
-        className="rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <PlayerCardMedium player={player} />
       </Link>

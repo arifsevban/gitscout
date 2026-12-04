@@ -64,7 +64,7 @@ function RankCell({ label, rank, total, lang, linkLabel, pos }: RankCellProps) {
       params={{ lang: getLangParam() }}
       search={pos ? { pos } : {}}
       aria-label={linkLabel}
-      className="flex flex-col items-center gap-0.5 px-3 py-2.5 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex flex-col items-center gap-0.5 px-3 py-2.5 transition-colors outline-none first:rounded-s-xl last:rounded-e-xl hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span lang={lang} className="text-xs tracking-widest text-muted-foreground uppercase">
         {label}

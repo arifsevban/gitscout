@@ -10,7 +10,7 @@ import { ViraStackMark } from "@/components/shared/ViraStackMark"
 import * as m from "@/paraglide/messages.js"
 
 const linkClass =
-  "inline-flex min-h-6 items-center gap-1.5 rounded-sm align-middle underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex min-h-6 items-center gap-1.5 rounded-sm align-middle underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
 
 const navLinkClass = cn(linkClass, "site-nav-link gap-0 data-[status=active]:text-foreground")
 
@@ -26,7 +26,7 @@ export function SiteFooter() {
               to="/{-$lang}"
               params={{ lang }}
               lang="en"
-              className="inline-flex items-center gap-2 self-start rounded-sm font-mono text-base font-bold tracking-wide text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="inline-flex items-center gap-2 self-start rounded-sm font-mono text-base font-bold tracking-wide text-foreground uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <img src="/logo.svg" alt="" width={24} height={24} className="size-6" />
               Gitscout

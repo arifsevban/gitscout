@@ -88,7 +88,14 @@ export default [
       "pnpm/json-enforce-catalog": "off",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-non-null-assertion": "error",
-      "no-console": ["warn", { allow: ["warn", "error"] }]
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/ring-ring\\/50/], TemplateElement[value.raw=/ring-ring\\/50/]",
+          message: "Use ring-ring: the 50% ring fails WCAG 1.4.11 (3:1)."
+        }
+      ]
     }
   },
   ...boundaries,

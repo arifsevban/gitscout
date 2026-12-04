@@ -102,7 +102,7 @@ export function SpecialCardsPage() {
     <Link
       to="/{-$lang}/settings"
       params={{ lang }}
-      className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       {m.special_cards_settings_link()}
     </Link>

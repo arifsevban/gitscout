@@ -96,7 +96,7 @@ const GENDER_CHOICES = [
 
 /** A tile in the team choice. */
 const CHOICE_CLASS =
-  "flex min-h-12 items-center rounded-lg border px-3 py-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+  "flex min-h-12 items-center rounded-lg border px-3 py-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
 const CHOICE_SELECTED_CLASS = "border-foreground bg-muted font-medium"
 
 /** The steps the counter counts; the closing screen isn't one of them. */
@@ -438,7 +438,7 @@ export function ProfileSetup({
                         disabled={saving}
                         onClick={() => setGender(value)}
                         className={cn(
-                          "flex size-9 items-center justify-center rounded-md border transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
+                          "flex size-9 items-center justify-center rounded-md border transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
                           tone
                         )}
                       >

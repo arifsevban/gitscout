@@ -28,7 +28,7 @@ export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps)
       params={{ lang: getLangParam(), username: player.login }}
       aria-label={m.duel_open_card({ name: player.name })}
       data-rarity={player.rarity}
-      className="scout-card card-lift flex rounded-xl p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="scout-card card-lift flex rounded-xl p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="scout-card-inner relative flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-3">
         {/* Avatar ortada durur; bayrak sol üst, GitHub Star yıldızı sağ üst köşedeki boşluğa yerleşir, akışı itmez. */}

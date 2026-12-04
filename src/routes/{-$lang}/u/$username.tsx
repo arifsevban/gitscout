@@ -80,7 +80,7 @@ function PlayerNotFound() {
         <Link
           to="/{-$lang}/leaderboard"
           params={{ lang: getLangParam() }}
-          className="mt-2 inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="mt-2 inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {m.leaderboard_title()}
           <ArrowRight aria-hidden className="size-4" />

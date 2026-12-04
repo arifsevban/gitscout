@@ -135,7 +135,7 @@ function TopProgressCard({ entry }: { entry: TopProgress }) {
     <Link
       to="/{-$lang}/top/$country"
       params={{ lang: getLangParam(), country: entry.slug }}
-      className="surface card-lift flex h-full flex-col gap-3 p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-4"
+      className="surface card-lift flex h-full flex-col gap-3 p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:p-4"
     >
       {/* Long names wrap instead of being cut off in the two-column phone layout. */}
       <span className="flex min-w-0 items-start gap-2 leading-snug font-medium">

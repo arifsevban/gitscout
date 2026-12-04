@@ -24,7 +24,7 @@ export function CountryLink({
       params={{ lang: getLangParam() }}
       search={{ country: country.toLowerCase() }}
       aria-label={m.country_leaderboard({ country: name })}
-      className="inline-flex min-h-6 items-center gap-1.5 rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="inline-flex min-h-6 items-center gap-1.5 rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <Flag aria-hidden className={FLAG_CLASS} />
       {name}

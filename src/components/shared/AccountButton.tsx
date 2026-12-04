@@ -17,7 +17,7 @@ import {
 import * as m from "@/paraglide/messages.js"
 
 const linkClass =
-  "inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground"
+  "inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground"
 
 /**
  * Başlıktaki giriş düğmesi. Giriş isteğe bağlı: girişsiz kişi bilgilendirme sayfasına gider.
@@ -54,7 +54,7 @@ export function AccountButton() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={m.account_menu({ login: viewer.login })}
-        className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full ring-1 ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full ring-1 ring-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <img
           src={avatarSrc(viewer.avatarUrl, 28)}

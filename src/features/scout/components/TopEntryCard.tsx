@@ -17,7 +17,7 @@ export function TopEntryCard({ entry }: { entry: TopEntry }) {
     <Link
       to="/{-$lang}/top/$country"
       params={{ lang: getLangParam(), country: entry.slug }}
-      className="surface card-lift flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="surface card-lift flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="flex items-center gap-2">
         <TopIcon subject={entry} flagClassName="h-4" languageClassName="size-5" />

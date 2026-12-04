@@ -114,7 +114,7 @@ export function RecapShareButton({ input, onSaveSummary, className }: RecapShare
   }
 
   const item =
-    "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring"
 
   return (
     <div

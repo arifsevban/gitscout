@@ -104,7 +104,7 @@ function UnlockedTop({ data }: { data: Top }) {
               to="/{-$lang}/u/$username"
               params={{ lang, username: player.login }}
               aria-label={m.duel_open_card({ name: player.name })}
-              className="card-lift block w-full max-w-64 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="card-lift block w-full max-w-64 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <PlayerCardMedium player={player} />
             </Link>

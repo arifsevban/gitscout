@@ -57,7 +57,7 @@ export function LeagueSnapshot({ code, viewerLogin, className }: LeagueSnapshotP
       <Link
         to="/{-$lang}/league/$code"
         params={{ lang: getLangParam(), code }}
-        className="flex items-center justify-between gap-2 border-t px-4 py-3 text-sm font-medium transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="flex items-center justify-between gap-2 border-t px-4 py-3 text-sm font-medium transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
       >
         {m.league_snapshot_open()}
         <ArrowRight aria-hidden className="size-4" />

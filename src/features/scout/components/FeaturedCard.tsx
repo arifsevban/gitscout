@@ -32,7 +32,7 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: player.login }}
         aria-label={m.duel_open_card({ name: player.name })}
-        className="card-lift rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="card-lift rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {/* `key` her değişimde animasyonu yeniden başlatır; ilk yüklemede animasyon yok, LCP etkilenmez. */}
         <div key={offset} className={offset > 0 ? "card-swap" : undefined}>

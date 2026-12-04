@@ -20,7 +20,7 @@ export function ExamplePlayers({ players }: { players: ListPlayer[] }) {
               to="/{-$lang}/u/$username"
               params={{ lang: getLangParam(), username: player.login }}
               aria-label={m.duel_open_card({ name: player.name })}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted ps-0.5 pe-2.5 font-mono text-xs text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted ps-0.5 pe-2.5 font-mono text-xs text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <img
                 src={avatarSrc(player.avatarUrl, 24)}

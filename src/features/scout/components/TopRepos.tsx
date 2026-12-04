@@ -38,7 +38,7 @@ export function TopRepos({ repos }: TopReposProps) {
                   target="_blank"
                   rel="noreferrer"
                   title={repo.fullName}
-                  className="flex w-full flex-col justify-center gap-1.5 px-4 py-3 text-sm outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  className="flex w-full flex-col justify-center gap-1.5 px-4 py-3 text-sm outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <LanguageIcon name={repo.language} />

@@ -8,7 +8,7 @@ import type { LeaderboardFacets, Rarity } from "@/features/scout/types/player.ty
 import * as m from "@/paraglide/messages.js"
 
 const CHIP =
-  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 const IDLE =
   "bg-transparent text-muted-foreground ring-1 ring-border hover:bg-muted hover:text-foreground"
 const ACTIVE = "bg-foreground text-background"

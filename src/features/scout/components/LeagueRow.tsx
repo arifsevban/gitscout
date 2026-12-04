@@ -24,7 +24,7 @@ export function LeagueRow({ member, max, isViewer }: LeagueRowProps) {
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: login }}
         className={cn(
-          "flex items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-4",
+          "flex items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset sm:px-4",
           isViewer && "bg-muted/60"
         )}
       >

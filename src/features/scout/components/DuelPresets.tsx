@@ -97,7 +97,7 @@ function TextButton({ pressed, onClick, children }: TextButtonProps) {
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-6 items-center gap-1 rounded-sm px-1 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "inline-flex min-h-6 items-center gap-1 rounded-sm px-1 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
         pressed ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
       )}
     >
@@ -113,7 +113,7 @@ function PresetRow({ preset: { left, right } }: { preset: DuelPreset }) {
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       aria-label={m.duel_presets_open({ left: left.name, right: right.name })}
-      className="surface group grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-3.5 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="surface group grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-3.5 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <PresetCard player={left} className="group-hover:translate-x-1" />
       <span aria-hidden className="font-mono text-xs font-bold text-muted-foreground">

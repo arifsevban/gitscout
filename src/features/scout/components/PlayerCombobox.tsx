@@ -86,7 +86,7 @@ export function PlayerCombobox({
         setOpen(false)
         onCreate(typed.data)
       }}
-      className="w-full rounded-sm px-2 py-1.5 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+      className="w-full rounded-sm px-2 py-1.5 text-left text-sm text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring disabled:opacity-60"
     >
       {isCreating ? m.add_preparing() : m.duel_add_new({ username: typed.data })}
     </button>

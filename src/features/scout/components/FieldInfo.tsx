@@ -21,7 +21,7 @@ export function FieldInfo({ label, children }: FieldInfoProps) {
       <PopoverTrigger
         type="button"
         aria-label={m.field_info({ label })}
-        className="inline-grid size-6 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="inline-grid size-6 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Info aria-hidden className="size-3.5" />
       </PopoverTrigger>

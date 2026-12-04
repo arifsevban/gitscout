@@ -56,7 +56,7 @@ export function SocialLinks({ login, links }: SocialLinksProps) {
                   target="_blank"
                   rel={rel}
                   aria-label={m.social_link({ name: label })}
-                  className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
                 />
               }
             >

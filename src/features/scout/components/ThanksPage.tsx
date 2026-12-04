@@ -41,7 +41,7 @@ const IDEA_LABELS: Record<ThanksIdeaId, () => string> = {
 const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 
 const externalLinkClass =
-  "inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex items-center gap-1 rounded-sm font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
 
 // UTC keeps the server and the browser on the same calendar day, so hydration never disagrees.
 function formatDay(date: string) {
@@ -59,7 +59,7 @@ function PersonLink({ person, children }: { person: ThanksPerson; children?: Rea
     <Link
       to="/{-$lang}/u/$username"
       params={{ lang: getLangParam(), username: person.login.toLowerCase() }}
-      className="flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&:hover_.person-name]:underline"
+      className="flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring [&:hover_.person-name]:underline"
     >
       <img
         src={avatarUrl(person, 40)}
@@ -154,7 +154,7 @@ export function ThanksPage() {
                 href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground tabular-nums underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground tabular-nums underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
               >
                 {m.thanks_pr_count({ count: prs })}
                 <ExternalLink aria-hidden className="size-3.5" />
@@ -185,7 +185,7 @@ export function ThanksPage() {
                         href={`${siteConfig.links.github}/issues/${idea.issue}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
                       >
                         {IDEA_LABELS[idea.id]()}
                         <span className="font-mono text-xs text-muted-foreground">

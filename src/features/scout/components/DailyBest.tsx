@@ -53,7 +53,7 @@ export function DailyBest({ slots }: DailyBestProps) {
                 to="/{-$lang}"
                 params={{ lang: getLangParam() }}
                 aria-label={m.daily_best_empty_label({ position })}
-                className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border px-2 py-3 text-center text-muted-foreground transition-colors outline-none hover:border-foreground/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border px-2 py-3 text-center text-muted-foreground transition-colors outline-none hover:border-foreground/40 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
               >
                 <Plus aria-hidden className="size-5" />
                 <span className="text-xs font-semibold">{m.daily_best_empty()}</span>

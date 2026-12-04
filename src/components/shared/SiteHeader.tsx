@@ -12,7 +12,7 @@ import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import * as m from "@/paraglide/messages.js"
 
 const navLinkClass =
-  "inline-flex min-h-6 items-center rounded-sm font-mono whitespace-nowrap text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[status=active]:text-foreground site-nav-link"
+  "inline-flex min-h-6 items-center rounded-sm font-mono whitespace-nowrap text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground site-nav-link"
 
 export function SiteHeader() {
   const lang = getLangParam()
@@ -24,7 +24,7 @@ export function SiteHeader() {
           to="/{-$lang}"
           params={{ lang }}
           lang="en"
-          className="rounded-sm font-mono text-sm font-bold tracking-wide uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-xl"
+          className="rounded-sm font-mono text-sm font-bold tracking-wide uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:text-xl"
         >
           Gitscout
         </Link>

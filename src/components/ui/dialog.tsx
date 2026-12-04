@@ -52,7 +52,7 @@ export function DialogContent({
             data-slot="dialog-close"
             className={cn(
               "absolute top-4 right-4 rounded-xs opacity-70 transition-opacity outline-none",
-              "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring"
             )}
           >
             <XIcon className="size-4" />

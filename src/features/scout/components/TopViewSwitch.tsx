@@ -6,7 +6,7 @@ import * as m from "@/paraglide/messages.js"
 export type TopView = "world" | "tr"
 
 const itemClass =
-  "inline-flex min-h-6 items-center rounded-sm px-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+  "inline-flex min-h-6 items-center rounded-sm px-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
 type TopViewSwitchProps = {
   view: TopView

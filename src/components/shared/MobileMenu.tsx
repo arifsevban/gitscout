@@ -38,7 +38,7 @@ export function MobileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={viewer ? m.account_menu({ login: viewer.login }) : m.nav_more()}
-        className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         {viewer ? (
           <img
