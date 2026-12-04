@@ -44,6 +44,29 @@ describe("createKeyedCache", () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 
+  it("lets `ttlFor` give each value its own life", async () => {
+    let now = 0
+    const cache = createKeyedCache<string | null>({
+      max: 10,
+      ttlMs: 1000,
+      ttlFor: (value) => (value ? 1000 : 100),
+      clock: () => now
+    })
+    const missing = vi.fn(async () => null)
+    const found = vi.fn(async () => "a")
+
+    await cache.get("m", "1", missing)
+    await cache.get("f", "1", found)
+    now = 99
+    await cache.get("m", "1", missing)
+    expect(missing).toHaveBeenCalledTimes(1)
+    now = 100
+    await cache.get("m", "1", missing)
+    await cache.get("f", "1", found)
+    expect(missing).toHaveBeenCalledTimes(2)
+    expect(found).toHaveBeenCalledTimes(1)
+  })
+
   it("shares one load between calls arriving together", async () => {
     const { cache } = setup()
     let resolve: (value: string) => void = () => {}

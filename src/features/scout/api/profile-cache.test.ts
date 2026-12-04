@@ -97,17 +97,6 @@ describe("cachedProfile", () => {
     expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
   })
 
-  it("falls back to the database for a card waiting to be rescored, without keeping it", async () => {
-    vi.mocked(getCacheableProfiles).mockResolvedValue({ profiles: {}, complete: false })
-    const cachedProfile = await load()
-
-    expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
-    expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
-    expect(getProfile).toHaveBeenCalledTimes(2)
-    // The group once, then the single read at each view.
-    expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
-  })
-
   it("asks the database about an unknown login", async () => {
     vi.mocked(getProfile).mockResolvedValue(null)
     const cachedProfile = await load()
@@ -320,6 +309,24 @@ describe("cachedProfile on special days", () => {
     expect(getCacheableProfiles).toHaveBeenLastCalledWith(["ada"])
     expect(getProfile).not.toHaveBeenCalled()
     random.mockRestore()
+  })
+
+  it("asks about a card waiting to be rescored at most once a minute, reading each view live", async () => {
+    vi.mocked(getCacheableProfiles).mockResolvedValue({ profiles: {}, complete: false })
+    const cachedProfile = await load()
+    at("2027-05-10T12:00:00Z")
+
+    expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
+    at("2027-05-10T12:00:30Z")
+    expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
+    // The group once, then one single read for both views.
+    expect(vi.mocked(getCacheableProfiles).mock.calls).toEqual([[["ada"]], [["ada"]]])
+    expect(getProfile).toHaveBeenCalledTimes(2)
+
+    at("2027-05-10T12:01:01Z")
+    await cachedProfile("ada", list())
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
+    expect(getProfile).toHaveBeenCalledTimes(3)
   })
 
   it("drops the flags once a newer list says the card is no longer verified", async () => {

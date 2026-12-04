@@ -1,4 +1,10 @@
-type KeyedCacheOptions = { max: number; ttlMs: number; clock?: () => number }
+type KeyedCacheOptions<T> = {
+  max: number
+  ttlMs: number
+  /** How long a loaded value lives, when it depends on the value; `ttlMs` otherwise. */
+  ttlFor?: (value: T) => number
+  clock?: () => number
+}
 
 type Entry<T> = { version: string; until: number; value: T }
 
@@ -8,7 +14,12 @@ type Entry<T> = { version: string; until: number; value: T }
  * are handed out as stored, so callers must not change them. A rejected load is not kept and reaches every
  * caller waiting on it.
  */
-export function createKeyedCache<T>({ max, ttlMs, clock = Date.now }: KeyedCacheOptions) {
+export function createKeyedCache<T>({
+  max,
+  ttlMs,
+  ttlFor = () => ttlMs,
+  clock = Date.now
+}: KeyedCacheOptions<T>) {
   const entries = new Map<string, Entry<T>>()
   const loading = new Map<string, Promise<T>>()
 
@@ -34,7 +45,7 @@ export function createKeyedCache<T>({ max, ttlMs, clock = Date.now }: KeyedCache
           .then((value) => {
             if (keep(value)) {
               entries.delete(key)
-              entries.set(key, { version, until: clock() + ttlMs, value })
+              entries.set(key, { version, until: clock() + ttlFor(value), value })
               const oldest = entries.keys().next()
               if (entries.size > max && !oldest.done) entries.delete(oldest.value)
             }

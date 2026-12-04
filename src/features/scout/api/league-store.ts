@@ -153,6 +153,7 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
       `
     )
   if (!league) return null
+  // The id breaks ties, so the member order (and the points cache's key built from it) never shifts.
   const members = z
     .array(z.object({ github_id: z.coerce.number(), login: z.string(), joined_at: z.date() }))
     .parse(
@@ -160,7 +161,7 @@ export async function getLeagueRow(code: string): Promise<LeagueRow | null> {
         select m.github_id, a.login, m.joined_at
         from league_members m join accounts a on a.github_id = m.github_id
         where m.code = ${code} and a.login is not null
-        order by m.joined_at
+        order by m.joined_at, m.github_id
       `
     )
   return {

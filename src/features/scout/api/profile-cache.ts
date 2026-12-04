@@ -57,7 +57,13 @@ type ListState = { fullAt: number; players: ListPlayer[]; changedAt: Record<stri
 
 const groups = new Map<number, Group>()
 const loading = new Map<number, Promise<Group>>()
-const changed = createKeyedCache<Kept | null>({ max: CHANGED_MAX, ttlMs: DAY_MS })
+/** A card waiting to be rescored has no stored profile yet; asking again each minute is enough to see it arrive. */
+const MISSING_MS = 60_000
+const changed = createKeyedCache<Kept | null>({
+  max: CHANGED_MAX,
+  ttlMs: DAY_MS,
+  ttlFor: (kept) => (kept ? DAY_MS : MISSING_MS)
+})
 
 function groupOf(login: string): number {
   let hash = 0
@@ -100,21 +106,17 @@ async function cachedGroup(index: number, players: ListPlayer[]): Promise<Group>
 
 /**
  * A player the group is too old for, read on its own and kept until the list reports another change. One read
- * per change instead of one per view. Cards waiting to be rescored are not kept.
+ * per change instead of one per view. A card waiting to be rescored is remembered as missing for a minute, so it
+ * costs one such read a minute while each view still reads it live.
  */
 const changedProfile = (key: string, changedAt: number) =>
-  changed.get(
-    key,
-    String(changedAt),
-    async () => {
-      // Taken before the query, like a group's.
-      const at = Date.now()
-      const { profiles } = await getCacheableProfiles([key])
-      const stored = profiles[key]
-      return stored ? { at, stored } : null
-    },
-    (kept) => kept !== null
-  )
+  changed.get(key, String(changedAt), async () => {
+    // Taken before the query, like a group's.
+    const at = Date.now()
+    const { profiles } = await getCacheableProfiles([key])
+    const stored = profiles[key]
+    return stored ? { at, stored } : null
+  })
 
 /**
  * A profile for any visitor: up to a day old, but read again once the list says the player changed; that single
