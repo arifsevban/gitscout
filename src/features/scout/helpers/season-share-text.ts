@@ -89,7 +89,7 @@ export function seasonShareText(
     intro,
     lines.join("\n"),
     `${m.season_share_outro({ year }, options)}\n${url}`,
-    m.season_share_tags({ year }, options)
+    m.season_share_tags({}, options)
   ].join("\n\n")
 }
 

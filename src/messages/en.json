@@ -776,7 +776,7 @@
   "season_share_line_streak": "⚡ Longest streak: {days} days in a row",
   "season_share_line_standing": "🏆 Top {pct}% in {pool}",
   "season_share_outro": "How was your {year}?",
-  "season_share_tags": "#GitHub #YearInReview #{year} #Gitscout",
+  "season_share_tags": "#GitHub #YearInReview #Gitscout",
   "season_share_x_text": "{intro}\n\n⭐ {ovr} · {rarity} · {role}\n📅 {active}/{weeks} weeks · 🔥 {contributions} contributions\n\nHow was your {year}? @gitscoutio\n{url}",
   "season_story_play": "Watch the recap",
   "recap_share": "Share",

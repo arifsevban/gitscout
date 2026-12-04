@@ -755,7 +755,7 @@
   "season_share_line_streak": "⚡ En uzun seri: {days} gün art arda",
   "season_share_line_standing": "🏆 {pool} içinde ilk %{pct}",
   "season_share_outro": "Senin {year} yılın nasıl geçti?",
-  "season_share_tags": "#GitHub #YılSonu #{year} #Gitscout",
+  "season_share_tags": "#GitHub #YılSonu #Gitscout",
   "season_share_x_text": "{intro}\n\n⭐ {ovr} · {rarity} · {role}\n📅 {active}/{weeks} hafta · 🔥 {contributions} katkı\n\nSenin {year} yılın nasıldı? @gitscoutio\n{url}",
   "season_story_play": "Özetini izle",
   "recap_share": "Paylaş",
