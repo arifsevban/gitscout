@@ -11,9 +11,9 @@ const player = { languages: ["Elixir", "Ruby"] }
 const iconSrc = () => screen.getByRole("img").querySelector("img")?.getAttribute("src")
 
 describe("PlayerLanguages", () => {
-  it("shows the biggest language and names them all", () => {
+  it("shows the biggest language and names only that one", () => {
     render(<PlayerLanguages player={player} />)
-    expect(screen.getByRole("img", { name: "Elixir, Ruby" })).toBeDefined()
+    expect(screen.getByRole("img", { name: "Elixir" })).toBeDefined()
     expect(iconSrc()).toBe("/icons/languages/elixir.svg")
   })
 
@@ -32,6 +32,7 @@ describe("PlayerLanguages", () => {
 
   it("shows the filtered language when the player has it", () => {
     render(<PlayerLanguages player={player} filtered="Ruby" />)
+    expect(screen.getByRole("img", { name: "Ruby" })).toBeDefined()
     expect(iconSrc()).toBe("/icons/languages/ruby.svg")
   })
 
