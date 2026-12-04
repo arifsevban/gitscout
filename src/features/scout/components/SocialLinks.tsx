@@ -98,7 +98,7 @@ export function SocialLinks({ login, links, owner }: SocialLinksProps) {
   )
 }
 
-/** The links in one "Links" button; the menu names each account with the address it opens in a new tab. */
+/** The links in one "Links" button; the menu lists each address beside its icon, opening in a new tab. */
 function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: string }) {
   return (
     <DropdownMenu>
@@ -121,11 +121,9 @@ function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: s
               className="cursor-pointer gap-3"
             >
               <span className="inline-flex size-4 items-center justify-center">{icon}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span>{label}</span>
-                <span className="max-w-56 truncate font-mono text-xs text-muted-foreground">
-                  {shortUrl(url)}
-                </span>
+              {/* The icon and address already say which account it is; the label stays in the accessible name. */}
+              <span className="max-w-56 min-w-0 flex-1 truncate font-mono text-xs">
+                {shortUrl(url)}
               </span>
               {/* Shown on the highlighted row only (hover or keyboard), so the list stays calm. */}
               <ExternalLink
