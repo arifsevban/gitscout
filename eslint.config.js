@@ -77,6 +77,8 @@ export default [
     }
   },
   {
+    // Scoped to the files tanstackConfig registers its plugins for; unscoped, any stray .mjs/.cjs file makes ESLint abort with "could not find plugin @typescript-eslint".
+    files: ["**/*.{js,ts,tsx}"],
     rules: {
       "import/no-cycle": "off",
       "import/order": "off",
@@ -100,7 +102,10 @@ export default [
       "dist/**",
       ".tanstack/**",
       ".output/**",
-      ".vercel/**"
+      ".vercel/**",
+      // Local-only folders: ESLint does not read .gitignore or .git/info/exclude.
+      "promo/**",
+      ".claude/worktrees/**"
     ]
   }
 ]
