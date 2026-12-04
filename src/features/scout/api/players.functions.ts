@@ -84,6 +84,7 @@ import {
   seasonRival
 } from "@/features/scout/helpers/season-highlight"
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
+import { seasonRepos } from "@/features/scout/helpers/season-story"
 import { similarPlayers } from "@/features/scout/helpers/similar-players"
 import { specialSample } from "@/features/scout/helpers/special-sample"
 import { weeklyRisers } from "@/features/scout/helpers/weekly-risers"
@@ -230,7 +231,8 @@ export const loadSeasonReport = createServerOnlyFn(
       fieldRank: seasonFieldRank(self ?? toListPlayer(player), all),
       ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
       // From the same cached list as the rest: no extra query.
-      languageRank: seasonLanguageRank(self ?? toListPlayer(player), all)
+      languageRank: seasonLanguageRank(self ?? toListPlayer(player), all),
+      repos: seasonRepos(facts?.repoCommits ?? [], player.login)
     }
   }
 )

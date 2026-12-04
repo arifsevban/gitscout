@@ -832,6 +832,8 @@
   "season_summary_streak": "Longest streak",
   "season_summary_streak_value": "{days} days",
   "season_summary_weekday": "Busiest day",
+  "season_summary_repos": "Most worked-on repos",
+  "season_summary_year": "{year} recap",
   "season_summary_languages": "Main languages",
   "season_summary_place_world": "{position} rank",
   "season_story_share_summary": "Save the summary image",

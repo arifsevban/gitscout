@@ -51,4 +51,6 @@ export type SeasonReport = {
   rivalLocal: boolean
   /** The card's place among the developers of its main language; null when that says nothing. */
   languageRank: SeasonLanguageRank | null
+  /** Public repos the player committed to most over the last year, most first, by short name. */
+  repos: string[]
 }

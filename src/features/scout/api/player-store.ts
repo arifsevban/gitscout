@@ -832,7 +832,11 @@ export async function insertSnapshot(takenAt: Date): Promise<number> {
 
 const seasonFactsSchema = z.object({
   calendar: z.array(z.object({ date: z.string(), count: z.number() })),
-  yearly: z.array(z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() }))
+  yearly: z.array(
+    z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })
+  ),
+  /** Public repos with commits in the last year; missing in older records. */
+  repoCommits: z.array(z.object({ repo: z.string(), commits: z.number() })).optional()
 })
 
 /**
@@ -844,16 +848,19 @@ export async function getSeasonFacts(
 ): Promise<z.infer<typeof seasonFactsSchema> | null> {
   if (usesSampleData) return sampleSeasonFacts(login)
   const sql = getDb()
-  const rows = z.array(z.object({ calendar: z.unknown(), yearly: z.unknown() })).parse(
-    await sql`
-      select facts -> 'calendar' as calendar, facts -> 'yearly' as yearly
+  const rows = z
+    .array(z.object({ calendar: z.unknown(), yearly: z.unknown(), repoCommits: z.unknown() }))
+    .parse(
+      await sql`
+      select facts -> 'calendar' as calendar, facts -> 'yearly' as yearly,
+        facts -> 'repoCommits' as "repoCommits"
       from players
       where login = ${keyOf(login)}
     `
-  )
+    )
   const row = rows[0]
   if (!row) return null
-  const parsed = seasonFactsSchema.safeParse(row)
+  const parsed = seasonFactsSchema.safeParse({ ...row, repoCommits: row.repoCommits ?? undefined })
   return parsed.success ? parsed.data : null
 }
 

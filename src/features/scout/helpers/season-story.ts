@@ -137,12 +137,54 @@ export type SeasonStoryKind = SeasonStorySlide["kind"]
  * leaves its line out too.
  */
 export type SummaryFact =
-  | { kind: "contributions"; value: number }
+  | {
+      kind: "contributions"
+      value: number
+      /** Weekly contributions from 1 January; the line beside the number. */
+      weeks: number[]
+    }
   | { kind: "streak"; value: number }
   | { kind: "month"; month: number }
   | { kind: "weekday"; day: number }
   | { kind: "languages"; names: string[] }
   | { kind: "place"; rank: number; position: Position; country: CountryCode | null }
+  | { kind: "repos"; names: string[] }
+
+/** Repos the summary lists: as many as one half-width line holds stacked. */
+const MAX_SUMMARY_REPOS = 3
+
+/**
+ * The public repos with the most commits over the last year, most first. The player's own repos go by
+ * their short name, an organisation's or someone else's keep the owner ("virastack/start"). The order says
+ * which came first, so no share is shown.
+ */
+export function seasonRepos(
+  repoCommits: readonly { repo: string; commits: number }[],
+  login: string
+): string[] {
+  const own = `${login.toLowerCase()}/`
+  return repoCommits
+    .filter((item) => item.commits > 0)
+    .sort((a, b) => b.commits - a.commits)
+    .slice(0, MAX_SUMMARY_REPOS)
+    .map((item) =>
+      item.repo.toLowerCase().startsWith(own) ? item.repo.slice(own.length) : item.repo
+    )
+}
+
+/**
+ * The summary's lines in reading order: the year's count across the top, then pairs (month and weekday,
+ * streak and place, languages and repos), so a half line never stands alone when all are there.
+ */
+const SUMMARY_ORDER: readonly SummaryFact["kind"][] = [
+  "contributions",
+  "month",
+  "weekday",
+  "streak",
+  "place",
+  "languages",
+  "repos"
+]
 
 /** The closing screen is the recap's summary; saved, it is named and counted as such. */
 export function storyScreenName(
@@ -151,11 +193,20 @@ export function storyScreenName(
   return kind === "finale" ? "summary" : kind
 }
 
-function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
-  return slides.flatMap((slide): SummaryFact[] => {
+function summaryFacts(
+  slides: readonly SeasonStorySlide[],
+  repos: readonly string[]
+): SummaryFact[] {
+  const fromSlides = slides.flatMap((slide): SummaryFact[] => {
     switch (slide.kind) {
       case "volume":
-        return [{ kind: "contributions", value: slide.contributions }]
+        return [
+          {
+            kind: "contributions",
+            value: slide.contributions,
+            weeks: slide.weeks.map((week) => week.count)
+          }
+        ]
       case "rhythm":
         return [{ kind: "streak", value: slide.streak }]
       case "month":
@@ -178,6 +229,9 @@ function summaryFacts(slides: readonly SeasonStorySlide[]): SummaryFact[] {
         return []
     }
   })
+  const facts: SummaryFact[] =
+    repos.length > 0 ? [...fromSlides, { kind: "repos", names: [...repos] }] : fromSlides
+  return facts.sort((a, b) => SUMMARY_ORDER.indexOf(a.kind) - SUMMARY_ORDER.indexOf(b.kind))
 }
 
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
@@ -287,17 +341,17 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   slides.push({
     kind: "finale",
-    facts: summaryFacts(slides)
+    facts: summaryFacts(slides, report.repos)
   })
   return slides
 }
 
 /**
- * Room the summary keeps around the card: the top bar, the title, the summary's lines and the buttons in
- * the live story, the address and the logo instead of the buttons in a still copy.
+ * Room the summary keeps around the card: the top bar, the summary's lines and the buttons in
+ * the live story (no title there), the title, the address and the logo instead of the buttons in a still copy.
  */
-export const STORY_FINALE_CHROME = 440
-export const STORY_STILL_FINALE_CHROME = 560
+export const STORY_FINALE_CHROME = 500
+export const STORY_STILL_FINALE_CHROME = 630
 /** On a landscape frame the card has the right half to itself, less the top bars and the padding. */
 export const STORY_WIDE_FINALE_CHROME = 250
 export const STORY_WIDE_CARD_SHARE = 0.5

@@ -56,8 +56,8 @@ export function sampleProfile(
 export function sampleSeasonFacts(login: string) {
   const sample = findSample(login)
   if (!sample) return null
-  const { calendar, yearly } = sampleFacts(sample, new Date()).facts
-  return { calendar, yearly }
+  const { calendar, yearly, repoCommits } = sampleFacts(sample, new Date()).facts
+  return { calendar, yearly, repoCommits }
 }
 
 /** One sample added every hour, the newest first. */

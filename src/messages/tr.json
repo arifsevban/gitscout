@@ -811,6 +811,8 @@
   "season_summary_streak": "En uzun seri",
   "season_summary_streak_value": "{days} gün",
   "season_summary_weekday": "En yoğun gün",
+  "season_summary_repos": "En çok çalıştığın repolar",
+  "season_summary_year": "{year} özeti",
   "season_summary_languages": "Ana diller",
   "season_summary_place_world": "{position} sırası",
   "season_story_share_summary": "Özet görselini indir",

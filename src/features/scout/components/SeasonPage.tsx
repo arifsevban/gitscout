@@ -11,10 +11,6 @@ import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkelet
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { useSeason } from "@/features/scout/hooks/use-season"
-import type { CardOccasion } from "@/features/scout/types/card-preview.types"
-
-/** Every recap image shows the New Year face: it is the year's own card. */
-const SEASON_FACE: CardOccasion = "new-year"
 
 type SeasonPageProps = {
   username: string
@@ -80,7 +76,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
       <SeasonStory
         report={data}
         voice={voice}
-        occasion={SEASON_FACE}
+        occasion={null}
         onClose={closeStory}
         // Browsers only let sound start after a tap; a cold link starts quiet with the switch at hand.
         startMuted={!canGoBack}

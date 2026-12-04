@@ -15,6 +15,23 @@ export const weekdayName = (day: number, width: "long" | "short") =>
     new Date(Date.UTC(2026, 0, 5 + day))
   )
 
+/**
+ * Longest "Name · year recap" that stays on one line beside the card; at the link preview's 40px floor
+ * the column holds about this many characters.
+ */
+const RECAP_TITLE_ONE_LINE_MAX = 32
+
+/**
+ * The summary's title beside the card (link preview and landscape story): one line where it fits,
+ * otherwise the name and the year on lines of their own, so the separator never opens a line.
+ */
+export function recapTitleLines(name: string, year: number): string[] {
+  const oneLine = m.season_story_summary_other({ name, year })
+  return oneLine.length <= RECAP_TITLE_ONE_LINE_MAX
+    ? [oneLine]
+    : [name, m.season_summary_year({ year })]
+}
+
 export const capitalize = (text: string) =>
   text.charAt(0).toLocaleUpperCase(getLocale()) + text.slice(1)
 
@@ -34,6 +51,8 @@ export function summaryLabel(fact: SummaryFact): string {
     case "place":
       // The flag beside the number says where; the label stays short enough for one line.
       return m.season_summary_place_world({ position: fact.position })
+    case "repos":
+      return m.season_summary_repos()
   }
 }
 
@@ -52,5 +71,7 @@ export function summaryValue(fact: SummaryFact, year: number): string {
       return fact.names.join(" · ")
     case "place":
       return `#${number(fact.rank)}`
+    case "repos":
+      return fact.names.join(" · ")
   }
 }

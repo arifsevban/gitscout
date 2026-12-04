@@ -77,7 +77,8 @@ const REPORT = {
   fieldRank: { position: "Backend", rank: 900, total: 1000, country: null },
   rival: null,
   rivalLocal: false,
-  languageRank: null
+  languageRank: null,
+  repos: []
 } as unknown as SeasonReport
 
 function mockReducedMotion(reduced: boolean) {

@@ -2,6 +2,7 @@ import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY } from "@/lib/og-image"
 
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { OgFlag } from "@/features/scout/components/OgTopImage"
+import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { LANGUAGE_ICONS } from "@/features/scout/constants/language-icons.constants"
 import {
   SEASON_SHARE_ACCENT,
@@ -11,9 +12,13 @@ import { drawableName } from "@/features/scout/helpers/card-name"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import type { SummaryFact } from "@/features/scout/helpers/season-story"
-import { summaryLabel, summaryValue } from "@/features/scout/helpers/season-summary-text"
+import {
+  recapTitleLines,
+  summaryLabel,
+  summaryValue
+} from "@/features/scout/helpers/season-summary-text"
+import { sparklinePaths } from "@/features/scout/helpers/sparkline"
 import type { ListPlayer } from "@/features/scout/types/player.types"
-import * as m from "@/paraglide/messages.js"
 
 /**
  * The recap's link preview (1200×630): the story's summary screen laid on its side. The card on the left on
@@ -35,6 +40,12 @@ const svgSrc = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).to
 
 /** Width of the column beside the card. */
 const COLUMN_WIDTH = 640
+/** Width of a half-width summary line. */
+const FACT_WIDTH = 268
+/** The contributions line's trend: the rest of the full-width line after the number. */
+const SPARK_WIDTH = FACT_WIDTH
+/** No taller than the count beside it, so this row keeps the same gap as the others. */
+const SPARK_HEIGHT = 48
 /** Average width of one of the title's characters, in ems, measured on Bricolage Bold. */
 const TITLE_CHAR_EM = 0.49
 
@@ -50,10 +61,8 @@ type OgRecapImageProps = {
 
 export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
   const tier = SEASON_SHARE_TIER[card.rarity]
-  const title = m.season_story_summary_other({
-    name: drawableName(card.name, card.login),
-    year
-  })
+  const name = drawableName(card.name, card.login)
+  const title = recapTitle(name, year)
 
   return (
     <div
@@ -89,39 +98,55 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
         <OgPlayerCard player={card} avatar={avatar} />
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", width: COLUMN_WIDTH }}>
-        <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: SEASON_SHARE_ACCENT }}>
-          {rarityLabel(card.rarity)} · {card.ovr}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 10,
-            fontFamily: OG_DISPLAY_FONT_FAMILY,
-            fontSize: titleSize(title),
-            fontWeight: 700,
-            lineHeight: 1.02,
-            letterSpacing: -1.5
-          }}
-        >
-          {title}
+      {/* As tall as the card: the heading meets its top edge and the address its bottom edge. */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: COLUMN_WIDTH,
+          height: PLAYER_CARD_SIZE.height
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            style={{ display: "flex", fontSize: 22, fontWeight: 700, color: SEASON_SHARE_ACCENT }}
+          >
+            {rarityLabel(card.rarity)} · {card.ovr}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 6,
+              fontFamily: OG_DISPLAY_FONT_FAMILY,
+              flexDirection: "column",
+              fontSize: title.size,
+              fontWeight: 700,
+              lineHeight: 1.02,
+              letterSpacing: -1.5
+            }}
+          >
+            {title.lines.map((line) => (
+              <div key={line} style={{ display: "flex" }}>
+                {line}
+              </div>
+            ))}
+          </div>
         </div>
 
         {facts.length > 0 ? (
-          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 36, marginTop: 30 }}>
-            {facts.map((fact) => (
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 36, rowGap: 20 }}>
+            {facts.flatMap((fact) => [
               <div
                 key={fact.kind}
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  width: 268,
-                  gap: 6,
-                  padding: "12px 0 14px",
-                  borderTop: `1px solid ${TRACK}`
+                  width: FACT_WIDTH,
+                  gap: 4
                 }}
               >
-                <div style={{ display: "flex", fontSize: 17, color: INK_SOFT }}>
+                <div style={{ display: "flex", fontSize: 16, color: INK_SOFT }}>
                   {summaryLabel(fact)}
                 </div>
                 <div
@@ -129,9 +154,9 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
                     display: "flex",
                     alignItems: "center",
                     gap: 12,
-                    height: 36,
+                    height: fact.kind === "repos" ? undefined : 30,
                     fontFamily: OG_DISPLAY_FONT_FAMILY,
-                    fontSize: 34,
+                    fontSize: 28,
                     fontWeight: 700,
                     lineHeight: 1,
                     letterSpacing: -0.8
@@ -139,6 +164,8 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
                 >
                   {fact.kind === "languages" ? (
                     <Logos names={fact.names} />
+                  ) : fact.kind === "repos" ? (
+                    <Repos names={fact.names} />
                   ) : (
                     summaryValue(fact, year)
                   )}
@@ -146,8 +173,19 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
                     <OgFlag country={fact.country} height={24} />
                   ) : null}
                 </div>
-              </div>
-            ))}
+              </div>,
+              // The year's shape beside its count, filling the second column.
+              ...(fact.kind === "contributions"
+                ? [
+                    <div
+                      key="trend"
+                      style={{ display: "flex", alignItems: "flex-end", width: FACT_WIDTH }}
+                    >
+                      <Sparkline weeks={fact.weeks} />
+                    </div>
+                  ]
+                : [])
+            ])}
           </div>
         ) : null}
 
@@ -156,7 +194,6 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
             display: "flex",
             alignItems: "center",
             gap: 12,
-            marginTop: 26,
             fontSize: 22,
             fontWeight: 700,
             color: SEASON_SHARE_ACCENT
@@ -208,7 +245,68 @@ function Logos({ names }: { names: string[] }) {
   )
 }
 
-/** The title on one line where it fits; a long name goes down to two lines rather than tiny type. */
-function titleSize(title: string): number {
-  return Math.max(40, Math.min(60, Math.floor(COLUMN_WIDTH / (TITLE_CHAR_EM * title.length))))
+/** The year's weekly contributions as the leaderboard's trend line. */
+function Sparkline({ weeks }: { weeks: readonly number[] }) {
+  const paths = sparklinePaths(weeks, { width: SPARK_WIDTH, height: SPARK_HEIGHT })
+  if (!paths) return null
+  return (
+    <svg width={SPARK_WIDTH} height={SPARK_HEIGHT} viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}>
+      <path d={paths.area} fill={SEASON_SHARE_ACCENT} fillOpacity={0.2} />
+      <path
+        d={paths.line}
+        fill="none"
+        stroke={SEASON_SHARE_ACCENT}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** The most worked-on repos stacked, most first; the order is the ranking. */
+function Repos({ names }: { names: string[] }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        fontFamily: OG_FONT_FAMILY,
+        fontSize: 18,
+        letterSpacing: 0,
+        lineHeight: 1.15
+      }}
+    >
+      {names.map((name) => (
+        <div
+          key={name}
+          style={{
+            display: "block",
+            width: FACT_WIDTH,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis"
+          }}
+        >
+          {name}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const TITLE_MIN = 40
+const TITLE_MAX = 52
+
+const fitSize = (text: string) => Math.floor(COLUMN_WIDTH / (TITLE_CHAR_EM * text.length))
+
+/**
+ * "Name · year recap" on one line where it fits; otherwise the name and the year on lines of their own,
+ * so the separator never opens a line.
+ */
+function recapTitle(name: string, year: number): { lines: string[]; size: number } {
+  const lines = recapTitleLines(name, year)
+  const [first = name] = lines
+  return { lines, size: Math.max(TITLE_MIN, Math.min(TITLE_MAX, fitSize(first))) }
 }

@@ -6,6 +6,7 @@ import {
   dailyCell,
   dailyLevels,
   readsAsAchievement,
+  seasonRepos,
   seasonStorySlideMs,
   seasonStorySlides,
   storyFigureSize,
@@ -84,6 +85,7 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     rival: { ...CARD, login: "rival", name: "Rival" },
     rivalLocal: true,
     languageRank: { language: "TypeScript", rank: 12, total: 480 },
+    repos: ["gitscout", "virastack/start"],
     ...overrides
   }) as SeasonReport
 
@@ -181,6 +183,7 @@ describe("seasonStorySlides", () => {
       fieldRank: { position: "Frontend", rank: 900, total: 1000, country: null },
       rival: null,
       languageRank: null,
+      repos: [],
       player: { ...CARD, positionBreakdown: { languages: [] } } as unknown as SeasonReport["player"]
     })
     const slides = seasonStorySlides(quiet)
@@ -213,16 +216,34 @@ describe("storyFigureSize", () => {
   })
 })
 
+describe("seasonRepos", () => {
+  it("keeps the three most committed repos, the player's own by short name and others with the owner", () => {
+    expect(
+      seasonRepos(
+        [
+          { repo: "virastack/start", commits: 40 },
+          { repo: "OmerGulcicek/site", commits: 90 },
+          { repo: "other/tool", commits: 5 },
+          { repo: "omergulcicek/old", commits: 0 },
+          { repo: "virastack/virastack.com", commits: 60 }
+        ],
+        "omergulcicek"
+      )
+    ).toEqual(["site", "virastack/virastack.com", "virastack/start"])
+  })
+})
+
 describe("summary", () => {
-  it("lists only what the story showed, and names the closing screen 'summary'", () => {
+  it("lists what the story showed plus the repos, in pairs under the year's count", () => {
     const finale = seasonStorySlides(report()).at(-1)
     expect(finale?.kind === "finale" ? finale.facts.map((fact) => fact.kind) : []).toEqual([
       "contributions",
       "month",
       "weekday",
       "streak",
+      "place",
       "languages",
-      "place"
+      "repos"
     ])
     expect(storyScreenName("finale")).toBe("summary")
     expect(storyScreenName("place")).toBe("place")
