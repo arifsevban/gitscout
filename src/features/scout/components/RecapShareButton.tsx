@@ -6,7 +6,6 @@ import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
 
-import { Button } from "@/components/ui/button"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { seasonShareText } from "@/features/scout/helpers/season-share-text"
@@ -16,8 +15,6 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 type RecapShareButtonProps = {
   input: SeasonShareInput
-  /** "page" uses the site's buttons and opens downwards; "story" is the finale's own button, opening up. */
-  variant: "page" | "story"
   /** The story's finale offers its summary image in the list too; saving reuses the per-screen path. */
   onSaveSummary?: () => void
   className?: string
@@ -27,12 +24,7 @@ type RecapShareButtonProps = {
  * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
  * elsewhere a small list offers X, LinkedIn (with the longer text) and copying the text.
  */
-export function RecapShareButton({
-  input,
-  variant,
-  onSaveSummary,
-  className
-}: RecapShareButtonProps) {
+export function RecapShareButton({ input, onSaveSummary, className }: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -121,7 +113,6 @@ export function RecapShareButton({
     }
   }
 
-  const story = variant === "story"
   const item =
     "flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 
@@ -140,40 +131,23 @@ export function RecapShareButton({
         if (open && !rootRef.current?.contains(event.relatedTarget)) setOpen(false)
       }}
     >
-      {story ? (
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={() => void share()}
-          aria-expanded={open}
-          aria-controls={listId}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
-        >
-          <Share2 aria-hidden className="size-4" />
-          {m.recap_share()}
-        </button>
-      ) : (
-        <Button
-          ref={buttonRef}
-          variant="secondary"
-          className="w-full"
-          onClick={() => void share()}
-          aria-expanded={open}
-          aria-controls={listId}
-        >
-          <Share2 aria-hidden />
-          {m.recap_share()}
-        </Button>
-      )}
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => void share()}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+      >
+        <Share2 aria-hidden className="size-4" />
+        {m.recap_share()}
+      </button>
       {open ? (
         <div
           ref={listRef}
           id={listId}
-          className={cn(
-            "absolute z-20 flex flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10",
-            // In the story the list may be wider than the button; it keeps its own width.
-            story ? "bottom-full left-0 mb-2 w-max min-w-full" : "inset-x-0 top-full mt-2"
-          )}
+          // The list opens upwards and may be wider than the button; it keeps its own width.
+          className="absolute bottom-full left-0 z-20 mb-2 flex w-max min-w-full flex-col gap-0.5 rounded-xl bg-neutral-900 p-1.5 text-white shadow-xl ring-1 ring-white/10"
         >
           <button type="button" className={item} onClick={onX}>
             <XDark aria-hidden className="size-4" />

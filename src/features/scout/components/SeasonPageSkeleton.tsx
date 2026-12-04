@@ -5,9 +5,9 @@ import * as m from "@/paraglide/messages.js"
 const PROGRESS_BARS = 9
 
 /**
- * Shown while a recap loads after a move within the site. The page opens straight into its story, so this is
- * drawn like the story's first screen (the full-screen frame, its progress bars and the opening title) and
- * the story takes its place without a jump.
+ * Shown while a recap loads after a move within the site, and drawn by the server until the story can run in
+ * the browser. The page is only its story, so this is drawn like the story's first screen (the full-screen
+ * frame, its progress bars and the opening title) and the story takes its place without a jump.
  */
 export function SeasonPageSkeleton() {
   return (

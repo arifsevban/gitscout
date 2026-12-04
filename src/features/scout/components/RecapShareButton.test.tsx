@@ -37,7 +37,7 @@ describe("RecapShareButton", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
     const user = userEvent.setup()
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
-    render(<RecapShareButton input={INPUT} variant="page" />)
+    render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(screen.getByRole("button", { name: "Share on X" })).toBeInTheDocument()
@@ -58,7 +58,7 @@ describe("RecapShareButton", () => {
     const share = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "share", { configurable: true, value: share })
     const user = userEvent.setup()
-    render(<RecapShareButton input={INPUT} variant="story" />)
+    render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(share).toHaveBeenCalledWith({ text: expect.stringContaining("/u/octocat/recap") })
@@ -76,7 +76,7 @@ describe("RecapShareButton", () => {
     const outer = vi.fn()
     render(
       <div onKeyDown={outer}>
-        <RecapShareButton input={INPUT} variant="story" />
+        <RecapShareButton input={INPUT} />
       </div>
     )
     const button = screen.getByRole("button", { name: "Share" })
@@ -94,7 +94,7 @@ describe("RecapShareButton", () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
     const open = vi.spyOn(window, "open").mockReturnValue(null)
     const user = userEvent.setup()
-    render(<RecapShareButton input={INPUT} variant="page" />)
+    render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     await user.click(screen.getByRole("button", { name: "Share on LinkedIn" }))
@@ -118,7 +118,7 @@ describe("RecapShareButton", () => {
     const share = vi.fn().mockRejectedValue(new DOMException("closed", "AbortError"))
     Object.defineProperty(navigator, "share", { configurable: true, value: share })
     const user = userEvent.setup()
-    render(<RecapShareButton input={INPUT} variant="story" />)
+    render(<RecapShareButton input={INPUT} />)
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     expect(share).toHaveBeenCalledOnce()

@@ -61,8 +61,6 @@ vi.mock("@/lib/analytics", () => ({
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
-vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
-vi.mock("@/features/scout/components/PlayerCard", () => ({ PlayerCard: () => null }))
 // Records what the page hands the story, so a test can check how it starts.
 const storyProps = vi.fn()
 vi.mock("@/features/scout/components/SeasonStory", () => ({
@@ -77,7 +75,6 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
     )
   }
 }))
-vi.mock("@/features/scout/components/SeasonCardPanel", () => ({ SeasonCardPanel: () => null }))
 // Whether the person moved around the site before landing here, rather than opening a shared link.
 let canGoBack = false
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -112,11 +109,11 @@ describe("SeasonPage", () => {
     })
   })
 
-  it("keeps the title and card in the page under the story, without the folded report", async () => {
+  it("shows only the story, with no page drawn under it", async () => {
     const { container } = renderPage()
     await screen.findByRole("dialog", { name: "story" })
-    expect(container.querySelector("h1")).toHaveTextContent("The Octocat")
-    expect(container.querySelector("details")).toBeNull()
+    expect(container.querySelector("h1")).toBeNull()
+    expect(screen.queryByRole("link")).toBeNull()
   })
 
   it("starts quiet on a shared link opened cold", async () => {
@@ -148,19 +145,10 @@ describe("SeasonPage", () => {
     await waitFor(() => expect(history.location.pathname).toBe("/recap"))
   })
 
-  it("stays on a past season's page when its story closes, with focus on the play button", async () => {
+  it("goes on to the person's profile when a past season's shared story closes", async () => {
     const user = userEvent.setup()
     const { history } = renderPage(2025)
     await user.click(await screen.findByRole("button", { name: "close story" }))
-    expect(screen.queryByRole("dialog", { name: "story" })).toBeNull()
-    expect(history.location.pathname).toBe("/u/octocat/recap")
-    expect(screen.getByRole("button", { name: "Watch the recap" })).toHaveFocus()
-    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument()
-  })
-
-  it("leads back to the recap's home page, not the profile", async () => {
-    renderPage()
-    const back = await screen.findByRole("link", { name: "2026 recap" })
-    expect(back).toHaveAttribute("href", "/recap")
+    await waitFor(() => expect(history.location.pathname).toBe("/u/octocat"))
   })
 })

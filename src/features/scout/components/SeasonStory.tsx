@@ -238,11 +238,7 @@ export function SeasonStory({
 
   const actions: SeasonStoryActions = {
     share: (
-      <RecapShareButton
-        input={shareInput}
-        variant="story"
-        onSaveSummary={() => void saveScreen(last, "finale")}
-      />
+      <RecapShareButton input={shareInput} onSaveSummary={() => void saveScreen(last, "finale")} />
     )
   }
 
