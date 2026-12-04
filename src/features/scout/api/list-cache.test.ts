@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 
 const store = vi.hoisted(() => new Map<string, unknown>())
+const env = vi.hoisted(() => ({ usesSampleData: false }))
+
+vi.mock("@/env.server", () => ({
+  get usesSampleData() {
+    return env.usesSampleData
+  }
+}))
 
 const db = vi.hoisted(() => ({
   getListPlayers: vi.fn(),
@@ -36,6 +43,7 @@ async function freshListCache() {
 describe("cachedList", () => {
   beforeEach(() => {
     store.clear()
+    env.usesSampleData = false
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
     db.getListPlayers.mockResolvedValue({ players: [], changedAt: {} })
@@ -71,5 +79,16 @@ describe("cachedList", () => {
     await (await freshListCache()).cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(2)
     expect(store.has(`list:${SCORE_VERSION + 1}.1`)).toBe(true)
+  })
+
+  it("keeps sample lists out of the shared copy", async () => {
+    env.usesSampleData = true
+    store.set(`list:${SCORE_VERSION}.1`, "a copy a real deployment stored")
+    const cache = await freshListCache()
+    await cache.cachedList()
+    await cache.cachedList()
+    expect(db.getListPlayers).toHaveBeenCalledTimes(1)
+    expect(store.get(`list:${SCORE_VERSION}.1`)).toBe("a copy a real deployment stored")
+    expect(store.size).toBe(1)
   })
 })

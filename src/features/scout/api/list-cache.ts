@@ -17,6 +17,7 @@ import type { Snapshot } from "@/features/scout/api/shared-snapshot"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { listPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
+import { usesSampleData } from "@/env.server"
 
 /** Şeridin 8 kartı, listede karşılığı bulunmayan (silinmiş, henüz listeye girmemiş) kayıtlar düşse de dolsun diye fazladan çekilir. */
 const LATEST_LIMIT = 12
@@ -67,11 +68,18 @@ const rankBaselineSchema = z.record(z.string(), z.number())
 const FORMAT = 1
 const sharedKey = (name: string) => `${name}:${SCORE_VERSION}.${FORMAT}`
 
+/**
+ * Without a database the list is made-up players, and the shared copy outlives deployments under the same key a
+ * real one uses, so samples stay in this server's memory only.
+ */
 function sharedStore<T>(name: string, data: z.ZodType<T>) {
   const schema = z.object({ at: z.number(), fullAt: z.number(), data })
   return {
-    read: () => readShared(sharedKey(name), schema),
-    write: (snapshot: Snapshot<T>) => writeShared(sharedKey(name), snapshot, SHARED_TTL_SECONDS)
+    read: () => (usesSampleData ? Promise.resolve(null) : readShared(sharedKey(name), schema)),
+    write: (snapshot: Snapshot<T>) =>
+      usesSampleData
+        ? Promise.resolve()
+        : writeShared(sharedKey(name), snapshot, SHARED_TTL_SECONDS)
   }
 }
 

@@ -489,6 +489,23 @@ describe("previews drawn from the cached list", () => {
     expect(getScoredPlayer).toHaveBeenCalledWith("Linus")
   })
 
+  it("rereads a listed duel side when the page names a newer card than both", async () => {
+    listWith(card("Ada"))
+    vi.mocked(getScoredPlayer).mockImplementation((login) =>
+      Promise.resolve(
+        makeScoredPlayer(login === "Ada" ? "Ada" : "Linus", login === "Ada" ? newerAt : listedAt)
+      )
+    )
+    const v = ogVersion(Date.parse(newerAt))
+    const response = await duelOgResponse(
+      "Ada",
+      "Linus",
+      new URL(`https://gitscout.io/og/vs/Ada/Linus?v=${v}`)
+    )
+    expect(response.status).toBe(200)
+    expect(vi.mocked(getScoredPlayer).mock.calls).toEqual([["Linus"], ["Ada"]])
+  })
+
   it("keeps a preview with a failed avatar only briefly", async () => {
     listWith(card("Octocat"), card("Ada"))
     const v = ogVersion(Date.parse(listedAt))

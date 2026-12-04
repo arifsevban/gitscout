@@ -110,29 +110,29 @@ function withLogins(url: URL, logins: string[]): string {
 /**
  * The cards a preview draws, by login, from the cached list: a preview never costs a database read for a
  * listed player. The list can be a few minutes older than what the page read, so a requested `v` newer than
- * the list's card means the card changed since; then, and for players not in the list, the cards are read
- * from the database. Otherwise this server would redirect to its older `v`, and the CDN keeps redirects for an
- * hour. Reads run one after the other, as the pooler connection dislikes overlapping queries. `null` when a
- * player does not exist.
+ * every card's refresh means a listed card changed since; then the listed cards are read from the database
+ * too, like players missing from the list. Otherwise this server would redirect to its older `v`, and the CDN
+ * keeps redirects for an hour. Reads run one after the other, as the pooler connection dislikes overlapping
+ * queries. `null` when a player does not exist.
  */
 async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | null> {
   const listed = await findListPlayers(logins)
-  const found = logins.map((login) => listed.get(login.toLowerCase()))
-  const known = found.filter((card) => card !== undefined)
-  const stale =
-    known.length === logins.length &&
-    isNewerOgVersion(
-      url.searchParams.get("v"),
-      Math.max(...known.map((card) => Date.parse(card.fetchedAt)))
-    )
-  if (known.length === logins.length && !stale) return known
-
   const cards: ListPlayer[] = []
+  const fromList: [index: number, login: string][] = []
   for (const [index, login] of logins.entries()) {
-    const card = stale ? undefined : found[index]
+    const card = listed.get(login.toLowerCase())
+    if (card) fromList.push([index, login])
     const read = card ?? (await getScoredPlayer(login))
     if (!read) return null
     cards.push(read)
+  }
+  const newest = Math.max(...cards.map((card) => Date.parse(card.fetchedAt)))
+  if (!isNewerOgVersion(url.searchParams.get("v"), newest)) return cards
+
+  for (const [index, login] of fromList) {
+    const read = await getScoredPlayer(login)
+    if (!read) return null
+    cards[index] = read
   }
   return cards
 }
