@@ -50,7 +50,7 @@ export function DuelRadar({ left, right }: DuelRadarProps) {
   }
 
   return (
-    <section className="surface flex flex-col gap-1 px-0 py-4" aria-label={m.duel_radar_label()}>
+    <div className="surface flex flex-col gap-1 px-0 py-4">
       {/* Lejant grafiğin dışında, normal akışta: Recharts'ın mutlak konumlu lejantı dar ekranda
           grafiğin üstüne ya da sonraki bölüme taşabiliyordu. */}
       <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-xs">
@@ -80,7 +80,7 @@ export function DuelRadar({ left, right }: DuelRadarProps) {
           className="max-sm:hidden"
         />
       </div>
-    </section>
+    </div>
   )
 }
 

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import type { PointerEvent, ReactNode } from "react"
 
 /**
@@ -29,6 +29,11 @@ type RadarSvgProps = {
   geometry: RadarGeometry
   /** Tooltip body for the axis under the pointer. */
   tooltip: (index: number) => ReactNode
+  /**
+   * Keyboard and screen-reader layer: one focusable button per axis that opens the same tooltip. Omit it
+   * when the page already shows the same numbers as text.
+   */
+  axes?: readonly { name: string; description: string }[]
   className?: string
 }
 
@@ -38,6 +43,8 @@ const RINGS = 4
 const LABEL_GAP = 8
 /** Distance between the pointer and the tooltip. */
 const TOOLTIP_OFFSET = 10
+/** Side of the focusable axis buttons: the WCAG 2.5.8 minimum target. */
+const AXIS_BUTTON = 24
 
 /** The first axis points straight up and the rest follow clockwise. */
 function axisAngle(index: number, count: number): number {
@@ -55,12 +62,16 @@ const polygon = (points: readonly { x: number; y: number }[]) =>
  * A dependency-free radar chart: hexagon grid, axis labels, one filled shape per series and a tooltip for
  * the axis nearest the pointer. Replaces Recharts, which cost ~95 KB gzip for these two charts.
  */
-export function RadarSvg({ labels, series, geometry, tooltip, className }: RadarSvgProps) {
+export function RadarSvg({ labels, series, geometry, tooltip, axes, className }: RadarSvgProps) {
   const { height, outerRatio, margin, fallbackWidth } = geometry
+  const descId = useId()
   const boxRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   const [measured, setMeasured] = useState<number | null>(null)
+  // The pointer and keyboard focus are tracked apart, so leaving with the pointer keeps a focused tooltip.
   const [active, setActive] = useState<{ index: number; x: number; y: number } | null>(null)
+  const [focused, setFocused] = useState<number | null>(null)
 
   // Follow the box width like Recharts' ResponsiveContainer did.
   useLayoutEffect(() => {
@@ -80,12 +91,17 @@ export function RadarSvg({ labels, series, geometry, tooltip, className }: Radar
   const cy = height / 2
   const count = labels.length
   const angles = labels.map((_, index) => axisAngle(index, count))
+  // Axis buttons sit just past the labels' anchor, so the focus ring frames the label's end of the axis.
+  const anchors = angles.map((angle) => point(cx, cy, radius + LABEL_GAP + AXIS_BUTTON / 2, angle))
+  const focusedAnchor = focused === null ? undefined : anchors[focused]
+  const shown =
+    active ?? (focused !== null && focusedAnchor ? { index: focused, ...focusedAnchor } : null)
 
   // The nearest axis by angle from the centre, like Recharts' radar tooltip.
-  const handlePointer = (event: PointerEvent<SVGSVGElement>) => {
-    const svg = event.currentTarget
+  const handlePointer = (event: PointerEvent<HTMLDivElement>) => {
+    const svg = svgRef.current
     const box = boxRef.current
-    const matrix = svg.getScreenCTM()
+    const matrix = svg?.getScreenCTM()
     if (!box || !matrix) return
     const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
     const angle = Math.atan2(cy - local.y, local.x - cx)
@@ -95,12 +111,17 @@ export function RadarSvg({ labels, series, geometry, tooltip, className }: Radar
     setActive({ index, x: event.clientX - rect.left, y: event.clientY - rect.top })
   }
 
+  const shownIndex = shown?.index
+  const shownX = shown?.x
+  const shownY = shown?.y
+
   // The tooltip's size is only known once it's in the DOM, so it's placed right after layout, before paint.
   // It stays inside the chart box, flipping to the other side of the pointer when it would overflow.
   useLayoutEffect(() => {
     const box = boxRef.current
     const tip = tooltipRef.current
-    if (!active || !box || !tip) return
+    if (shownIndex === undefined || shownX === undefined || shownY === undefined) return
+    if (!box || !tip) return
     // Recharts' rule: right of / below the pointer if it fits inside the margins, else the other side,
     // never past the left or top margin.
     const place = (pointer: number, size: number, start: number, end: number) => {
@@ -109,8 +130,8 @@ export function RadarSvg({ labels, series, geometry, tooltip, className }: Radar
         ? Math.max(start, pointer - size - TOOLTIP_OFFSET)
         : Math.max(start, after)
     }
-    const x = place(active.x, tip.offsetWidth, margin.x, box.clientWidth - margin.x)
-    const y = place(active.y, tip.offsetHeight, margin.y, box.clientHeight - margin.y)
+    const x = place(shownX, tip.offsetWidth, margin.x, box.clientWidth - margin.x)
+    const y = place(shownY, tip.offsetHeight, margin.y, box.clientHeight - margin.y)
     // The first placement jumps straight there; later moves glide, as Recharts' tooltip did.
     const first = tip.dataset.placed !== "true"
     if (first) tip.style.transition = "none"
@@ -120,20 +141,27 @@ export function RadarSvg({ labels, series, geometry, tooltip, className }: Radar
       tip.style.transition = ""
       tip.dataset.placed = "true"
     }
-  }, [active, margin.x, margin.y])
+  }, [shownIndex, shownX, shownY, margin.x, margin.y])
 
   return (
-    <div ref={boxRef} className={className} style={{ position: "relative", height }}>
+    // The pointer handlers sit on the box, not the svg: the axis buttons are the svg's siblings, so
+    // hovering one would otherwise fire the svg's pointerleave.
+    <div
+      ref={boxRef}
+      className={className}
+      style={{ position: "relative", height }}
+      onPointerMove={handlePointer}
+      onPointerDown={handlePointer}
+      onPointerLeave={() => setActive(null)}
+    >
       <svg
+        ref={svgRef}
         aria-hidden
         width="100%"
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid meet"
         className="overflow-visible text-xs"
-        onPointerMove={handlePointer}
-        onPointerDown={handlePointer}
-        onPointerLeave={() => setActive(null)}
       >
         <g fill="none" stroke="var(--border)">
           {Array.from({ length: RINGS }, (_, ring) => {
@@ -181,12 +209,45 @@ export function RadarSvg({ labels, series, geometry, tooltip, className }: Radar
         })}
       </svg>
 
-      {active ? (
+      {axes?.map((axis, index) => {
+        const anchor = anchors[index]
+        if (!anchor) return null
+        return (
+          <button
+            key={axis.name}
+            type="button"
+            aria-label={axis.name}
+            aria-describedby={`${descId}-${index}`}
+            onFocus={() => setFocused(index)}
+            onBlur={() => setFocused(null)}
+            // Safari doesn't focus a button on click, and screen-reader taps arrive as clicks.
+            onClick={() => setFocused(index)}
+            onKeyDown={(event) => {
+              // Only while open, so Escape still reaches a parent dialog.
+              if (event.key === "Escape" && focused === index) {
+                event.stopPropagation()
+                setFocused(null)
+              }
+            }}
+            style={{ left: anchor.x, top: anchor.y, width: AXIS_BUTTON, height: AXIS_BUTTON }}
+            className="absolute -translate-1/2 rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          />
+        )
+      })}
+      {axes?.map((axis, index) => (
+        // Read through aria-describedby; `hidden` keeps it out of the reading order.
+        <span key={axis.name} id={`${descId}-${index}`} hidden>
+          {axis.description}
+        </span>
+      ))}
+
+      {shown ? (
         <div
           ref={tooltipRef}
+          aria-hidden
           className="pointer-events-none absolute top-0 left-0 z-10 transition-transform duration-300 ease-out motion-reduce:transition-none"
         >
-          {tooltip(active.index)}
+          {tooltip(shown.index)}
         </div>
       ) : null}
     </div>

@@ -276,7 +276,7 @@ export function SeasonStory({
         onClick={previous}
         aria-label={m.season_story_previous()}
         data-side="previous"
-        className="season-story-side inline-flex max-sm:hidden"
+        className="season-story-side inline-flex"
       >
         <ChevronLeft aria-hidden />
       </button>
@@ -452,7 +452,7 @@ export function SeasonStory({
         disabled={atEnd}
         aria-label={m.season_story_next()}
         data-side="next"
-        className="season-story-side inline-flex max-sm:hidden"
+        className="season-story-side inline-flex"
       >
         <ChevronRight aria-hidden />
       </button>

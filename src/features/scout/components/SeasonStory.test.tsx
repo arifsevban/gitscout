@@ -141,6 +141,14 @@ describe("SeasonStory", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 5:/)
   })
 
+  it("keeps the side arrows in the page on phones for keyboards and screen readers", () => {
+    renderStory()
+    // Phones clip them in CSS instead of hiding them, so they stay reachable.
+    for (const name of [en.season_story_previous, en.season_story_next]) {
+      expect(screen.getByRole("button", { name })).not.toHaveClass("max-sm:hidden")
+    }
+  })
+
   it("pauses with Space and closes with Escape", async () => {
     const user = userEvent.setup()
     const { onClose } = renderStory()

@@ -67,9 +67,9 @@ describe("ReadmeBadgeSection", () => {
     const markdown = `[![Gitscout](${siteConfig.url}/badge/octocat.svg)](${siteConfig.url}/u/octocat)`
 
     // Satır renklendirme için parçalara bölünür; okunan metin yine tek parça Markdown'dır.
-    expect(screen.getByLabelText("Markdown")).toHaveTextContent(markdown, {
-      normalizeWhitespace: false
-    })
+    const markdownGroup = screen.getByRole("group", { name: "Markdown" })
+    expect(markdownGroup).toHaveTextContent(markdown, { normalizeWhitespace: false })
+    expect(markdownGroup.querySelector("code")).not.toHaveAttribute("aria-labelledby")
 
     // Satırın yanındaki simge düğmesi ve alttaki düğme aynı metni kopyalar.
     const buttons = screen.getAllByRole("button", { name: /copy markdown/i })
@@ -85,7 +85,9 @@ describe("ReadmeBadgeSection", () => {
     const user = renderSection()
 
     const html = `<a href="${siteConfig.url}/u/octocat"><img src="${siteConfig.url}/badge/octocat.png?size=medium" alt="Gitscout" width="220"></a>`
-    expect(screen.getByLabelText("HTML")).toHaveTextContent(html, { normalizeWhitespace: false })
+    const htmlGroup = screen.getByRole("group", { name: "HTML" })
+    expect(htmlGroup).toHaveTextContent(html, { normalizeWhitespace: false })
+    expect(htmlGroup.querySelector("code")).not.toHaveAttribute("aria-labelledby")
 
     for (const button of screen.getAllByRole("button", { name: /copy html/i })) {
       await navigator.clipboard.writeText("")

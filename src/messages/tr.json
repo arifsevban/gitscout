@@ -340,6 +340,8 @@
   "readme_markdown_copied": "Markdown kopyalandı. Profil README'ne yapıştır.",
   "readme_copy_failed": "Panoya kopyalanamadı",
   "radar_label": "İstatistik grafiği",
+  "radar_axis_name": "{label}: {value}",
+  "radar_axis_part": "{label} {points}/{max}",
   "repo_count": "{count} repo",
   "position_roles": "Alan payları",
   "position_languages": "En çok kullanılan diller",

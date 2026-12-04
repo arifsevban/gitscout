@@ -165,11 +165,12 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeSectionProps) {
             <span id="readme-markdown-label" className="text-xs font-medium text-muted-foreground">
               {isCard ? m.readme_html_label() : m.readme_markdown_label()}
             </span>
-            <div className="flex items-start gap-2 rounded-md border bg-background py-1.5 ps-3 pe-1.5">
-              <code
-                aria-labelledby="readme-markdown-label"
-                className="min-w-0 flex-1 py-1 font-mono text-xs leading-relaxed break-all text-muted-foreground"
-              >
+            <div
+              role="group"
+              aria-labelledby="readme-markdown-label"
+              className="flex items-start gap-2 rounded-md border bg-background py-1.5 ps-3 pe-1.5"
+            >
+              <code className="min-w-0 flex-1 py-1 font-mono text-xs leading-relaxed break-all text-muted-foreground">
                 {isCard ? (
                   <>
                     {'<a href="'}

@@ -21,10 +21,27 @@ type StatRadarProps = {
 export function StatRadar({ stats }: StatRadarProps) {
   // Labels are read during render so they follow the current language.
   const labels = RADAR_ORDER.map((key) => statLabel(key))
+  // The same numbers the tooltip shows, as text for keyboard and screen-reader users.
+  const axes = RADAR_ORDER.map((key) => {
+    const stat = stats[key]
+    return {
+      name: m.radar_axis_name({ label: statLabel(key), value: stat.value }),
+      description: [
+        statSummary(stat.summary),
+        ...stat.parts.map((part) =>
+          m.radar_axis_part({
+            label: partLabel(part.id),
+            points: Math.round(part.points),
+            max: part.max
+          })
+        )
+      ].join(", ")
+    }
+  })
 
   return (
     <div className="surface flex h-full flex-col justify-center py-4">
-      <div aria-label={m.radar_label()} role="img">
+      <div aria-label={m.radar_label()} role="group">
         <RadarSvg
           labels={labels}
           series={[
@@ -36,6 +53,7 @@ export function StatRadar({ stats }: StatRadarProps) {
             }
           ]}
           geometry={GEOMETRY}
+          axes={axes}
           className="mx-auto w-full"
           tooltip={(index) => {
             const key = RADAR_ORDER[index]

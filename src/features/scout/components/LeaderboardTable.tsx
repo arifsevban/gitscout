@@ -99,7 +99,9 @@ const columns = helper.columns([
   // Beside the rank it is about.
   helper.display({
     id: "change",
-    header: () => <span title={extraColumnLabel("change")}>{extraColumnShort("change")}</span>,
+    header: () => (
+      <AbbreviatedHeader short={extraColumnShort("change")} label={extraColumnLabel("change")} />
+    ),
     enableSorting: false,
     meta: { align: "center" },
     cell: ({ row }) => <RankChangeBadge change={row.original.change} />
@@ -135,7 +137,7 @@ const columns = helper.columns([
   }),
   helper.display({
     id: "language",
-    header: () => <span title={m.filter_language_label()}>{m.col_language()}</span>,
+    header: () => <AbbreviatedHeader short={m.col_language()} label={m.filter_language_label()} />,
     enableSorting: false,
     meta: { align: "center" },
     // The body draws it: the icon depends on the language filter.
@@ -145,12 +147,30 @@ const columns = helper.columns([
   ...extraColumnDefs,
   helper.display({
     id: "trend",
-    header: () => <span title={extraColumnLabel("trend")}>{extraColumnShort("trend")}</span>,
+    header: () => (
+      <AbbreviatedHeader short={extraColumnShort("trend")} label={extraColumnLabel("trend")} />
+    ),
     enableSorting: false,
     meta: { align: "center" },
     cell: ({ row }) => <TrendSparkline weeks={row.original.trend} />
   })
 ])
+
+/** A short header that also speaks its full name; the title alone isn't read by every screen reader. */
+function AbbreviatedHeader({ short, label }: { short: string; label: string }) {
+  return (
+    <span title={label}>
+      {short}
+      {/* The space sits outside: accessible-name engines trim each element's own text. */}
+      {label === short ? null : (
+        <>
+          {" "}
+          <span className="sr-only">{label}</span>
+        </>
+      )}
+    </span>
+  )
+}
 
 type ColumnMeta = { align?: "center"; label?: string }
 
@@ -350,6 +370,13 @@ export function LeaderboardTable({
                 const { align, label } = readMeta(header.column.columnDef.meta)
                 const sorted = header.column.getIsSorted()
                 const canSort = header.column.getCanSort()
+                // Sortable headers render plain strings; a full name equal to it isn't read twice.
+                const headerDef = header.column.columnDef.header
+                const visible =
+                  canSort && typeof headerDef === "function"
+                    ? headerDef(header.getContext())
+                    : headerDef
+                const spokenLabel = canSort && label && label !== visible ? label : undefined
                 const SortIcon =
                   sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown
                 return (
@@ -382,6 +409,12 @@ export function LeaderboardTable({
                         }
                       >
                         <table.FlexRender header={header} />
+                        {spokenLabel ? (
+                          <>
+                            {" "}
+                            <span className="sr-only">{spokenLabel}</span>
+                          </>
+                        ) : null}
                         <SortIcon
                           aria-hidden
                           className={sorted ? "size-3.5" : "size-3.5 opacity-40"}

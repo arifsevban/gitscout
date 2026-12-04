@@ -1597,7 +1597,7 @@
   height: 1.375rem;
 }
 
-/* Display comes from utilities, so `max-sm:hidden` can hide the side arrows on phones. */
+/* Display comes from utilities. */
 .season-story-side {
   align-items: center;
   justify-content: center;
@@ -1611,6 +1611,31 @@
 
 .season-story-side:disabled {
   opacity: 0.25;
+}
+
+/*
+  Phones show no arrows: taps on the slide do it. Screen readers and keyboards still need the buttons, so
+  they sit out of flow at the bottom centre, clipped until one takes keyboard focus.
+*/
+@media (width < 40rem) {
+  .season-story-side {
+    position: absolute;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 20;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .season-story-side[data-side="previous"] {
+    left: calc(50% - 3.25rem);
+  }
+
+  .season-story-side[data-side="next"] {
+    left: calc(50% + 0.25rem);
+  }
+
+  .season-story-side:not(:focus-visible) {
+    clip-path: inset(50%);
+  }
 }
 
 .season-story-outline {

@@ -55,7 +55,7 @@ export function SettingsPage() {
           <div className="flex flex-col gap-1">
             <p className="flex items-center gap-1.5 font-mono text-sm text-muted-foreground">
               @{viewer.login}
-              {viewer.eligible ? <VerifiedIcon /> : null}
+              {viewer.eligible ? <VerifiedIcon focusable /> : null}
             </p>
             {viewer.verifiedAt ? (
               <p className="text-xs text-balance text-muted-foreground">
