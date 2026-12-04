@@ -17,12 +17,9 @@ const OPTIONS = [
 /** The two opt-in email choices, each with what it sends and how often; used in setup and in settings. */
 export function EmailPrefsFields({ value, onChange, disabled }: EmailPrefsFieldsProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {OPTIONS.map(({ key, label, hint }) => (
-        <Label
-          key={key}
-          className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal transition-colors has-data-checked:border-foreground has-data-checked:bg-muted"
-        >
+        <Label key={key} className="flex cursor-pointer items-start gap-2.5 font-normal">
           <Checkbox
             checked={value[key]}
             onCheckedChange={(checked) => onChange({ [key]: checked === true })}
