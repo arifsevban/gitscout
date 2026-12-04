@@ -345,6 +345,8 @@
   "position_languages": "En çok kullanılan diller",
   "top_repos": "Öne çıkan repolar",
   "top_repos_empty": "Henüz herkese açık repo yok.",
+  "top_repos_empty_hint": "Repolar Etki ve Topluluk puanını besler.",
+  "top_repos_create": "GitHub'da repo oluştur",
   "repo_contrib": "katkı",
   "stars_label": "Yıldız:",
   "forks_label": "Fork:",

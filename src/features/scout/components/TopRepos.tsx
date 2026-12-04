@@ -1,4 +1,4 @@
-import { GitFork, Star } from "lucide-react"
+import { FolderGit2, GitFork, Star } from "lucide-react"
 
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
@@ -22,9 +22,25 @@ export function TopRepos({ repos }: TopReposProps) {
         {m.top_repos()}
       </h2>
       {repos.length === 0 ? (
-        <p className="px-4 pb-4 text-sm text-balance text-muted-foreground">
-          {m.top_repos_empty()}
-        </p>
+        // Fills the card beside the radar without making the row taller than the radar.
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 pt-2 pb-4 text-center">
+          <span className="flex size-9 items-center justify-center rounded-full bg-muted">
+            <FolderGit2 aria-hidden className="size-4.5 text-muted-foreground" />
+          </span>
+          <p className="text-sm font-medium">{m.top_repos_empty()}</p>
+          <p className="max-w-64 text-xs text-balance text-muted-foreground">
+            {m.top_repos_empty_hint()}
+          </p>
+          <a
+            href="https://github.com/new"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-sm text-xs font-medium underline underline-offset-4 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            {m.top_repos_create()}
+            <span className="sr-only"> {m.new_tab()}</span>
+          </a>
+        </div>
       ) : (
         // Geniş ekranda radar yüksekliği üçe bölünür: az repoda satırlar uzamaz, alt boş kalır.
         <ul className="flex flex-1 flex-col divide-y border-t lg:grid lg:grid-rows-3">
