@@ -75,7 +75,7 @@ function PlayerNotFound() {
           {m.player_not_found_description()}
         </p>
         <div className="mt-2 w-full max-w-xl">
-          <AddPlayerForm defaultUsername={username} variant="command" />
+          <AddPlayerForm source="not_found" defaultUsername={username} variant="command" />
         </div>
         <Link
           to="/{-$lang}/leaderboard"

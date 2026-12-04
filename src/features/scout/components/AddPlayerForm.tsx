@@ -8,6 +8,7 @@ import { cn } from "cn"
 import { Controller, useForm } from "react-hook-form"
 
 import { CARD_FAILURE_REASONS } from "@/schemas/analytics.schema"
+import type { CardRequestSource } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
@@ -32,6 +33,8 @@ const NEXT_STEP = { profile: 1, repos: 2, activity: 3 } as const satisfies Recor
 type Progress = { step: number; profile: ScoutingProfile | null }
 
 type AddPlayerFormProps = {
+  /** Where the form sits, sent with the card request's analytics event. */
+  source: CardRequestSource
   /** Bulunamayan bir profil sayfasında kullanıcı adı hazır gelir. */
   defaultUsername?: string
   /** Dar kutularda: kısa buton, beklerken adım listesi yerine tek bir yazı. */
@@ -41,6 +44,7 @@ type AddPlayerFormProps = {
 }
 
 export function AddPlayerForm({
+  source,
   defaultUsername = "",
   compact = false,
   variant = "default"
@@ -50,6 +54,7 @@ export function AddPlayerForm({
   // Stages only arrive while a new card is being scouted; an existing card comes back without any.
   const isNewCard = useRef(false)
   const addPlayer = useAddPlayer({
+    source,
     onStage: (event) => {
       isNewCard.current = true
       setProgress((current) => ({
@@ -68,7 +73,6 @@ export function AddPlayerForm({
     isNewCard.current = false
     try {
       const player = await addPlayer.mutateAsync(values.username)
-      trackEvent({ name: "card_requested", login: player.login })
       form.reset()
       await navigate({
         to: "/{-$lang}/u/$username",

@@ -47,7 +47,7 @@ export function DuelPicker() {
   const { data: viewer } = useViewer()
   const { data: viewerPlayers } = usePlayersByLogin(viewer ? [viewer.login] : [])
   const randomPlayer = useRandomPlayer()
-  const addPlayer = useAddPlayer()
+  const addPlayer = useAddPlayer({ source: "duel_picker" })
   const challenger = search.challenge === 1 ? (preselected?.[0] ?? null) : null
   const navigate = useNavigate()
   const router = useRouter()
@@ -145,7 +145,6 @@ export function DuelPicker() {
   const createAndChoose = (side: DuelSide, username: string) => {
     addPlayer.mutate(username, {
       onSuccess: (player) => {
-        trackEvent({ name: "card_requested", login: player.login })
         choose(side, toListPlayer(player))
       },
       onError: (error) => toast.error(errorText(error))

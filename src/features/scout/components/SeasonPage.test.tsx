@@ -78,9 +78,16 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
 }))
 // Whether the person moved around the site before landing here, rather than opening a shared link.
 let canGoBack = false
+// The history state the link that opened the page left behind.
+let historyState: TanStackRouter.HistoryState = {}
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof TanStackRouter>()),
-  useCanGoBack: () => canGoBack
+  useCanGoBack: () => canGoBack,
+  useLocation: ({
+    select
+  }: {
+    select: (location: { state: TanStackRouter.HistoryState }) => unknown
+  }) => select({ state: historyState })
 }))
 
 function renderPage(year?: number) {
@@ -98,6 +105,7 @@ describe("SeasonPage", () => {
     trackRecapEventOnce.mockClear()
     storyProps.mockClear()
     canGoBack = false
+    historyState = {}
   })
 
   it("opens the story on arrival and records it once", async () => {
@@ -105,7 +113,19 @@ describe("SeasonPage", () => {
     expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_story_opened",
-      login: "octocat"
+      login: "octocat",
+      from: "link"
+    })
+  })
+
+  it("tells which link opened the story", async () => {
+    historyState = { recapFrom: "profile" }
+    renderPage()
+    await screen.findByRole("dialog", { name: "story" })
+    expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
+      name: "recap_story_opened",
+      login: "octocat",
+      from: "profile"
     })
   })
 

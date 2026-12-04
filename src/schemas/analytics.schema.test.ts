@@ -56,6 +56,18 @@ describe("analyticsEventSchema", () => {
     ).toBe(true)
   })
 
+  it("accepts a card request only with a known place and whether it was new", () => {
+    const event = { name: "card_requested", login: "shadcn", from: "home", new: true }
+    expect(analyticsEventSchema.safeParse(event).success).toBe(true)
+    expect(
+      analyticsEventSchema.safeParse({ ...event, from: "duel_swap", new: false }).success
+    ).toBe(true)
+    expect(analyticsEventSchema.safeParse({ ...event, from: "elsewhere" }).success).toBe(false)
+    expect(
+      analyticsEventSchema.safeParse({ name: "card_requested", login: "shadcn" }).success
+    ).toBe(false)
+  })
+
   it("accepts a sign-in only from a known place", () => {
     const event = { name: "sign_in_started", placement: "login" }
     expect(analyticsEventSchema.safeParse(event).success).toBe(true)
@@ -114,7 +126,11 @@ describe("recap events", () => {
 
   it("accepts the recap events with a login and a year", () => {
     for (const event of [
-      { name: "recap_story_opened", ...base },
+      { name: "recap_story_opened", ...base, from: "landing" },
+      { name: "recap_story_opened", ...base, from: "profile" },
+      { name: "recap_story_opened", ...base, from: "link" },
+      { name: "recap_story_opened", ...base, from: "header" },
+      { name: "recap_story_opened", ...base, from: "hero" },
       { name: "recap_finale_reached", ...base },
       { name: "recap_image_downloaded", ...base, image: "place" },
       { name: "recap_image_downloaded", ...base, image: "languages" },
@@ -133,6 +149,8 @@ describe("recap events", () => {
       { name: "recap_image_downloaded", ...base, image: "anything" },
       { name: "recap_shared", ...base, target: "copy_linkedin" },
       { name: "recap_shared", ...base, target: "copy" },
+      { name: "recap_story_opened", ...base },
+      { name: "recap_story_opened", ...base, from: "button" },
       { name: "recap_video_downloaded", ...base }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)

@@ -48,6 +48,21 @@ export const CARD_FAILURE_REASONS = [
   "other"
 ] as const
 
+/**
+ * Where a card was asked for: the home page's hero, the call at the foot of a profile or a duel, a profile
+ * that wasn't found, the duel picker, or swapping a side on a duel.
+ */
+export const CARD_REQUEST_SOURCES = [
+  "home",
+  "profile",
+  "duel",
+  "not_found",
+  "duel_picker",
+  "duel_swap"
+] as const
+
+export type CardRequestSource = (typeof CARD_REQUEST_SOURCES)[number]
+
 /** Where a card was shared from its menu. */
 export const CARD_SHARE_TARGETS = ["whatsapp", "x", "linkedin", "link", "challenge"] as const
 
@@ -68,6 +83,20 @@ const SIGN_IN_PLACEMENTS = [
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
+
+/** How someone reached the recap's home page: the menu's link or the hero's announcement. */
+export const RECAP_LANDING_ENTRIES = ["header", "hero"] as const
+
+export type RecapLandingEntry = (typeof RECAP_LANDING_ENTRIES)[number]
+
+/**
+ * Where a recap story was opened from: the recap's home page, named by how it was reached (the menu, the
+ * hero, or `landing` when opened some other way), the card page's banner, or its address opened directly
+ * (a shared link, a bookmark).
+ */
+export const RECAP_STORY_SOURCES = [...RECAP_LANDING_ENTRIES, "landing", "profile", "link"] as const
+
+export type RecapStorySource = (typeof RECAP_STORY_SOURCES)[number]
 
 /** A recap's year: only the current one, so made-up years can't add rows. */
 const recapYear = z.literal(RECAP_YEAR)
@@ -91,7 +120,13 @@ const RECAP_IMAGES = [
  * hata kodları ve hangi butona basıldığı gider.
  */
 export const analyticsEventSchema = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("card_requested"), login }),
+  z.object({
+    name: z.literal("card_requested"),
+    login,
+    from: z.enum(CARD_REQUEST_SOURCES),
+    // False when the card already existed and the person only looked it up.
+    new: z.boolean()
+  }),
   z.object({ name: z.literal("card_request_failed"), reason: z.enum(CARD_FAILURE_REASONS) }),
   z.object({ name: z.literal("card_downloaded"), login }),
   z.object({ name: z.literal("card_shared"), login, target: z.enum(CARD_SHARE_TARGETS) }),
@@ -106,7 +141,12 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     placement: z.enum(["header", "hero"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
-  z.object({ name: z.literal("recap_story_opened"), login, year: recapYear }),
+  z.object({
+    name: z.literal("recap_story_opened"),
+    login,
+    year: recapYear,
+    from: z.enum(RECAP_STORY_SOURCES)
+  }),
   // The story reached its last screen; skipping ahead with the arrows counts.
   z.object({ name: z.literal("recap_finale_reached"), login, year: recapYear }),
   z.object({

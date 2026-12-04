@@ -5,6 +5,8 @@ import {
 } from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 
+import type { RecapLandingEntry, RecapStorySource } from "@/schemas/analytics.schema"
+
 import { getContext } from "./providers/root-provider"
 import { routeTree } from "./routeTree.gen"
 
@@ -37,5 +39,9 @@ declare module "@tanstack/react-router" {
     duelTransition?: boolean
     /** The card was just created: the profile plays its reveal once. */
     cardReveal?: boolean
+    /** Which link opened a recap story; a recap opened without one came from its address. */
+    recapFrom?: RecapStorySource
+    /** How the recap's home page was reached; its links hand it on to the story. */
+    recapEntry?: RecapLandingEntry
   }
 }

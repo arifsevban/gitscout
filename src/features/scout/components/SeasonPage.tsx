@@ -1,6 +1,12 @@
 import { useEffect } from "react"
 
-import { useCanGoBack, useHydrated, useNavigate, useRouter } from "@tanstack/react-router"
+import {
+  useCanGoBack,
+  useHydrated,
+  useLocation,
+  useNavigate,
+  useRouter
+} from "@tanstack/react-router"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
@@ -30,6 +36,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const router = useRouter()
   // True once the person got here by moving around the site; false on a shared link opened cold.
   const canGoBack = useCanGoBack()
+  const from = useLocation({ select: (location) => location.state.recapFrom ?? "link" })
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the story reads in the third person.
   const voice: Voice = sameLogin(viewer?.login, player.login) ? "own" : "other"
@@ -42,9 +49,10 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
     if (!hydrated) return
     trackRecapEventOnce(season.year, {
       name: "recap_story_opened",
-      login: player.login
+      login: player.login,
+      from
     })
-  }, [hydrated, season.year, player.login])
+  }, [hydrated, season.year, player.login, from])
 
   // Closing leaves the story where the person came from. A shared link opened cold goes on to the recap's
   // home page, where they can make their own; a past season, which that page does not show, goes to the

@@ -13,6 +13,7 @@ export function HeroRecapPill() {
     <Link
       to="/{-$lang}/recap"
       params={{ lang: getLangParam() }}
+      state={{ recapEntry: "hero" }}
       className="group inline-flex items-center gap-2 self-start rounded-full bg-card py-1 ps-1 pe-3 text-sm ring-1 ring-border transition-colors outline-none hover:ring-foreground/30 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">

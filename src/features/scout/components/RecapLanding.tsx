@@ -24,6 +24,7 @@ import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
+import { useRecapStorySource } from "@/features/scout/hooks/use-recap-story-source"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -43,6 +44,7 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
   const { data } = useSuspenseQuery(recapLandingQueryOptions())
   const navigate = useNavigate()
   const lang = getLangParam()
+  const storySource = useRecapStorySource()
   const own = entry?.card ?? null
   const featured = data.featured[getLocale() === "tr" ? "tr" : "world"]
   // The person's own card leads; "Another card" still walks through the featured ones and back to it.
@@ -84,7 +86,8 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
                   void navigate({
                     to: "/{-$lang}/u/$username/recap",
                     params: { lang, username: player.login },
-                    search: {}
+                    search: {},
+                    state: { recapFrom: storySource }
                   })
                 }}
                 placeholder={m.recap_landing_search_placeholder()}
@@ -146,11 +149,13 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
 /** Plays the person's own recap: their recap page opens with the story already running. */
 function WatchOwnRecap({ login }: { login: string }) {
   const lang = getLangParam()
+  const storySource = useRecapStorySource()
   return (
     <Link
       to="/{-$lang}/u/$username/recap"
       params={{ lang, username: login }}
       search={{}}
+      state={{ recapFrom: storySource }}
       className={cn(buttonVariants({ size: "lg" }), "h-12")}
     >
       <Play aria-hidden className="fill-current" />
@@ -226,6 +231,7 @@ function Proof({ data }: { data: RecapLandingData }) {
 function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
   const [offset, setOffset] = useState(0)
   const lang = getLangParam()
+  const storySource = useRecapStorySource()
   const player = players[offset % Math.max(players.length, 1)]
   if (!player) return null
 
@@ -235,6 +241,7 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
         to="/{-$lang}/u/$username/recap"
         params={{ lang, username: player.login }}
         search={{}}
+        state={{ recapFrom: storySource }}
         aria-label={m.recap_landing_showcase_open({ name: player.name })}
         className="w-full rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
@@ -248,6 +255,7 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
           to="/{-$lang}/u/$username/recap"
           params={{ lang, username: player.login }}
           search={{}}
+          state={{ recapFrom: storySource }}
           aria-live="polite"
           className="min-w-0 text-sm font-medium text-pretty underline-offset-4 hover:underline"
         >

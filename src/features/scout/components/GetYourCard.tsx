@@ -1,12 +1,16 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
+import type { CardRequestSource } from "@/schemas/analytics.schema"
+
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import * as m from "@/paraglide/messages.js"
 
 type GetYourCardProps = {
+  /** The page it sits at the foot of, for the card request's analytics. */
+  source: Extract<CardRequestSource, "profile" | "duel">
   /** Sizes the box to the sections around it. */
   className?: string
 }
@@ -15,7 +19,7 @@ type GetYourCardProps = {
  * Paylaşılan kart ya da kapışma linkiyle gelen ziyaretçiye kendi kartını çıkarma çağrısı.
  * Altında, listede olmak istemeyenler için Hakkında sayfasındaki kaldırma maddesine giden bağlantı var.
  */
-export function GetYourCard({ className }: GetYourCardProps) {
+export function GetYourCard({ source, className }: GetYourCardProps) {
   return (
     <div className="flex flex-col items-center gap-3">
       <section
@@ -28,7 +32,7 @@ export function GetYourCard({ className }: GetYourCardProps) {
           </h2>
           <p className="text-sm text-pretty text-muted-foreground">{m.cta_lead()}</p>
         </div>
-        <AddPlayerForm compact />
+        <AddPlayerForm source={source} compact />
       </section>
       <Link
         to="/{-$lang}/about"

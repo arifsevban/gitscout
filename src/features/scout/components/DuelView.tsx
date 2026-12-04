@@ -64,7 +64,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
   const canShareNatively = useCanShareNatively()
-  const addPlayer = useAddPlayer()
+  const addPlayer = useAddPlayer({ source: "duel_swap" })
   // Seçim sayfasından geçişle gelindiyse kartlar zaten yerine kaydı; giriş animasyonu ikinci kez oynamaz.
   const fromPicker = useLocation({ select: (location) => location.state.duelTransition === true })
 
@@ -84,7 +84,6 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const createAndReplace = (side: DuelSide, username: string) => {
     addPlayer.mutate(username, {
       onSuccess: (player) => {
-        trackEvent({ name: "card_requested", login: player.login })
         replace(side, player.login)
       },
       onError: (error) => toast.error(errorText(error))
@@ -292,7 +291,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       </div>
 
       <div {...excludeProps}>
-        <GetYourCard />
+        <GetYourCard source="duel" />
       </div>
     </main>
   )

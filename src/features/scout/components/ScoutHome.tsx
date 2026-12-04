@@ -65,7 +65,7 @@ export function ScoutHome() {
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
             {m.home_lead()}
           </p>
-          <AddPlayerForm variant="command" />
+          <AddPlayerForm source="home" variant="command" />
           <ExamplePlayers players={data.examples} />
           <HeroProof
             countries={data.countries}
