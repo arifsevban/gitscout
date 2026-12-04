@@ -1,5 +1,7 @@
 import { Globe } from "lucide-react"
 
+import { cn } from "@/lib/utils"
+
 import { GithubLight } from "@/components/ui/svgs/githubLight"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
@@ -11,10 +13,18 @@ import * as m from "@/paraglide/messages.js"
 /** Written by the player on GitHub, so search engines shouldn't count these links as our endorsement. */
 const PLAYER_LINK_REL = "noreferrer nofollow ugc"
 
-type SocialLinksProps = { login: string; links?: SocialLinkUrls }
+type SocialLinksProps = {
+  login: string
+  links?: SocialLinkUrls
+  /** Writes `@login` beside the GitHub icon, so the links read as the player's and not the site's. */
+  showLogin?: boolean
+}
 
-/** Icons under a player's card, on the profile and the duel page: always GitHub, then the website, X and LinkedIn when known. */
-export function SocialLinks({ login, links }: SocialLinksProps) {
+/** The address a link opens, without the scheme, `www.` or a trailing slash: `github.com/ada`. */
+const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
+
+/** A player's own links, on the profile and the duel page: always GitHub, then the website, X and LinkedIn when known. */
+export function SocialLinks({ login, links, showLogin = false }: SocialLinksProps) {
   const items = [
     {
       label: "GitHub",
@@ -42,7 +52,7 @@ export function SocialLinks({ login, links }: SocialLinksProps) {
       url: links?.linkedin,
       icon: <Linkedin aria-hidden className="size-4" />
     }
-  ].filter((item) => item.url)
+  ].flatMap((item) => (item.url ? [{ ...item, url: item.url }] : []))
 
   return (
     <ul className="flex items-center gap-1">
@@ -55,14 +65,18 @@ export function SocialLinks({ login, links }: SocialLinksProps) {
                   href={url}
                   target="_blank"
                   rel={rel}
-                  aria-label={m.social_link({ name: label })}
-                  className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+                  aria-label={m.social_link({ name: `${label}, ${shortUrl(url)}` })}
+                  className={cn(
+                    "inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring",
+                    showLogin && label === "GitHub" && "px-2 font-mono text-xs"
+                  )}
                 />
               }
             >
               {icon}
+              {showLogin && label === "GitHub" ? <span>@{login}</span> : null}
             </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
+            <TooltipContent>{shortUrl(url)}</TooltipContent>
           </Tooltip>
         </li>
       ))}

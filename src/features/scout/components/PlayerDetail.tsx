@@ -134,7 +134,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {m.back_to_leaderboard()}
         </Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <SocialLinks login={player.login} links={player.socialLinks} />
+          <SocialLinks login={player.login} links={player.socialLinks} showLogin />
+          <span aria-hidden className="h-4 w-px bg-border" />
           <CountryLink player={player} />
           <span className="text-xs text-muted-foreground">
             {m.last_updated({
