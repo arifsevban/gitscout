@@ -7,9 +7,10 @@ import type { Team } from "@/constants/team.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
 import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
-import { COUNTRY_FLAGS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
+import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { TEAM_THEMES } from "@/features/scout/constants/team-theme.constants"
 import { fitCardName } from "@/features/scout/helpers/card-name"
@@ -72,7 +73,6 @@ export function PlayerCard({ player, ref, occasion }: PlayerCardProps) {
   const special = occasion ? CARD_OCCASIONS[occasion] : undefined
   const Decorations = occasion ? DECORATIONS[occasion] : undefined
   const country = playerCountry(player)
-  const Flag = country ? COUNTRY_FLAGS[country] : undefined
   const team = TEAMS.find((item) => item === occasion)
 
   return (
@@ -124,11 +124,13 @@ export function PlayerCard({ player, ref, occasion }: PlayerCardProps) {
               {player.position}
             </span>
             {/* Cumhuriyet Bayramı kartı zaten bayrak renklerinde; ayrıca bayrak gösterilmez. */}
-            {country && Flag && occasion !== "republic-day" ? (
-              <Flag
-                role="img"
-                aria-label={countryName(country)}
+            {country && occasion !== "republic-day" ? (
+              // Eager: the card is also captured off screen, where a lazy flag may never load.
+              <FlagImage
+                src={COUNTRY_FLAG_URLS[country]}
+                label={countryName(country)}
                 title={countryName(country)}
+                loading="eager"
                 className={cn(FLAG_CLASS, "absolute top-full left-0 mt-2 h-5")}
               />
             ) : null}

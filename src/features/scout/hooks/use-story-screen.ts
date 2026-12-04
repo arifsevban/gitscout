@@ -132,6 +132,34 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
     }
   }
 
+  /**
+   * Downloads a picture the server already draws (the recap's landscape preview) in place of capturing
+   * the screen; it shares the capture's busy and failed states.
+   */
+  const download = async (url: string, index: number, kind: SeasonStoryKind) => {
+    if (capturing !== null) return
+    setFailedAt(null)
+    setReady(null)
+    setCapturing(index)
+    try {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`The picture answered ${response.status}`)
+      const file = new File(
+        [await response.blob()],
+        storyScreenFileName(login, year, storyScreenName(kind)),
+        {
+          type: "image/png"
+        }
+      )
+      downloadFile(file)
+      onSaved?.(kind)
+    } catch (error) {
+      fail(index, error)
+    } finally {
+      setCapturing(null)
+    }
+  }
+
   /** Opens the share sheet for the file made last; called from its own tap. */
   const share = async () => {
     if (!ready) return
@@ -163,6 +191,7 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
     shareReady: ready?.index === current,
     stillRef,
     save,
+    download,
     share
   }
 }

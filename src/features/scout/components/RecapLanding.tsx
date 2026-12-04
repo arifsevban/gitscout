@@ -14,11 +14,12 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import type { RecapLandingData } from "@/features/scout/api/recap-landing.functions"
 import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
-import { COUNTRY_FLAGS } from "@/features/scout/constants/country-flag.constants"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
@@ -189,15 +190,14 @@ function Proof({ data }: { data: RecapLandingData }) {
       {data.countries.top.length > 0 ? (
         <ul className="flex shrink-0 -space-x-1.5">
           {data.countries.top.map((country) => {
-            const Flag = COUNTRY_FLAGS[country]
             return (
               <li
                 key={country}
                 className="flex size-7 items-center justify-center overflow-hidden rounded-full bg-muted ring-2 ring-background"
               >
-                <Flag
-                  role="img"
-                  aria-label={countryName(country)}
+                <FlagImage
+                  src={COUNTRY_FLAG_URLS[country]}
+                  label={countryName(country)}
                   className="h-full w-auto max-w-none shrink-0"
                 />
               </li>

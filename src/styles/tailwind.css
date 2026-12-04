@@ -1538,6 +1538,23 @@
   padding-block: 4cqh;
 }
 
+/* A flipped screen mirrors the columns: the visual on the left, the words on the right. The two halves
+   lean on the middle, so the card and its lines read as one block rather than two islands. */
+.season-story-screen[data-wide][data-flipped] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 4cqw;
+}
+
+.season-story-screen[data-wide][data-flipped] > [data-part="lead"],
+.season-story-screen[data-wide][data-flipped] > [data-part="tail"] {
+  grid-column: 2;
+}
+
+.season-story-screen[data-wide][data-flipped] > [data-part="visual"] {
+  grid-column: 1;
+  align-items: flex-end;
+}
+
 /* Saved screens: drawn in their final state, so a capture never catches an entrance half way. */
 .season-story-still,
 .season-story-still * {

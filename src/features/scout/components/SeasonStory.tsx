@@ -34,7 +34,9 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
+import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import {
   seasonStorySlideMs,
@@ -50,6 +52,7 @@ import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
+import { localizeHref } from "@/paraglide/runtime.js"
 
 /** A press shorter than this is a tap; a longer one only holds the screen. */
 const TAP_MS = 250
@@ -104,6 +107,7 @@ export function SeasonStory({
     shareReady,
     stillRef: screenStillRef,
     save: saveScreen,
+    download: downloadScreen,
     share: shareScreen
   } = useStoryScreen({
     login: report.card.login,
@@ -236,10 +240,19 @@ export function SeasonStory({
     setHeld(false)
   }
 
+  // On a landscape frame the summary is saved as the recap's link preview, a picture made for feeds like
+  // LinkedIn's; only the current season has one, so other years keep the upright screen.
+  const saveSummary = () => {
+    if (wide && report.season.year === SEASON_YEAR) {
+      const path = `${recapOgPath(report.card.login)}?v=${recapOgVersion(report.card.fetchedAt)}`
+      void downloadScreen(localizeHref(path), last, "finale")
+    } else {
+      void saveScreen(last, "finale")
+    }
+  }
+
   const actions: SeasonStoryActions = {
-    share: (
-      <RecapShareButton input={shareInput} onSaveSummary={() => void saveScreen(last, "finale")} />
-    )
+    share: <RecapShareButton input={shareInput} onSaveSummary={saveSummary} />
   }
 
   const style = {
@@ -317,7 +330,9 @@ export function SeasonStory({
               ) : slide ? (
                 <button
                   type="button"
-                  onClick={() => void saveScreen(index, slide.kind)}
+                  onClick={() =>
+                    slide.kind === "finale" ? saveSummary() : void saveScreen(index, slide.kind)
+                  }
                   disabled={savingScreen !== null}
                   aria-label={
                     savingScreen !== null

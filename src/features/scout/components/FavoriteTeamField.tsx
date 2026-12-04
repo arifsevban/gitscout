@@ -14,10 +14,11 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
+import { FlagImage } from "@/features/scout/components/FlagImage"
 import { FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import { FIELD_TRIGGER_CLASS } from "@/features/scout/constants/form.constants"
 import {
-  TEAM_COUNTRY_FLAGS,
+  TEAM_COUNTRY_FLAG_URLS,
   TEAM_COUNTRY_NAMES
 } from "@/features/scout/constants/team-country.constants"
 import { sortedTeamCountries, sortedTeams } from "@/features/scout/helpers/team-sort"
@@ -69,12 +70,11 @@ export function FavoriteTeamField({ value, onChange, disabled }: FavoriteTeamFie
         <DropdownMenuSeparator />
         {/* Her ülke kendi alt menüsünde açılır: takım sayısı arttıkça menü uzamaz. */}
         {sortedTeamCountries().map((country) => {
-          const Flag = TEAM_COUNTRY_FLAGS[country]
           const selected = value !== null && sortedTeams(country).includes(value)
           return (
             <DropdownMenuSub key={country}>
               <DropdownMenuSubTrigger className={selected ? "font-medium" : undefined}>
-                <Flag aria-hidden className={FLAG_CLASS} />
+                <FlagImage src={TEAM_COUNTRY_FLAG_URLS[country]} className={FLAG_CLASS} />
                 {TEAM_COUNTRY_NAMES[country]()}
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="min-w-56">

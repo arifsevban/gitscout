@@ -104,7 +104,7 @@ describe("playerBadgeCardResponse", () => {
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
     expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+      "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
     )
     expect(renderOgPng).toHaveBeenCalledWith(expect.anything(), {
       ...BADGE_CARD_SIZES.full,

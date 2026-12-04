@@ -32,7 +32,7 @@ export async function playerBadgeResponse(
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+      "Cache-Control": "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
     }
   })
 }
