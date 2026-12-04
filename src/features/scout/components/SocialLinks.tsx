@@ -111,14 +111,14 @@ function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: s
         <ChevronDown aria-hidden className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-60">
-        <DropdownMenuGroup>
+        <DropdownMenuGroup className="flex flex-col gap-0.5">
           <DropdownMenuLabel>{m.profile_links_heading({ name: owner })}</DropdownMenuLabel>
           {items.map(({ label, url, icon, rel = PLAYER_LINK_REL }) => (
             <DropdownMenuItem
               key={label}
               render={<a href={url} target="_blank" rel={rel} />}
               aria-label={m.social_link({ name: `${label}, ${shortUrl(url)}` })}
-              className="cursor-pointer gap-3"
+              className="cursor-pointer gap-3 py-2"
             >
               <span className="inline-flex size-4 items-center justify-center">{icon}</span>
               {/* The icon and address already say which account it is; the label stays in the accessible name. */}
