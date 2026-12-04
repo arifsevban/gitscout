@@ -10,10 +10,11 @@ const PIXEL_RATIO = 2
  * html-to-image is loaded here, on the first capture, so it stays out of the page's own bundle.
  */
 function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
-  const restore = freezeForCapture(node)
-  return import("html-to-image")
-    .then(({ toCanvas }) => toCanvas(node, { pixelRatio: PIXEL_RATIO, cacheBust: true }))
-    .finally(restore)
+  // Freeze only once the module is here, so the card's animations don't stall while it downloads.
+  return import("html-to-image").then(({ toCanvas }) => {
+    const restore = freezeForCapture(node)
+    return toCanvas(node, { pixelRatio: PIXEL_RATIO, cacheBust: true }).finally(restore)
+  })
 }
 
 function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
