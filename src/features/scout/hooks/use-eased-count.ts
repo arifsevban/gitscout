@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react"
-
-import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { useSteppedCount } from "@/features/scout/hooks/use-stepped-count"
 
 type EasedCountOptions = {
   /** Wait before the first step. */
@@ -38,21 +36,5 @@ export function stepDuration(index: number, target: number): number {
  * hook. Reduced motion shows the target right away.
  */
 export function useEasedCount(target: number, { delay }: EasedCountOptions): number {
-  const [value, setValue] = useState(0)
-
-  useEffect(() => {
-    if (target <= 0) return
-    const reduce = prefersReducedMotion()
-    let current = 0
-    let timer = 0
-    const step = () => {
-      current = reduce ? target : current + 1
-      setValue(current)
-      if (current < target) timer = window.setTimeout(step, stepDuration(current, target))
-    }
-    timer = window.setTimeout(step, reduce ? 0 : delay)
-    return () => window.clearTimeout(timer)
-  }, [target, delay])
-
-  return value
+  return useSteppedCount(target, { delay, step: stepDuration })
 }
