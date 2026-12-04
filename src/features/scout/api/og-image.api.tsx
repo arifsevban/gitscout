@@ -2,20 +2,32 @@ import { isNotFound } from "@tanstack/react-router"
 
 import { OG_SIZE, renderOgPng } from "@/lib/og-image"
 
-import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
+import {
+  cachedImage,
+  drawnCard,
+  imageCacheHeader,
+  INCOMPLETE_IMAGE_CACHE_CONTROL
+} from "@/features/scout/api/image-cache"
 import { findLeague } from "@/features/scout/api/league.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
+import { findListPlayers, findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
 import { OgDuelImage, OgOpenDuelImage } from "@/features/scout/components/OgDuelImage"
 import { OgImage } from "@/features/scout/components/OgImage"
 import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/scout/components/OgLeagueImage"
 import { OgRecapImage } from "@/features/scout/components/OgRecapImage"
 import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
-import { dayStamp, ogVersion, recapOgVersion, weekStamp } from "@/features/scout/helpers/og-version"
+import {
+  dayStamp,
+  isNewerOgVersion,
+  ogVersion,
+  recapOgVersion,
+  weekStamp
+} from "@/features/scout/helpers/og-version"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /** A 280px avatar is ~30 KB; anything far bigger isn't an avatar and would bloat the render. */
@@ -43,13 +55,26 @@ export async function loadAvatar(avatarUrl: string, size = 280): Promise<string 
   }
 }
 
-/** The PNG response. Its address carries a version (`v`), so it can be cached for long. */
-function pngResponse({ png, hit }: { png: Uint8Array; hit: boolean }): Response {
+/**
+ * The PNG response. Its address carries a version (`v`), so it can be cached for long; a picture drawn
+ * without its avatars only briefly, so the next request draws it again.
+ */
+function pngResponse({
+  png,
+  hit,
+  complete
+}: {
+  png: Uint8Array
+  hit: boolean
+  complete: boolean
+}): Response {
   return new Response(new Uint8Array(png), {
     headers: {
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
-      "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+      "Cache-Control": complete
+        ? "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"
+        : INCOMPLETE_IMAGE_CACHE_CONTROL,
       "X-Image-Size": `${OG_SIZE.width}x${OG_SIZE.height}`,
       ...imageCacheHeader(hit)
     }
@@ -83,13 +108,43 @@ function withLogins(url: URL, logins: string[]): string {
 }
 
 /**
+ * The cards a preview draws, by login, from the cached list: a preview never costs a database read for a
+ * listed player. The list can be a few minutes older than what the page read, so a requested `v` newer than
+ * the list's card means the card changed since; then, and for players not in the list, the cards are read
+ * from the database. Otherwise this server would redirect to its older `v`, and the CDN keeps redirects for an
+ * hour. Reads run one after the other, as the pooler connection dislikes overlapping queries. `null` when a
+ * player does not exist.
+ */
+async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | null> {
+  const listed = await findListPlayers(logins)
+  const found = logins.map((login) => listed.get(login.toLowerCase()))
+  const known = found.filter((card) => card !== undefined)
+  const stale =
+    known.length === logins.length &&
+    isNewerOgVersion(
+      url.searchParams.get("v"),
+      Math.max(...known.map((card) => Date.parse(card.fetchedAt)))
+    )
+  if (known.length === logins.length && !stale) return known
+
+  const cards: ListPlayer[] = []
+  for (const [index, login] of logins.entries()) {
+    const card = stale ? undefined : found[index]
+    const read = card ?? (await getScoredPlayer(login))
+    if (!read) return null
+    cards.push(read)
+  }
+  return cards
+}
+
+/**
  * Oyuncunun link önizleme görseli. Adres kartın yenilenme tarihini (`v`) taşıdığı için uzun süre
  * önbellekte tutulabilir; kart yenilenince adres değişir ve platformlar yeni görseli çeker.
  */
 export async function playerOgResponse(username: string, url: URL): Promise<Response> {
   const parsed = usernameSchema.safeParse(username)
   if (!parsed.success) return notFound()
-  const player = await getScoredPlayer(parsed.data)
+  const [player] = (await previewCards([parsed.data], url)) ?? []
   if (!player) return notFound()
   const canonical = canonicalUrl(
     url,
@@ -118,7 +173,7 @@ export async function playerOgResponse(username: string, url: URL): Promise<Resp
 export async function recapOgResponse(username: string, url: URL): Promise<Response> {
   const parsed = usernameSchema.safeParse(username)
   if (!parsed.success) return notFound()
-  const player = await getScoredPlayer(parsed.data)
+  const [player] = (await previewCards([parsed.data], url)) ?? []
   if (!player) return notFound()
   const canonical = canonicalUrl(
     url,
@@ -144,7 +199,10 @@ export async function recapOgResponse(username: string, url: URL): Promise<Respo
             facts={facts}
           />
         )
-        return { png, complete: avatar !== null }
+        // The key comes from the list's card and the drawing from the report's read; a picture of another
+        // refresh than its key names would be kept for a week under the wrong name.
+        const sameCard = report.player.fetchedAt === player.fetchedAt
+        return { png, complete: avatar !== null && sameCard }
       }
     )
     return pngResponse(image)
@@ -162,7 +220,7 @@ export async function recapOgResponse(username: string, url: URL): Promise<Respo
 export async function openDuelOgResponse(leftName: string, url: URL): Promise<Response> {
   const parsed = usernameSchema.safeParse(leftName)
   if (!parsed.success) return notFound()
-  const left = await getScoredPlayer(parsed.data)
+  const [left] = (await previewCards([parsed.data], url)) ?? []
   if (!left) return notFound()
   const canonical = canonicalUrl(
     url,
@@ -191,10 +249,7 @@ export async function duelOgResponse(
   const leftLogin = usernameSchema.safeParse(leftName)
   const rightLogin = usernameSchema.safeParse(rightName)
   if (!leftLogin.success || !rightLogin.success) return notFound()
-  const [left, right] = await Promise.all([
-    getScoredPlayer(leftLogin.data),
-    getScoredPlayer(rightLogin.data)
-  ])
+  const [left, right] = (await previewCards([leftLogin.data, rightLogin.data], url)) ?? []
   if (!left || !right) return notFound()
   // Same version as the duel page's og:image: the newer of the two cards.
   const canonical = canonicalUrl(
@@ -213,7 +268,7 @@ export async function duelOgResponse(
   const png = await renderOgPng(
     <OgDuelImage left={left} right={right} leftAvatar={leftAvatar} rightAvatar={rightAvatar} />
   )
-  return pngResponse({ png, hit: false })
+  return pngResponse({ png, hit: false, complete: leftAvatar !== null && rightAvatar !== null })
 }
 
 /**

@@ -4,7 +4,7 @@ import { OgLink } from "@/features/scout/components/OgLink"
 import { OgPlayerCard, RARITY_COLORS } from "@/features/scout/components/OgPlayerCard"
 import { drawableName, fitCardName } from "@/features/scout/helpers/card-name"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
-import type { ScoredPlayer } from "@/features/scout/types/player.types"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
@@ -12,7 +12,7 @@ import * as m from "@/paraglide/messages.js"
  * Sıralama gibi sık değişen bilgiler bilerek yok; paylaşılan gönderide eski kalan görsel yanlış görünmesin.
  */
 
-type OgImageProps = { player: ScoredPlayer; avatar: string | null }
+type OgImageProps = { player: ListPlayer; avatar: string | null }
 
 export function OgImage({ player, avatar }: OgImageProps) {
   const colors = RARITY_COLORS[player.rarity]

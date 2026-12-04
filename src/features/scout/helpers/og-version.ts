@@ -13,6 +13,23 @@ export function ogVersion(...stamps: number[]): string {
   return `${OG_DESIGN_VERSION}.${Math.max(...stamps)}`
 }
 
+/**
+ * Whether a requested `v` names a card newer than the one refreshed at `known`. A page can build its address
+ * from a fresher read than this server's copy; other design versions, malformed and future values never count.
+ */
+export function isNewerOgVersion(
+  requested: string | null,
+  known: number,
+  now = Date.now()
+): boolean {
+  const [design, stamp, ...rest] = (requested ?? "").split(".")
+  if (rest.length > 0 || design !== String(OG_DESIGN_VERSION) || !/^\d+$/.test(stamp ?? "")) {
+    return false
+  }
+  const at = Number(stamp)
+  return at > known && at <= now
+}
+
 const WEEK_MS = 7 * 24 * 60 * 60_000
 
 /** Top pages' previews change once a week, however often their ranking does. */

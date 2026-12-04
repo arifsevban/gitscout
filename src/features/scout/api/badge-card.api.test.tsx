@@ -103,10 +103,31 @@ describe("playerBadgeCardResponse", () => {
     expect(requestedSize).toBe("280")
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
-    expect(response.headers.get("Cache-Control")).toContain("public")
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+    )
     expect(renderOgPng).toHaveBeenCalledWith(expect.anything(), {
       ...BADGE_CARD_SIZES.full,
       scale: 2
     })
+  })
+
+  it("keeps a card drawn without its avatar only briefly", async () => {
+    server.use(
+      http.get(
+        "https://avatars.githubusercontent.com/*",
+        () => new HttpResponse(null, { status: 404 })
+      )
+    )
+    vi.mocked(getBadgePlayer).mockResolvedValue({ player: PLAYER, rank: 1 })
+
+    const response = await playerBadgeCardResponse(
+      "Octocat",
+      new URL("https://gitscout.io/badge/Octocat.png"),
+      { size: undefined, locale: undefined }
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60, s-maxage=300")
   })
 })

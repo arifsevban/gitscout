@@ -14,7 +14,18 @@ type DrawnImage = {
   complete: boolean
 }
 
-type CachedImage = { png: Uint8Array; hit: boolean }
+type CachedImage = {
+  png: Uint8Array
+  hit: boolean
+  /** Like `DrawnImage.complete`, and always true for a stored picture; the CDN keeps incomplete ones briefly. */
+  complete: boolean
+}
+
+/**
+ * For pictures drawn without an avatar: kept briefly so a GitHub hiccup doesn't stick for days. No
+ * stale-while-revalidate on purpose, so the CDN does not keep serving the broken picture while it redraws.
+ */
+export const INCOMPLETE_IMAGE_CACHE_CONTROL = "public, max-age=60, s-maxage=300"
 
 type ImageSource = {
   /** Which picture this is: the same data drawn differently needs a different name. */
@@ -56,16 +67,19 @@ export async function cachedImage(
   { name, locale, data }: ImageSource,
   draw: () => Promise<DrawnImage>
 ): Promise<CachedImage> {
-  if (import.meta.env.DEV) return { png: (await draw()).png, hit: false }
+  if (import.meta.env.DEV) {
+    const drawn = await draw()
+    return { png: drawn.png, hit: false, complete: drawn.complete }
+  }
 
   const hash = createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 32)
   const key = `image:${OG_DESIGN_VERSION}:${name}:${locale}:${hash}`
   const stored = await readSharedBytes(key)
-  if (stored) return { png: stored, hit: true }
+  if (stored) return { png: stored, hit: true, complete: true }
 
   const { png, complete } = await draw()
   if (complete) await writeSharedBytes(key, png, WEEK_SECONDS)
-  return { png, hit: false }
+  return { png, hit: false, complete }
 }
 
 /** Tells a stored picture from a fresh one when the CDN itself missed. */

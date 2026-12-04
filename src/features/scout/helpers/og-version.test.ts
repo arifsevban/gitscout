@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  isNewerOgVersion,
   OG_DESIGN_VERSION,
   ogVersion,
   recapOgPath,
@@ -33,5 +34,38 @@ describe("recap preview address", () => {
       ogVersion(Date.parse("2026-12-01T10:00:00.000Z"))
     )
     expect(recapOgPath("omergulcicek")).toBe("/og/recap/omergulcicek")
+  })
+})
+
+describe("isNewerOgVersion", () => {
+  const known = 1_000
+  const now = 5_000
+
+  it("ignores a missing or malformed value", () => {
+    expect(isNewerOgVersion(null, known, now)).toBe(false)
+    for (const value of [
+      "",
+      "stale",
+      `${OG_DESIGN_VERSION}`,
+      `${OG_DESIGN_VERSION}.`,
+      `${OG_DESIGN_VERSION}.12a`
+    ]) {
+      expect(isNewerOgVersion(value, known, now)).toBe(false)
+    }
+    expect(isNewerOgVersion(`${OG_DESIGN_VERSION}.2000.1`, known, now)).toBe(false)
+  })
+
+  it("ignores another design version", () => {
+    expect(isNewerOgVersion(`${OG_DESIGN_VERSION + 1}.2000`, known, now)).toBe(false)
+  })
+
+  it("counts only a stamp after the known one", () => {
+    expect(isNewerOgVersion(ogVersion(known), known, now)).toBe(false)
+    expect(isNewerOgVersion(ogVersion(500), known, now)).toBe(false)
+    expect(isNewerOgVersion(ogVersion(2_000), known, now)).toBe(true)
+  })
+
+  it("ignores a stamp from the future", () => {
+    expect(isNewerOgVersion(ogVersion(6_000), known, now)).toBe(false)
   })
 })

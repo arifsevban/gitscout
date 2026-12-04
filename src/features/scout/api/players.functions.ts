@@ -188,11 +188,14 @@ export const loadSeasonReport = createServerOnlyFn(
     const closed = isSeasonClosed(year, now)
     // A past season exists only as a frozen row; only the current season can be shown live.
     if (year !== SEASON_YEAR && !closed) throw notFound()
-    const [player, facts, stored] = await Promise.all([
-      getScoredPlayer(username.data),
+    // The list and the profile groups are shared copies: a listed player costs no card read here.
+    const list = await cachedList()
+    const [profile, facts, stored] = await Promise.all([
+      cachedProfile(username.data, list),
       year === SEASON_YEAR ? getSeasonFacts(username.data) : null,
       closed ? getFrozenSeason(username.data, year) : null
     ])
+    const player = profile?.player
     if (!player) throw notFound()
     let frozen = stored
     if (closed && !frozen) {
@@ -211,7 +214,7 @@ export const loadSeasonReport = createServerOnlyFn(
         : null
     const season = source ? computeSeason(source, year) : null
     if (!source || !season) throw notFound()
-    const all = await cachedPlayers()
+    const all = list.players
     const self = all.find((entry) => entry.login.toLowerCase() === player.login.toLowerCase())
     return {
       player,

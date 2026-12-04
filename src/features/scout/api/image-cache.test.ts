@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { cachedImage, drawnCard } from "@/features/scout/api/image-cache"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import { toListPlayer } from "@/features/scout/helpers/list-player"
+import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 const store = vi.hoisted(() => new Map<string, unknown>())
 const design = vi.hoisted(() => ({ version: 1 }))
@@ -40,9 +41,9 @@ describe("cachedImage", () => {
 
   it("draws once and then serves the stored bytes", async () => {
     const draw = draws()
-    expect((await cachedImage(SOURCE, draw)).hit).toBe(false)
+    expect(await cachedImage(SOURCE, draw)).toMatchObject({ hit: false, complete: true })
     const second = await cachedImage(SOURCE, draw)
-    expect(second.hit).toBe(true)
+    expect(second).toMatchObject({ hit: true, complete: true })
     expect([...second.png]).toEqual([...PNG])
     expect(draw).toHaveBeenCalledTimes(1)
   })
@@ -60,8 +61,9 @@ describe("cachedImage", () => {
 
   it("does not keep a picture with a missing avatar", async () => {
     const draw = draws(false)
-    await cachedImage(SOURCE, draw)
-    expect((await cachedImage(SOURCE, draw)).hit).toBe(false)
+    expect((await cachedImage(SOURCE, draw)).complete).toBe(false)
+    expect(await cachedImage(SOURCE, draw)).toMatchObject({ hit: false, complete: false })
+    expect(store.size).toBe(0)
     expect(draw).toHaveBeenCalledTimes(2)
   })
 
@@ -71,6 +73,7 @@ describe("cachedImage", () => {
     await cachedImage(SOURCE, draw)
     await cachedImage(SOURCE, draw)
     expect(draw).toHaveBeenCalledTimes(2)
+    expect((await cachedImage(SOURCE, draws(false))).complete).toBe(false)
   })
 })
 
@@ -83,6 +86,20 @@ describe("drawnCard", () => {
     stats: { act: { key: "act", value: 85 }, imp: { key: "imp", value: 70 } },
     fetchedAt: "2026-11-29T00:00:00Z"
   } as unknown as ListPlayer
+
+  it("names a full card and its list form alike, so either can key a preview", () => {
+    const scored = {
+      ...player,
+      positionBreakdown: { repoCount: 1, pythonAsData: false, roles: [], languages: [] },
+      topRepos: [],
+      archetype: { rarity: "gold", strengths: ["act"], growth: [] },
+      stats: {
+        act: { key: "act", value: 85, raw: 85, summary: { key: "act" }, parts: [] },
+        imp: { key: "imp", value: 70, raw: 70, summary: { key: "imp" }, parts: [] }
+      }
+    } as unknown as ScoredPlayer
+    expect(drawnCard(toListPlayer(scored))).toEqual(drawnCard(scored))
+  })
 
   it("ignores what the picture does not show", () => {
     const today = { ...player, birthdayToday: true, country: "TR" } as ListPlayer

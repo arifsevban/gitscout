@@ -7,7 +7,7 @@ import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { computeDuel } from "@/features/scout/helpers/duel"
-import type { ScoredPlayer } from "@/features/scout/types/player.types"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -23,8 +23,8 @@ const GOLD = "#f6d77c"
 const MUTED = "#737373"
 
 type OgDuelImageProps = {
-  left: ScoredPlayer
-  right: ScoredPlayer
+  left: ListPlayer
+  right: ListPlayer
   leftAvatar: string | null
   rightAvatar: string | null
 }
@@ -79,7 +79,7 @@ export function OgDuelImage({ left, right, leftAvatar, rightAvatar }: OgDuelImag
 }
 
 type OgOpenDuelImageProps = {
-  left: ScoredPlayer
+  left: ListPlayer
   leftAvatar: string | null
 }
 

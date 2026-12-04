@@ -1,7 +1,12 @@
 import { runWithLocale } from "@/lib/locale-scope"
 import { OG_FONT_FAMILY, renderOgPng } from "@/lib/og-image"
 
-import { cachedImage, drawnCard, imageCacheHeader } from "@/features/scout/api/image-cache"
+import {
+  cachedImage,
+  drawnCard,
+  imageCacheHeader,
+  INCOMPLETE_IMAGE_CACHE_CONTROL
+} from "@/features/scout/api/image-cache"
 import { loadAvatar, redirectTo } from "@/features/scout/api/og-image.api"
 import { getBadgePlayer } from "@/features/scout/api/players.functions"
 import { OgBadgeUnranked } from "@/features/scout/components/OgBadgeUnranked"
@@ -62,7 +67,7 @@ export async function playerBadgeCardResponse(
   const locale = query.locale ?? "en"
   const dimensions = BADGE_CARD_SIZES[size]
 
-  const { png, hit } = await cachedImage(
+  const { png, hit, complete } = await cachedImage(
     { name: `badge-${size}`, locale, data: entry ? drawnCard(entry.player) : null },
     async () => {
       const avatar = entry ? await loadAvatar(entry.player.avatarUrl) : null
@@ -85,7 +90,9 @@ export async function playerBadgeCardResponse(
     headers: {
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": complete
+        ? "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+        : INCOMPLETE_IMAGE_CACHE_CONTROL,
       ...imageCacheHeader(hit)
     }
   })

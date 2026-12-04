@@ -9,8 +9,6 @@ const serverSecretsSchema = z.object({
   DATABASE_URL: z.url().optional(),
   REFRESH_DATABASE_URL: z.url().optional(),
   CRON_SECRET: z.string().min(24).optional(),
-  // Set by Vercel; a new deployment never reads the previous one's cached list.
-  VERCEL_DEPLOYMENT_ID: z.string().optional(),
   // Set by Vercel: production, preview or development.
   VERCEL_ENV: z.string().optional(),
   // GitHub ile giriş yalnızca Supabase Auth'u OAuth aracısı olarak kullanır; ikisi de yoksa giriş kapalıdır.
@@ -23,7 +21,6 @@ const parsed = serverSecretsSchema.safeParse({
   DATABASE_URL: process.env.DATABASE_URL || undefined,
   REFRESH_DATABASE_URL: process.env.REFRESH_DATABASE_URL || undefined,
   CRON_SECRET: process.env.CRON_SECRET || undefined,
-  VERCEL_DEPLOYMENT_ID: process.env.VERCEL_DEPLOYMENT_ID || undefined,
   VERCEL_ENV: process.env.VERCEL_ENV || undefined,
   SUPABASE_URL: process.env.SUPABASE_URL || undefined,
   SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY || undefined

@@ -1,3 +1,4 @@
+import { notFound } from "@tanstack/react-router"
 import { http, HttpResponse } from "msw"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -10,12 +11,15 @@ import {
   loadAvatar,
   openDuelOgResponse,
   playerOgResponse,
+  recapOgResponse,
   topOgResponse
 } from "@/features/scout/api/og-image.api"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
-import { findTop } from "@/features/scout/api/players.functions"
+import { findListPlayers, findTop, loadSeasonReport } from "@/features/scout/api/players.functions"
+import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { dayStamp, ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
-import type { ScoredPlayer, Top } from "@/features/scout/types/player.types"
+import type { ListPlayer, ScoredPlayer, Top } from "@/features/scout/types/player.types"
+import type { SeasonReport } from "@/features/scout/types/season.types"
 import { server } from "@/test/server"
 
 vi.mock("@/features/scout/api/player-store", () => ({
@@ -27,7 +31,14 @@ vi.mock("@/features/scout/api/league.functions", () => ({
 }))
 
 vi.mock("@/features/scout/api/players.functions", () => ({
-  findTop: vi.fn()
+  findListPlayers: vi.fn(),
+  findTop: vi.fn(),
+  loadSeasonReport: vi.fn()
+}))
+
+// The story's slides need a whole season; the preview only takes the last one's facts.
+vi.mock("@/features/scout/helpers/season-story", () => ({
+  seasonStorySlides: () => []
 }))
 
 const store = vi.hoisted(() => new Map<string, unknown>())
@@ -139,6 +150,7 @@ describe("loadAvatar", () => {
 describe("OG image responses", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(findListPlayers).mockResolvedValue(new Map())
     vi.mocked(renderOgPng).mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
     server.use(
       http.get(
@@ -337,6 +349,7 @@ describe("stored OG images", () => {
     vi.stubEnv("DEV", false)
     vi.mocked(renderOgPng).mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
     vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Octocat", fetchedAt))
+    vi.mocked(findListPlayers).mockResolvedValue(new Map())
   })
 
   afterEach(() => {
@@ -384,5 +397,155 @@ describe("stored OG images", () => {
     )
     expect((await duelOgResponse("Octocat", "Octocat", url)).status).toBe(200)
     expect(store.size).toBe(0)
+  })
+})
+
+describe("previews drawn from the cached list", () => {
+  const listedAt = "2026-11-29T00:00:00Z"
+  const newerAt = "2026-11-30T00:00:00Z"
+  const LONG = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400"
+  const SHORT = "public, max-age=60, s-maxage=300"
+
+  const card = (login: string, fetchedAt = listedAt): ListPlayer =>
+    toListPlayer(makeScoredPlayer(login, fetchedAt))
+
+  function listWith(...cards: ListPlayer[]) {
+    vi.mocked(findListPlayers).mockResolvedValue(
+      new Map(cards.map((entry) => [entry.login.toLowerCase(), entry]))
+    )
+  }
+
+  function serveAvatars(ok: boolean) {
+    server.use(
+      http.get("https://avatars.githubusercontent.com/*", () =>
+        ok
+          ? new HttpResponse(new Uint8Array([1]), { headers: { "Content-Type": "image/png" } })
+          : new HttpResponse(null, { status: 404 })
+      )
+    )
+  }
+
+  const playerUrl = (v: string) => new URL(`https://gitscout.io/og/Octocat?v=${v}`)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    store.clear()
+    vi.stubEnv("DEV", false)
+    vi.mocked(renderOgPng).mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
+    vi.mocked(getScoredPlayer).mockResolvedValue(null)
+    serveAvatars(true)
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("draws a listed player without reading the database", async () => {
+    listWith(card("Octocat"))
+    const response = await playerOgResponse("octocat", playerUrl(ogVersion(Date.parse(listedAt))))
+    expect(response.status).toBe(200)
+    expect(response.headers.get("Cache-Control")).toBe(LONG)
+    expect(getScoredPlayer).not.toHaveBeenCalled()
+  })
+
+  it("redirects an old or made-up version from the list alone", async () => {
+    listWith(card("Octocat"))
+    const location = `/og/Octocat?v=${ogVersion(Date.parse(listedAt))}`
+    for (const v of ["random", ogVersion(Date.parse("2026-11-01T00:00:00Z"))]) {
+      const response = await playerOgResponse("octocat", playerUrl(v))
+      expect(response.status).toBe(308)
+      expect(response.headers.get("Location")).toBe(location)
+    }
+    expect(getScoredPlayer).not.toHaveBeenCalled()
+  })
+
+  it("reads the card when the page names a newer one than the list", async () => {
+    listWith(card("Octocat"))
+    vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Octocat", newerAt))
+    const response = await playerOgResponse("Octocat", playerUrl(ogVersion(Date.parse(newerAt))))
+    expect(response.status).toBe(200)
+    expect(getScoredPlayer).toHaveBeenCalledTimes(1)
+  })
+
+  it("reads an unlisted player once and answers 404 when there is none", async () => {
+    listWith()
+    const response = await playerOgResponse("ghost", new URL("https://gitscout.io/og/ghost"))
+    expect(response.status).toBe(404)
+    expect(getScoredPlayer).toHaveBeenCalledTimes(1)
+    expect(getScoredPlayer).toHaveBeenCalledWith("ghost")
+  })
+
+  it("reads only the duel side missing from the list", async () => {
+    listWith(card("Ada"))
+    vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Linus", listedAt))
+    const v = ogVersion(Date.parse(listedAt))
+    const response = await duelOgResponse(
+      "Ada",
+      "Linus",
+      new URL(`https://gitscout.io/og/vs/Ada/Linus?v=${v}`)
+    )
+    expect(response.status).toBe(200)
+    expect(getScoredPlayer).toHaveBeenCalledTimes(1)
+    expect(getScoredPlayer).toHaveBeenCalledWith("Linus")
+  })
+
+  it("keeps a preview with a failed avatar only briefly", async () => {
+    listWith(card("Octocat"), card("Ada"))
+    const v = ogVersion(Date.parse(listedAt))
+    const duelUrl = new URL(`https://gitscout.io/og/vs/Octocat/Ada?v=${v}`)
+
+    serveAvatars(false)
+    expect((await playerOgResponse("Octocat", playerUrl(v))).headers.get("Cache-Control")).toBe(
+      SHORT
+    )
+    expect((await duelOgResponse("Octocat", "Ada", duelUrl)).headers.get("Cache-Control")).toBe(
+      SHORT
+    )
+
+    serveAvatars(true)
+    expect((await playerOgResponse("Octocat", playerUrl(v))).headers.get("Cache-Control")).toBe(
+      LONG
+    )
+    expect((await duelOgResponse("Octocat", "Ada", duelUrl)).headers.get("Cache-Control")).toBe(
+      LONG
+    )
+  })
+
+  describe("recap", () => {
+    const recapUrl = new URL(
+      `https://gitscout.io/og/recap/Octocat?v=${ogVersion(Date.parse(listedAt))}`
+    )
+
+    const report = (fetchedAt: string) =>
+      ({
+        player: makeScoredPlayer("Octocat", fetchedAt),
+        card: card("Octocat", fetchedAt),
+        season: { year: 2026 }
+      }) as unknown as SeasonReport
+
+    it("serves a stored recap without reading the season", async () => {
+      listWith(card("Octocat"))
+      vi.mocked(loadSeasonReport).mockResolvedValue(report(listedAt))
+      expect((await recapOgResponse("Octocat", recapUrl)).headers.get("Cache-Control")).toBe(LONG)
+      const second = await recapOgResponse("Octocat", recapUrl)
+      expect(second.headers.get("X-Image-Cache")).toBe("HIT")
+      expect(loadSeasonReport).toHaveBeenCalledTimes(1)
+      expect(getScoredPlayer).not.toHaveBeenCalled()
+    })
+
+    it("does not keep a recap drawn from another refresh than its key", async () => {
+      listWith(card("Octocat"))
+      vi.mocked(loadSeasonReport).mockResolvedValue(report(newerAt))
+      const response = await recapOgResponse("Octocat", recapUrl)
+      expect(response.status).toBe(200)
+      expect(response.headers.get("Cache-Control")).toBe(SHORT)
+      expect(store.size).toBe(0)
+    })
+
+    it("answers 404 for a player without a season", async () => {
+      listWith(card("Octocat"))
+      vi.mocked(loadSeasonReport).mockRejectedValue(notFound())
+      expect((await recapOgResponse("Octocat", recapUrl)).status).toBe(404)
+    })
   })
 })
