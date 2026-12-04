@@ -50,6 +50,7 @@ describe("freezeSeason", () => {
     vi.mocked(getFreezeInputs).mockResolvedValue({
       login: "me",
       yearly: [{ year: 2025, total: 851 }],
+      repoCommits: [{ repo: "virastack/start", commits: 40 }],
       scored
     })
   })
@@ -74,6 +75,8 @@ describe("freezeSeason", () => {
       year: 2026,
       total: 365,
       reviews: 2,
+      // Kept raw, so the summary picks the repos again on read.
+      repoCommits: [{ repo: "virastack/start", commits: 40 }],
       card: {
         ovr: 78,
         rarity: "gold",
@@ -115,7 +118,12 @@ describe("freezeClosedSeasons", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
-    vi.mocked(getFreezeInputs).mockImplementation(async (login) => ({ login, yearly: [], scored }))
+    vi.mocked(getFreezeInputs).mockImplementation(async (login) => ({
+      login,
+      yearly: [],
+      repoCommits: [],
+      scored
+    }))
   })
 
   it("skips the database entirely while the season is open", async () => {

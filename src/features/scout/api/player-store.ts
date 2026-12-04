@@ -38,7 +38,7 @@ import {
   storedPlayerSchema
 } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
-import type { FrozenSeason } from "@/features/scout/types/season.types"
+import type { FrozenSeason, RepoCommitCount } from "@/features/scout/types/season.types"
 import type { YearCard } from "@/features/scout/types/year-card.types"
 import { usesSampleData } from "@/env.server"
 
@@ -877,6 +877,7 @@ const frozenSeasonSchema = z.object({
   yearly: z.array(
     z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })
   ),
+  repoCommits: z.array(z.object({ repo: z.string(), commits: z.number() })).optional(),
   card: listPlayerSchema
 }) satisfies z.ZodType<FrozenSeason>
 
@@ -912,20 +913,27 @@ export async function getFrozenSeason(login: string, year: number): Promise<Froz
 export async function getFreezeInputs(
   login: string,
   db: "app" | "refresh"
-): Promise<{ login: string; yearly: FrozenSeason["yearly"]; scored: ScoredPlayer } | null> {
+): Promise<{
+  login: string
+  yearly: FrozenSeason["yearly"]
+  repoCommits: RepoCommitCount[]
+  scored: ScoredPlayer
+} | null> {
   const sql = db === "app" ? getDb() : getRefreshDb()
   const rows = z
     .array(
       z.object({
         login: z.string(),
         yearly: z.unknown(),
+        repo_commits: z.unknown(),
         scored: scoredPlayerSchema,
         claimed_country: z.string().nullable()
       })
     )
     .parse(
       await sql`
-        select login, facts -> 'yearly' as yearly, scored, country as claimed_country
+        select login, facts -> 'yearly' as yearly, facts -> 'repoCommits' as repo_commits, scored,
+          country as claimed_country
         from players
         where login = ${keyOf(login)}
       `
@@ -933,9 +941,11 @@ export async function getFreezeInputs(
   const row = rows[0]
   if (!row) return null
   const yearly = frozenSeasonSchema.shape.yearly.safeParse(row.yearly)
+  const repoCommits = frozenSeasonSchema.shape.repoCommits.safeParse(row.repo_commits)
   return {
     login: row.login,
     yearly: yearly.success ? yearly.data : [],
+    repoCommits: repoCommits.success ? (repoCommits.data ?? []) : [],
     scored: {
       ...row.scored,
       claimedCountry: COUNTRIES.find((code) => code === row.claimed_country)

@@ -240,7 +240,8 @@ export const loadSeasonReport = createServerOnlyFn(
       ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all),
-      repos: seasonRepos(facts?.repoCommits ?? [], player.login)
+      // A frozen season keeps the repos it was frozen with; the live window would drift into the next year.
+      repos: seasonRepos((frozen ? frozen.repoCommits : facts?.repoCommits) ?? [], player.login)
     }
   }
 )

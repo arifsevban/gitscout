@@ -4,6 +4,9 @@ import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.typ
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
 
+/** Commits to one public repo over GitHub's last-year window. */
+export type RepoCommitCount = { repo: string; commits: number }
+
 /**
  * A closed season as stored in `gitscout.seasons`. Only raw figures are kept: the season's numbers are
  * computed again on read, so a formula fix reaches frozen seasons too. Rows are never updated.
@@ -21,6 +24,12 @@ export type FrozenSeason = {
   reviews: number
   /** Totals for every year since the account opened, as stored with the card when frozen. */
   yearly: YearlyTotal[]
+  /**
+   * Public repos with commits over the last year as stored with the card when frozen; the summary's
+   * repo line. Added after the first rows were written, so it is optional rather than a format bump:
+   * older rows simply show no repo line.
+   */
+  repoCommits?: RepoCommitCount[]
   /**
    * The card as it stood at freezing time: rating, six stats, tier, position, title and country. Fields
    * added at read time (verified, special days, chosen card face) are left out.

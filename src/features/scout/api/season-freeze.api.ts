@@ -51,6 +51,9 @@ export async function freezeSeason(
     total: calendar.total,
     reviews: calendar.reviews,
     yearly: inputs.yearly,
+    // GitHub's rolling last-year window as of the card's last refresh; frozen in January, it is close
+    // to the calendar year, which is as near as GitHub's per-repo counts get.
+    repoCommits: inputs.repoCommits,
     card
   }
   if (PERSIST_SEASONS) await insertFrozenSeason(row, db)
