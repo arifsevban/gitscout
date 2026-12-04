@@ -1026,6 +1026,6 @@
   "email_news_label": "Gitscout duyuruları",
   "email_news_hint": "Yıl özeti gibi yenilikler hazır olduğunda; ayda en fazla birkaç kez.",
   "settings_email_title": "E-posta bildirimleri",
-  "settings_email_body": "Mailler GitHub hesabındaki e-posta adresine gider. Her mailin altında abonelikten çıkma bağlantısı bulunur.",
+  "settings_email_body": "Mailler GitHub e-postana gelir, istediğin an abonelikten çıkabilirsin.",
   "settings_email_saved": "E-posta tercihin kaydedildi"
 }

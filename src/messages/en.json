@@ -1061,6 +1061,6 @@
   "email_news_label": "Gitscout news",
   "email_news_hint": "When something new like your year recap is ready; a few times a month at most.",
   "settings_email_title": "Email notifications",
-  "settings_email_body": "Emails go to the address on your GitHub account. Every email has an unsubscribe link at the bottom.",
+  "settings_email_body": "Emails go to your GitHub address. Unsubscribe anytime.",
   "settings_email_saved": "Email preference saved"
 }

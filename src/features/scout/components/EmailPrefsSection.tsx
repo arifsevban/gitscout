@@ -18,7 +18,7 @@ export function EmailPrefsSection() {
           <Mail aria-hidden className="size-4" />
           {m.settings_email_title()}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{m.settings_email_body()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>
       </div>
       <EmailPrefsFields
         value={prefs}
