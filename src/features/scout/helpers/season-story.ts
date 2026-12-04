@@ -1,5 +1,4 @@
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
-import { LANGUAGE_SLUGS } from "@/features/scout/constants/language.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
@@ -11,39 +10,20 @@ import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.ty
 const MIN_VOLUME = 50
 /** A month or weekday screen needs this many active months to be a picture rather than one bar. */
 const MIN_ACTIVE_MONTHS = 2
-/**
- * Languages under this share of the code are noise next to the main ones. Low on purpose: a second or
- * third language a developer really writes often sits around 3–5% next to a big main one.
- */
-const MIN_LANGUAGE_SHARE = 0.02
 /** As many as the languages screen and a half-width summary line hold at 375px. */
 const MAX_LANGUAGES = 5
-/** Style sheet languages: one craft for a Frontend developer, so they count as one CSS line. */
+/** Style sheet languages: one craft, so they count as one CSS line. */
 const STYLE_LANGUAGES = new Set(["CSS", "SCSS", "Sass", "Less", "Stylus"])
-/**
- * For a Frontend card, a language at or under this share is a side note next to its main ones (a PHP
- * template, a build script), not part of what it builds with.
- */
-const FRONTEND_LANGUAGE_SHARE = 0.05
 
 type StoryLanguageShare = { name: string; share: number }
 
 /**
- * The story's languages, largest first. Only languages the site lists and ranks; markup and file types
- * (HTML, Dockerfile) stay out. A Frontend card first folds its style sheet languages into one CSS line,
- * so SCSS counts even though the site doesn't rank it, and keeps only languages above 5%.
+ * The story's languages, largest first: every language GitHub reports, so a niche main language
+ * (Crystal, Shell) is not dropped, with style sheet languages folded into one CSS line first.
  */
-function storyLanguages(
-  languages: readonly StoryLanguageShare[],
-  position: Position
-): StoryLanguageShare[] {
-  const frontend = position === "Frontend"
-  const merged = frontend ? foldStyleLanguages(languages) : languages
-  return merged
-    .filter((language) =>
-      frontend ? language.share > FRONTEND_LANGUAGE_SHARE : language.share >= MIN_LANGUAGE_SHARE
-    )
-    .filter((language) => language.name in LANGUAGE_SLUGS)
+function storyLanguages(languages: readonly StoryLanguageShare[]): StoryLanguageShare[] {
+  return foldStyleLanguages(languages)
+    .filter((language) => language.share > 0)
     .slice(0, MAX_LANGUAGES)
     .map(({ name, share }) => ({ name, share }))
 }
@@ -323,7 +303,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  const languages = storyLanguages(player.positionBreakdown.languages, report.card.position)
+  const languages = storyLanguages(player.positionBreakdown.languages)
   if (languages.length > 0) slides.push({ kind: "languages", languages })
 
   if (readsAsAchievement(fieldRank)) {
