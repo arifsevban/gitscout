@@ -171,7 +171,7 @@ describe("ProfileSetup", () => {
     fireEvent.click(await screen.findByRole("radio", { name: "Woman" }))
     expect(screen.getByRole("radio", { name: "Woman" })).toHaveAttribute("aria-checked", "true")
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    expect(await screen.findByText("Last step: want to hear from us?")).toBeInTheDocument()
+    expect(await screen.findByText("Last step: want emails from Gitscout?")).toBeInTheDocument()
     expect(updateDetails).toHaveBeenCalledWith({ gender: "female" })
   })
 
