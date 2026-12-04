@@ -24,6 +24,7 @@ import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
+import { RecapCardLink } from "@/features/scout/components/RecapCardLink"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -193,6 +194,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             isDownloading={isDownloading}
             readmeBadgeId={README_BADGE_ID}
           />
+          <RecapCardLink login={player.login} />
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} />
           <SeasonLinks login={player.login} seasons={player.seasons} />

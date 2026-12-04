@@ -2,11 +2,12 @@ import { useRef, useState } from "react"
 import type { FormEvent } from "react"
 
 import { useNavigate } from "@tanstack/react-router"
-import { CornerDownLeft, LoaderCircle } from "lucide-react"
+import { CornerDownLeft, LoaderCircle, Snowflake } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { cn } from "cn"
 import { Controller, useForm } from "react-hook-form"
 
+import { RECAP_YEAR } from "@/constants/recap.constants"
 import { CARD_FAILURE_REASONS } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
@@ -49,6 +50,8 @@ export function AddPlayerForm({
   const [progress, setProgress] = useState<Progress>({ step: 0, profile: null })
   // Stages only arrive while a new card is being scouted; an existing card comes back without any.
   const isNewCard = useRef(false)
+  // Which hero button sent the form: the card, or the year's recap.
+  const target = useRef<"card" | "recap">("card")
   const addPlayer = useAddPlayer({
     onStage: (event) => {
       isNewCard.current = true
@@ -70,6 +73,13 @@ export function AddPlayerForm({
       const player = await addPlayer.mutateAsync(values.username)
       trackEvent({ name: "card_requested", login: player.login })
       form.reset()
+      if (target.current === "recap") {
+        await navigate({
+          to: "/{-$lang}/u/$username/recap",
+          params: { lang: getLangParam(), username: player.login }
+        })
+        return
+      }
       await navigate({
         to: "/{-$lang}/u/$username",
         params: { lang: getLangParam(), username: player.login },
@@ -131,6 +141,7 @@ export function AddPlayerForm({
                 <Button
                   type="submit"
                   size="lg"
+                  onClick={() => (target.current = "card")}
                   disabled={isSubmitting}
                   aria-busy={isSubmitting}
                   className="ms-2 h-11 shrink-0 rounded-lg px-4 md:h-10"
@@ -162,6 +173,23 @@ export function AddPlayerForm({
             </Field>
           )}
         />
+        {/* December push: the recap takes the same username; empty, it opens the recap's home page. */}
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={isSubmitting}
+          onClick={(event) => {
+            target.current = "recap"
+            if (form.getValues("username").trim() === "") {
+              event.preventDefault()
+              void navigate({ to: "/{-$lang}/recap", params: { lang: getLangParam() } })
+            }
+          }}
+          className="h-10 self-start rounded-lg"
+        >
+          <Snowflake aria-hidden />
+          {m.home_recap_cta({ year: RECAP_YEAR })}
+        </Button>
         {progressList}
         <p role="alert" className="text-sm text-destructive empty:hidden">
           {form.formState.errors.root?.server?.message}

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Download, FileText, Link2, Share2, Snowflake, Swords, Trophy } from "lucide-react"
+import { Download, FileText, Link2, Share2, Swords, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -174,14 +174,6 @@ export function CardActions({
       >
         <Swords aria-hidden />
         {m.duel_button()}
-      </Link>
-      <Link
-        to="/{-$lang}/u/$username/recap"
-        params={{ lang: getLangParam(), username: player.login }}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
-      >
-        <Snowflake aria-hidden />
-        {m.nav_season()}
       </Link>
     </div>
   )
