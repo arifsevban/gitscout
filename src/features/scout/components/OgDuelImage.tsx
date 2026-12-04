@@ -2,9 +2,11 @@ import type { ReactNode } from "react"
 
 import { OG_FONT_FAMILY } from "@/lib/og-image"
 
+import { OgBrand } from "@/features/scout/components/OgBrand"
 import { OgLink } from "@/features/scout/components/OgLink"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
+import { OG_GOLD } from "@/features/scout/constants/og.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { computeDuel } from "@/features/scout/helpers/duel"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -19,7 +21,6 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 /** Cards are drawn smaller so a ~64px safe area stays free on every side; platforms may crop edges. */
 const CARD_SCALE = 0.86
-const GOLD = "#f6d77c"
 const MUTED = "#737373"
 
 type OgDuelImageProps = {
@@ -55,7 +56,7 @@ export function OgDuelImage({ left, right, leftAvatar, rightAvatar }: OgDuelImag
               fontSize: 22,
               fontWeight: 700,
               lineHeight: 1.3,
-              color: winnerName ? GOLD : "#d8d8d8"
+              color: winnerName ? OG_GOLD : "#d8d8d8"
             }}
           >
             {winnerName ? m.duel_winner({ name: winnerName }) : m.duel_draw()}
@@ -139,7 +140,7 @@ function Stage({ left, right, children }: StageProps) {
       }}
     >
       <Absolute left={72} top={56}>
-        <Brand />
+        <OgBrand label={m.duel_title()} />
       </Absolute>
       <Absolute left={96} top={100} rotate={8} scale={CARD_SCALE}>
         {left}
@@ -182,7 +183,7 @@ function MysteryCard() {
             fontSize: 220,
             fontWeight: 800,
             lineHeight: 1,
-            color: GOLD,
+            color: OG_GOLD,
             textShadow: "0 0 40px rgba(246,215,124,0.35)"
           }}
         >
@@ -232,7 +233,7 @@ type ScoreProps = {
 /** The winning side's count is gold and the other is muted; a draw keeps both bright. */
 function Score({ score, winner }: ScoreProps) {
   const color = (side: "left" | "right") =>
-    winner === null ? "#fafafa" : winner === side ? GOLD : MUTED
+    winner === null ? "#fafafa" : winner === side ? OG_GOLD : MUTED
   return (
     <div
       style={{
@@ -263,7 +264,7 @@ function SwordsBadge() {
         height: 96,
         borderRadius: 999,
         backgroundColor: "#0b0b0c",
-        border: `4px solid ${GOLD}`,
+        border: `4px solid ${OG_GOLD}`,
         boxShadow: "0 0 50px rgba(246,215,124,0.3)"
       }}
     >
@@ -272,7 +273,7 @@ function SwordsBadge() {
         height={46}
         viewBox="0 0 24 24"
         fill="none"
-        stroke={GOLD}
+        stroke={OG_GOLD}
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -286,18 +287,6 @@ function SwordsBadge() {
         <path d="m5 21-2-2" />
         <path d="M7.5 16.5 4 20" />
       </svg>
-    </div>
-  )
-}
-
-function Brand() {
-  return (
-    <div
-      style={{ display: "flex", fontSize: 18, fontWeight: 800, letterSpacing: 4, color: "#d8d8d8" }}
-    >
-      GITSCOUT
-      <span style={{ color: "#6b6b6b", margin: "0 12px" }}>/</span>
-      <span style={{ color: GOLD }}>{m.duel_title().toLocaleUpperCase(getLocale())}</span>
     </div>
   )
 }

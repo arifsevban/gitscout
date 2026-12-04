@@ -1,7 +1,9 @@
 import { OG_FONT_FAMILY } from "@/lib/og-image"
 
+import { OgBrand } from "@/features/scout/components/OgBrand"
+import { OgFace } from "@/features/scout/components/OgFace"
 import { OgLink } from "@/features/scout/components/OgLink"
-import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
+import { OG_DIM, OG_GOLD, OG_MUTED } from "@/features/scout/constants/og.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import type { League, LeagueMember } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
@@ -14,9 +16,6 @@ import { getLocale } from "@/paraglide/runtime.js"
  * Drawn with Satori: flex layout and inline styles only.
  */
 
-const GOLD = "#f6d77c"
-const MUTED = "#a3a3a3"
-const DIM = "#6b6b6b"
 const DASH = "#4a4a52"
 
 /** Rows in the table; everyone after them joins the crowd. */
@@ -79,7 +78,7 @@ export function OgLeagueImage({ league, avatars }: OgLeagueImageProps) {
           }}
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <Brand />
+            <OgBrand label={m.league_title()} fontSize={16} slashMargin={10} />
             <div
               style={{
                 display: "flex",
@@ -90,7 +89,7 @@ export function OgLeagueImage({ league, avatars }: OgLeagueImageProps) {
             >
               {name}
             </div>
-            <div style={{ display: "flex", fontSize: 20, color: MUTED }}>
+            <div style={{ display: "flex", fontSize: 20, color: OG_MUTED }}>
               {`${month} · ${m.league_members({ count: league.members.length })}`}
             </div>
           </div>
@@ -100,7 +99,12 @@ export function OgLeagueImage({ league, avatars }: OgLeagueImageProps) {
                 style={{ display: "flex", flexWrap: "wrap", width: CROWD_WIDTH, gap: CROWD_GAP }}
               >
                 {crowd.map(({ member, avatar }) => (
-                  <Face key={member.login} member={member} avatar={avatar} size={CROWD_FACE} />
+                  <OgFace
+                    key={member.login}
+                    rarity={member.player.rarity}
+                    avatar={avatar}
+                    size={CROWD_FACE}
+                  />
                 ))}
                 {freeFace ? <FreeSeat size={CROWD_FACE + 6} /> : null}
               </div>
@@ -171,12 +175,12 @@ function Row({ member, avatar, max, leads }: RowProps) {
           justifyContent: "center",
           fontSize: 20,
           fontWeight: 800,
-          color: MUTED
+          color: OG_MUTED
         }}
       >
         {leads ? <Crown /> : String(member.rank)}
       </div>
-      <Face member={member} avatar={avatar} size={leads ? 56 : 48} />
+      <OgFace rarity={member.player.rarity} avatar={avatar} size={leads ? 56 : 48} />
       <div style={{ display: "flex", flexDirection: "column", width: 290, gap: 8 }}>
         <div
           style={{
@@ -203,7 +207,7 @@ function Row({ member, avatar, max, leads }: RowProps) {
               display: "flex",
               width: `${share}%`,
               borderRadius: 3,
-              backgroundColor: leads ? GOLD : "#8b8b8b"
+              backgroundColor: leads ? OG_GOLD : "#8b8b8b"
             }}
           />
         </div>
@@ -214,12 +218,12 @@ function Row({ member, avatar, max, leads }: RowProps) {
             display: "flex",
             fontSize: 26,
             fontWeight: 800,
-            color: leads ? GOLD : "#fafafa"
+            color: leads ? OG_GOLD : "#fafafa"
           }}
         >
           {member.points === null ? "—" : String(member.points)}
         </div>
-        <div style={{ display: "flex", fontSize: 14, color: MUTED }}>{m.league_points()}</div>
+        <div style={{ display: "flex", fontSize: 14, color: OG_MUTED }}>{m.league_points()}</div>
       </div>
     </div>
   )
@@ -240,7 +244,7 @@ function FreeRow() {
     >
       <div style={{ display: "flex", width: 28 }} />
       <FreeSeat size={50} />
-      <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: DIM }}>
+      <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: OG_DIM }}>
         {m.league_empty_seat()}
       </div>
     </div>
@@ -266,7 +270,7 @@ function FreeSeat({ size }: { size: number }) {
         height={22}
         viewBox="0 0 24 24"
         fill="none"
-        stroke={DIM}
+        stroke={OG_DIM}
         strokeWidth={2}
         strokeLinecap="round"
       >
@@ -276,58 +280,19 @@ function FreeSeat({ size }: { size: number }) {
   )
 }
 
-type FaceProps = { member: LeagueMember; avatar: string | null; size: number }
-
-/** A round face ringed in the card's color, as on the top pages' previews. */
-function Face({ member, avatar, size }: FaceProps) {
-  const ring = RARITY_COLORS[member.player.rarity].frame[0]
-  const border = size >= 50 ? 3 : 2
-  return avatar ? (
-    <img
-      src={avatar}
-      width={size}
-      height={size}
-      style={{ borderRadius: 999, border: `${border}px solid ${ring}` }}
-    />
-  ) : (
-    <div
-      style={{
-        display: "flex",
-        width: size,
-        height: size,
-        borderRadius: 999,
-        border: `${border}px solid ${ring}`,
-        backgroundColor: "#262626"
-      }}
-    />
-  )
-}
-
 function Crown() {
   return (
     <svg
       width={24}
       height={24}
       viewBox="0 0 24 24"
-      fill={GOLD}
-      stroke={GOLD}
+      fill={OG_GOLD}
+      stroke={OG_GOLD}
       strokeWidth={1.5}
       strokeLinejoin="round"
     >
       <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
       <path d="M5 21h14" fill="none" />
     </svg>
-  )
-}
-
-function Brand() {
-  return (
-    <div
-      style={{ display: "flex", fontSize: 16, fontWeight: 800, letterSpacing: 4, color: "#d8d8d8" }}
-    >
-      GITSCOUT
-      <span style={{ color: DIM, margin: "0 10px" }}>/</span>
-      <span style={{ color: GOLD }}>{m.league_title().toLocaleUpperCase(getLocale())}</span>
-    </div>
   )
 }

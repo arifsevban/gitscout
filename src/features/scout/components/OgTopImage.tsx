@@ -2,14 +2,16 @@ import type { ReactNode } from "react"
 
 import { OG_FONT_FAMILY, OG_SIZE } from "@/lib/og-image"
 
+import { OgBrand } from "@/features/scout/components/OgBrand"
+import { OgFace } from "@/features/scout/components/OgFace"
 import { OgFlag } from "@/features/scout/components/OgFlag"
 import { OgLink } from "@/features/scout/components/OgLink"
 import { RARITY_COLORS } from "@/features/scout/constants/og-rarity.constants"
+import { OG_MUTED } from "@/features/scout/constants/og.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
 import { topName } from "@/features/scout/helpers/top-text"
 import type { RankedPlayer, Top } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 /**
  * Link preview for a top page (1200×630), centered: the brand line, the country with its flag or the
@@ -17,9 +19,6 @@ import { getLocale } from "@/paraglide/runtime.js"
  * "top 100" reads as a crowd. The same layout serves open and locked pages. Drawn with Satori:
  * flex layout and inline styles only.
  */
-
-const GOLD = "#f6d77c"
-const MUTED = "#a3a3a3"
 
 /**
  * Rows of faces from the top of the ranking down: how many fit in each row and how big they are.
@@ -70,7 +69,7 @@ export function OgTopImage({ top, avatars }: OgTopImageProps) {
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <Centered>
-          <Brand />
+          <OgBrand label={m.footer_top()} />
         </Centered>
         <Centered>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -90,9 +89,9 @@ export function OgTopImage({ top, avatars }: OgTopImageProps) {
                 tier === 0 ? (
                   <Leader key={player.login} player={player} avatar={avatars[index] ?? null} />
                 ) : (
-                  <Face
+                  <OgFace
                     key={player.login}
-                    player={player}
+                    rarity={player.rarity}
                     avatar={avatars[offset + index] ?? null}
                     size={size}
                   />
@@ -148,7 +147,7 @@ function Leader({ player, avatar }: { player: RankedPlayer; avatar: string | nul
   const colors = RARITY_COLORS[player.rarity]
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, width: LEADER_WIDTH }}>
-      <Face player={player} avatar={avatar} size={TIERS[0].size} />
+      <OgFace rarity={player.rarity} avatar={avatar} size={TIERS[0].size} />
       <div style={{ display: "flex", flexDirection: "column", gap: 8, width: 119 }}>
         {/* Built like the site's rating chip: the card's frame around its face, so the ink always contrasts. */}
         <div
@@ -174,7 +173,7 @@ function Leader({ player, avatar }: { player: RankedPlayer; avatar: string | nul
             {String(player.ovr)}
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 14, fontWeight: 800, color: MUTED }}>
+        <div style={{ display: "flex", fontSize: 14, fontWeight: 800, color: OG_MUTED }}>
           #{player.rank}
         </div>
         <div
@@ -190,45 +189,6 @@ function Leader({ player, avatar }: { player: RankedPlayer; avatar: string | nul
           {drawableName(player.name, player.login)}
         </div>
       </div>
-    </div>
-  )
-}
-
-type FaceProps = { player: RankedPlayer; avatar: string | null; size: number }
-
-/** A round face ringed in the card's color, so the crowd still shows Icon, Gold, Silver and Bronze. */
-function Face({ player, avatar, size }: FaceProps) {
-  const ring = RARITY_COLORS[player.rarity].frame[0]
-  const border = size >= 100 ? 4 : size >= 50 ? 3 : 2
-  return avatar ? (
-    <img
-      src={avatar}
-      width={size}
-      height={size}
-      style={{ borderRadius: 999, border: `${border}px solid ${ring}` }}
-    />
-  ) : (
-    <div
-      style={{
-        display: "flex",
-        width: size,
-        height: size,
-        borderRadius: 999,
-        border: `${border}px solid ${ring}`,
-        backgroundColor: "#262626"
-      }}
-    />
-  )
-}
-
-function Brand() {
-  return (
-    <div
-      style={{ display: "flex", fontSize: 18, fontWeight: 800, letterSpacing: 4, color: "#d8d8d8" }}
-    >
-      GITSCOUT
-      <span style={{ color: "#6b6b6b", margin: "0 12px" }}>/</span>
-      <span style={{ color: GOLD }}>{m.footer_top().toLocaleUpperCase(getLocale())}</span>
     </div>
   )
 }

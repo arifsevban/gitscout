@@ -18,6 +18,7 @@ import {
   summaryValue
 } from "@/features/scout/helpers/season-summary-text"
 import { sparklinePaths } from "@/features/scout/helpers/sparkline"
+import { svgDataUri } from "@/features/scout/helpers/svg-data-uri"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 /**
@@ -35,8 +36,6 @@ const LANGUAGE_SVGS = import.meta.glob<string>("/public/icons/languages/*.svg", 
 const LOGO_SVG = Object.values(
   import.meta.glob<string>("/public/logo.svg", { query: "?raw", import: "default", eager: true })
 )[0]
-
-const svgSrc = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
 
 /** Width of the column beside the card. */
 const COLUMN_WIDTH = 640
@@ -199,7 +198,7 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
             color: SEASON_SHARE_ACCENT
           }}
         >
-          {LOGO_SVG ? <img src={svgSrc(LOGO_SVG)} width={30} height={30} /> : null}
+          {LOGO_SVG ? <img src={svgDataUri(LOGO_SVG)} width={30} height={30} /> : null}
           {seasonAddress(card.login)}
         </div>
       </div>
@@ -217,7 +216,7 @@ function Logos({ names }: { names: string[] }) {
         return svg ? (
           <img
             key={name}
-            src={svgSrc(svg)}
+            src={svgDataUri(svg)}
             width={32}
             height={32}
             style={{ objectFit: "contain" }}
