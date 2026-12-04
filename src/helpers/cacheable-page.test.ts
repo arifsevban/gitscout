@@ -13,7 +13,10 @@ describe("isCacheablePage", () => {
     "/vs",
     "/vs/a/b",
     "/special-cards",
-    "/about"
+    "/about",
+    "/u/torvalds/recap",
+    "/tr/u/torvalds/recap",
+    "/u/torvalds/recap/"
   ])("keeps %s", (path) => {
     expect(isCacheablePage(path)).toBe(true)
   })
@@ -26,7 +29,9 @@ describe("isCacheablePage", () => {
     "/tr/u/torvalds/season",
     "/recap",
     "/tr/recap",
-    "/tr/u/torvalds/recap",
+    "/u/torvalds/recap/x",
+    "/u/a/b/recap",
+    "/u//recap",
     "/settings",
     "/tr/login",
     "/league",

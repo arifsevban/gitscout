@@ -20,7 +20,6 @@ import type { LookupFailure } from "@/features/scout/api/lookup-guard"
 import {
   countRecentPlayers,
   dismissAccountProfileSetup,
-  getFrozenSeason,
   getScoredPlayer,
   getSeasonFacts,
   insertPlayer,
@@ -30,6 +29,7 @@ import {
   updateAccountProfileDetails
 } from "@/features/scout/api/player-store"
 import { cachedProfile } from "@/features/scout/api/profile-cache"
+import { cachedFrozenSeason, cachedSeasonFacts } from "@/features/scout/api/season-cache"
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewer-guard"
 import {
@@ -193,10 +193,11 @@ export const loadSeasonReport = createServerOnlyFn(
     if (year !== SEASON_YEAR && !closed) throw notFound()
     // The list and the profile groups are shared copies: a listed player costs no card read here.
     const list = await cachedList()
-    const [profile, facts, stored] = await Promise.all([
+    const key = username.data.toLowerCase()
+    const self = list.players.find((entry) => entry.login.toLowerCase() === key)
+    const [profile, stored] = await Promise.all([
       cachedProfile(username.data, list),
-      year === SEASON_YEAR ? getSeasonFacts(username.data) : null,
-      closed ? getFrozenSeason(username.data, year) : null
+      closed ? cachedFrozenSeason(username.data, year) : null
     ])
     const player = profile?.player
     if (!player) throw notFound()
@@ -209,16 +210,18 @@ export const loadSeasonReport = createServerOnlyFn(
         console.error("[season] freeze on view failed", player.login, error)
       }
     }
-    // Once the freezing window has passed, a season without a row stays unknown.
-    const source = frozen
-      ? frozenSeasonFacts(frozen)
-      : isFreezeWindow(year, now) || !closed
-        ? facts
-        : null
+    // The rolling calendar is ~14 KB, so it is read only when no frozen row answers for the season. Once the
+    // freezing window has passed, a season without a row stays unknown.
+    const live = !frozen && year === SEASON_YEAR && (!closed || isFreezeWindow(year, now))
+    const facts = !live
+      ? null
+      : self
+        ? await cachedSeasonFacts(username.data, self.fetchedAt)
+        : await getSeasonFacts(username.data)
+    const source = frozen ? frozenSeasonFacts(frozen) : facts
     const season = source ? computeSeason(source, year) : null
     if (!source || !season) throw notFound()
     const all = list.players
-    const self = all.find((entry) => entry.login.toLowerCase() === player.login.toLowerCase())
     return {
       player,
       card: frozen?.card ?? toListPlayer(player),

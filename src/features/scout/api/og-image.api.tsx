@@ -26,6 +26,7 @@ import {
 } from "@/features/scout/helpers/og-version"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { seasonStorySlides } from "@/features/scout/helpers/season-story"
+import { leagueCodeSchema } from "@/features/scout/schemas/league.schema"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -305,11 +306,13 @@ export async function topOgResponse(slug: string, url: URL): Promise<Response> {
  * up to a day old. Shared links are invites, so the image shows only what the league page shows anyone.
  */
 export async function leagueOgResponse(code: string, url: URL): Promise<Response> {
-  const league = await findLeague(code)
-  if (!league) return notFound()
+  if (!leagueCodeSchema.safeParse(code).success) return notFound()
+  // The redirect needs nothing from the database, so a link with the wrong version costs no league read.
   const day = dayStamp()
   const canonical = canonicalUrl(url, { v: ogVersion(day) })
   if (canonical) return redirectTo(canonical)
+  const league = await findLeague(code)
+  if (!league) return notFound()
 
   const image = await cachedImage(
     {

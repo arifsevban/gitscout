@@ -20,7 +20,9 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => 
 /**
  * Lets Vercel's CDN keep the public pages for a few minutes, so crawlers and repeat visits don't reach the
  * server. Safe because their HTML is the same for everyone: the URL alone picks the language and the viewer is
- * loaded in the browser. Profiles are left out so an edit shows on the next visit. Browsers still revalidate.
+ * loaded in the browser. A person's recap is kept too: its story is drawn in the browser, and it is viewed in
+ * bursts when it is shared. Profile pages are left out so an edit shows on the next visit. Browsers still
+ * revalidate.
  */
 const pageCacheMiddleware = createMiddleware().server(async ({ next, request }) => {
   const result = await next()

@@ -22,6 +22,7 @@ import {
 import type { LeagueRow } from "@/features/scout/api/league-store"
 import { findListPlayers } from "@/features/scout/api/players.functions"
 import { requireViewer } from "@/features/scout/api/viewer-guard"
+import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
 import {
   champions,
   daysLeft,
@@ -71,6 +72,20 @@ const loadPoints = createServerOnlyFn(
   }
 )
 
+/** Points change at most hourly per member, so a server asks about a league's month this often at most. */
+const POINTS_CACHE_MS = 60_000
+const POINTS_MAX = 200
+const pointsCache = createKeyedCache<Map<number, number>>({
+  max: POINTS_MAX,
+  ttlMs: POINTS_CACHE_MS
+})
+
+/** Keyed by who is in the league: a join or leave is a new key, so membership is never served stale. */
+const cachedPoints = (code: string, members: Member[], month: string, now: Date) =>
+  pointsCache.get(`${code}:${month}`, members.map((member) => member.githubId).join(","), () =>
+    loadPoints(members, month, now)
+  )
+
 /**
  * A league for anyone with its link, or null when the code is malformed or unknown. The result never
  * depends on who is looking; the page and its preview image both read it.
@@ -85,8 +100,8 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
   // Only people who were already members last month compete for its title.
   const veterans = row.members.filter((member) => member.joinedAt < monthEnd(lastMonth))
   // One after the other: the pooler connection can't take overlapping queries.
-  const points = await loadPoints(row.members, month, now)
-  const lastPoints = await loadPoints(veterans, lastMonth, now)
+  const points = await cachedPoints(code.data, row.members, month, now)
+  const lastPoints = await cachedPoints(code.data, veterans, lastMonth, now)
   const players = await findListPlayers(row.members.map((member) => member.login))
   const nameOf = (login: string) => players.get(login)?.name ?? login
   return {

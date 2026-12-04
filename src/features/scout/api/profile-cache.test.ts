@@ -55,17 +55,57 @@ describe("cachedProfile", () => {
   })
 
   it("reads a player that changed after the group was read", async () => {
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: { ada: profile("Ada", "kept") }, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: profile("Ada", "changed") }, complete: true })
     const cachedProfile = await load()
     const result = await cachedProfile("ada", list({ changedAt: { ada: Date.now() } }))
 
-    expect(result?.player.name).toBe("live")
+    expect(result?.player.name).toBe("changed")
+    expect(getCacheableProfiles).toHaveBeenLastCalledWith(["ada"])
+    expect(getProfile).not.toHaveBeenCalled()
   })
 
   it("reads a player the group leaves out", async () => {
-    vi.mocked(getCacheableProfiles).mockResolvedValue({ profiles: {}, complete: true })
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: {}, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: profile("Ada", "single") }, complete: true })
+    const cachedProfile = await load()
+
+    expect((await cachedProfile("ada", list()))?.player.name).toBe("single")
+    expect(getCacheableProfiles).toHaveBeenLastCalledWith(["ada"])
+    expect(getProfile).not.toHaveBeenCalled()
+  })
+
+  it("reads a changed player once for many views", async () => {
+    const cachedProfile = await load()
+    const changed = list({ changedAt: { ada: Date.now() } })
+    await cachedProfile("ada", changed)
+    await cachedProfile("ADA", changed)
+
+    // One read for the group, one for the changed player.
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(2)
+    expect(getProfile).not.toHaveBeenCalled()
+  })
+
+  it("reads a changed player again after the next change", async () => {
+    const cachedProfile = await load()
+    const first = Date.now()
+    await cachedProfile("ada", list({ changedAt: { ada: first } }))
+    await cachedProfile("ada", list({ changedAt: { ada: first + 1000 } }))
+
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
+  })
+
+  it("falls back to the database for a card waiting to be rescored, without keeping it", async () => {
+    vi.mocked(getCacheableProfiles).mockResolvedValue({ profiles: {}, complete: false })
     const cachedProfile = await load()
 
     expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
+    expect((await cachedProfile("ada", list()))?.player.name).toBe("live")
+    expect(getProfile).toHaveBeenCalledTimes(2)
+    // The group once, then the single read at each view.
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
   })
 
   it("asks the database about an unknown login", async () => {
@@ -216,6 +256,70 @@ describe("cachedProfile on special days", () => {
     const unverified = list({ fullAt: 0 })
     unverified.players = [player("Ada")]
     expect((await cachedProfile("ada", unverified))?.player).not.toHaveProperty("birthdayToday")
+  })
+
+  it("works out a changed player's flags on each day it is shown", async () => {
+    const stored = dayProfile(birthday)
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: {}, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: stored }, complete: true })
+    const cachedProfile = await load()
+
+    at("2027-05-09T20:00:00Z")
+    const changed = list({ changedAt: { ada: Date.now() } })
+    expect((await cachedProfile("ada", changed))?.player).not.toHaveProperty("birthdayToday")
+    at("2027-05-10T12:00:00Z")
+    const result = await cachedProfile("ada", changed)
+    expect(result?.player.birthdayToday).toBe(true)
+    expect(result).not.toHaveProperty("day")
+    expect(JSON.stringify(result)).not.toContain("birthMonthDay")
+
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(2)
+    expect(getProfile).not.toHaveBeenCalled()
+    expect(stored.player).not.toHaveProperty("birthdayToday")
+  })
+
+  it("lets a newer list override a changed player's country and verification", async () => {
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: {}, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: dayProfile(birthday) }, complete: true })
+    const cachedProfile = await load()
+    at("2027-05-10T12:00:00Z")
+    const changedAt = { ada: Date.now() }
+
+    const same = await cachedProfile("ada", list({ changedAt }))
+    expect(same?.player).toMatchObject({ verified: true, birthdayToday: true })
+
+    const newer = list({ changedAt, fullAt: Date.now() + HOUR })
+    newer.players = [player("Ada", { claimedCountry: "DE" })]
+    const result = await cachedProfile("ada", newer)
+    expect(result?.player).toMatchObject({ claimedCountry: "DE" })
+    expect(result?.player.verified).toBeUndefined()
+    expect(result?.player.birthdayToday).toBeUndefined()
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(2)
+  })
+
+  it("reads a changed player again after a day", async () => {
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: {}, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: dayProfile(undefined) }, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: dayProfile(undefined) }, complete: true })
+    // The longest spread keeps the group alive past the day, so the last read is the changed player's.
+    const random = vi.spyOn(Math, "random").mockReturnValue(1)
+    const cachedProfile = await load()
+    at("2027-05-10T12:00:00Z")
+    const changed = list({ changedAt: { ada: Date.now() } })
+
+    await cachedProfile("ada", changed)
+    at("2027-05-11T11:00:00Z")
+    await cachedProfile("ada", changed)
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(2)
+    at("2027-05-11T12:00:01Z")
+    await cachedProfile("ada", changed)
+    expect(getCacheableProfiles).toHaveBeenCalledTimes(3)
+    expect(getCacheableProfiles).toHaveBeenLastCalledWith(["ada"])
+    expect(getProfile).not.toHaveBeenCalled()
+    random.mockRestore()
   })
 
   it("drops the flags once a newer list says the card is no longer verified", async () => {

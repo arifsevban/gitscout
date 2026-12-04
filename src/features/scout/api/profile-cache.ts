@@ -5,6 +5,7 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 import { getCacheableProfiles, getProfile } from "@/features/scout/api/player-store"
 import type { Profile } from "@/features/scout/api/player-store"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
 import { specialDayFlags } from "@/features/scout/helpers/special-days"
 import { scoredPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -47,10 +48,16 @@ const groupSchema = z.object({
 
 type Group = z.infer<typeof groupSchema>
 
+/** Changed players wait here until their group is read again; a profile is ~4 KB. */
+const CHANGED_MAX = 500
+
+type Kept = { at: number; stored: Group["profiles"][string] }
+
 type ListState = { fullAt: number; players: ListPlayer[]; changedAt: Record<string, number> }
 
 const groups = new Map<number, Group>()
 const loading = new Map<number, Promise<Group>>()
+const changed = createKeyedCache<Kept | null>({ max: CHANGED_MAX, ttlMs: DAY_MS })
 
 function groupOf(login: string): number {
   let hash = 0
@@ -92,9 +99,28 @@ async function cachedGroup(index: number, players: ListPlayer[]): Promise<Group>
 }
 
 /**
- * A profile for any visitor: up to a day old, but read again once the list says the player changed. Country and
- * verification follow the list when it is newer, as they can be edited in the database. Special-day flags are
- * worked out at each read, since a group outlives the day it was built on.
+ * A player the group is too old for, read on its own and kept until the list reports another change. One read
+ * per change instead of one per view. Cards waiting to be rescored are not kept.
+ */
+const changedProfile = (key: string, changedAt: number) =>
+  changed.get(
+    key,
+    String(changedAt),
+    async () => {
+      // Taken before the query, like a group's.
+      const at = Date.now()
+      const { profiles } = await getCacheableProfiles([key])
+      const stored = profiles[key]
+      return stored ? { at, stored } : null
+    },
+    (kept) => kept !== null
+  )
+
+/**
+ * A profile for any visitor: up to a day old, but read again once the list says the player changed; that single
+ * read is kept per server until the next change. Country and verification follow the list when it is newer, as
+ * they can be edited in the database. Special-day flags are worked out at each read, since a stored profile
+ * outlives the day it was read on.
  */
 export async function cachedProfile(login: string, list: ListState): Promise<Profile | null> {
   const key = login.toLowerCase()
@@ -102,14 +128,18 @@ export async function cachedProfile(login: string, list: ListState): Promise<Pro
   // The shared cache outlives deployments, so samples never go into it.
   if (!entry || usesSampleData) return getProfile(key)
   const group = await cachedGroup(groupOf(key), list.players)
-  const stored = group.profiles[key]
+  const grouped = group.profiles[key]
   const changedAt = list.changedAt[key] ?? 0
-  if (!stored || changedAt > group.at - CLOCK_MARGIN_MS) return getProfile(key)
-  // `day` stays on the server, and the group entry is never changed: every read builds its own player.
-  const { day, ...profile } = stored
+  const kept =
+    grouped && changedAt <= group.at - CLOCK_MARGIN_MS
+      ? { at: group.at, stored: grouped }
+      : await changedProfile(key, changedAt)
+  if (!kept) return getProfile(key)
+  // `day` stays on the server, and the stored entry is never changed: every read builds its own player.
+  const { day, ...profile } = kept.stored
   const { country, claimedCountry, verified } = entry
   const player =
-    list.fullAt <= group.at
+    list.fullAt <= kept.at
       ? { ...profile.player }
       : { ...profile.player, country, claimedCountry, verified }
   // Day inputs exist only for verified accounts, so a list that has since dropped verification drops the flags.

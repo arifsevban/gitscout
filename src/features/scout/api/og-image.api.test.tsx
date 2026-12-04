@@ -317,6 +317,33 @@ describe("OG image responses", () => {
     expect(ok.status).toBe(200)
     expect(ok.headers.get("X-Image-Size")).toBe("1200x630")
   })
+
+  it("redirects a league image to its version without reading the league", async () => {
+    const redirect = await leagueOgResponse(
+      "abcdefghjk",
+      new URL("https://gitscout.io/og/league/abcdefghjk?x=1")
+    )
+
+    expect(redirect.status).toBe(308)
+    expect(findLeague).not.toHaveBeenCalled()
+  })
+
+  it("answers 404 for an unknown league only at the current version", async () => {
+    vi.mocked(findLeague).mockResolvedValue(null)
+    const version = ogVersion(dayStamp())
+
+    const missing = await leagueOgResponse(
+      "abcdefghjk",
+      new URL(`https://gitscout.io/og/league/abcdefghjk?v=${version}`)
+    )
+    expect(missing.status).toBe(404)
+
+    const stale = await leagueOgResponse(
+      "abcdefghjk",
+      new URL("https://gitscout.io/og/league/abcdefghjk?v=old")
+    )
+    expect(stale.status).toBe(308)
+  })
 })
 
 describe("stored OG images", () => {
