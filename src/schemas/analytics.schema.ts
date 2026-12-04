@@ -48,6 +48,7 @@ export const CARD_FAILURE_REASONS = [
 /** Where a card was shared from: the card menu or a copied ready-made text. */
 export const CARD_SHARE_TARGETS = [
   "native",
+  "whatsapp",
   "x",
   "linkedin",
   "link",

@@ -1,14 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import {
-  Download,
-  FileText,
-  Link2,
-  Share2,
-  Smartphone,
-  Snowflake,
-  Swords,
-  Trophy
-} from "lucide-react"
+import { Download, FileText, Link2, Share2, Snowflake, Swords, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -27,12 +18,12 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { shareText } from "@/features/scout/helpers/share-text"
-import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -45,16 +36,12 @@ type CardActionsProps = {
   readmeBadgeId: string
 }
 
-/** The LinkedIn tip is two sentences long, so it stays up longer than a plain toast. */
-const LINKEDIN_TIP_MS = 10_000
-
 export function CardActions({
   player,
   onDownload,
   isDownloading,
   readmeBadgeId
 }: CardActionsProps) {
-  const canShareNatively = useCanShareNatively()
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
 
@@ -71,7 +58,7 @@ export function CardActions({
   // Canonical card URL: no query string, in the page's language.
   const cardUrl = () => localizedUrl(`/u/${player.login}`, getLocale())
 
-  const openUrl = (target: "x" | "linkedin", url: string) => {
+  const openUrl = (target: "x" | "linkedin" | "whatsapp", url: string) => {
     track(target)
     window.open(url, "_blank", "noopener,noreferrer")
   }
@@ -80,33 +67,18 @@ export function CardActions({
     openUrl("x", `https://x.com/intent/post?${new URLSearchParams({ text: text() }).toString()}`)
 
   // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
-  // LinkedIn shows posts with outside links to fewer people, so the tip to post the image rides along.
-  const shareOnLinkedin = () => {
+  const shareOnLinkedin = () =>
     openUrl("linkedin", linkedInShareUrl(shareText(player, "linkedin", getLocale())))
-    toast.info(m.share_linkedin_tip(), { duration: LINKEDIN_TIP_MS })
-  }
 
-  const shareNatively = () => {
-    track("native")
-    navigator.share({ text: text() }).catch((error: unknown) => {
-      // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
-      if (error instanceof DOMException && error.name === "AbortError") return
-      reportAndToast(error, m.share_failed(), "Could not open the share sheet")
-    })
-  }
+  // The short text ends with the card's link, so the chat shows the card's OG image as its preview.
+  const shareOnWhatsapp = () =>
+    openUrl("whatsapp", `https://wa.me/?${new URLSearchParams({ text: text() }).toString()}`)
 
   // An invite to the duel picker with this card already in the home corner; the friend adds theirs.
   const challenge = () => {
     track("challenge")
     const url = `${localizedUrl("/vs", getLocale())}?${new URLSearchParams({ left: player.login, challenge: "1" }).toString()}`
     const message = m.challenge_share_text({ name: player.name })
-    if (canShareNatively) {
-      navigator.share({ text: message, url }).catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        reportAndToast(error, m.share_failed(), "Could not open the share sheet")
-      })
-      return
-    }
     navigator.clipboard
       .writeText(`${message} ${url}`)
       .then(() => toast.success(m.challenge_copied()))
@@ -164,15 +136,6 @@ export function CardActions({
           <TooltipContent>{m.share()}</TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="center" className="w-auto overscroll-contain whitespace-nowrap">
-          {canShareNatively ? (
-            <>
-              <DropdownMenuItem onClick={shareNatively}>
-                <Smartphone aria-hidden />
-                {m.share_native()}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </>
-          ) : null}
           <DropdownMenuItem onClick={challenge}>
             <Trophy aria-hidden />
             {m.challenge_friend()}
@@ -186,6 +149,10 @@ export function CardActions({
           <DropdownMenuItem onClick={shareOnLinkedin}>
             <Linkedin aria-hidden />
             {m.share_on_linkedin()}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={shareOnWhatsapp}>
+            <Whatsapp aria-hidden />
+            {m.share_on_whatsapp()}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={copyLink}>
