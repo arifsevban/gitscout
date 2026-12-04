@@ -366,7 +366,7 @@
   "position_languages": "Most used languages",
   "top_repos": "Top repos",
   "top_repos_empty": "No public repos yet.",
-  "top_repos_empty_hint": "Repos feed the Impact and Community ratings.",
+  "top_repos_empty_hint": "Public repos feed the Impact and Community ratings, and every star they earn lifts the card.",
   "top_repos_create": "Create a repo on GitHub",
   "repo_contrib": "contrib.",
   "stars_label": "Stars:",
