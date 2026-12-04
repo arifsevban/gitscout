@@ -14,7 +14,8 @@ const HOURLY_WINDOW_MINUTES = 2
 /**
  * Vercel Cron calls this every two minutes so stale cards refresh as fast as the GitHub reserve allows. The
  * database steps (rescoring, the weekly snapshot, year-end cards, closed seasons) run only in the first run of
- * each hour, as before, so database traffic does not grow with the refresh rate.
+ * each hour, as before, so database traffic does not grow with the refresh rate. The one exception is the
+ * first day after a season closes, when every run freezes seasons.
  */
 export const Route = createFileRoute("/api/cron/refresh")({
   server: {
@@ -31,8 +32,9 @@ export const Route = createFileRoute("/api/cron/refresh")({
         const snapshot = hourly ? await snapshotPlayers() : null
         // The year's cards are kept before the refresh can change any of them.
         const yearEnd = hourly ? await captureYearEndCards() : null
-        // Freezing the closed season comes before the refresh, which overwrites the rolling calendar.
-        const seasons = hourly ? await freezeClosedSeasons(SEASON_YEAR) : null
+        // Freezing the closed season comes before the refresh. It decides itself when to run: every run on
+        // the first day after the season closes, hourly runs for the rest of January, never otherwise.
+        const seasons = await freezeClosedSeasons(SEASON_YEAR, { hourly })
         // The steps above spend part of the refresh's budget, so the whole run stays as long as before.
         const refresh = await refreshStalePlayers(
           Date.now,

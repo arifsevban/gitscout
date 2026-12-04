@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { computeSeason } from "@/features/scout/helpers/season"
 import {
   frozenSeasonFacts,
+  isFreezeRush,
   isFreezeWindow,
   isSeasonClosed,
   seasonCounts
@@ -19,17 +20,27 @@ function yearDays(year: number, count = (index: number) => index % 3) {
 }
 
 describe("isSeasonClosed", () => {
-  it("opens on 2 January of the next year", () => {
+  it("closes at midnight UTC on 1 January", () => {
+    // Midnight in Türkiye is still 31 December in UTC, the day GitHub hasn't finished counting.
+    expect(isSeasonClosed(2026, new Date("2026-12-31T21:00:00Z"))).toBe(false)
     expect(isSeasonClosed(2026, new Date("2026-12-31T23:59:59Z"))).toBe(false)
-    expect(isSeasonClosed(2026, new Date("2027-01-01T23:59:59Z"))).toBe(false)
-    expect(isSeasonClosed(2026, new Date("2027-01-02T00:00:00Z"))).toBe(true)
+    expect(isSeasonClosed(2026, new Date("2027-01-01T00:00:00Z"))).toBe(true)
+  })
+})
+
+describe("isFreezeRush", () => {
+  it("lasts the first day after the season closes", () => {
+    expect(isFreezeRush(2026, new Date("2026-12-31T23:59:59Z"))).toBe(false)
+    expect(isFreezeRush(2026, new Date("2027-01-01T00:00:00Z"))).toBe(true)
+    expect(isFreezeRush(2026, new Date("2027-01-01T23:59:59Z"))).toBe(true)
+    expect(isFreezeRush(2026, new Date("2027-01-02T00:00:00Z"))).toBe(false)
   })
 })
 
 describe("isFreezeWindow", () => {
   it("is open through January of the next year only", () => {
-    expect(isFreezeWindow(2026, new Date("2027-01-01T12:00:00Z"))).toBe(false)
-    expect(isFreezeWindow(2026, new Date("2027-01-02T00:00:00Z"))).toBe(true)
+    expect(isFreezeWindow(2026, new Date("2026-12-31T23:59:59Z"))).toBe(false)
+    expect(isFreezeWindow(2026, new Date("2027-01-01T00:00:00Z"))).toBe(true)
     expect(isFreezeWindow(2026, new Date("2027-01-31T23:59:59Z"))).toBe(true)
     expect(isFreezeWindow(2026, new Date("2027-02-01T00:00:00Z"))).toBe(false)
   })

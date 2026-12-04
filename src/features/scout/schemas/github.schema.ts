@@ -166,6 +166,12 @@ export const seasonCalendarResponseSchema = z.object({
     .nullable()
 })
 
+/** One aliased user per requested login with a whole year's calendar; null for an unknown login. */
+export const seasonCalendarsResponseSchema = z.record(
+  z.string(),
+  seasonCalendarResponseSchema.shape.user
+)
+
 /** One aliased user per requested login; null when GitHub no longer knows the login. */
 export const monthCalendarsResponseSchema = z.record(
   z.string(),

@@ -1,13 +1,20 @@
 import type { FrozenSeason } from "@/features/scout/types/season.types"
 
 const DAY_MS = 86_400_000
+/** The first hours after a season closes, when every run of the job freezes rather than only hourly ones. */
+const FREEZE_RUSH_MS = DAY_MS
 
 /**
- * A season can be frozen once it is clearly over: from 2 January (UTC) of the next year, so late
- * contributions from any time zone on 31 December are already counted.
+ * A season is over at midnight UTC on 1 January: GitHub dates contributions in UTC, so 31 December is
+ * complete for everyone then, and freezing right away keeps the cards and repos as the year left them.
  */
 export function isSeasonClosed(year: number, now: Date): boolean {
-  return now.getTime() >= Date.UTC(year + 1, 0, 2)
+  return now.getTime() >= Date.UTC(year + 1, 0, 1)
+}
+
+/** The first day after the season closes, when freezing runs as fast as the job allows. */
+export function isFreezeRush(year: number, now: Date): boolean {
+  return isSeasonClosed(year, now) && now.getTime() < Date.UTC(year + 1, 0, 1) + FREEZE_RUSH_MS
 }
 
 /**

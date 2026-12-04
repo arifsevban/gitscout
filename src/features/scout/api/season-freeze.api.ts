@@ -1,12 +1,18 @@
-import { fetchSeasonCalendar, GithubError } from "@/features/scout/api/get-github-data.api"
+import {
+  fetchSeasonCalendar,
+  fetchSeasonCalendars,
+  GithubError
+} from "@/features/scout/api/get-github-data.api"
+import type { SeasonCalendar } from "@/features/scout/api/get-github-data.api"
 import {
   getFreezeInputs,
   getUnfrozenLogins,
   insertFrozenSeason
 } from "@/features/scout/api/player-store"
+import type { FreezeInputs } from "@/features/scout/api/player-store"
 import { SEASON_FREEZE } from "@/features/scout/constants/scoring.constants"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
-import { isFreezeWindow, seasonCounts } from "@/features/scout/helpers/season-freeze"
+import { isFreezeRush, isFreezeWindow, seasonCounts } from "@/features/scout/helpers/season-freeze"
 import type { FrozenSeason } from "@/features/scout/types/season.types"
 
 /**
@@ -15,25 +21,14 @@ import type { FrozenSeason } from "@/features/scout/types/season.types"
  */
 const PERSIST_SEASONS = !import.meta.env.DEV
 
-type FreezeOptions = { now: Date; db: "app" | "refresh" }
-
-/**
- * Freezes one player's closed season from GitHub's calendar for that exact year. Null outside the
- * freezing window (January of the next year), when the player isn't stored, or when GitHub's calendar
- * doesn't cover the whole year.
- */
-export async function freezeSeason(
-  login: string,
-  year: number,
-  { now, db }: FreezeOptions
-): Promise<FrozenSeason | null> {
-  if (!isFreezeWindow(year, now)) return null
-  const inputs = await getFreezeInputs(login, db)
-  if (!inputs) return null
-  const calendar = await fetchSeasonCalendar(inputs.login, year)
+/** The season row for one player, or null when GitHub's calendar doesn't cover the whole year. */
+function frozenRow(
+  inputs: FreezeInputs,
+  calendar: SeasonCalendar,
+  year: number
+): FrozenSeason | null {
   const counts = seasonCounts(calendar.days, year)
   if (!counts) return null
-
   // Read-time extras describe the day the card is viewed, not the season.
   const {
     verified: _verified,
@@ -42,7 +37,7 @@ export async function freezeSeason(
     cardFace: _cardFace,
     ...card
   } = toListPlayer(inputs.scored)
-  const row: FrozenSeason = {
+  return {
     format: 1,
     login: inputs.login,
     githubId: calendar.githubId,
@@ -51,47 +46,91 @@ export async function freezeSeason(
     total: calendar.total,
     reviews: calendar.reviews,
     yearly: inputs.yearly,
-    // GitHub's rolling last-year window as of the card's last refresh; frozen in January, it is close
-    // to the calendar year, which is as near as GitHub's per-repo counts get.
+    // GitHub's rolling last-year window as of the card's last refresh; frozen right after the year ends,
+    // it is as close to the calendar year as GitHub's per-repo counts get.
     repoCommits: inputs.repoCommits,
     card
   }
-  if (PERSIST_SEASONS) await insertFrozenSeason(row, db)
+}
+
+type FreezeOptions = { now: Date; db: "app" | "refresh" }
+
+/**
+ * Freezes one player's closed season from GitHub's calendar for that exact year; the season page calls it
+ * when it opens a season that isn't frozen yet. Null outside the freezing window (January of the next
+ * year), when the player isn't stored, or when GitHub's calendar doesn't cover the whole year.
+ */
+export async function freezeSeason(
+  login: string,
+  year: number,
+  { now, db }: FreezeOptions
+): Promise<FrozenSeason | null> {
+  if (!isFreezeWindow(year, now)) return null
+  const [inputs] = await getFreezeInputs([login], year, db)
+  if (!inputs) return null
+  const row = frozenRow(inputs, await fetchSeasonCalendar(inputs.login, year), year)
+  if (row && PERSIST_SEASONS) await insertFrozenSeason(row, db)
   return row
 }
 
 type FreezeRunResult = { frozen: string[]; failed: string[]; skipped: number }
 
+type FreezeRunOptions = {
+  /** The job's first run of the hour; outside the first day after the season closes only these freeze. */
+  hourly: boolean
+  clock?: () => number
+}
+
 const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
 
 /**
- * The hourly job's share: freezes a few players' closed season until the time or player cap runs out.
- * Does nothing outside January, so it costs a single date check for the rest of the year.
+ * The job's share of freezing closed seasons, several players to a GitHub request. On the first day after
+ * the season closes every run freezes as many as its time allows, so the whole field is frozen within
+ * about an hour of midnight UTC; for the rest of January only the hourly run picks up the stragglers.
+ * Costs a single date check for the rest of the year.
  */
 export async function freezeClosedSeasons(
   year: number,
-  clock: () => number = Date.now
+  { hourly, clock = Date.now }: FreezeRunOptions
 ): Promise<FreezeRunResult> {
   const result: FreezeRunResult = { frozen: [], failed: [], skipped: 0 }
   const startedAt = clock()
-  if (!isFreezeWindow(year, new Date(startedAt))) return result
-  const logins = await getUnfrozenLogins(year, SEASON_FREEZE.maxPerRun)
+  const now = new Date(startedAt)
+  if (!isFreezeWindow(year, now)) return result
+  const rush = isFreezeRush(year, now)
+  if (!rush && !hourly) return result
+  const limits = rush ? SEASON_FREEZE.rush : SEASON_FREEZE
+  const logins = await getUnfrozenLogins(year, limits.maxPerRun)
 
-  for (const [index, login] of logins.entries()) {
-    if (clock() - startedAt >= SEASON_FREEZE.timeBudgetMs) {
+  for (let index = 0; index < logins.length; index += SEASON_FREEZE.batchSize) {
+    if (clock() - startedAt >= limits.timeBudgetMs) {
       result.skipped = logins.length - index
       break
     }
+    const batch = logins.slice(index, index + SEASON_FREEZE.batchSize)
     try {
-      const row = await freezeSeason(login, year, { now: new Date(clock()), db: "refresh" })
-      if (row) result.frozen.push(login)
-      else result.failed.push(login)
+      const [inputs, calendars] = await Promise.all([
+        getFreezeInputs(batch, year, "refresh"),
+        fetchSeasonCalendars(batch, year)
+      ])
+      const byLogin = new Map(inputs.map((entry) => [entry.login.toLowerCase(), entry]))
+      for (const login of batch) {
+        const entry = byLogin.get(login.toLowerCase())
+        const calendar = calendars.get(login.toLowerCase())
+        const row = entry && calendar ? frozenRow(entry, calendar, year) : null
+        if (!row) {
+          result.failed.push(login)
+          continue
+        }
+        if (PERSIST_SEASONS) await insertFrozenSeason(row, "refresh")
+        result.frozen.push(login)
+      }
     } catch (error) {
-      console.error("[season] not frozen", login, error instanceof Error ? error.message : error)
-      result.failed.push(login)
+      console.error("[season] not frozen", batch, error instanceof Error ? error.message : error)
+      result.failed.push(...batch)
       if (isFatal(error)) {
-        result.skipped = logins.length - index - 1
+        result.skipped = logins.length - index - batch.length
         break
       }
     }

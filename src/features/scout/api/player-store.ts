@@ -909,16 +909,25 @@ export async function getFrozenSeason(login: string, year: number): Promise<Froz
   return parsed.data
 }
 
-/** What freezing takes from the stored card: the yearly totals and the card as it stands. */
-export async function getFreezeInputs(
-  login: string,
-  db: "app" | "refresh"
-): Promise<{
+/** What freezing takes from one stored card. */
+export type FreezeInputs = {
   login: string
   yearly: FrozenSeason["yearly"]
   repoCommits: RepoCommitCount[]
   scored: ScoredPlayer
-} | null> {
+}
+
+/**
+ * What freezing takes from the stored cards: the yearly totals, the repo commits and the card. The card is
+ * the one kept when the year ended (`year_end_cards`, midnight in Türkiye) where there is one, so every
+ * season carries the card as the year left it, however late it is frozen; the live card otherwise.
+ */
+export async function getFreezeInputs(
+  logins: readonly string[],
+  year: number,
+  db: "app" | "refresh"
+): Promise<FreezeInputs[]> {
+  if (logins.length === 0) return []
   const sql = db === "app" ? getDb() : getRefreshDb()
   const rows = z
     .array(
@@ -926,31 +935,45 @@ export async function getFreezeInputs(
         login: z.string(),
         yearly: z.unknown(),
         repo_commits: z.unknown(),
-        scored: scoredPlayerSchema,
+        scored: z.unknown(),
         claimed_country: z.string().nullable()
       })
     )
     .parse(
       await sql`
-        select login, facts -> 'yearly' as yearly, facts -> 'repoCommits' as repo_commits, scored,
-          country as claimed_country
-        from players
-        where login = ${keyOf(login)}
+        select p.login, p.facts -> 'yearly' as yearly, p.facts -> 'repoCommits' as repo_commits,
+          coalesce(y.scored, p.scored) as scored,
+          case when y.scored is null then p.country else y.country end as claimed_country
+        from players p
+        left join lateral (
+          select scored, country from year_end_cards
+          where year = ${year}
+            and (github_id = p.github_id or (github_id is null and login = p.login))
+          limit 1
+        ) y on true
+        where p.login in ${sql(logins.map(keyOf))}
       `
     )
-  const row = rows[0]
-  if (!row) return null
-  const yearly = frozenSeasonSchema.shape.yearly.safeParse(row.yearly)
-  const repoCommits = frozenSeasonSchema.shape.repoCommits.safeParse(row.repo_commits)
-  return {
-    login: row.login,
-    yearly: yearly.success ? yearly.data : [],
-    repoCommits: repoCommits.success ? (repoCommits.data ?? []) : [],
-    scored: {
-      ...row.scored,
-      claimedCountry: COUNTRIES.find((code) => code === row.claimed_country)
+  return rows.flatMap((row) => {
+    const scored = scoredPlayerSchema.safeParse(row.scored)
+    if (!scored.success) {
+      console.error("[db] unreadable card to freeze", row.login, year)
+      return []
     }
-  }
+    const yearly = frozenSeasonSchema.shape.yearly.safeParse(row.yearly)
+    const repoCommits = frozenSeasonSchema.shape.repoCommits.safeParse(row.repo_commits)
+    return [
+      {
+        login: row.login,
+        yearly: yearly.success ? yearly.data : [],
+        repoCommits: repoCommits.success ? (repoCommits.data ?? []) : [],
+        scored: {
+          ...scored.data,
+          claimedCountry: COUNTRIES.find((code) => code === row.claimed_country)
+        }
+      }
+    ]
+  })
 }
 
 /** Writes a closed season once; a second write for the same account and year is ignored. */

@@ -54,10 +54,17 @@ export const REFRESH = {
 export const RESCORE = { batchSize: 25, timeBudgetMs: 20_000 }
 
 /**
- * Freezing closed seasons runs in the same hourly job, before the refresh: one light GitHub query per
- * player, capped so the refresh keeps most of the run.
+ * Freezing closed seasons runs in the same job, before the refresh: one GitHub request (one quota point) per
+ * `batchSize` players. On the first day after the season closes every two-minute run freezes (`rush`),
+ * taking more of the run so ~2,000 players are frozen within about an hour; afterwards only the hourly run
+ * does, capped so the refresh keeps most of it.
  */
-export const SEASON_FREEZE = { maxPerRun: 40, timeBudgetMs: 15_000 }
+export const SEASON_FREEZE = {
+  batchSize: 10,
+  maxPerRun: 40,
+  timeBudgetMs: 15_000,
+  rush: { maxPerRun: 120, timeBudgetMs: 30_000 }
+}
 
 /**
  * Score and rank history: the hourly job records every player's score and rank once a week, on `weekday`

@@ -13,6 +13,7 @@ import {
   reposPageSchema,
   searchCountsSchema,
   seasonCalendarResponseSchema,
+  seasonCalendarsResponseSchema,
   starredPageSchema,
   yearlyResponseSchema
 } from "@/features/scout/schemas/github.schema"
@@ -530,6 +531,49 @@ export async function fetchSeasonCalendar(login: string, year: number): Promise<
     total: collection.contributionCalendar.totalContributions,
     reviews: collection.totalPullRequestReviewContributions
   }
+}
+
+/**
+ * Several people's season calendars in one request, keyed by the login as given (lower-cased). A login
+ * GitHub no longer knows is simply missing.
+ */
+export async function fetchSeasonCalendars(
+  logins: readonly string[],
+  year: number
+): Promise<Map<string, SeasonCalendar>> {
+  if (logins.length === 0) return new Map()
+  const params = logins.map((_, index) => `$l${index}: String!`).join(", ")
+  const fields = logins
+    .map(
+      (_, index) =>
+        `u${index}: user(login: $l${index}) { databaseId contributionsCollection(from: $from, to: $to) { totalPullRequestReviewContributions contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } }`
+    )
+    .join("\n")
+  const data = await graphql(
+    `query SeasonCalendars($from: DateTime!, $to: DateTime!, ${params}) {\n${fields}\n}`,
+    {
+      from: `${year}-01-01T00:00:00Z`,
+      to: `${year}-12-31T23:59:59Z`,
+      ...Object.fromEntries(logins.map((login, index) => [`l${index}`, login]))
+    },
+    seasonCalendarsResponseSchema
+  )
+  return new Map(
+    logins.flatMap((login, index) => {
+      const user = data[`u${index}`]
+      if (!user) return []
+      const collection = user.contributionsCollection
+      const calendar: SeasonCalendar = {
+        githubId: user.databaseId,
+        days: collection.contributionCalendar.weeks.flatMap((week) =>
+          week.contributionDays.map((day) => ({ date: day.date, count: day.contributionCount }))
+        ),
+        total: collection.contributionCalendar.totalContributions,
+        reviews: collection.totalPullRequestReviewContributions
+      }
+      return [[login.toLowerCase(), calendar] as const]
+    })
+  )
 }
 
 /**
