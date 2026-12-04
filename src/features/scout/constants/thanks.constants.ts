@@ -50,4 +50,8 @@ export const THANKS_IDEAS: { person: ThanksPerson; ideas: ThanksIdea[] }[] = [
 ]
 
 /** Buy Me a Coffee supporters who left their name public; private supporters are never listed. */
-export const THANKS_SUPPORTERS: ThanksPerson[] = [PEOPLE.enderahmetyurt, PEOPLE.muhammetsk]
+export const THANKS_SUPPORTERS: ThanksPerson[] = [
+  PEOPLE.enderahmetyurt,
+  PEOPLE.muhammetsk,
+  PEOPLE.ozankonuskan
+]
