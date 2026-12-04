@@ -75,6 +75,20 @@ describe("seasonRival", () => {
   })
 })
 
+describe("seasonFieldRank on a shown tie", () => {
+  it("breaks it by the unrounded rating, as the leaderboard does", () => {
+    const tied = (login: string, ovrExact: number) =>
+      ({ login, ovr: 88, ovrExact, country: "TR", position: "Full Stack" }) as unknown as ListPlayer
+    const pool = Array.from({ length: 30 }, (_, index) => ({
+      ...tied(`tr${index}`, 70),
+      ovr: 70
+    }))
+    const me = tied("me", 87.7)
+    const all = [...pool, tied("a", 88.45), tied("b", 88.38), tied("c", 88.15), me]
+    expect(seasonFieldRank(me, all)).toMatchObject({ rank: 4, country: "TR" })
+  })
+})
+
 describe("seasonLanguageRank", () => {
   const dev = (login: string, ovr: number, languages = ["TypeScript"], country?: string) =>
     ({

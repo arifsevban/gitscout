@@ -9,6 +9,14 @@ import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 /** A country with fewer developers in the field than this makes a local place meaningless. */
 const MIN_FIELD_POOL = 25
 
+/**
+ * One more than the cards rated higher, by the unrounded rating as the leaderboard orders them: four cards
+ * shown at 88 sit 1st to 4th there, so the recap must not call all four #1. Only an exact tie shares a place.
+ */
+function placeIn(pool: readonly ListPlayer[], player: ListPlayer): number {
+  return pool.filter((other) => other.ovrExact > player.ovrExact).length + 1
+}
+
 /** The card's place by rating among the developers of its own field (Frontend, Backend…). */
 export type SeasonFieldRank = {
   position: Position
@@ -20,7 +28,7 @@ export type SeasonFieldRank = {
 
 /**
  * The place in the player's field, in their country first and among everyone when the country has too few
- * developers in that field. Ties share a place: one more than the number of cards rated strictly higher.
+ * developers in that field. Ordered like the leaderboard: the unrounded rating breaks a tie in the shown one.
  */
 export function seasonFieldRank(player: ListPlayer, all: readonly ListPlayer[]): SeasonFieldRank {
   // The player counts once, whether or not the cached list has them yet.
@@ -34,7 +42,7 @@ export function seasonFieldRank(player: ListPlayer, all: readonly ListPlayer[]):
   const pool = inCountry ? local : field
   return {
     position: player.position,
-    rank: pool.filter((other) => other.ovr > player.ovr).length + 1,
+    rank: placeIn(pool, player),
     total: pool.length + 1,
     country: inCountry ? country : null
   }
@@ -53,7 +61,7 @@ export type SeasonLanguageRank = {
  * Counted in the same country as the field place above it, so the two lines on one screen never mix a
  * local and a worldwide place; among everyone when the field place is, or when the country has too few of
  * the language's developers. Null without a main language that has its own page, or when that language has
- * too few developers for a place to mean something. Ties share a place.
+ * too few developers for a place to mean something. Ordered like the leaderboard.
  */
 export function seasonLanguageRank(
   player: ListPlayer,
@@ -74,7 +82,7 @@ export function seasonLanguageRank(
   if (total < LANGUAGE_PAGE_MIN) return null
   return {
     language,
-    rank: pool.filter((other) => other.ovr > player.ovr).length + 1,
+    rank: placeIn(pool, player),
     total,
     country: inCountry ? fieldCountry : null
   }
