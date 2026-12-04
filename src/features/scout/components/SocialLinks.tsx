@@ -127,7 +127,11 @@ function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: s
                   {shortUrl(url)}
                 </span>
               </span>
-              <ExternalLink aria-hidden className="size-3.5 text-muted-foreground" />
+              {/* Shown on the highlighted row only (hover or keyboard), so the list stays calm. */}
+              <ExternalLink
+                aria-hidden
+                className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-data-highlighted/dropdown-menu-item:opacity-100"
+              />
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
