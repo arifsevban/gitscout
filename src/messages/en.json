@@ -1074,6 +1074,7 @@
   "risers_period": "{from} to {to}",
   "risers_week_label": "Week",
   "risers_week_option": "{from} – {to}",
+  "risers_week_upcoming": "{from} – {to} · coming soon",
   "risers_empty": "No card's rating has risen yet. Check back on Monday.",
   "risers_fallback": "No card's rating rose in the latest week, so the latest week with risers is shown.",
   "profile_links": "Links",

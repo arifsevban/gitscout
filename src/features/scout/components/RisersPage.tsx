@@ -41,8 +41,16 @@ export function RisersPage() {
   const locale = getLocale()
   const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
   const [newest] = data.weeks
-  // With more than one week the picker names the shown week, so the line below leaves its dates out.
-  const showPicker = items.length > 1 && data.week !== null
+  // The picker names the shown week, even when there is only one, so the line below leaves its dates out.
+  const showPicker = items.length > 0 && data.week !== null
+  // The week the next snapshot closes, shown first but not selectable until it is in.
+  const upcoming =
+    newest && data.nextAt
+      ? m.risers_week_upcoming({
+          from: snapshotDate(newest.takenAt, locale),
+          to: snapshotDate(data.nextAt, locale)
+        })
+      : null
 
   return (
     <main
@@ -85,6 +93,11 @@ export function RisersPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              {upcoming ? (
+                <SelectItem value="upcoming" disabled>
+                  {upcoming}
+                </SelectItem>
+              ) : null}
               {items.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}

@@ -1039,6 +1039,7 @@
   "risers_period": "{from} ile {to} arası",
   "risers_week_label": "Hafta",
   "risers_week_option": "{from} – {to}",
+  "risers_week_upcoming": "{from} – {to} · yakında",
   "risers_empty": "Henüz puanı yükselen kart yok. Pazartesi tekrar bak.",
   "risers_fallback": "Son haftada puanı yükselen kart olmadı; puanın yükseldiği en son hafta gösteriliyor.",
   "profile_links": "Linkler",
