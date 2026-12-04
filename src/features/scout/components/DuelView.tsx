@@ -5,10 +5,7 @@ import { ArrowLeftRight, ImageIcon, Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
-import { siteConfig } from "@/config/site.config"
-
 import { trackEvent } from "@/lib/analytics"
-import { reportAndToast } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -26,13 +23,13 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SocialLinks } from "@/features/scout/components/SocialLinks"
+import { SHARE_TARGETS } from "@/features/scout/constants/share.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { computeDuel } from "@/features/scout/helpers/duel"
 import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
-import { xIntentUrl } from "@/features/scout/helpers/share-urls"
 import { statTier } from "@/features/scout/helpers/stat-tier"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { useCountUp } from "@/features/scout/hooks/use-count-up"
@@ -130,9 +127,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         if (result === "copied") toast.success(m.duel_image_copied())
         if (result === "downloaded") toast.success(m.duel_image_downloaded())
       })
-      .catch((error: unknown) =>
-        reportAndToast(error, m.duel_image_failed(), "Could not copy the duel image")
-      )
+      .catch(() => toast.error(m.duel_image_failed()))
   }
 
   const copyLink = () => {
@@ -140,13 +135,12 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     navigator.clipboard
       .writeText(window.location.href)
       .then(() => toast.success(m.duel_link_copied()))
-      .catch((error: unknown) =>
-        reportAndToast(error, m.duel_link_failed(), "Could not copy the duel link")
-      )
+      .catch(() => toast.error(m.duel_link_failed()))
   }
 
   const shareOnX = () => {
     duelEvent("x")
+    const x = SHARE_TARGETS[0]
     const score = {
       left: left.name,
       right: right.name,
@@ -156,11 +150,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     const text = winner
       ? m.duel_share_winner({ ...score, winner: winner.name })
       : m.duel_share_draw(score)
-    window.open(
-      xIntentUrl({ text, url: window.location.href, via: siteConfig.xHandle }),
-      "_blank",
-      "noopener,noreferrer"
-    )
+    window.open(x.buildUrl(window.location.href, text), "_blank", "noopener,noreferrer")
   }
 
   return (

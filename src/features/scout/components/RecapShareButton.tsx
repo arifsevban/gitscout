@@ -9,9 +9,10 @@ import { reportAndToast, reportError } from "@/lib/report-error"
 
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { XDark } from "@/components/ui/svgs/xDark"
+import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
-import { linkedInShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
+import { xIntentUrl } from "@/features/scout/helpers/share-urls"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
