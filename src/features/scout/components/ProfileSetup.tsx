@@ -34,6 +34,7 @@ import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { BirthDateField } from "@/features/scout/components/BirthDateField"
+import { EmailPrefsFields } from "@/features/scout/components/EmailPrefsFields"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { CountryField } from "@/features/scout/components/ProfileForm"
 import { FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
@@ -49,7 +50,9 @@ import {
 import { TURKEY_CITIES } from "@/features/scout/constants/turkey-cities.constants"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { sortedTeamCountries, sortedTeams } from "@/features/scout/helpers/team-sort"
+import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
 import { useUpdateBirthDate } from "@/features/scout/hooks/use-update-birth-date"
+import { useUpdateEmailPrefs } from "@/features/scout/hooks/use-update-email-prefs"
 import { useUpdateProfileCountry } from "@/features/scout/hooks/use-update-profile-country"
 import { useUpdateProfileDetails } from "@/features/scout/hooks/use-update-profile-details"
 import { TeamCrest } from "@/features/scout/icons/TeamCrest"
@@ -135,8 +138,8 @@ type ProfileSetupProps = {
 }
 
 /**
- * An optional three-step setup on the owner's profile: team (which turns the card into the team card), place, and
- * the private details. Each step saves on its own, so leaving halfway keeps what was filled; every step can be
+ * An optional four-step setup on the owner's profile: team (which turns the card into the team card), place,
+ * the private details, and the opt-in emails. Each step saves on its own, so leaving halfway keeps what was filled; every step can be
  * skipped and the box closed for good.
  */
 export function ProfileSetup({
@@ -150,6 +153,9 @@ export function ProfileSetup({
   const updateDetails = useUpdateProfileDetails()
   const updateCountry = useUpdateProfileCountry()
   const updateBirthDate = useUpdateBirthDate()
+  const updateEmail = useUpdateEmailPrefs()
+  // The preview has no account to read, so it starts from the defaults: both off.
+  const { prefs: savedEmail } = useEmailPrefs(!preview)
 
   // The preview has no signed-in owner, so it starts from the country the card already shows.
   const savedCountry = (viewer?.country ??
@@ -169,6 +175,9 @@ export function ProfileSetup({
   const [gender, setGender] = useState<Gender | null>(viewer?.gender ?? null)
   const [birthDate, setBirthDate] = useState("")
   const [confirmingBirth, setConfirmingBirth] = useState(false)
+  // Opt-in: unticked until the owner ticks it, or what they chose before.
+  const [email, setEmail] = useState<{ weekly: boolean; news: boolean } | null>(null)
+  const emailValue = email ?? savedEmail
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -266,9 +275,15 @@ export function ProfileSetup({
     return saveAndContinue(saves)
   }
 
+  const saveEmail = () => {
+    const changed = emailValue.weekly !== savedEmail.weekly || emailValue.news !== savedEmail.news
+    return saveAndContinue(changed ? [() => updateEmail.mutateAsync(emailValue)] : [])
+  }
+
   const submit = () => {
     if (step === "team") return void saveTeam()
     if (step === "place") return void savePlace()
+    if (step === "email") return void saveEmail()
     // A birth date can be saved only twice, so it's confirmed first, as in settings.
     if (birthDate !== "") return setConfirmingBirth(true)
     void savePersonal()
@@ -301,7 +316,7 @@ export function ProfileSetup({
       </div>
 
       {step !== "done" ? (
-        <ol aria-hidden className="grid grid-cols-3 gap-1.5">
+        <ol aria-hidden className="grid grid-cols-4 gap-1.5">
           {PROFILE_SETUP_STEPS.slice(0, COUNTED_STEPS).map((item, index) => (
             <li
               key={item}
@@ -474,6 +489,17 @@ export function ProfileSetup({
               )}
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {step === "email" ? (
+        <div className="flex flex-col gap-3">
+          <StepHeading title={m.setup_email_title()} body={m.setup_email_body()} />
+          <EmailPrefsFields
+            value={emailValue}
+            onChange={(change) => setEmail({ ...emailValue, ...change })}
+            disabled={saving}
+          />
         </div>
       ) : null}
 
