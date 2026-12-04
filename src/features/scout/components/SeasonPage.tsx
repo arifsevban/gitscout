@@ -9,6 +9,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { useSeason } from "@/features/scout/hooks/use-season"
 
@@ -31,7 +32,7 @@ export function SeasonPage({ username, year }: SeasonPageProps) {
   const canGoBack = useCanGoBack()
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the story reads in the third person.
-  const voice: Voice = viewer?.login.toLowerCase() === player.login.toLowerCase() ? "own" : "other"
+  const voice: Voice = sameLogin(viewer?.login, player.login) ? "own" : "other"
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
   // The story only runs in the browser. The server draws its loading frame, so a shared link opened cold
   // shows the story's shape from the first paint instead of a page that vanishes under it.

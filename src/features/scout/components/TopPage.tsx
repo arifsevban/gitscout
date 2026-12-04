@@ -14,6 +14,7 @@ import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
 import { TopIcon } from "@/features/scout/components/TopIcon"
 import { TopProgressBar } from "@/features/scout/components/TopProgressBar"
 import { serializeCountry, serializeLanguage } from "@/features/scout/helpers/filter-params"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import {
   topFullTable,
   topIntro,
@@ -85,7 +86,7 @@ function UnlockedTop({ data }: { data: Top }) {
   const lang = getLangParam()
   const { data: viewer } = useViewer()
   // The podium already shows the top four big, so only cards from #5 on are marked.
-  const isViewer = (login: string) => viewer?.login.toLowerCase() === login.toLowerCase()
+  const isViewer = (login: string) => sameLogin(viewer?.login, login)
   const podium = data.players.slice(0, PODIUM_SIZE)
   const rest = data.players.slice(PODIUM_SIZE)
 

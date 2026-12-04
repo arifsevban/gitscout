@@ -10,6 +10,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -27,7 +28,7 @@ type DreamTeamSectionProps = {
 export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
   // Who is viewing is only known in the browser; the server-rendered page is the same for everyone.
   const { data: viewer } = useViewer()
-  const isOwner = viewer?.login.toLowerCase() === owner.login.toLowerCase()
+  const isOwner = sameLogin(viewer?.login, owner.login)
 
   if (players.length === 0) {
     if (!isOwner) return null

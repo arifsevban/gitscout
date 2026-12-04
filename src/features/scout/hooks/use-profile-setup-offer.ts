@@ -5,6 +5,7 @@ import { toast } from "sonner"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useDismissProfileSetup } from "@/features/scout/hooks/use-dismiss-profile-setup"
 import * as m from "@/paraglide/messages.js"
 
@@ -21,7 +22,7 @@ export function useProfileSetupOffer(login: string) {
   const [shown, setShown] = useState(false)
   const [closed, setClosed] = useState(false)
 
-  const isOwner = viewer?.login.toLowerCase() === login.toLowerCase()
+  const isOwner = viewer != null && sameLogin(viewer.login, login)
   const offered =
     preview || (isOwner && viewer.favoriteTeam === null && !viewer.profileSetupDismissed)
   // Latched during render so saving the team doesn't make the box vanish mid-setup.

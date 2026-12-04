@@ -4,6 +4,7 @@ import { cn } from "cn"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import * as m from "@/paraglide/messages.js"
 
 /** GitHub's public profile settings, where "Include private contributions on my profile" lives. */
@@ -18,7 +19,7 @@ type PrivateContributionsTipProps = { login: string; className?: string }
 export function PrivateContributionsTip({ login, className }: PrivateContributionsTipProps) {
   const { data: viewer } = useViewer()
 
-  if (!viewer || viewer.login.toLowerCase() !== login.toLowerCase()) return null
+  if (!viewer || !sameLogin(viewer.login, login)) return null
   if (viewer.privateContributions !== 0) return null
 
   return (

@@ -21,6 +21,7 @@ import type { DuelSide } from "@/features/scout/helpers/duel"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
 import { usePlayersByLogin } from "@/features/scout/hooks/use-players-by-login"
 import { usePrefetchPlayer } from "@/features/scout/hooks/use-prefetch-player"
@@ -95,7 +96,7 @@ export function DuelPicker() {
   const open = (nextLeft: ListPlayer | null, nextRight: ListPlayer | null) => {
     setLeft(nextLeft)
     setRight(nextRight)
-    if (!nextLeft || !nextRight || nextLeft.login.toLowerCase() === nextRight.login.toLowerCase()) {
+    if (!nextLeft || !nextRight || sameLogin(nextLeft.login, nextRight.login)) {
       return false
     }
     const target = {
@@ -122,10 +123,7 @@ export function DuelPicker() {
   const choose = (side: DuelSide, player: ListPlayer | null) => {
     // A card being prepared or drawn lands on the sides as they were; a pick meanwhile would be lost.
     if (isOpening || addPlayer.isPending || randomPlayer.isPending) return
-    if (
-      player &&
-      player.login.toLowerCase() === (side === "left" ? right : left)?.login.toLowerCase()
-    ) {
+    if (player && sameLogin(player.login, (side === "left" ? right : left)?.login)) {
       toast.error(m.duel_already_picked())
       return
     }

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeSection"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useBelowFold } from "@/features/scout/hooks/use-below-fold"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -70,7 +71,7 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
   const signIn = useStartGithubLogin("card_reveal")
 
   if (isPending) return null
-  if (viewer && viewer.login.toLowerCase() !== player.login.toLowerCase()) return null
+  if (viewer && !sameLogin(viewer.login, player.login)) return null
 
   const canVerify = !viewer && !player.verified
   // Only what signing in unlocks today; a vague "verify" alone drew 3 sign-ins from 93 reveals.

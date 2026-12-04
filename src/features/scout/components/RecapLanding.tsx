@@ -22,6 +22,7 @@ import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number } from "@/features/scout/helpers/player-text"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -46,7 +47,7 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
   const featured = data.featured[getLocale() === "tr" ? "tr" : "world"]
   // The person's own card leads; "Another card" still walks through the featured ones and back to it.
   const cards = own
-    ? [own, ...featured.filter((player) => player.login.toLowerCase() !== own.login.toLowerCase())]
+    ? [own, ...featured.filter((player) => !sameLogin(player.login, own.login))]
     : featured
 
   return (

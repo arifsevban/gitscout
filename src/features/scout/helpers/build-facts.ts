@@ -1,5 +1,6 @@
 import { ACTIVE_REPOS } from "@/features/scout/constants/scoring.constants"
 import { detectCi, detectTests } from "@/features/scout/helpers/detect-tests"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { socialLinks } from "@/features/scout/helpers/social-links"
 import type { ActiveRepoNode, ProfileResponse } from "@/features/scout/schemas/github.schema"
 import type {
@@ -67,7 +68,7 @@ export function pickActiveRepos(user: ProfileUser, now: Date): ActiveRepoRef[] {
   for (const item of publicContributions(user)) {
     const { repository, contributions } = item
     if (repository.isFork || refs.has(repository.nameWithOwner)) continue
-    if (repository.owner.login.toLowerCase() === user.login.toLowerCase()) continue
+    if (sameLogin(repository.owner.login, user.login)) continue
     if (contributions.totalCount < ACTIVE_REPOS.contributedMinCommits) continue
     const [, name = ""] = repository.nameWithOwner.split("/")
     refs.set(repository.nameWithOwner, {
@@ -173,7 +174,7 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
       if (MERGE_COMMIT.test(commit.messageHeadline)) continue
       // GitHub'ın yazar filtresi oyuncunun birleştirdiği başkalarının commit'lerini de döndürebiliyor.
       const authorLogin = commit.author?.user?.login
-      if (authorLogin?.toLowerCase() !== user.login.toLowerCase()) continue
+      if (!sameLogin(authorLogin, user.login)) continue
       commits.push({
         repo: node.nameWithOwner,
         sha: commit.oid,
