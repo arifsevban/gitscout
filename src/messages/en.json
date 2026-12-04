@@ -1064,6 +1064,8 @@
   "risers_schedule": "Updated every Monday. Next update: {date}.",
   "risers_period": "{from} to {to}",
   "risers_empty": "No card's rating rose this week. Check back on Monday.",
+  "profile_rise": "this week",
+  "profile_rise_label": "Rating rose by {gain} this week, from {before} to {after}. See all risers",
   "risers_change_label": "from {before} to {after}",
   "home_risers_title": "Rising this week",
   "home_risers_all": "All ({count})",

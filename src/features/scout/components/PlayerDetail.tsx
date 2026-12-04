@@ -31,6 +31,7 @@ import { SimilarPlayers } from "@/features/scout/components/SimilarPlayers"
 import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
 import { TopRepos } from "@/features/scout/components/TopRepos"
+import { WeeklyRiseBadge } from "@/features/scout/components/WeeklyRiseBadge"
 import { YearSummary } from "@/features/scout/components/YearSummary"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
@@ -160,6 +161,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             </div>
           </div>
           <PlayerRank ranking={player.ranking} position={player.position} />
+          {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
           {isGithubStar(player.login) ? <GithubStarBadge login={player.login} /> : null}

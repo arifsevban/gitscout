@@ -146,6 +146,10 @@ export const getPlayer = createServerFn({ method: "GET" })
     const profile = await cachedProfile(username.data, list)
     if (!profile) throw notFound()
     const { player, dreamTeam, seasons } = profile
+    // Read after the list and profile: queries share one connection.
+    const { rises } = await cachedRises()
+    const key = player.login.toLowerCase()
+    const rise = rises.find((entry) => entry.login.toLowerCase() === key)
     const all = list.players
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
     return {
@@ -154,7 +158,8 @@ export const getPlayer = createServerFn({ method: "GET" })
       benchmarks: computeBenchmarks(player, all),
       dreamTeam: dreamTeam.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
       similar: similarPlayers(player, all),
-      seasons
+      seasons,
+      weeklyRise: rise ? { before: rise.before, after: rise.after } : null
     }
   })
 

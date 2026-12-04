@@ -1029,6 +1029,8 @@
   "risers_schedule": "Her pazartesi yenilenir. Sıradaki güncelleme: {date}.",
   "risers_period": "{from} ile {to} arası",
   "risers_empty": "Bu hafta puanı yükselen kart yok. Pazartesi tekrar bak.",
+  "profile_rise": "bu hafta",
+  "profile_rise_label": "Puan bu hafta {gain} yükseldi, {before} puandan {after} puana. Tüm yükselenleri gör",
   "risers_change_label": "{before} puandan {after} puana",
   "home_risers_title": "Bu hafta yükselenler",
   "home_risers_all": "Tümü ({count})",

@@ -516,4 +516,6 @@ export type PlayerDetail = ScoredPlayer & {
   similar: ListPlayer[]
   /** Years with a frozen season report, newest first. */
   seasons: number[]
+  /** The rating before and after the last weekly snapshot, as on the risers page; null unless it rose. */
+  weeklyRise: { before: number; after: number } | null
 }
