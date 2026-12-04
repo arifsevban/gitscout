@@ -46,6 +46,11 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
         </p>
       </div>
 
+      {/* Without public repos the shares are all zero and the role is only a placeholder; say so. */}
+      {breakdown.repoCount === 0 ? (
+        <p className="text-sm text-muted-foreground">{m.position_no_repos()}</p>
+      ) : null}
+
       {roles.length > 0 ? (
         <ul className="flex flex-wrap gap-x-8 gap-y-3" aria-label={m.position_roles()}>
           {roles.map((role) => (

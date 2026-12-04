@@ -16,8 +16,10 @@ it("draws the weekly line and names the hovered week", () => {
   expect(screen.getByText(/this week · 5/i)).toBeInTheDocument()
 })
 
-it("draws nothing for a year without contributions", () => {
+it("draws a flat baseline for a year without contributions", () => {
   renderWithProviders(<YearSummary year={{ ...year, weeklyTotals: [0, 0, 0] }} />)
 
-  expect(screen.queryByRole("img")).not.toBeInTheDocument()
+  expect(
+    screen.getByRole("img", { name: /no contributions in the last year/i })
+  ).toBeInTheDocument()
 })

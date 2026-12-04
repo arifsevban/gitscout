@@ -56,7 +56,18 @@ function WeeklyLine({ totals }: { totals: number[] }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const max = Math.max(0, ...totals)
   const paths = sparklinePaths(totals, { width: WIDTH, height: HEIGHT, transform: Math.sqrt })
-  if (!paths) return null
+  // A quiet year still gets its baseline, like the leaderboard's trend column, so the block isn't empty.
+  if (!paths) {
+    return (
+      <div
+        role="img"
+        aria-label={m.year_weekly_empty()}
+        className="mt-auto flex min-h-16 flex-1 items-end"
+      >
+        <span aria-hidden className="h-0.5 w-full rounded-full bg-muted-foreground/40" />
+      </div>
+    )
+  }
 
   const last = totals.length - 1
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
