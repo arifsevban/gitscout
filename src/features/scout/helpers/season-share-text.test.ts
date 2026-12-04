@@ -60,4 +60,14 @@ describe("seasonShareText", () => {
     const url = text.split("\n").at(-1) ?? ""
     expect(text.length - url.length + 23).toBeLessThanOrEqual(280)
   })
+
+  it("writes the WhatsApp text in bold, without emoji or an account tag", () => {
+    const text = seasonShareText(input(true), "whatsapp", "tr")
+    expect(text).toContain("GitHub'da 2025 böyle geçti, işte yıl sonu kartım!")
+    expect(text).toContain("*78 genel* · Altın · Frontend")
+    expect(text).toMatch(/\*\d+\/\d+\* hafta · \*\d+\* katkı/)
+    expect(text).not.toContain("@gitscoutio")
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
+    expect(text.split("\n").at(-1)).toContain("/tr/u/octocat/recap?year=2025")
+  })
 })

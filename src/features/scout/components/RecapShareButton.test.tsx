@@ -46,7 +46,7 @@ describe("RecapShareButton", () => {
     ).toEqual(["Share on X", "Share on LinkedIn", "Share on WhatsApp"])
   })
 
-  it("opens WhatsApp with the short text, which already carries the link", async () => {
+  it("opens WhatsApp with its own bold text and the link", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
     const open = vi.spyOn(window, "open").mockReturnValue(null)
     const user = userEvent.setup()
@@ -59,6 +59,7 @@ describe("RecapShareButton", () => {
     const shareUrl = new URL(String(url))
     expect(shareUrl.origin + shareUrl.pathname).toBe("https://wa.me/")
     expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
+    expect(shareUrl.searchParams.get("text")).toContain("*78 overall*")
     expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
     expect(trackRecapEventOnce).toHaveBeenCalledWith(
       season.year,

@@ -43,12 +43,13 @@ function seasonRecapUrl(login: string, year: number, locale: ShareLocale): strin
 /**
  * A ready-made post about the season card. It opens for the year's end while the season runs ("closing the
  * year") and as a look back once it is over; the LinkedIn version lists the season's numbers, the X version
- * fits in 280 characters (a link counts as 23). Lines with nothing to say (no growth, no standing) are left
- * out.
+ * fits in 280 characters (a link counts as 23). The WhatsApp version is the X one without emoji, which some
+ * WhatsApp clients don't show, using its *bold* instead and tagging no account. Lines with nothing to say
+ * (no growth, no standing) are left out.
  */
 export function seasonShareText(
   input: SeasonShareInput,
-  platform: SharePlatform,
+  platform: SharePlatform | "whatsapp",
   locale: ShareLocale
 ): string {
   const { card, season, standing, final } = input
@@ -62,6 +63,25 @@ export function seasonShareText(
     : m.season_share_intro_live({ year }, options)
   const weeks = { active: season.activeWeeks, weeks: season.weeks.length }
   const contributions = format.format(season.contributions)
+
+  if (platform === "whatsapp") {
+    const plainIntro = final
+      ? m.season_share_whatsapp_intro_final({ year }, options)
+      : m.season_share_whatsapp_intro_live({ year }, options)
+    return m.season_share_whatsapp_text(
+      {
+        intro: plainIntro,
+        ovr: card.ovr,
+        rarity,
+        role: card.position,
+        ...weeks,
+        contributions,
+        year,
+        url
+      },
+      options
+    )
+  }
 
   if (platform === "x") {
     return m.season_share_x_text(

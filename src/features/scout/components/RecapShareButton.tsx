@@ -88,10 +88,9 @@ export function RecapShareButton({ input, className }: RecapShareButtonProps) {
     track("linkedin")
   }
 
-  // WhatsApp gets the short text: it already ends with the link and reads well in a chat.
   const onWhatsapp = () => {
     close(true)
-    const text = seasonShareText(input, "x", locale)
+    const text = seasonShareText(input, "whatsapp", locale)
     window.open(whatsappShareUrl(text), "_blank", "noopener,noreferrer")
     track("whatsapp")
   }
