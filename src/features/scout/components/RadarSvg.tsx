@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import type { PointerEvent, ReactNode } from "react"
 
 /**
@@ -110,6 +110,17 @@ export function RadarSvg({ labels, series, geometry, tooltip, axes, className }:
     const rect = box.getBoundingClientRect()
     setActive({ index, x: event.clientX - rect.left, y: event.clientY - rect.top })
   }
+
+  // A click opens an axis without focusing it in Safari and on touch, so no blur ever closes it there.
+  // Pressing anywhere outside the chart does.
+  useEffect(() => {
+    if (focused === null) return
+    const close = (event: globalThis.PointerEvent) => {
+      if (!boxRef.current?.contains(event.target as Node)) setFocused(null)
+    }
+    document.addEventListener("pointerdown", close)
+    return () => document.removeEventListener("pointerdown", close)
+  }, [focused])
 
   const shownIndex = shown?.index
   const shownX = shown?.x
