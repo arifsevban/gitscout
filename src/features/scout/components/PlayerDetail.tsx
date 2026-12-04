@@ -155,7 +155,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
 
       <div className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
         {/* Sticky only where the whole column fits the screen; on shorter ones it scrolls with the page. */}
-        <aside className="flex flex-col items-center gap-4 md:top-6 md:[@media(min-height:62rem)]:sticky">
+        <aside className="flex flex-col items-center gap-4 md:top-6 md:[@media(min-height:40rem)]:sticky">
           {birthday ? <BirthdayConfetti /> : null}
           <div
             data-rarity={shownCard.rarity}
