@@ -15,7 +15,11 @@ const STATIC_CACHE = {
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   // Önizleme görselini çizen resvg native (.node) bir modül; paketlenmez, Node'dan doğrudan yüklenir.
-  optimizeDeps: { exclude: ["@resvg/resvg-js"] },
+  optimizeDeps: {
+    exclude: ["@resvg/resvg-js"],
+    // Only imported on a click; listed so the dev server doesn't stop to re-bundle deps on the first capture.
+    include: ["html-to-image"]
+  },
   ssr: { external: ["@resvg/resvg-js"] },
   plugins: [
     tailwindcss(),
