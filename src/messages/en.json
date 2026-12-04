@@ -1098,7 +1098,7 @@
   "settings_email_title": "Email notifications",
   "settings_email_body": "Emails go to your GitHub address. Unsubscribe anytime.",
   "settings_email_saved": "Email preference saved",
-  "home_recap_cta": "Show my {year} recap",
+  "home_recap_pill": "Your {year} recap is ready",
   "nav_new": "New",
   "card_recap_title": "The {year} recap is ready",
   "card_recap_lead": "Contributions, streaks, languages and rank in a short story.",

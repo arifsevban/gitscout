@@ -1063,7 +1063,7 @@
   "settings_email_title": "E-posta bildirimleri",
   "settings_email_body": "Mailler GitHub e-postana gelir, istediğin an abonelikten çıkabilirsin.",
   "settings_email_saved": "E-posta tercihin kaydedildi",
-  "home_recap_cta": "{year} özetimi göster",
+  "home_recap_pill": "{year} özetin hazır",
   "nav_new": "Yeni",
   "card_recap_title": "{year} özeti hazır",
   "card_recap_lead": "Katkılar, seriler, diller ve sıralama; kısa bir hikâyede.",

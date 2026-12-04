@@ -11,6 +11,7 @@ import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { HeroProof } from "@/features/scout/components/HeroProof"
+import { HeroRecapPill } from "@/features/scout/components/HeroRecapPill"
 import { HomeDuel } from "@/features/scout/components/HomeDuel"
 import { HomeLeague } from "@/features/scout/components/HomeLeague"
 import { HomeRisers } from "@/features/scout/components/HomeRisers"
@@ -56,7 +57,8 @@ export function ScoutHome() {
         <div aria-hidden className="home-hero-bg">
           <HeroDotField />
         </div>
-        <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
+        <section className="flex max-w-2xl flex-col gap-5 pt-2 sm:pt-4">
+          <HeroRecapPill />
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.home_title()}
           </h1>
