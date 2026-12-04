@@ -45,16 +45,17 @@ export function YearSummary({ year }: YearSummaryProps) {
 }
 
 const WIDTH = 320
-const HEIGHT = 40
+const HEIGHT = 80
 
 /**
- * The year's weekly contributions as a line, like the leaderboard's trend column. Hovering shows how many
- * weeks ago a point was and its count; the whole series is also read out as one label.
+ * The year's weekly contributions as a line, like the leaderboard's trend column, filling the block's free
+ * height. Drawn on a square-root scale so one record week doesn't flatten the rest; the peak and the hovered
+ * week give the real numbers.
  */
 function WeeklyLine({ totals }: { totals: number[] }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const max = Math.max(0, ...totals)
-  const paths = sparklinePaths(totals, { width: WIDTH, height: HEIGHT })
+  const paths = sparklinePaths(totals, { width: WIDTH, height: HEIGHT, transform: Math.sqrt })
   if (!paths) return null
 
   const last = totals.length - 1
@@ -69,53 +70,58 @@ function WeeklyLine({ totals }: { totals: number[] }) {
       : {
           left: (hovered / last) * 100,
           // Same scale as the line: the series' own peak fills the height.
-          bottom: ((totals[hovered] ?? 0) / max) * 100,
+          bottom: (Math.sqrt(totals[hovered] ?? 0) / Math.sqrt(max)) * 100,
           weeksAgo: last - hovered,
           count: totals[hovered] ?? 0
         }
 
   return (
-    <div
-      role="img"
-      aria-label={m.year_weekly_label({ weeks: totals.length, max: number(max) })}
-      onPointerMove={onPointerMove}
-      onPointerLeave={() => setHovered(null)}
-      className="relative mt-auto h-10 w-full touch-none"
-    >
-      <svg
-        aria-hidden
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        className="size-full overflow-visible"
+    <div className="mt-auto flex min-h-16 flex-1 flex-col gap-1.5">
+      <p className="font-mono text-xs text-muted-foreground tabular-nums">
+        {m.year_weekly_summary({ max: number(max) })}
+      </p>
+      <div
+        role="img"
+        aria-label={m.year_weekly_label({ weeks: totals.length, max: number(max) })}
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setHovered(null)}
+        className="relative min-h-10 w-full flex-1 touch-none"
       >
-        <path d={paths.area} className="fill-chart-home/15" />
-        <path
-          d={paths.line}
-          className="fill-none stroke-chart-home"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {point ? (
-        <>
-          <span
-            aria-hidden
-            className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-chart-home ring-2 ring-background"
-            style={{ left: `${point.left}%`, bottom: `${point.bottom}%` }}
+        <svg
+          aria-hidden
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="none"
+          className="size-full overflow-visible"
+        >
+          <path d={paths.area} className="fill-chart-home/15" />
+          <path
+            d={paths.line}
+            className="fill-none stroke-chart-home"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
           />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 rounded-md bg-popover px-2 py-1 font-mono text-xs whitespace-nowrap text-popover-foreground tabular-nums shadow-md ring-1 ring-foreground/10"
-            style={{ left: `clamp(3rem, ${point.left}%, calc(100% - 3rem))` }}
-          >
-            {point.weeksAgo === 0
-              ? m.year_week_this({ count: number(point.count) })
-              : m.year_week_ago({ weeks: point.weeksAgo, count: number(point.count) })}
-          </span>
-        </>
-      ) : null}
+        </svg>
+        {point ? (
+          <>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-chart-home ring-2 ring-background"
+              style={{ left: `${point.left}%`, bottom: `${point.bottom}%` }}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 rounded-md bg-popover px-2 py-1 font-mono text-xs whitespace-nowrap text-popover-foreground tabular-nums shadow-md ring-1 ring-foreground/10"
+              style={{ left: `clamp(3rem, ${point.left}%, calc(100% - 3rem))` }}
+            >
+              {point.weeksAgo === 0
+                ? m.year_week_this({ count: number(point.count) })
+                : m.year_week_ago({ weeks: point.weeksAgo, count: number(point.count) })}
+            </span>
+          </>
+        ) : null}
+      </div>
     </div>
   )
 }

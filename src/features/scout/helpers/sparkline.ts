@@ -1,4 +1,12 @@
-type Box = { width: number; height: number }
+type Box = {
+  width: number
+  height: number
+  /**
+   * Maps each value before scaling, e.g. `Math.sqrt` so one huge week doesn't flatten the rest. Order is kept;
+   * the default draws values as they are.
+   */
+  transform?: (value: number) => number
+}
 
 /** Keeps the stroke inside the box. */
 const INSET = 1.5
@@ -9,8 +17,9 @@ const INSET = 1.5
  */
 export function sparklinePaths(
   values: readonly number[],
-  { width, height }: Box
+  { width, height, transform = (value) => value }: Box
 ): { line: string; area: string } | null {
+  values = values.map(transform)
   const max = Math.max(0, ...values)
   if (values.length < 2 || max === 0) return null
   const step = (width - INSET * 2) / (values.length - 1)
