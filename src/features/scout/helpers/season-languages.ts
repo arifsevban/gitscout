@@ -6,8 +6,11 @@ export type LanguageShare = { name: string; share: number }
 
 /**
  * The languages of the code the player wrote over the year, largest first. Each repo brings its own
- * language mix, weighted by the player's commits to it: raw size would let a single fix in a huge repo
- * (the Linux kernel) decide the whole year, and an old project untouched this year counts for nothing.
+ * language mix, weighted by the square root of the player's commits to it: raw size would let a single fix
+ * in a huge repo (the Linux kernel) decide the whole year, and plain commits would let one busy repo do the
+ * same (a prompt library of MDX and HTML hiding a year of JavaScript and Swift); the square root keeps the
+ * busiest repos ahead without letting one of them stand for all. An old project untouched this year counts
+ * for nothing.
  */
 export function seasonLanguages(repos: readonly SeasonRepo[]): LanguageShare[] {
   const weights = new Map<string, number>()
@@ -18,7 +21,7 @@ export function seasonLanguages(repos: readonly SeasonRepo[]): LanguageShare[] {
       if (language.size <= 0) continue
       weights.set(
         language.name,
-        (weights.get(language.name) ?? 0) + (language.size / size) * repo.commits
+        (weights.get(language.name) ?? 0) + (language.size / size) * Math.sqrt(repo.commits)
       )
     }
   }
