@@ -13,6 +13,13 @@ import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-
 import { step } from "@/features/scout/helpers/season-story-step"
 import * as m from "@/paraglide/messages.js"
 
+/**
+ * The languages come in from the last place up to the first, a beat apart, so the main language lands last.
+ * `reveal` is a row's entrance step (100ms each), `fill` its bar's (50ms each, after 300ms), kept in time.
+ */
+const reveal = (order: number) => order * 3
+const fill = (order: number) => order * 6
+
 type SeasonStoryLanguagesSlideProps = {
   slide: Extract<Slide, { kind: "languages" }>
   own: boolean
@@ -29,7 +36,7 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
         <Eyebrow index={0}>
           {own ? m.season_story_languages_eyebrow_own() : m.season_story_languages_eyebrow_other()}
         </Eyebrow>
-        {first ? <MainLanguage language={first} wide={wide} /> : null}
+        {first ? <MainLanguage language={first} wide={wide} order={rest.length + 1} /> : null}
       </Part>
       <Part kind="visual" deep>
         <ol
@@ -39,11 +46,12 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
           {rest.map((language, offset) => (
             <li
               key={language.name}
-              style={step(offset + 2)}
-              data-enter="right"
+              style={step(reveal(rest.length - offset))}
+              // Still itself: the name and bar come in from the left, the share from the right.
+              data-enter="none"
               className="flex flex-col gap-1.5"
             >
-              <LanguageRow language={language} index={offset + 1} top={false} />
+              <LanguageRow language={language} order={rest.length - offset} top={false} />
             </li>
           ))}
         </ol>
@@ -59,16 +67,18 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
  */
 function MainLanguage({
   language,
-  wide
+  wide,
+  order
 }: {
   language: { name: string; share: number }
   wide: boolean
+  order: number
 }) {
   const share = Math.round(language.share * 100)
   return (
     <div
-      style={step(1)}
-      data-enter="right"
+      style={step(reveal(order))}
+      data-enter="pop"
       className={cn(
         "season-story-lead-card flex flex-col gap-3 rounded-3xl p-5",
         // A little further from the label on a portrait screen, so the tilted card doesn't crowd it.
@@ -90,7 +100,7 @@ function MainLanguage({
         </span>
         <span className="h-3 overflow-hidden rounded-full bg-white/15">
           <span
-            style={{ ...step(2), width: `${share}%` }}
+            style={{ ...step(fill(order) + 4), width: `${share}%` }}
             className="season-story-fill-x block h-full rounded-full bg-(--screen)"
           />
         </span>
@@ -102,11 +112,11 @@ function MainLanguage({
 /** One language: its logo and name over its bar, the share at the end in one width for every row. */
 function LanguageRow({
   language,
-  index,
+  order,
   top
 }: {
   language: { name: string; share: number }
-  index: number
+  order: number
   top: boolean
 }) {
   const share = Math.round(language.share * 100)
@@ -114,6 +124,7 @@ function LanguageRow({
   return (
     <>
       <span
+        data-enter="left"
         className={cn(
           "season-share-headline flex min-w-0 items-center gap-3",
           top ? "text-[clamp(2.25rem,11cqw,4.5rem)]" : "text-[clamp(1.5rem,7cqw,2.5rem)]"
@@ -124,15 +135,17 @@ function LanguageRow({
       </span>
       <div className="flex items-center gap-3">
         <span
+          data-enter="left"
           className={cn("flex-1 overflow-hidden rounded-full bg-(--track)", top ? "h-7" : "h-5")}
         >
           <span
-            style={{ ...step(index * 2), width: `${share}%`, backgroundColor: color }}
+            style={{ ...step(fill(order)), width: `${share}%`, backgroundColor: color }}
             className="season-story-fill-x block h-full rounded-full"
           />
         </span>
         {/* One width for every share, so all the bars end in one line. */}
         <span
+          data-enter="right"
           className={cn(
             "season-share-headline w-[min(6rem,22cqw)] shrink-0 text-right tabular-nums",
             top ? "text-[clamp(1.75rem,8cqw,2.75rem)]" : "text-[clamp(1.25rem,6cqw,2rem)]"

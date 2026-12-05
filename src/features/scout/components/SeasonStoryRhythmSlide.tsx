@@ -89,7 +89,7 @@ export function SeasonStoryRhythmSlide({
 const WEEK_GAP = 6
 const WEEK_COLUMNS = 7
 /** Small squares, so the grid reads as a calendar rather than a wall of tiles. */
-const WEEK_MAX = 31
+const WEEK_MAX = 30
 
 /**
  * One square a week, seven to a row, from the same left edge as the words. The squares stay small, and

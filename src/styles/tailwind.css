@@ -1914,7 +1914,7 @@
   .season-story-screen > *:not(.season-story-outline-layer, .season-story-part),
   .season-story-part > * {
     animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 110ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 110ms);
   }
 
   .season-story-outline {
@@ -1947,7 +1947,8 @@
 
   /*
     Each screen moves its pieces its own way (`data-enter`), so a run of screens doesn't rise from below
-    every time. The stagger (`--i`) stays the same, and nothing waits longer than the default rise.
+    every time. The stagger (`--i`) stays the same; `--late` holds a piece back, as an answer that waits
+    for its chart.
   */
   .season-story-screen [data-enter="none"] {
     animation: none;
@@ -1955,39 +1956,39 @@
 
   .season-story-screen [data-enter="left"] {
     animation: season-enter-left 600ms cubic-bezier(0.3, 1.25, 0.5, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="right"] {
     animation: season-enter-right 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="below"] {
     animation: season-enter-below 640ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="fade"] {
     animation: season-story-fade 700ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="flip"] {
     transform-origin: 50% 0;
     animation: season-enter-flip 640ms cubic-bezier(0.34, 1.25, 0.64, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="drop"] {
     transform-origin: 50% 100%;
     animation: season-enter-drop 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="slam"] {
     animation: season-enter-slam 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   /* The two sides of a duel, mirrored: each from its own edge (`--side`), at the same moment. */
@@ -1997,18 +1998,23 @@
 
   .season-story-screen [data-enter="zoom"] {
     animation: season-enter-zoom 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="pop"] {
+    animation: season-enter-pop 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="reveal"] {
     animation: season-enter-reveal 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="letter"] {
     transform-origin: 50% 100%;
     animation: season-enter-letter 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
-    animation-delay: calc(120ms + var(--l, 0) * 45ms);
+    animation-delay: calc(var(--late, 0ms) + 120ms + var(--l, 0) * 45ms);
   }
 
   .season-story-marquee-row {
@@ -2128,6 +2134,25 @@
     scale: 0.94;
   }
   100% {
+    scale: 1;
+  }
+}
+
+/* Grows in place from a little smaller, overshoots a touch and settles: a small bounce. */
+@keyframes season-enter-pop {
+  0% {
+    opacity: 0;
+    scale: 0.86;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.04;
+  }
+  78% {
+    scale: 0.985;
+  }
+  100% {
+    opacity: 1;
     scale: 1;
   }
 }
