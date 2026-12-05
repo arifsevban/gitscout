@@ -10,6 +10,7 @@ import {
   INCOMPLETE_IMAGE_CACHE_CONTROL
 } from "@/features/scout/api/image-cache"
 import { findLeague } from "@/features/scout/api/league.functions"
+import { cachedList } from "@/features/scout/api/list-cache"
 import { findListPlayers } from "@/features/scout/api/player-list.functions"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { loadSeasonReport } from "@/features/scout/api/players.functions"
@@ -19,6 +20,7 @@ import { ogLeagueAvatarSize, OgLeagueImage } from "@/features/scout/components/O
 import { OgRecapImage } from "@/features/scout/components/OgRecapImage"
 import { OG_TOP_FACES, ogTopAvatarSize, OgTopImage } from "@/features/scout/components/OgTopImage"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
+import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
 import {
   dayStamp,
   isNewerOgVersion,
@@ -104,6 +106,12 @@ export function redirectTo(location: string): Response {
   })
 }
 
+/** Changes this close to the list's last look may be missing from it: the two clocks can differ. */
+const LIST_OVERLAP_MS = 2 * 60_000
+
+/** A player read live for a preview, kept a minute per server. */
+const liveCards = createKeyedCache<ListPlayer | null>({ max: 200, ttlMs: 60_000 })
+
 /** `url`'s path with its last `count` segments replaced by the stored logins (their real casing). */
 function withLogins(url: URL, logins: string[]): string {
   const segments = url.pathname.split("/")
@@ -115,11 +123,15 @@ function withLogins(url: URL, logins: string[]): string {
  * listed player. The list can be a few minutes older than what the page read, so a requested `v` newer than
  * every card's refresh means a listed card changed since; then the listed cards are read from the database
  * too, like players missing from the list. Otherwise this server would redirect to its older `v`, and the CDN
- * keeps redirects for an hour. Reads run one after the other, as the pooler connection dislikes overlapping
- * queries. `null` when a player does not exist.
+ * keeps redirects for an hour. A `v` the list has already looked past can't be newer than it, and each
+ * player's live read is kept a minute: anyone can put any `v` in an address, and each new one misses the CDN.
+ * Reads run one after the other, as the pooler connection dislikes overlapping queries. `null` when a player
+ * does not exist.
  */
 async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | null> {
   const listed = await findListPlayers(logins)
+  // Read after the list lookup, which has just brought it up to date.
+  const { at: listAt } = await cachedList()
   const cards: ListPlayer[] = []
   const fromList: [index: number, login: string][] = []
   for (const [index, login] of logins.entries()) {
@@ -130,10 +142,12 @@ async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | 
     cards.push(read)
   }
   const newest = Math.max(...cards.map((card) => Date.parse(card.fetchedAt)))
-  if (!isNewerOgVersion(url.searchParams.get("v"), newest)) return cards
+  if (!isNewerOgVersion(url.searchParams.get("v"), Math.max(newest, listAt - LIST_OVERLAP_MS))) {
+    return cards
+  }
 
   for (const [index, login] of fromList) {
-    const read = await getScoredPlayer(login)
+    const read = await liveCards.get(login.toLowerCase(), "", () => getScoredPlayer(login))
     if (!read) return null
     cards[index] = read
   }
