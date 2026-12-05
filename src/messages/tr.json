@@ -1089,5 +1089,6 @@
   "github_stars_title": "GitHub Stars",
   "github_stars_lead": "GitHub'ın bilgi paylaşımı ve topluluğa katkıları için Stars programıyla tanıdığı geliştiricilerin kartları.",
   "github_stars_on_leaderboard": "Liderlik tablosunda gör",
-  "github_stars_program_link": "GitHub Stars programı"
+  "github_stars_program_link": "GitHub Stars programı",
+  "footer_cards": "Kartlar"
 }

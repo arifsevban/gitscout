@@ -35,8 +35,9 @@ export function SiteFooter() {
           </div>
           <nav
             aria-label={m.footer_nav_label()}
-            className="grid grid-cols-[1fr_auto] gap-x-4 sm:gap-x-16"
+            className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-16"
           >
+            {/* Rankings first, from the whole board to narrower cuts, then the pages where people compete. */}
             <div className="flex flex-col gap-3">
               <p id="footer-explore" className="font-medium text-foreground">
                 {m.footer_explore()}
@@ -45,6 +46,11 @@ export function SiteFooter() {
                 <li>
                   <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
                     {m.nav_leaderboard()}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
+                    {m.footer_top_hub()}
                   </Link>
                 </li>
                 <li>
@@ -62,11 +68,14 @@ export function SiteFooter() {
                     {m.league_title()}
                   </Link>
                 </li>
-                <li>
-                  <Link to="/{-$lang}/top" params={{ lang }} className={navLinkClass}>
-                    {m.footer_top_hub()}
-                  </Link>
-                </li>
+              </ul>
+            </div>
+            {/* Card showcases: the designs anyone can get, then the ones reserved for honoured groups. */}
+            <div className="flex flex-col gap-3">
+              <p id="footer-cards" className="font-medium text-foreground">
+                {m.footer_cards()}
+              </p>
+              <ul aria-labelledby="footer-cards" className="flex flex-col items-start gap-2">
                 <li>
                   <Link to="/{-$lang}/special-cards" params={{ lang }} className={navLinkClass}>
                     {m.nav_special_cards()}
