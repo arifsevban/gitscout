@@ -38,7 +38,8 @@ const REPORT = {
     peakWeek: null,
     monthly: Array.from({ length: 12 }, () => 0),
     bestMonth: null,
-    weekdays: [10, 20, 30, 40, 50, 60, 70]
+    weekdays: [10, 20, 30, 40, 50, 60, 70],
+    daily: Array.from({ length: 336 }, (_, day) => (day % 9 === 0 ? 0 : 3))
   },
   final: false,
   generatedAt: "2026-12-02T00:00:00Z",
