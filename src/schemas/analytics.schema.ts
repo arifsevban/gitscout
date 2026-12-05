@@ -120,6 +120,8 @@ const RECAP_IMAGES = [
   "languages",
   "place",
   "rival",
+  "mentors",
+  "scout",
   "summary"
 ] as const
 

@@ -22,12 +22,7 @@ import { countryName } from "@/features/scout/helpers/player-country"
 import { number, percent } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
-import {
-  capitalize,
-  monthName,
-  summaryLabel,
-  weekdayName
-} from "@/features/scout/helpers/season-summary-text"
+import { capitalize, monthName, weekdayName } from "@/features/scout/helpers/season-summary-text"
 import { sparklinePaths } from "@/features/scout/helpers/sparkline"
 import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { Rarity } from "@/features/scout/types/player.types"
@@ -35,6 +30,9 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
 const SPARK = { width: 300, height: 64 }
+
+/** The cells' width inside the picture's side padding, plus room for the photo's ring, so a bare bento lays out as the picture's. */
+const BARE_WIDTH = STORY_FRAME.width - 2 * 32 + 16
 
 /** Columns each cell takes when a row of the six-column grid holds one, two or three of them. */
 const ROW_SPANS: Record<number, string> = {
@@ -54,6 +52,11 @@ type RecapBentoStillProps = {
   theme?: RecapTheme
   report: SeasonReport
   slides: readonly SeasonStorySlide[]
+  /**
+   * Only the photo row and the cells, at the content's own height, with no ground, padding or footer: the
+   * live story scales this to fill its room, its own top bar already says the site and the year.
+   */
+  bare?: boolean
 }
 
 /**
@@ -65,7 +68,8 @@ type RecapBentoStillProps = {
 export function RecapBentoStill({
   report,
   slides,
-  theme = DEFAULT_RECAP_THEME
+  theme = DEFAULT_RECAP_THEME,
+  bare = false
 }: RecapBentoStillProps) {
   const { card, season } = report
   const year = season.year
@@ -83,9 +87,12 @@ export function RecapBentoStill({
   // A row shares its width among the cells it has, so a missing one (no rank, no best month) leaves no hole:
   // the rank and stars row and the rhythm row.
   const standingSpan = ROW_SPANS[(place ? 1 : 0) + 1]
-  const rhythmSpan = ROW_SPANS[[streak, month, weekday].filter(Boolean).length]
+  // Every cell is drawn even when the year has nothing for it (0, or a dash), so a quiet year's picture is
+  // as full as a busy one's; the rhythm row always has its three cells.
+  const rhythmSpan = "col-span-2"
   // The report keeps up to five; the story's own summary shows three, this taller cell all of them.
   const repos = report.repos
+  const listSpan = "col-span-3"
   // A white logo vanishes on a light metal face; the Icon card's face and the plain dark cells keep it as drawn.
   const darkLogo = (name: string) => {
     const icon = LANGUAGE_ICONS[name]
@@ -98,8 +105,8 @@ export function RecapBentoStill({
   }
   const spark = contributions ? sparklinePaths(contributions.weeks, SPARK) : null
   const style = {
-    width: STORY_FRAME.width,
-    height: STORY_FRAME.height,
+    width: bare ? BARE_WIDTH : STORY_FRAME.width,
+    height: bare ? undefined : STORY_FRAME.height,
     "--tier": theme.accent ?? SEASON_SHARE_TIER[card.rarity],
     "--accent": SEASON_SHARE_ACCENT,
     // The story frame's ink, which the brand row reads.
@@ -112,16 +119,23 @@ export function RecapBentoStill({
       style={style}
       data-ground={theme.ground}
       data-tiles={theme.tiles}
-      className="season-share relative flex flex-col overflow-hidden text-white"
+      data-bare={bare || undefined}
+      // Bare, the cells' glow and shadows reach past the edge instead of being cut off in a line.
+      className={cn(
+        "season-share relative flex flex-col text-white",
+        bare ? "overflow-visible" : "overflow-hidden"
+      )}
     >
       {/*
         A fixed top rather than centred: with fewer languages or repos the cells get shorter, and the versions
         should still start at the same height, leaving any spare room at the foot.
       */}
-      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-[124px] pb-4">
+      <div
+        className={cn("flex min-h-0 flex-1 flex-col gap-6", bare ? "p-2" : "px-8 pt-[124px] pb-4")}
+      >
         {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
           the numbers, the heading only says whose they are. */}
-        <div className="flex h-24 items-center gap-5">
+        <div className="season-bento-head flex h-24 items-center gap-5">
           <img
             src={avatarSrc(card.avatarUrl, 192)}
             alt=""
@@ -150,46 +164,50 @@ export function RecapBentoStill({
           spent on. `order` places each cell.
         */}
         <div className="grid grid-cols-6 gap-3">
-          {contributions ? (
-            <Tile
-              rarity={card.rarity}
-              label={summaryLabel(contributions)}
-              list
-              className={cn("order-1", FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
-            >
-              <Value text={number(contributions.value)} size="-mt-1 text-[44px]" />
-              {spark ? (
-                <svg
-                  aria-hidden
-                  viewBox={`0 0 ${SPARK.width} ${SPARK.height + SPARK_FLOOR}`}
-                  preserveAspectRatio="none"
-                  // Bled to the cell's edges and pinned along its foot, under the number: the inner face's
-                  // padding is taken back on the sides and the foot.
-                  className="scout-card-accent absolute -inset-x-4 -bottom-3.5 h-10 w-[calc(100%+2rem)] max-w-none"
-                >
-                  {/* The fill reaches the foot of the drawing, below the line's own floor. */}
-                  <path
-                    d={`${spark.line}L${SPARK.width} ${SPARK.height + SPARK_FLOOR}L0 ${SPARK.height + SPARK_FLOOR}Z`}
-                    fill="currentColor"
-                    opacity={0.18}
-                  />
-                  <path
-                    d={spark.line}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </svg>
-              ) : null}
-            </Tile>
-          ) : null}
+          <Tile
+            order={1}
+            rarity={card.rarity}
+            label={m.season_summary_contributions()}
+            list
+            className={cn(FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
+          >
+            {/* Pulled up, so a busy year's line under it never runs into the number. */}
+            <Value
+              text={number(contributions?.value ?? season.contributions)}
+              size="-mt-2.5 text-[44px]"
+            />
+            {spark ? (
+              <svg
+                aria-hidden
+                viewBox={`0 0 ${SPARK.width} ${SPARK.height + SPARK_FLOOR}`}
+                preserveAspectRatio="none"
+                // Bled to the cell's edges and pinned along its foot, under the number: the inner face's
+                // padding is taken back on the sides and the foot.
+                className="scout-card-accent absolute -inset-x-4 -bottom-3.5 h-10 w-[calc(100%+2rem)] max-w-none"
+              >
+                {/* The fill reaches the foot of the drawing, below the line's own floor. */}
+                <path
+                  d={`${spark.line}L${SPARK.width} ${SPARK.height + SPARK_FLOOR}L0 ${SPARK.height + SPARK_FLOOR}Z`}
+                  fill="currentColor"
+                  opacity={0.18}
+                />
+                <path
+                  d={spark.line}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            ) : null}
+          </Tile>
           {growth !== null && season.previous ? (
             <Tile
+              order={2}
               rarity={card.rarity}
               label={m.recap_cover_growth()}
-              className={cn("order-2 col-span-2", FIRST_ROW)}
+              className={cn("col-span-2", FIRST_ROW)}
             >
               <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
               <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
@@ -197,44 +215,51 @@ export function RecapBentoStill({
               </span>
             </Tile>
           ) : null}
-          {streak ? (
-            <Tile
-              rarity={card.rarity}
-              label={m.recap_cover_streak()}
-              className={cn(rhythmSpan, "order-5")}
-            >
+          <Tile
+            order={5}
+            rarity={card.rarity}
+            label={m.recap_cover_streak()}
+            className={rhythmSpan}
+          >
+            <Value
+              text={number(streak?.value ?? season.longestStreak)}
+              unit={m.recap_cover_day_unit()}
+              size="text-[30px]"
+            />
+          </Tile>
+          <Tile order={6} rarity={card.rarity} label={m.recap_cover_month()} className={rhythmSpan}>
+            {month ? (
               <Value
-                text={number(streak.value)}
-                unit={m.recap_cover_day_unit()}
-                size="text-[30px]"
+                text={capitalize(monthName(month.month, year))}
+                size={nameSize(monthName(month.month, year))}
               />
-            </Tile>
-          ) : null}
-          {month ? (
-            <Tile
-              rarity={card.rarity}
-              label={m.recap_cover_month()}
-              className={cn(rhythmSpan, "order-6")}
-            >
-              <Value text={capitalize(monthName(month.month, year))} size="text-[26px]" />
-            </Tile>
-          ) : null}
-          {weekday ? (
-            <Tile
-              rarity={card.rarity}
-              label={summaryLabel(weekday)}
-              className={cn(rhythmSpan, "order-7")}
-            >
-              <Value text={capitalize(weekdayName(weekday.day, "long"))} size="text-[26px]" />
-            </Tile>
-          ) : null}
+            ) : (
+              <Value text={NONE} size="text-[26px]" />
+            )}
+          </Tile>
+          <Tile
+            order={7}
+            rarity={card.rarity}
+            label={m.season_summary_weekday()}
+            className={rhythmSpan}
+          >
+            {weekday ? (
+              <Value
+                text={capitalize(weekdayName(weekday.day, "long"))}
+                size={nameSize(weekdayName(weekday.day, "long"))}
+              />
+            ) : (
+              <Value text={NONE} size="text-[26px]" />
+            )}
+          </Tile>
           {place ? (
             <Tile
+              order={3}
               rarity={card.rarity}
               // The place says where it is counted: in the player's country when it has enough players, else
               // everywhere, so a rank among a country's few never reads as a world one.
               label={`${place.position} · ${place.country ? countryName(place.country) : m.recap_cover_world()}`}
-              className={cn("order-3", standingSpan)}
+              className={standingSpan}
               bigLabel
             >
               <span className="flex items-center gap-2.5">
@@ -251,19 +276,23 @@ export function RecapBentoStill({
             </Tile>
           ) : null}
           <Tile
+            order={4}
             rarity={card.rarity}
             label={m.recap_cover_stars()}
-            className={cn("order-4", standingSpan)}
+            className={standingSpan}
           >
             <Value text={number(report.player.career.stars)} size="text-[30px]" />
           </Tile>
-          {languages && languages.names.length > 0 ? (
-            <Tile
-              rarity={card.rarity}
-              label={summaryLabel(languages)}
-              className={"order-8 col-span-3"}
-              list
-            >
+          <Tile
+            order={8}
+            rarity={card.rarity}
+            label={m.season_summary_languages()}
+            className={listSpan}
+            list
+          >
+            {!languages || languages.names.length === 0 ? (
+              <Value text={NONE} size="text-[26px]" />
+            ) : (
               <ul className="flex flex-col gap-1.5">
                 {languages.names.map((name) => (
                   <li key={name} className="flex items-center gap-1.5 text-sm font-bold">
@@ -276,16 +305,19 @@ export function RecapBentoStill({
                   </li>
                 ))}
               </ul>
-            </Tile>
-          ) : null}
-          {repos.length > 0 ? (
-            <Tile
-              rarity={card.rarity}
-              label={m.recap_cover_repos()}
-              className={"order-9 col-span-3"}
-              list
-            >
-              {/* Most worked on first; the order is the ranking, so no share is shown. */}
+            )}
+          </Tile>
+          <Tile
+            order={9}
+            rarity={card.rarity}
+            label={m.recap_cover_repos()}
+            className={listSpan}
+            list
+          >
+            {repos.length === 0 ? (
+              <Value text={NONE} size="text-[26px]" />
+            ) : (
+              // Most worked on first; the order is the ranking, so no share is shown.
               <ol className="flex flex-col gap-1 font-mono text-sm font-bold">
                 {repos.map((name, index) => (
                   <li key={name} className="flex min-w-0 items-baseline gap-2">
@@ -294,18 +326,32 @@ export function RecapBentoStill({
                   </li>
                 ))}
               </ol>
-            </Tile>
-          ) : null}
+            )}
+          </Tile>
         </div>
       </div>
       {/* Out of the flow, so the bento is centred in the whole picture rather than in the room above this row. */}
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
-        <SeasonStoryMark />
-        <SeasonStoryYear year={year} />
-      </div>
+      {bare ? null : (
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
+          <SeasonStoryMark />
+          <SeasonStoryYear year={year} />
+        </div>
+      )}
     </div>
   )
 }
+
+/**
+ * A month's or a day's name sized to its third-width cell: the long ones ("Pazartesi", "Wednesday",
+ * "September") a step smaller, so no name runs past the cell in any language.
+ */
+function nameSize(name: string): string {
+  if (name.length <= 7) return "text-[26px]"
+  return name.length === 8 ? "text-[23px]" : "text-[20px]"
+}
+
+/** What a cell shows when the year has nothing for it. */
+const NONE = "—"
 
 /** Longest repo name a half-width cell holds on one line beside its number. */
 const REPO_NAME_FIT = 20
@@ -349,6 +395,7 @@ function Value({
  * texture and finish, the label along the top. `bigLabel` sets the label a step larger for a wide cell.
  */
 function Tile({
+  order,
   rarity,
   label,
   className,
@@ -356,6 +403,8 @@ function Tile({
   list,
   children
 }: {
+  /** Where the cell sits in reading order; the live summary also brings the cells in in this order. */
+  order: number
   rarity: Rarity
   label: string
   className?: string
@@ -366,7 +415,11 @@ function Tile({
   return (
     <div
       data-rarity={rarity}
-      className={cn("scout-card relative flex overflow-hidden rounded-[18px] p-1", className)}
+      style={{ order, "--i": order }}
+      className={cn(
+        "scout-card season-bento-tile relative flex overflow-hidden rounded-[18px] p-1",
+        className
+      )}
     >
       <div
         aria-hidden

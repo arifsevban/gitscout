@@ -48,7 +48,24 @@ const CARD = {
 } as unknown as ListPlayer
 
 const REPORT = {
-  player: CARD,
+  player: {
+    ...CARD,
+    career: { stars: 120 },
+    // The scout note reads the full stats: the score, the raw score and the figure behind it.
+    stats: {
+      act: { key: "act", value: 80, raw: 80, summary: { key: "act", contributions: 900 } },
+      imp: { key: "imp", value: 60, raw: 60, summary: { key: "imp", stars: 120, forks: 4 } },
+      com: { key: "com", value: 55, raw: 55, summary: { key: "com", followers: 40 } },
+      rep: { key: "rep", value: 70, raw: 70, summary: { key: "rep", prs: 12, reviews: 3 } },
+      con: { key: "con", value: 75, raw: 75, summary: { key: "con", days: 150, streak: 12 } },
+      exp: {
+        key: "exp",
+        value: 70,
+        raw: 70,
+        summary: { key: "exp", years: 8, contributions: 4000 }
+      }
+    }
+  },
   card: CARD,
   season: {
     year: 2026,
@@ -78,6 +95,7 @@ const REPORT = {
   fieldRank: { position: "Backend", rank: 900, total: 1000, country: null },
   rival: null,
   rivalLocal: false,
+  mentors: { focus: null, list: [] },
   languageRank: null,
   repos: [],
   languages: []
@@ -140,15 +158,15 @@ describe("SeasonStory", () => {
     renderStory()
 
     expect(screen.getByRole("dialog")).toHaveFocus()
-    // open, volume, weekday, rhythm, place, finale: no month, career, languages or rival here.
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
+    // open, volume, weekday, rhythm, place, scout, finale: no month, career, languages or rival here.
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 6:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
   })
 
   it("opens on the screen the address names and reports each screen it moves to", async () => {
@@ -156,8 +174,8 @@ describe("SeasonStory", () => {
     const onScreenChange = vi.fn()
     renderStory(vi.fn(), { initialScreen: "streak", onScreenChange })
 
-    // open, volume, weekday, rhythm, place, finale: the streak is the fourth.
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 4 of 6:/)
+    // open, volume, weekday, rhythm, place, scout, finale: the streak is the fourth.
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 4 of 7:/)
     expect(onScreenChange).toHaveBeenLastCalledWith("streak")
 
     await user.keyboard("{ArrowRight}")
@@ -166,7 +184,7 @@ describe("SeasonStory", () => {
 
   it("opens on the first screen when the address names one this story doesn't have", () => {
     renderStory(vi.fn(), { initialScreen: "languages" })
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
   })
 
   it("keeps the side arrows in the page on phones for keyboards and screen readers", () => {
@@ -192,15 +210,15 @@ describe("SeasonStory", () => {
     const user = userEvent.setup()
     renderStory()
 
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 6 of 6:/)
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 7 of 7:/)
 
     await user.click(screen.getByRole("button", { name: "Watch again" }))
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 6:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
     expect(screen.getByRole("dialog")).toHaveFocus()
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 6:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
   })
 
   it("runs each screen's timer for its own length, and not at all under reduced motion", () => {
@@ -243,7 +261,7 @@ describe("SeasonStory", () => {
       2026,
       expect.objectContaining({ name: "recap_finale_reached" })
     )
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_finale_reached",
       login: "octocat"

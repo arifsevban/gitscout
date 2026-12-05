@@ -23,6 +23,8 @@ import {
 } from "@/features/scout/helpers/season-highlight"
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { seasonLanguages } from "@/features/scout/helpers/season-languages"
+import type { LanguageShare } from "@/features/scout/helpers/season-languages"
+import { seasonMentors } from "@/features/scout/helpers/season-mentors"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
 import {
   similarCreators,
@@ -30,7 +32,7 @@ import {
   similarPlayersFrom
 } from "@/features/scout/helpers/similar-players"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
-import type { ListPlayer, PlayerDetail } from "@/features/scout/types/player.types"
+import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
 /**
@@ -163,18 +165,38 @@ export const loadSeasonReport = createServerOnlyFn(
       standing: seasonStanding(self ?? player, all),
       fieldRank,
       ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
+      // Matched on the season's card, so a frozen bronze season keeps its mentors after the card moves up.
+      mentors: seasonMentors(
+        {
+          ...(self ?? toListPlayer(player)),
+          ...(frozen ? { rarity: frozen.card.rarity, ovrExact: frozen.card.ovrExact } : {})
+        },
+        all
+      ),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all, fieldRank.country),
       // A frozen season keeps the repos it was frozen with; the live window would drift into the next year.
       repos: seasonRepos((frozen ? frozen.repoCommits : facts?.repoCommits) ?? [], player.login),
-      // The year's own languages; a season frozen before they were kept shows the card's all-time ones.
-      languages: frozen
-        ? (frozen.languages ??
-          player.positionBreakdown.languages.map(({ name, share }) => ({ name, share })))
-        : seasonLanguages(facts?.yearRepos ?? [])
+      languages: seasonLanguagesOrCard(
+        frozen ? frozen.languages : seasonLanguages(facts?.yearRepos ?? []),
+        player
+      )
     }
   }
 )
+
+/**
+ * The year's own languages, or the card's all-time ones when the year has none to show: a season frozen
+ * before they were kept, or a year whose commits all went to other people's repos, whose languages aren't
+ * stored (about one card in five).
+ */
+function seasonLanguagesOrCard(
+  year: LanguageShare[] | undefined,
+  player: ScoredPlayer
+): LanguageShare[] {
+  if (year && year.length > 0) return year
+  return player.positionBreakdown.languages.map(({ name, share }) => ({ name, share }))
+}
 
 /** Social proof on the login page: how many accounts signed in, and a few of their avatars. */
 export type VerifiedProof = { count: number; avatars: { login: string; avatarUrl: string }[] }

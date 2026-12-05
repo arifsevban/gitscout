@@ -1,9 +1,11 @@
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { seasonScoutNote } from "@/features/scout/helpers/archetype"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
-import type { ListPlayer, Position } from "@/features/scout/types/player.types"
+import type { SeasonMentor } from "@/features/scout/helpers/season-mentors"
+import type { ListPlayer, Position, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
 /** As many as the languages screen and a half-width summary line hold at 375px. */
@@ -47,6 +49,8 @@ export type SeasonStorySlide =
   | {
       kind: "volume"
       contributions: number
+      /** Change against last year in whole percent, up or down; null when last year had nothing. */
+      growth: number | null
       activeWeeks: number
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
@@ -76,6 +80,21 @@ export type SeasonStorySlide =
     }
   | { kind: "languages"; languages: StoryLanguage[] }
   | {
+      kind: "mentors"
+      /** A gold card's weak stat the people are picked for; null when they are simply further along. */
+      focus: StatKey | null
+      /** The card's own score in that stat, which the screen names as the reason. */
+      focusValue: number | null
+      mentors: SeasonMentor[]
+    }
+  | {
+      kind: "scout"
+      /** Strong stats, strongest first. */
+      strengths: StatKey[]
+      /** Weak stats to work on, weakest first. */
+      growth: StatKey[]
+    }
+  | {
       kind: "place"
       position: Position
       rank: number
@@ -83,7 +102,7 @@ export type SeasonStorySlide =
       /** The country the place is counted in; null among everyone in the field. */
       country: CountryCode | null
       /** The place among the main language's developers, as a second line when it reads well. */
-      language: { name: Language; rank: number; country: CountryCode | null } | null
+      language: { name: Language; rank: number; total: number; country: CountryCode | null } | null
     }
   | {
       kind: "rival"
@@ -203,7 +222,13 @@ function summaryFacts(
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
 const READING_SLIDE_MS = 8000
-const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "rival"]
+const READING_SLIDES: readonly SeasonStoryKind[] = [
+  "languages",
+  "place",
+  "rival",
+  "mentors",
+  "scout"
+]
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
   return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
@@ -242,6 +267,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     slides.push({
       kind: "volume",
       contributions: season.contributions,
+      growth: seasonGrowth(season),
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
       peak: season.peakWeek
@@ -298,12 +324,29 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       ? {
           name: languageRank.language,
           rank: languageRank.rank,
+          total: languageRank.total,
           country: languageRank.country
         }
       : null
   })
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
+
+  // Gitscout's own word on the player: what went well, what to work on.
+  const note = seasonScoutNote(report.player.stats)
+  if (note.strengths.length + note.growth.length > 0) slides.push({ kind: "scout", ...note })
+
+  // Then people to follow, after the note has said what to work on: further along for bronze and silver,
+  // strong in a gold card's clear gap.
+  if (report.mentors.list.length > 0) {
+    const { focus, list } = report.mentors
+    slides.push({
+      kind: "mentors",
+      focus,
+      focusValue: focus ? report.card.stats[focus].value : null,
+      mentors: list
+    })
+  }
 
   slides.push({
     kind: "finale",

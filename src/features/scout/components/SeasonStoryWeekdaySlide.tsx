@@ -9,6 +9,9 @@ import { step } from "@/features/scout/helpers/season-story-step"
 import { capitalize, weekdayName } from "@/features/scout/helpers/season-summary-text"
 import * as m from "@/paraglide/messages.js"
 
+/** Halfway through the bars filling (they end near 1500ms), so the answer follows them closely. */
+const WEEKDAY_LATE = "750ms"
+
 type SeasonStoryWeekdaySlideProps = {
   slide: Extract<Slide, { kind: "weekday" }>
   wide: boolean
@@ -20,14 +23,18 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_weekday_eyebrow()}</Eyebrow>
+        {/* The day and its count wait for the bars, so the screen asks before it answers. */}
         <p
-          style={step(1)}
+          style={{ ...step(1), "--late": WEEKDAY_LATE }}
           data-enter="left"
           className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
         >
           {capitalize(weekdayName(slide.best, "long"))}
         </p>
-        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+        <p
+          style={{ ...step(2), "--late": WEEKDAY_LATE }}
+          className="text-xl font-semibold text-(--ink-soft)"
+        >
           {m.season_story_weekday_count({
             count: number(slide.weekdays[slide.best] ?? 0),
             day: capitalize(weekdayName(slide.best, "long"))
@@ -44,7 +51,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
           {slide.weekdays.map((count, day) => (
             <li
               key={day}
-              style={step(day + 3)}
+              style={step(day + 1)}
               data-enter="right"
               className={cn(
                 "grid grid-cols-[2.75rem_1fr] items-center gap-3",

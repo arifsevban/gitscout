@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 
+import { RecapBentoStill } from "@/features/scout/components/RecapBentoStill"
 import { SeasonStoryMark } from "@/features/scout/components/SeasonStoryBrand"
 import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
 import {
@@ -39,6 +40,10 @@ export function SeasonStoryStill({
   occasion,
   frame = STORY_FRAME
 }: SeasonStoryStillProps) {
+  // The upright summary is the bento picture as it stands, already drawn at the story's size.
+  if (slide.kind === "finale" && frame.width <= frame.height) {
+    return <RecapBentoStill report={report} slides={[slide]} />
+  }
   const screenColor = storyScreenColor(slide, report)
   // As in the live story: a frame wider than tall lays the screen out landscape, the card on its own half.
   const wide = frame.width > frame.height

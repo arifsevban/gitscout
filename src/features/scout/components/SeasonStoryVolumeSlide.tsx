@@ -7,7 +7,7 @@ import { SeasonStoryFacts as Facts } from "@/features/scout/components/SeasonSto
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { SeasonStoryUnit as Unit } from "@/features/scout/components/SeasonStoryUnit"
-import { number } from "@/features/scout/helpers/player-text"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import { dayMonth } from "@/features/scout/helpers/season-story-text"
@@ -38,6 +38,14 @@ export function SeasonStoryVolumeSlide({
           <Count still={still} value={slide.contributions} format={plain} />
         </BigNumber>
         <Unit index={2}>{m.season_story_volume_unit()}</Unit>
+        {slide.growth === null || !season.previous ? null : (
+          <Growth
+            pct={slide.growth}
+            year={season.year}
+            current={slide.contributions}
+            previous={season.previous}
+          />
+        )}
       </Part>
       <Part kind="visual">
         {/* The chart fills the visual band, so the tallest week reaches its top. */}
@@ -73,5 +81,56 @@ export function SeasonStoryVolumeSlide({
         </Facts>
       </Part>
     </Screen>
+  )
+}
+
+/**
+ * Last year's comparison as a small tilted card, shown once the weekly chart has finished growing: the change
+ * in big type, and beside it the two years as bars, so the jump is seen as well as read.
+ */
+function Growth({
+  pct,
+  year,
+  current,
+  previous
+}: {
+  pct: number
+  year: number
+  current: number
+  previous: number
+}) {
+  const max = Math.max(current, previous, 1)
+  const years = [
+    { year, value: current, now: true },
+    { year: year - 1, value: previous, now: false }
+  ]
+  return (
+    <div className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3">
+      <div className="flex flex-col gap-1">
+        <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+          {m.season_story_volume_growth_label({ year: year - 1 })}
+        </span>
+        <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+          {pct > 0 ? "+" : ""}
+          {percent(pct)}
+        </span>
+      </div>
+      <ul className="flex w-[30cqw] max-w-36 flex-col gap-1.5 font-mono text-[11px] font-semibold">
+        {years.map((entry, index) => (
+          <li key={entry.year} className="flex items-center gap-2">
+            <span className={entry.now ? "text-white" : "text-white/55"}>{entry.year}</span>
+            <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+              <span
+                style={{ ...step(index), width: `${(entry.value / max) * 100}%` }}
+                className={cn(
+                  "season-story-growth-bar block h-full rounded-full",
+                  entry.now ? "bg-(--screen,var(--tier))" : "bg-white/40"
+                )}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

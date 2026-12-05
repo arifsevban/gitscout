@@ -21,6 +21,7 @@ import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 
+import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
@@ -59,6 +60,9 @@ import { localizeHref } from "@/paraglide/runtime.js"
 
 /** A press shorter than this is a tap; a longer one only holds the screen. */
 const TAP_MS = 250
+/** The longest a screen's entrance holds the arrows back, whatever runs on it. */
+const SETTLE_MAX_MS = 3500
+
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
 type SeasonStoryProps = {
@@ -110,6 +114,8 @@ export function SeasonStory({
   const [frame, setFrame] = useState({ width: 0, height: 0 })
   const rootRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  // True while the current screen's entrance still plays; the arrows wait for it.
+  const settlingRef = useRef(false)
   const press = useRef<{ at: number; x: number } | null>(null)
 
   const last = slides.length - 1
@@ -146,9 +152,11 @@ export function SeasonStory({
   const music = useSeasonMusic({ kind: slide?.kind, playing: !stopped, startMuted })
 
   const next = () => {
+    if (settlingRef.current) return
     if (index < last) setIndex(index + 1)
   }
   const previous = () => {
+    if (settlingRef.current) return
     if (index > 0) setIndex(index - 1)
     else setRun(run + 1)
   }
@@ -157,6 +165,40 @@ export function SeasonStory({
     setRun(run + 1)
     setPaused(false)
   }
+
+  // A screen plays its entrance through before the arrows, keys or taps move on: until every finite
+  // animation on it has finished (the timer bar and endless loops aside), or SETTLE_MAX_MS at the most.
+  useEffect(() => {
+    const element = frameRef.current
+    if (!element || typeof element.getAnimations !== "function") return
+    // The arrows show it too: dimmed while the entrance plays (a data attribute, so no render is needed).
+    const mark = (settling: boolean) => {
+      settlingRef.current = settling
+      rootRef.current?.toggleAttribute("data-settling", settling)
+    }
+    mark(true)
+    let cancelled = false
+    const settle = () => {
+      if (!cancelled) mark(false)
+    }
+    // Reading the animations flushes styles, so the new screen's entrances are already listed. No frame
+    // wait: a hidden tab runs no frames and would hold the arrows until the cap.
+    const entrances = element.getAnimations({ subtree: true }).filter((animation) => {
+      const effect = animation.effect
+      const target = effect instanceof KeyframeEffect ? effect.target : null
+      return (
+        effect?.getTiming().iterations !== Infinity &&
+        !(target instanceof Element && target.classList.contains("season-story-progress"))
+      )
+    })
+    void Promise.allSettled(entrances.map((animation) => animation.finished)).then(settle)
+    const cap = setTimeout(settle, SETTLE_MAX_MS)
+    return () => {
+      cancelled = true
+      clearTimeout(cap)
+      mark(false)
+    }
+  }, [index, run])
 
   const screenKind = slide?.kind
   useEffect(() => {
@@ -319,6 +361,9 @@ export function SeasonStory({
             className="season-story-backdrop"
           />
         ) : null}
+        {/* Every screen's dots react to the pointer and cover the whole frame, under the top bar too. Drawn
+          again for each tone, since a tone sets the dots' ink. */}
+        <HeroDotField key={slide ? (screenColor?.tone ?? SEASON_STORY_TONE[slide.kind]) : "none"} />
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
           <ol aria-hidden className="flex gap-1">
@@ -474,7 +519,7 @@ export function SeasonStory({
         className="pointer-events-none fixed top-0 -left-[10000px]"
       >
         {savingSlide ? (
-          <SeasonStoryStill report={report} slide={savingSlide} voice="other" occasion={occasion} />
+          <SeasonStoryStill report={report} slide={savingSlide} voice={voice} occasion={occasion} />
         ) : null}
       </div>
 

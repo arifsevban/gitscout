@@ -1512,6 +1512,71 @@
   background: #0a0a0a;
 }
 
+/* The contributions screen's change against last year: a dark card on the green, tilted like the
+   languages screen's lead card. */
+.season-story-growth {
+  background: #0a0a0a;
+  color: #fff;
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.3);
+  rotate: -2deg;
+}
+
+/* The field as a role badge on a story screen: the role's own hue, solid, so it reads over a flag too. */
+.season-story-role {
+  background-color: oklch(0.88 0.1 var(--role-h, 250));
+  color: oklch(0.32 0.12 var(--role-h, 250));
+}
+
+/* An upright screen on a landscape frame: the phone layout in a centred column of a phone's proportions,
+   sized by its own width and height like the frame on a phone. */
+.season-story-column {
+  container-type: size;
+  /* Room at the foot for the arrows, which sit at the bottom centre of a landscape screen. */
+  height: calc(100% - 3.5rem);
+  width: min(100%, 56cqh);
+  margin-inline: auto;
+}
+
+/* A scout note's panel: solid, so the dots behind never show through the words. */
+.season-story-note {
+  background: #161616;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
+.season-story-frame[data-tone="plain"] {
+  background: #070707;
+}
+
+.season-story-frame[data-tone="plain"]::before {
+  background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
+}
+
+/* The live story draws its dots on the pointer-reactive canvas, so the CSS texture steps aside. */
+.season-story-frame:has(.home-hero-dots)::before {
+  content: none;
+}
+
+.season-story-frame .home-hero-dots {
+  color: #fff;
+}
+
+/* A screen filled with its colour sets its type dark, and its dots too, unless its ink is light. */
+.season-story-frame[data-tone="fill"]:not([data-ink="light"]) .home-hero-dots {
+  color: #000;
+}
+
+/* The summary bento drawn bare inside the live story: the frame already has the ground and the dots. */
+.season-share[data-bare] {
+  background: none;
+}
+
+.season-share[data-bare]::before {
+  content: none;
+}
+
 /* A place counted in a country: the country's flag, large and blurred, behind the screen, darkened at
    the bottom where the words sit. Any flag works, so every country gets its own colours. */
 .season-story-frame[data-tone="flag"] {
@@ -1565,7 +1630,7 @@
     border-color: transparent;
     opacity: 0.4;
     transition:
-      opacity 150ms ease,
+      opacity 250ms ease,
       background-color 150ms ease;
   }
 
@@ -1691,7 +1756,7 @@
   bottom: -0.12em;
   translate: none;
   rotate: none;
-  font-size: 48cqh;
+  font-size: 40cqh;
 }
 
 .season-story-screen[data-wide] > .season-story-part {
@@ -1793,6 +1858,17 @@
   opacity: 0.25;
 }
 
+/* While a screen's entrance plays the arrows can't move on, and look it; they come back over 250ms. */
+.season-story-side {
+  transition: opacity 250ms ease;
+}
+
+.season-story[data-settling] .season-story-side:not(:disabled) {
+  opacity: 0.2;
+  background: transparent;
+  cursor: default;
+}
+
 /*
   Phones show no arrows: taps on the slide do it. Screen readers and keyboards still need the buttons, so
   they sit out of flow at the bottom centre, clipped until one takes keyboard focus.
@@ -1828,8 +1904,13 @@
   line-height: 1;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  color: var(--screen, var(--tier));
-  opacity: 0.13;
+  /* Outlined and faint, so the drifting words stay behind the screen's headline. */
+  /* The letters' own overlapping strokes would show inside an outline; a dark fill painted over the stroke
+     hides them and leaves only each letter's edge. */
+  color: #0a0a0a;
+  -webkit-text-stroke: 3px var(--screen, var(--tier));
+  paint-order: stroke fill;
+  opacity: 0.22;
 }
 
 .season-story-marquee-row[data-row="1"] {
@@ -1842,7 +1923,8 @@
   left: 50%;
   translate: -50% -50%;
   rotate: -90deg;
-  font-size: 60cqh;
+  /* Small enough that all four digits fit the frame's height once turned. */
+  font-size: 40cqh;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1870,11 +1952,23 @@
   .season-story-screen > *:not(.season-story-outline-layer, .season-story-part),
   .season-story-part > * {
     animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 110ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 110ms);
   }
 
   .season-story-outline {
     animation: season-story-fade 900ms ease-out both;
+  }
+
+  /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
+  .season-story-part > .season-story-after-chart {
+    animation-delay: 1800ms;
+  }
+
+  /* The two years' bars fill in once the card has landed. */
+  .season-story-growth-bar {
+    transform-origin: left;
+    animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(2200ms + var(--i, 0) * 150ms);
   }
 
   .season-story-bar {
@@ -1891,7 +1985,8 @@
 
   /*
     Each screen moves its pieces its own way (`data-enter`), so a run of screens doesn't rise from below
-    every time. The stagger (`--i`) stays the same, and nothing waits longer than the default rise.
+    every time. The stagger (`--i`) stays the same; `--late` holds a piece back, as an answer that waits
+    for its chart.
   */
   .season-story-screen [data-enter="none"] {
     animation: none;
@@ -1899,39 +1994,39 @@
 
   .season-story-screen [data-enter="left"] {
     animation: season-enter-left 600ms cubic-bezier(0.3, 1.25, 0.5, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="right"] {
     animation: season-enter-right 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="below"] {
     animation: season-enter-below 640ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="fade"] {
     animation: season-story-fade 700ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="flip"] {
     transform-origin: 50% 0;
     animation: season-enter-flip 640ms cubic-bezier(0.34, 1.25, 0.64, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="drop"] {
     transform-origin: 50% 100%;
     animation: season-enter-drop 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="slam"] {
     animation: season-enter-slam 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   /* The two sides of a duel, mirrored: each from its own edge (`--side`), at the same moment. */
@@ -1941,18 +2036,54 @@
 
   .season-story-screen [data-enter="zoom"] {
     animation: season-enter-zoom 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="pop"] {
+    animation: season-enter-pop 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="reveal"] {
     animation: season-enter-reveal 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 100ms);
+    animation-delay: calc(var(--late, 0ms) + var(--i, 0) * 100ms);
   }
 
   .season-story-screen [data-enter="letter"] {
     transform-origin: 50% 100%;
     animation: season-enter-letter 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
-    animation-delay: calc(120ms + var(--l, 0) * 45ms);
+    animation-delay: calc(var(--late, 0ms) + 120ms + var(--l, 0) * 45ms);
+  }
+
+  /* The duel's swords: each swings in from its own side and they meet in the middle. */
+  /* Once the swing settles, the single blades fade out as the crossed-swords icon fades in. */
+  .season-story-sword {
+    animation:
+      season-sword-draw 640ms cubic-bezier(0.3, 1.3, 0.5, 1) both,
+      season-sword-out 160ms ease-out forwards;
+    animation-delay: calc(var(--i, 0) * 100ms), calc(var(--i, 0) * 100ms + 640ms);
+  }
+
+  .season-story-swords {
+    animation: season-sword-in 160ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 100ms + 640ms);
+  }
+
+  /* The live summary: the photo row first, then the cells one after another in reading order. */
+  .season-story-bento-live .season-bento-head {
+    animation: season-bento-drop 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 100ms;
+  }
+
+  /* The share button a beat after the last cell has landed (300ms + 9 × 90ms + 560ms). */
+  .season-story-bento-share {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 1950ms;
+  }
+
+  .season-story-bento-live .season-bento-tile {
+    animation: season-enter-pop 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i, 0) * 90ms);
   }
 
   .season-story-marquee-row {
@@ -1962,6 +2093,17 @@
   .season-story-marquee-row[data-row="1"] {
     animation-direction: reverse;
     animation-duration: 44s;
+  }
+
+  /* A wide screen shows the rows much larger, so the same pace would rush past: slower there. */
+  @media (min-width: 64rem) {
+    .season-story-marquee-row {
+      animation-duration: 80s;
+    }
+
+    .season-story-marquee-row[data-row="1"] {
+      animation-duration: 96s;
+    }
   }
 
   .season-story-dot {
@@ -2072,6 +2214,101 @@
     scale: 0.94;
   }
   100% {
+    scale: 1;
+  }
+}
+
+/* The left sword as drawn, the right one mirrored; `--dir` mirrors the swing too, since the individual
+   `translate` and `rotate` act before the mirroring `transform`. */
+.season-story-sword[data-side="left"] {
+  --dir: 1;
+}
+
+.season-story-sword[data-side="right"] {
+  --dir: -1;
+  transform: scaleX(-1);
+}
+
+/* Still and with reduced motion only the crossed-swords icon shows; the motion rules swap them in. */
+.season-story-sword {
+  opacity: 0;
+}
+
+@keyframes season-sword-draw {
+  0% {
+    opacity: 0;
+    translate: calc(var(--dir) * -2.5rem) 0.25rem;
+    rotate: calc(var(--dir) * -55deg);
+  }
+  60% {
+    opacity: 1;
+    translate: calc(var(--dir) * 0.15rem) 0;
+    rotate: calc(var(--dir) * 10deg);
+  }
+  /* The knock back from the clash. */
+  80% {
+    translate: calc(var(--dir) * -0.2rem) 0;
+    rotate: calc(var(--dir) * -4deg);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes season-sword-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes season-sword-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Drops in from above, lands a little low and settles. */
+@keyframes season-bento-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -3.5rem;
+  }
+  60% {
+    opacity: 1;
+    translate: 0 0.4rem;
+  }
+  80% {
+    translate: 0 -0.15rem;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Grows in place from a little smaller, overshoots a touch and settles: a small bounce. */
+@keyframes season-enter-pop {
+  0% {
+    opacity: 0;
+    scale: 0.86;
+  }
+  55% {
+    opacity: 1;
+    scale: 1.04;
+  }
+  78% {
+    scale: 0.985;
+  }
+  100% {
+    opacity: 1;
     scale: 1;
   }
 }

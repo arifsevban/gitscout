@@ -1,6 +1,6 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthText, number, percent, strengthText } from "@/features/scout/helpers/player-text"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import {
@@ -29,7 +29,8 @@ export const monthShort = (month: number, year: number) =>
 
 /** Where a field place is counted: among the field's developers in the country, or on Gitscout. */
 export function fieldPlaceText(
-  slide: Pick<SeasonFieldRank, "total" | "position" | "country">
+  // A field (Frontend) or a language (JavaScript): the sentence reads the same for both.
+  slide: Pick<SeasonFieldRank, "total" | "country"> & { position: string }
 ): string {
   return slide.country
     ? m.season_story_place_country({
@@ -40,6 +41,29 @@ export function fieldPlaceText(
         countryIn: turkishLocativeAdjective(countryName(slide.country))
       })
     : m.season_story_place_world({ total: number(slide.total), position: slide.position })
+}
+
+/**
+ * The sentence under a language place that leads the screen, with the language placed by name rather than
+ * right after the count ("C yazan … 45 geliştirici", not "45 C", which reads as a temperature). `language`
+ * may be a marker the screen swaps for the logo and the name.
+ */
+export function languageLeadText(language: {
+  name: string
+  total: number
+  country: CountryCode | null
+}): string {
+  return language.country
+    ? m.season_story_place_language_lead_country({
+        total: number(language.total),
+        language: language.name,
+        country: countryName(language.country),
+        countryIn: turkishLocativeAdjective(countryName(language.country))
+      })
+    : m.season_story_place_language_lead_world({
+        total: number(language.total),
+        language: language.name
+      })
 }
 
 /** The language place under the field place, saying where it is counted just as the field place does. */
@@ -110,6 +134,17 @@ export function seasonStorySlideTitle(
       return `#${number(slide.rank)} ${fieldPlaceText(slide)}`
     case "rival":
       return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
+    case "mentors":
+      return [
+        m.season_story_mentors_eyebrow_own(),
+        ...slide.mentors.map((mentor) => `${mentor.player.name} (${mentor.player.ovr})`)
+      ].join(", ")
+    case "scout":
+      return [
+        m.season_story_scout_eyebrow(),
+        ...slide.strengths.map((key) => strengthText(report.player.stats[key].summary)),
+        ...slide.growth.map((key) => growthText(key))
+      ].join(". ")
     case "finale":
       return [
         own

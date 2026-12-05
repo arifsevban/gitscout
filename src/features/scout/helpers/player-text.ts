@@ -285,7 +285,8 @@ function compact(value: number, locale: Locale): string {
 }
 
 /** Güçlü yan cümlesi; stat özetindeki sayılarla somutlaşır. */
-function strengthText(summary: Stat["summary"], locale: Locale): string {
+/** One strength of the scout note, with the figure behind it. */
+export function strengthText(summary: Stat["summary"], locale: Locale = getLocale()): string {
   const options = { locale }
   switch (summary.key) {
     case "act":
@@ -323,6 +324,11 @@ const ARCHETYPE_GROWTH = {
   con: m.archetype_growth_con,
   exp: m.archetype_growth_exp
 } as const satisfies Record<StatKey, LocalizedMessage>
+
+/** One piece of the scout note's advice, for a weak stat. */
+export function growthText(key: StatKey, locale: Locale = getLocale()): string {
+  return ARCHETYPE_GROWTH[key]({}, { locale })
+}
 
 /** Scout notu: güçlü yanlar sayılarıyla, ardından tavsiyeler; toplam üç madde. */
 export function archetypeNote(

@@ -1,6 +1,7 @@
 import type { Season, SeasonStanding } from "@/features/scout/helpers/season"
 import type { SeasonFieldRank, SeasonLanguageRank } from "@/features/scout/helpers/season-highlight"
 import type { LanguageShare } from "@/features/scout/helpers/season-languages"
+import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 export type YearlyTotal = { year: number; total: number; reviews?: number }
@@ -64,6 +65,8 @@ export type SeasonReport = {
    */
   rival: ListPlayer | null
   rivalLocal: boolean
+  /** People to follow: further along for bronze and silver, strong in a gold card's clear gap; often none. */
+  mentors: SeasonMentors
   /** The card's place among the developers of its main language; null when that says nothing. */
   languageRank: SeasonLanguageRank | null
   /** Public repos the player committed to most over the last year, most first, by short name. */

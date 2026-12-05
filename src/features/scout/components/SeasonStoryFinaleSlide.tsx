@@ -1,11 +1,10 @@
-import { Fragment } from "react"
+import { Fragment, useLayoutEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
-
-import { cn } from "cn"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { RecapBentoStill } from "@/features/scout/components/RecapBentoStill"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
@@ -44,48 +43,51 @@ export function SeasonStoryFinaleSlide({
   actions
 }: SeasonStoryFinaleSlideProps) {
   const { card, season } = report
-  // The recap in one picture, the one people share most: the card at its centre, the year's lines
-  // under it in plain type, the address at the foot when saved. On a landscape frame the card sits on
-  // the left, as in the recap's link preview.
-  // Watching on a phone, the story's own top bar already says whose year it is, so the title gives
-  // its room to the card; a saved image and the landscape screen keep it.
-  const titled = wide || !actions
-  return (
-    <Screen
-      wide={wide}
-      flipped
-      free
-      className={wide ? undefined : cn("items-center text-center", titled ? "gap-3" : "gap-6")}
-    >
-      {titled ? (
-        // A saved upright picture lets the name breathe below the season in its corner.
-        <Part kind="lead" className={wide ? undefined : "pt-6"}>
-          <div
-            style={step(0)}
-            className={cn("flex flex-col gap-1", wide ? "items-start" : "items-center")}
-          >
-            <p className="font-mono text-sm font-semibold text-(--mark)">
-              {rarityLabel(card.rarity)} · {card.ovr}
-            </p>
-            {own ? (
-              <p className="season-share-headline line-clamp-2 text-[clamp(1.75rem,9cqw,2.75rem)] text-balance">
-                {m.season_heading_own({ year: season.year })}
-              </p>
-            ) : (
-              // Beside the card the title follows the link preview: one line where it fits, the separator
-              // never opening a line. Upright it is the name alone.
-              <p className="season-share-headline flex max-w-full flex-col text-[clamp(1.75rem,9cqw,2.75rem)]">
-                {/* Upright the title only shows on a saved picture, whose corner already says the year. */}
-                {(wide ? recapTitleLines(card.name, season.year) : [card.name]).map((line) => (
-                  <span key={line} className="truncate">
-                    {line}
-                  </span>
-                ))}
-              </p>
-            )}
+  // Upright, the summary is the recap's bento picture, scaled to the room above the share button.
+  if (!wide) {
+    return (
+      <div className="flex h-full flex-col">
+        <FittedBento report={report} slide={slide} />
+        {/* The share button sits in the middle of the room under the bento, not on the frame's edge. */}
+        {actions ? (
+          <div className="flex shrink-0 basis-[18%] items-center justify-center">
+            <div
+              style={step(1)}
+              className="season-story-action season-story-bento-share grid w-full max-w-56 gap-2"
+            >
+              {actions.share}
+            </div>
           </div>
-        </Part>
-      ) : null}
+        ) : null}
+      </div>
+    )
+  }
+  // On a landscape frame the card sits on the left with the year's lines beside it, as in the recap's
+  // link preview.
+  return (
+    <Screen wide flipped free>
+      <Part kind="lead">
+        <div style={step(0)} className="flex flex-col items-start gap-1">
+          <p className="font-mono text-sm font-semibold text-(--mark)">
+            {rarityLabel(card.rarity)} · {card.ovr}
+          </p>
+          {own ? (
+            <p className="season-share-headline line-clamp-2 text-[clamp(1.75rem,9cqw,2.75rem)] text-balance">
+              {m.season_heading_own({ year: season.year })}
+            </p>
+          ) : (
+            // Beside the card the title follows the link preview: one line where it fits, the separator
+            // never opening a line.
+            <p className="season-share-headline flex max-w-full flex-col text-[clamp(1.75rem,9cqw,2.75rem)]">
+              {recapTitleLines(card.name, season.year).map((line) => (
+                <span key={line} className="truncate">
+                  {line}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      </Part>
       <Part kind="visual" className="items-center">
         <ScaledCard
           index={1}
@@ -98,32 +100,16 @@ export function SeasonStoryFinaleSlide({
         {slide.facts.length > 0 ? (
           <dl
             style={step(2)}
-            // Upright: held to a reading width and centred, so the columns don't drift to the edges.
-            // Beside the card: aligned with the title, as in the link preview.
-            className={cn(
-              "grid w-full grid-cols-2 gap-y-5",
-              wide
-                ? "max-w-[34rem] gap-x-8 text-start"
-                : "mx-auto max-w-[25rem] gap-x-6 text-center"
-            )}
+            // Aligned with the title, as in the link preview.
+            className="grid w-full max-w-[34rem] grid-cols-2 gap-x-8 gap-y-5 text-start"
           >
             {slide.facts.map((fact) => (
               <Fragment key={fact.kind}>
-                <div
-                  className={cn(
-                    "flex min-w-0 flex-col gap-0.5",
-                    wide ? "items-start" : "items-center"
-                  )}
-                >
+                <div className="flex min-w-0 flex-col items-start gap-0.5">
                   <dt className="truncate font-mono text-xs text-(--ink-soft)">
                     {summaryLabel(fact)}
                   </dt>
-                  <dd
-                    className={cn(
-                      "season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]",
-                      !wide && "justify-center"
-                    )}
-                  >
+                  <dd className="season-share-headline flex min-w-0 items-center gap-2 text-[clamp(1.125rem,5.5cqw,1.5rem)]">
                     {fact.kind === "repos" ? (
                       // Most worked on first; the order is the ranking, so no share is shown.
                       <ol className="flex min-w-0 flex-col font-mono text-[0.6em] leading-snug font-semibold">
@@ -165,16 +151,73 @@ export function SeasonStoryFinaleSlide({
           </dl>
         ) : null}
         {actions ? (
-          // Full width under the thumb on a phone; beside the card it keeps to its label, under the text.
-          <div
-            style={step(3)}
-            className={cn("season-story-action mt-auto grid gap-2", wide ? "w-56" : "w-full")}
-          >
+          // Beside the card it keeps to its label, under the text.
+          <div style={step(3)} className="season-story-action mt-auto grid w-56 gap-2">
             {actions.share}
           </div>
         ) : null}
       </Part>
     </Screen>
+  )
+}
+
+const BENTO_FILL = 0.93
+
+/** The bento's photo row and cells, scaled as a whole to fill the room the box gives it. */
+function FittedBento({
+  report,
+  slide
+}: {
+  report: SeasonReport
+  slide: Extract<Slide, { kind: "finale" }>
+}) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const bentoRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<{ scale: number; width: number; height: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const bento = bentoRef.current
+    if (!box || !bento) return
+    const measure = () => {
+      // The bento's own size, before the scale; its height follows its languages and repos.
+      const width = bento.offsetWidth
+      const height = bento.offsetHeight
+      if (!width || !height) return
+      // A little short of the full room, so the bento keeps some air around it.
+      const scale = BENTO_FILL * Math.min(box.clientWidth / width, box.clientHeight / height)
+      setFit({ scale, width, height })
+    }
+    measure()
+    const resize = new ResizeObserver(measure)
+    resize.observe(box)
+    resize.observe(bento)
+    return () => resize.disconnect()
+  }, [])
+
+  return (
+    <div
+      ref={boxRef}
+      style={step(0)}
+      className="relative flex min-h-0 flex-1 items-center justify-center"
+    >
+      <div
+        style={{
+          width: fit ? fit.width * fit.scale : 0,
+          height: fit ? fit.height * fit.scale : 0,
+          opacity: fit ? 1 : 0
+        }}
+        className="relative"
+      >
+        <div
+          ref={bentoRef}
+          style={{ transform: `scale(${fit?.scale ?? 1})` }}
+          className="season-story-bento-live absolute top-0 left-0 origin-top-left"
+        >
+          <RecapBentoStill report={report} slides={[slide]} bare />
+        </div>
+      </div>
+    </div>
   )
 }
 

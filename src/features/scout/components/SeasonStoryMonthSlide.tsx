@@ -13,6 +13,9 @@ import { capitalize, monthName } from "@/features/scout/helpers/season-summary-t
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
+/** When the last month's bar has grown: 300ms + 11 × 2 × 14ms + 700ms. */
+const MONTH_LATE = "1300ms"
+
 type SeasonStoryMonthSlideProps = {
   slide: Extract<Slide, { kind: "month" }>
   report: SeasonReport
@@ -32,14 +35,18 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
       />
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_month_eyebrow()}</Eyebrow>
+        {/* The month and its count wait for the chart, so the screen asks before it answers. */}
         <p
-          style={step(1)}
+          style={{ ...step(1), "--late": MONTH_LATE }}
           data-enter="none"
           className="season-share-headline text-[clamp(3rem,17cqw,7rem)]"
         >
           <Letters text={capitalize(monthName(slide.best, season.year))} />
         </p>
-        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
+        <p
+          style={{ ...step(2), "--late": MONTH_LATE }}
+          className="text-xl font-semibold text-(--ink-soft)"
+        >
           {m.season_story_month_count({
             count: number(slide.monthly[slide.best] ?? 0),
             month: capitalize(monthName(slide.best, season.year))

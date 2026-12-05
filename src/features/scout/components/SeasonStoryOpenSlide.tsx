@@ -17,47 +17,57 @@ type SeasonStoryOpenSlideProps = {
 
 export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOpenSlideProps) {
   const { card, season } = report
+  const words = (
+    <Part kind="lead" alone>
+      <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
+      <div style={step(1)}>
+        <SeasonHeadline
+          as="p"
+          text={
+            own
+              ? m.season_story_open_title_own({ year: season.year })
+              : m.season_story_open_title_other({ name: card.name, year: season.year })
+          }
+          className="text-[clamp(2.75rem,15cqw,5rem)]"
+        />
+      </div>
+      <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
+        {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
+      </p>
+      <div style={step(3)} data-enter="below" className="mt-auto flex items-center gap-3">
+        <img
+          src={avatarSrc(card.avatarUrl, 112)}
+          alt=""
+          width={56}
+          height={56}
+          className="size-14 rounded-full bg-white/10 ring-2 ring-(--tier)"
+        />
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-lg font-bold">{card.name}</span>
+          <span className="truncate font-mono text-sm text-(--ink-soft)">
+            @{card.login} · {card.position}
+          </span>
+        </div>
+      </div>
+      {/* Phones only: a mouse has the arrows beside the frame. */}
+      {still ? null : (
+        <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
+          {m.season_story_hint()}
+        </p>
+      )}
+    </Part>
+  )
   return (
     <Screen wide={wide}>
       <Outline year={season.year} />
-      <Part kind="lead" alone>
-        <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
-        <div style={step(1)}>
-          <SeasonHeadline
-            as="p"
-            text={
-              own
-                ? m.season_story_open_title_own({ year: season.year })
-                : m.season_story_open_title_other({ name: card.name, year: season.year })
-            }
-            className="text-[clamp(2.75rem,15cqw,5rem)]"
-          />
+      {wide ? (
+        // The words in the same centred column as every other screen; the year stays across the whole screen.
+        <div className="season-story-column absolute inset-x-0 top-0">
+          <Screen wide={false}>{words}</Screen>
         </div>
-        <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
-          {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
-        </p>
-        <div style={step(3)} data-enter="below" className="mt-auto flex items-center gap-3">
-          <img
-            src={avatarSrc(card.avatarUrl, 112)}
-            alt=""
-            width={56}
-            height={56}
-            className="size-14 rounded-full bg-white/10 ring-2 ring-(--tier)"
-          />
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-lg font-bold">{card.name}</span>
-            <span className="truncate font-mono text-sm text-(--ink-soft)">
-              @{card.login} · {card.position}
-            </span>
-          </div>
-        </div>
-        {/* Phones only: a mouse has the arrows beside the frame. */}
-        {still ? null : (
-          <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
-            {m.season_story_hint()}
-          </p>
-        )}
-      </Part>
+      ) : (
+        words
+      )}
     </Screen>
   )
 }
