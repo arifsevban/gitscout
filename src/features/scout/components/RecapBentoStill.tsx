@@ -110,7 +110,8 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
                   aria-hidden
                   viewBox={`0 0 ${SPARK.width} ${SPARK.height + SPARK_FLOOR}`}
                   preserveAspectRatio="none"
-                  className="scout-card-accent mt-auto h-16 w-full"
+                  // Bled to the cell's edges: the inner face's padding is taken back on the sides and the foot.
+                  className="scout-card-accent -mx-4 mt-auto -mb-3.5 h-16 w-[calc(100%+2rem)] max-w-none"
                 >
                   {/* The fill reaches the foot of the drawing, below the line's own floor. */}
                   <path
@@ -268,7 +269,7 @@ function Tile({
       />
       <div
         className={cn(
-          "scout-card-inner relative flex min-h-0 flex-1 rounded-[14px] px-4 py-3.5",
+          "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
           row ? "items-center justify-between" : "min-h-28 flex-col gap-2"
         )}
       >
