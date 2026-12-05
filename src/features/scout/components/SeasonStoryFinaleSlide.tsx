@@ -51,7 +51,7 @@ export function SeasonStoryFinaleSlide({
         {actions ? (
           <div
             style={step(1)}
-            className="season-story-action mx-auto grid w-full max-w-56 shrink-0 gap-2"
+            className="season-story-action season-story-bento-share mx-auto grid w-full max-w-56 shrink-0 gap-2"
           >
             {actions.share}
           </div>

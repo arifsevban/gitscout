@@ -91,7 +91,8 @@ export function SeasonStoryRivalSlide({
           >
             <Sword data-side="left" className="season-story-sword absolute inset-0 size-full" />
             <Sword data-side="right" className="season-story-sword absolute inset-0 size-full" />
-            <span className="season-story-spark" />
+            {/* After the clash the two blades give way to the crossed-swords icon, which draws them cleanly. */}
+            <Swords className="season-story-swords absolute inset-0 size-full" />
           </span>
           <Face
             name={rival.name}
