@@ -10,10 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { RecapCoverTiles } from "@/features/scout/components/RecapCoverTiles"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
-import {
-  SEASON_SHARE_ACCENT,
-  SEASON_SHARE_TIER
-} from "@/features/scout/constants/season-share.constants"
+import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
@@ -57,10 +54,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
   ].filter(Boolean)
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
-  const style = {
-    "--tier": SEASON_SHARE_TIER[card.rarity],
-    "--accent": SEASON_SHARE_ACCENT
-  } as CSSProperties
+  const style = { "--tier": SEASON_SHARE_TIER[card.rarity] } as CSSProperties
 
   return (
     <main
@@ -89,12 +83,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
         <RecapCoverTiles report={report} slides={slides} />
 
         <div className="flex flex-wrap justify-center gap-3">
-          {/* The page's one bright button: the story is what it is for. */}
-          <Button
-            size="lg"
-            onClick={onWatch}
-            className="bg-(--accent) font-semibold text-black shadow-[0_8px_30px_-8px_var(--accent)] hover:bg-(--accent)/90"
-          >
+          <Button size="lg" onClick={onWatch}>
             <Play aria-hidden className="fill-current" />
             {own ? m.recap_landing_watch_own() : m.recap_cover_watch()}
           </Button>

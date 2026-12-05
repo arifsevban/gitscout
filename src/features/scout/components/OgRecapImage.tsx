@@ -1,6 +1,6 @@
 import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY } from "@/lib/og-image"
 
-import { OgFlag } from "@/features/scout/components/OgFlag"
+import { OgFlag, ogFlagSrc } from "@/features/scout/components/OgFlag"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { LANGUAGE_ICONS } from "@/features/scout/constants/language-icons.constants"
@@ -9,6 +9,7 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { drawableName } from "@/features/scout/helpers/card-name"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import type { SummaryFact } from "@/features/scout/helpers/season-story"
@@ -62,6 +63,9 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
   const tier = SEASON_SHARE_TIER[card.rarity]
   const name = drawableName(card.name, card.login)
   const title = recapTitle(name, year)
+  // The flag under the position, as on the story's card and the README badge.
+  const country = playerCountry(card)
+  const flag = country ? ogFlagSrc(country) : undefined
 
   return (
     <div
@@ -94,7 +98,7 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
       />
 
       <div style={{ display: "flex", filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.7))" }}>
-        <OgPlayerCard player={card} avatar={avatar} />
+        <OgPlayerCard player={card} avatar={avatar} flag={flag} />
       </div>
 
       {/* As tall as the card: the heading meets its top edge and the address its bottom edge. */}
