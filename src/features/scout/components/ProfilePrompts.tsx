@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -36,7 +37,8 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
 
   if (viewer && sameLogin(viewer.login, player.login)) {
     return (
-      <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
+      // On wide screens the cards share the badge's height, so both columns end on the same line.
+      <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:*:flex-1">
         {/* With a team picked, the team itself is on the page above. */}
         {player.dreamTeam.length > 0 ? null : (
           <PromptCard icon={Users} title={m.dream_team_title()} text={m.dream_team_empty_own()}>
@@ -129,12 +131,22 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
       </PromptCard>
     )
   }
-  return <SupportCard />
+  return <SupportCard highlight />
 }
 
-function SupportCard() {
+/** `highlight` tints it in Buy Me a Coffee's yellow, for the owner who has nothing else left to do. */
+function SupportCard({ highlight = false }: { highlight?: boolean }) {
   return (
-    <PromptCard icon={Coffee} title={m.home_support_title()} text={m.prompt_support_lead()}>
+    <PromptCard
+      icon={Coffee}
+      title={m.home_support_title()}
+      text={m.prompt_support_lead()}
+      className={
+        highlight
+          ? "border-[#ffdd00]/50 bg-[color-mix(in_oklab,#ffdd00_7%,var(--card))] [&_h2_svg]:text-[#e6c700]"
+          : undefined
+      }
+    >
       <a
         href={siteConfig.links.buyMeACoffee}
         target="_blank"
@@ -153,13 +165,14 @@ type PromptCardProps = {
   icon: LucideIcon
   title: string
   text: string
+  className?: string
   /** The call-to-action link, drawn in the bottom-right corner. */
   children: ReactNode
 }
 
-function PromptCard({ icon: Icon, title, text, children }: PromptCardProps) {
+function PromptCard({ icon: Icon, title, text, className, children }: PromptCardProps) {
   return (
-    <section className="surface flex flex-col justify-between gap-2 p-5">
+    <section className={cn("surface flex flex-col justify-between gap-2 p-5", className)}>
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Icon aria-hidden className="size-4 text-muted-foreground" />
