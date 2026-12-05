@@ -330,14 +330,15 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
 
-  // People to follow: further along for bronze and silver, strong in a gold card's clear gap.
+  // Gitscout's own word on the player: what went well, what to work on.
+  const note = seasonScoutNote(report.player.stats)
+  if (note.strengths.length + note.growth.length > 0) slides.push({ kind: "scout", ...note })
+
+  // Then people to follow, after the note has said what to work on: further along for bronze and silver,
+  // strong in a gold card's clear gap.
   if (report.mentors.list.length > 0) {
     slides.push({ kind: "mentors", focus: report.mentors.focus, mentors: report.mentors.list })
   }
-
-  // Gitscout's own word on the player before the card: what went well, what to work on.
-  const note = seasonScoutNote(report.player.stats)
-  if (note.strengths.length + note.growth.length > 0) slides.push({ kind: "scout", ...note })
 
   slides.push({
     kind: "finale",
