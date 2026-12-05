@@ -170,8 +170,9 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             </Tile>
           ) : null}
           {place ? (
-            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-4" row>
-              <span className="flex items-center gap-2.5">
+            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-4" bigLabel>
+              {/* The label at the top left, the place at the foot on the right. */}
+              <span className="flex items-center gap-2.5 self-end">
                 <Value text={`#${number(place.rank)}`} size="text-[34px]" />
                 {place.country ? (
                   <FlagImage
@@ -268,20 +269,20 @@ function Value({
 
 /**
  * One cell of the bento as a small card from the person's deck: the player card's metal frame, face, dot
- * texture and finish, the label along the top. `row` lays label and value side by side for a full-width strip.
+ * texture and finish, the label along the top. `bigLabel` sets the label a step larger for a wide cell.
  */
 function Tile({
   rarity,
   label,
   className,
-  row,
+  bigLabel,
   list,
   children
 }: {
   rarity: Rarity
   label: string
   className?: string
-  row?: boolean
+  bigLabel?: boolean
   list?: boolean
   children: ReactNode
 }) {
@@ -297,7 +298,7 @@ function Tile({
       <div
         className={cn(
           "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
-          row ? "items-center justify-between" : "min-h-28 flex-col gap-2"
+          "min-h-28 flex-col gap-2"
         )}
       >
         <div
@@ -311,18 +312,13 @@ function Tile({
         <p
           className={cn(
             "scout-card-muted relative font-mono font-semibold tracking-widest uppercase",
-            row ? "text-sm" : "text-[11px]"
+            bigLabel ? "text-sm" : "text-[11px]"
           )}
         >
           {label}
         </p>
         {/* Numbers sit at the foot of their cell; lists start right under the label. */}
-        <div
-          className={cn(
-            "relative flex",
-            row ? "items-center" : list ? "flex-col" : "flex-1 flex-col justify-end"
-          )}
-        >
+        <div className={cn("relative flex", list ? "flex-col" : "flex-1 flex-col justify-end")}>
           {children}
         </div>
       </div>
