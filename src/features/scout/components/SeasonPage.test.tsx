@@ -142,7 +142,7 @@ describe("SeasonPage", () => {
       expect.stringContaining("/og/recap/octocat")
     )
     expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
-    expect(screen.getByRole("button", { name: "Download story" })).toBeInTheDocument()
+    expect(screen.getAllByRole("button", { name: "Download story" })).toHaveLength(3)
     expect(screen.getByRole("link", { name: "Gold" })).toHaveAttribute(
       "href",
       expect.stringContaining("rarity=gold")

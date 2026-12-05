@@ -77,14 +77,14 @@ export function RecapCoverStory({ report, slides }: RecapCoverStoryProps) {
           <SeasonStoryStill report={report} slide={finale} voice="other" occasion={null} />
         </div>
       </div>
-      <figcaption className="font-mono text-xs text-muted-foreground">
+      <figcaption className="font-mono text-[10px] text-muted-foreground sm:text-xs">
         {m.recap_cover_story_meta()}
       </figcaption>
       {/* Phones that share files get the sheet on a second tap: making the file outlasts the first one. */}
       {shareReady ? (
         <Button size="lg" className="w-full" onClick={() => void share()}>
           <Share2 aria-hidden />
-          {m.season_story_share_screen()}
+          <span className="max-sm:sr-only">{m.season_story_share_screen()}</span>
         </Button>
       ) : (
         <Button
@@ -102,11 +102,14 @@ export function RecapCoverStory({ report, slides }: RecapCoverStoryProps) {
           ) : (
             <Download aria-hidden />
           )}
-          {busy
-            ? m.season_story_save_screen_busy()
-            : failed
-              ? m.season_story_save_screen_failed()
-              : m.recap_cover_download_story()}
+          {/* Three sit in a row on a phone too, where only the icon fits. */}
+          <span className="max-sm:sr-only">
+            {busy
+              ? m.season_story_save_screen_busy()
+              : failed
+                ? m.season_story_save_screen_failed()
+                : m.recap_cover_download_story()}
+          </span>
         </Button>
       )}
     </figure>

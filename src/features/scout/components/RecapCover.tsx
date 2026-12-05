@@ -25,6 +25,9 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
 
+/** Places for the upright story pictures; one style fills all three until the others exist. */
+const STORY_SLOTS = ["first", "second", "third"] as const
+
 /** Lighter than the recap's home page: the numbers and the picture should stay the calmest things here. */
 const SNOW_FLAKES = 100
 
@@ -111,53 +114,54 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
             {m.recap_cover_download_lead()}
           </p>
         </header>
-        {/* Three parts landscape picture to one part upright story, side by side; stacked on phones. */}
-        <div className="grid w-full items-start gap-8 sm:grid-cols-4 sm:gap-6">
-          <figure className="flex w-full flex-col items-center gap-3 sm:col-span-3">
-            <div className="relative isolate w-full">
-              {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
-              <span
-                aria-hidden
-                className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
-              />
-              <img
-                src={image}
-                alt={m.recap_cover_image_alt({ name: player.name, year: season.year })}
-                width={1200}
-                height={630}
-                loading="lazy"
-                className="aspect-1200/630 w-full rounded-2xl bg-muted shadow-2xl ring-1 ring-border"
-              />
-            </div>
-            <figcaption className="font-mono text-xs text-muted-foreground">
-              {m.recap_cover_image_meta()}
-            </figcaption>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={image}
-                download={storyScreenFileName(player.login, season.year, "summary-wide")}
-                onClick={() =>
-                  trackRecapEventOnce(
-                    season.year,
-                    { name: "recap_image_downloaded", login: player.login, image: "summary" },
-                    "cover:summary"
-                  )
-                }
-                className={buttonVariants({ size: "lg" })}
-              >
-                <Download aria-hidden />
-                {m.recap_cover_download()}
-              </a>
-              <RecapShareButton
-                input={shareInput}
-                buttonClassName={buttonVariants({ variant: "outline", size: "lg" })}
-              />
-            </div>
-          </figure>
-          <div className="mx-auto w-full max-w-60 sm:max-w-none">
-            <RecapCoverStory report={report} slides={slides} />
-          </div>
+        {/* Upright story pictures in a row, then the landscape one under them. The three are copies of one
+            story screen for now, holding the places of the styles to come. */}
+        <div className="grid w-full max-w-3xl grid-cols-3 gap-3 sm:gap-6">
+          {STORY_SLOTS.map((slot) => (
+            <RecapCoverStory key={slot} report={report} slides={slides} />
+          ))}
         </div>
+        <figure className="flex w-full max-w-3xl flex-col items-center gap-3">
+          <div className="relative isolate w-full">
+            {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
+            <span
+              aria-hidden
+              className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
+            />
+            <img
+              src={image}
+              alt={m.recap_cover_image_alt({ name: player.name, year: season.year })}
+              width={1200}
+              height={630}
+              loading="lazy"
+              className="aspect-1200/630 w-full rounded-2xl bg-muted shadow-2xl ring-1 ring-border"
+            />
+          </div>
+          <figcaption className="font-mono text-xs text-muted-foreground">
+            {m.recap_cover_image_meta()}
+          </figcaption>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a
+              href={image}
+              download={storyScreenFileName(player.login, season.year, "summary-wide")}
+              onClick={() =>
+                trackRecapEventOnce(
+                  season.year,
+                  { name: "recap_image_downloaded", login: player.login, image: "summary" },
+                  "cover:summary"
+                )
+              }
+              className={buttonVariants({ size: "lg" })}
+            >
+              <Download aria-hidden />
+              {m.recap_cover_download()}
+            </a>
+            <RecapShareButton
+              input={shareInput}
+              buttonClassName={buttonVariants({ variant: "outline", size: "lg" })}
+            />
+          </div>
+        </figure>
       </section>
     </main>
   )
