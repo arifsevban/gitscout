@@ -17,7 +17,8 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, rarityLabel } from "@/features/scout/helpers/player-text"
+import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
+import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
 import {
   capitalize,
@@ -58,6 +59,10 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
   const weekday = fact("weekday")
   const languages = fact("languages")
   const place = fact("place")
+  const change = seasonGrowth(season)
+  // As on the story's career screen: an unfinished year against a whole one only ever looks short, so a
+  // fall shows once the season closes.
+  const growth = change !== null && (report.final || change > 0) ? change : null
   // The report keeps up to five; the story's own summary shows three, this taller cell all of them.
   const repos = report.repos
   // A white logo vanishes on a light metal face; the Icon card's face is dark and keeps it as drawn.
@@ -193,6 +198,26 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               </ol>
             </Tile>
           ) : null}
+          {growth !== null && season.previous ? (
+            <>
+              <Tile
+                rarity={card.rarity}
+                label={m.recap_cover_growth()}
+                className="col-span-3"
+                compact
+              >
+                <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
+              </Tile>
+              <Tile
+                rarity={card.rarity}
+                label={m.recap_cover_previous({ year: year - 1 })}
+                className="col-span-3"
+                compact
+              >
+                <Value text={number(season.previous)} size="text-[30px]" />
+              </Tile>
+            </>
+          ) : null}
         </div>
       </div>
       <div className="flex px-6 pb-5">
@@ -249,6 +274,7 @@ function Tile({
   className,
   row,
   list,
+  compact,
   children
 }: {
   rarity: Rarity
@@ -256,6 +282,8 @@ function Tile({
   className?: string
   row?: boolean
   list?: boolean
+  /** A short cell: no minimum height, the value right under its label. */
+  compact?: boolean
   children: ReactNode
 }) {
   return (
@@ -270,7 +298,7 @@ function Tile({
       <div
         className={cn(
           "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
-          row ? "items-center justify-between" : "min-h-28 flex-col gap-2"
+          row ? "items-center justify-between" : cn("flex-col gap-2", !compact && "min-h-28")
         )}
       >
         <div
