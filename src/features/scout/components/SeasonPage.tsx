@@ -13,6 +13,7 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { RecapCover } from "@/features/scout/components/RecapCover"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
@@ -43,30 +44,51 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   const { data: viewer } = useViewer()
   // The viewer arrives after the first paint; until then the story reads in the third person.
   const voice: Voice = sameLogin(viewer?.login, player.login) ? "own" : "other"
+  const current = season.year === SEASON_YEAR
+  // A link on the site plays the story at once; the address opened on its own (a shared link, even one copied
+  // mid-story with `?s=`) shows the cover first, so a silent story doesn't start over someone who may only want
+  // the picture. Watching from there starts at that screen. A past season has no summary picture for a cover
+  // and still opens straight into the story.
+  const playing = !current || from !== "link"
   const shareInput = { card: data.card, season, standing: data.standing, final: data.final }
   // The story only runs in the browser. The server draws its loading frame, so a shared link opened cold
   // shows the story's shape from the first paint instead of a page that vanishes under it.
   const hydrated = useHydrated()
 
   useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || !playing) return
     trackRecapEventOnce(season.year, {
       name: "recap_story_opened",
       login: player.login,
       from
     })
-  }, [hydrated, season.year, player.login, from])
+  }, [hydrated, playing, season.year, player.login, from])
 
-  // Closing leaves the story where the person came from. A shared link opened cold goes on to the recap's
-  // home page, where they can make their own; a past season, which that page does not show, goes to the
-  // person's profile.
+  // Both swap the story and the cover in place, so Back still leaves the recap for wherever it was opened from.
+  const watch = () => {
+    void navigate({
+      to: ".",
+      search: (previous) => previous,
+      state: { recapFrom: "cover" },
+      replace: true,
+      resetScroll: false
+    })
+  }
+
+  // The current season's story closes onto its cover. A past season, which has none, goes back where the
+  // person came from, or to their profile on a link opened cold.
   const closeStory = () => {
-    if (canGoBack) {
-      router.history.back()
+    if (current) {
+      void navigate({
+        to: ".",
+        search: (previous) => ({ year: previous.year }),
+        state: {},
+        replace: true
+      })
       return
     }
-    if (season.year === SEASON_YEAR) {
-      void navigate({ to: "/{-$lang}/recap", params: { lang }, replace: true })
+    if (canGoBack) {
+      router.history.back()
       return
     }
     void navigate({
@@ -76,18 +98,26 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
     })
   }
 
-  // The address follows the story without adding to the history, so Back still leaves the recap.
+  // The address follows the story without adding to the history, so Back still leaves the recap. It keeps the
+  // history state, which says the story is playing; without it the page would fall back to the cover.
   const showScreen = useCallback(
     (next: SeasonStoryScreenId) => {
       void navigate({
         to: ".",
         search: (previous) => ({ ...previous, s: next }),
+        state: true,
         replace: true,
         resetScroll: false
       })
     },
     [navigate]
   )
+
+  if (!playing) {
+    return (
+      <RecapCover report={data} own={voice === "own"} onWatch={watch} shareInput={shareInput} />
+    )
+  }
 
   if (!hydrated) return <SeasonPageSkeleton />
 
@@ -102,8 +132,8 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
         voice={voice}
         occasion={null}
         onClose={closeStory}
-        // Browsers only let sound start after a tap; a cold link starts quiet with the switch at hand.
-        startMuted={!canGoBack}
+        // Browsers only let sound start after a tap; a link opened cold starts quiet with the switch at hand.
+        startMuted={from === "link" && !canGoBack}
         shareInput={shareInput}
         initialScreen={screen}
         onScreenChange={showScreen}

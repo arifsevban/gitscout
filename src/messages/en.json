@@ -1131,5 +1131,14 @@
   "prompt_birthday_cta": "Add your birth date",
   "prompt_email_lead": "Get a short summary on Monday in the weeks your card goes up.",
   "prompt_email_cta": "Turn on emails",
-  "prompt_support_lead": "Gitscout is free and open source. Small contributions cover the server costs."
+  "prompt_support_lead": "Gitscout is free and open source. Small contributions cover the server costs.",
+  "recap_cover_title_other": "{name}\u00a0· {year} recap",
+  "recap_cover_watch": "Watch the recap",
+  "recap_cover_download": "Download image",
+  "recap_cover_image_alt": "{name}'s {year} recap image",
+  "recap_cover_card": "See the card",
+  "recap_cover_get_yours": "See your own recap",
+  "recap_cover_download_title_own": "Download your card",
+  "recap_cover_download_title_other": "Download the card",
+  "recap_cover_summary_label": "The year in short"
 }

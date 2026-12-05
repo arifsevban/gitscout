@@ -1,5 +1,5 @@
 import type * as TanStackRouter from "@tanstack/react-router"
-import { screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -63,15 +63,23 @@ vi.mock("@/lib/analytics", () => ({
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
+vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 // Records what the page hands the story, so a test can check how it starts.
 const storyProps = vi.fn()
 vi.mock("@/features/scout/components/SeasonStory", () => ({
-  SeasonStory: (props: { onClose: () => void; startMuted?: boolean }) => {
+  SeasonStory: (props: {
+    onClose: () => void
+    onScreenChange?: (screen: "month") => void
+    startMuted?: boolean
+  }) => {
     storyProps(props)
     return (
       <div role="dialog" aria-label="story">
         <button type="button" onClick={props.onClose}>
           close story
+        </button>
+        <button type="button" onClick={() => props.onScreenChange?.("month")}>
+          next screen
         </button>
       </div>
     )
@@ -79,23 +87,25 @@ vi.mock("@/features/scout/components/SeasonStory", () => ({
 }))
 // Whether the person moved around the site before landing here, rather than opening a shared link.
 let canGoBack = false
-// The history state the link that opened the page left behind.
-let historyState: TanStackRouter.HistoryState = {}
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof TanStackRouter>()),
-  useCanGoBack: () => canGoBack,
-  useLocation: ({
-    select
-  }: {
-    select: (location: { state: TanStackRouter.HistoryState }) => unknown
-  }) => select({ state: historyState })
+  useCanGoBack: () => canGoBack
 }))
 
-function renderPage(year?: number) {
-  return renderWithProviders(<SeasonPage username="octocat" year={year} />, {
+function renderPage(year?: number, screenId?: "languages") {
+  return renderWithProviders(<SeasonPage username="octocat" year={year} screen={screenId} />, {
     route: { path: "/{-$lang}/u/$username_/recap" },
     initialPath: "/u/octocat/recap"
   })
+}
+
+/** Renders the page as a link on the site opens it: the link leaves its name in the history state. */
+async function renderFromSite(state: TanStackRouter.HistoryState = { recapFrom: "profile" }) {
+  const rendered = renderPage()
+  await screen.findByRole("heading", { level: 1 })
+  act(() => rendered.history.replace("/u/octocat/recap", state))
+  await screen.findByRole("dialog", { name: "story" })
+  return rendered
 }
 
 describe("SeasonPage", () => {
@@ -106,23 +116,46 @@ describe("SeasonPage", () => {
     trackRecapEventOnce.mockClear()
     storyProps.mockClear()
     canGoBack = false
-    historyState = {}
   })
 
-  it("opens the story on arrival and records it once", async () => {
+  it("opens a bare address on the cover, with the summary picture and no story", async () => {
     renderPage()
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: /octocat/i })).toHaveAttribute(
+      "src",
+      expect.stringContaining("/og/recap/octocat")
+    )
+    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(trackRecapEventOnce).not.toHaveBeenCalled()
+  })
+
+  it("plays the story with sound from the cover's button and records where it came from", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(await screen.findByRole("button", { name: "Watch the recap" }))
     expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: false }))
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_story_opened",
       login: "octocat",
-      from: "link"
+      from: "cover"
     })
   })
 
-  it("tells which link opened the story", async () => {
-    historyState = { recapFrom: "profile" }
-    renderPage()
-    await screen.findByRole("dialog", { name: "story" })
+  it("keeps playing as the story moves on and writes the screen into the address", async () => {
+    const user = userEvent.setup()
+    const { history } = renderPage()
+    await user.click(await screen.findByRole("button", { name: "Watch the recap" }))
+    await user.click(await screen.findByRole("button", { name: "next screen" }))
+    await waitFor(() => expect(history.location.search).toContain("s=month"))
+    expect(screen.getByRole("dialog", { name: "story" })).toBeInTheDocument()
+  })
+
+  it("plays the story at once when a link on the site opened it", async () => {
+    canGoBack = true
+    await renderFromSite()
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: false }))
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_story_opened",
       login: "octocat",
@@ -130,40 +163,40 @@ describe("SeasonPage", () => {
     })
   })
 
-  it("shows only the story, with no page drawn under it", async () => {
-    const { container } = renderPage()
+  it("opens an address at a screen on the cover too, and watching starts at that screen", async () => {
+    const user = userEvent.setup()
+    renderPage(undefined, "languages")
+    await user.click(await screen.findByRole("button", { name: "Watch the recap" }))
     await screen.findByRole("dialog", { name: "story" })
-    expect(container.querySelector("h1")).toBeNull()
-    expect(screen.queryByRole("link")).toBeNull()
+    expect(storyProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({ initialScreen: "languages", startMuted: false })
+    )
   })
 
-  it("starts quiet on a shared link opened cold", async () => {
-    renderPage()
-    await screen.findByRole("dialog", { name: "story" })
-    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: true }))
-  })
-
-  it("starts with sound after moving around the site", async () => {
-    canGoBack = true
-    renderPage()
-    await screen.findByRole("dialog", { name: "story" })
-    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ startMuted: false }))
-  })
-
-  it("goes back where the person came from when the story closes", async () => {
+  it("closes the current season's story onto its cover, in place", async () => {
     canGoBack = true
     const user = userEvent.setup()
-    const { history } = renderPage()
+    const { history } = await renderFromSite()
+    const back = vi.spyOn(history, "back")
+    await user.click(screen.getByRole("button", { name: "close story" }))
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(history.location.pathname).toBe("/u/octocat/recap")
+    expect(back).not.toHaveBeenCalled()
+  })
+
+  it("opens a past season straight into its story", async () => {
+    renderPage(2025)
+    expect(await screen.findByRole("dialog", { name: "story" })).toBeInTheDocument()
+  })
+
+  it("goes back where the person came from when a past season's story closes", async () => {
+    canGoBack = true
+    const user = userEvent.setup()
+    const { history } = renderPage(2025)
     const back = vi.spyOn(history, "back").mockImplementation(() => {})
     await user.click(await screen.findByRole("button", { name: "close story" }))
     expect(back).toHaveBeenCalledOnce()
-  })
-
-  it("goes on to the recap's home page when a shared link's story closes", async () => {
-    const user = userEvent.setup()
-    const { history } = renderPage()
-    await user.click(await screen.findByRole("button", { name: "close story" }))
-    await waitFor(() => expect(history.location.pathname).toBe("/recap"))
   })
 
   it("goes on to the person's profile when a past season's shared story closes", async () => {

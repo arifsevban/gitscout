@@ -19,13 +19,15 @@ import { getLocale } from "@/paraglide/runtime.js"
 type RecapShareButtonProps = {
   input: SeasonShareInput
   className?: string
+  /** Restyles the button itself; the story's bright pill is the default. */
+  buttonClassName?: string
 }
 
 /**
  * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
  * elsewhere a small list offers X, LinkedIn (with the longer text) and WhatsApp.
  */
-export function RecapShareButton({ input, className }: RecapShareButtonProps) {
+export function RecapShareButton({ input, className, buttonClassName }: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -119,7 +121,10 @@ export function RecapShareButton({ input, className }: RecapShareButtonProps) {
         onClick={() => void share()}
         aria-expanded={open}
         aria-controls={listId}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+        className={
+          buttonClassName ??
+          "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--accent) px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+        }
       >
         <Share2 aria-hidden className="size-4" />
         {m.recap_share()}

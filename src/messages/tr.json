@@ -1096,5 +1096,14 @@
   "prompt_birthday_cta": "Doğum tarihini ekle",
   "prompt_email_lead": "Kartın yükseldiği haftalarda pazartesi günü kısa bir özet gelsin.",
   "prompt_email_cta": "Bildirimleri aç",
-  "prompt_support_lead": "Gitscout ücretsiz ve açık kaynak. Sunucu masraflarını küçük destekler karşılıyor."
+  "prompt_support_lead": "Gitscout ücretsiz ve açık kaynak. Sunucu masraflarını küçük destekler karşılıyor.",
+  "recap_cover_title_other": "{name}\u00a0· {year} özeti",
+  "recap_cover_watch": "Özeti izle",
+  "recap_cover_download": "Görseli indir",
+  "recap_cover_image_alt": "{name} için {year} özet görseli",
+  "recap_cover_card": "Kartı gör",
+  "recap_cover_get_yours": "Kendi özetini gör",
+  "recap_cover_download_title_own": "Kartını indir",
+  "recap_cover_download_title_other": "Kartı indir",
+  "recap_cover_summary_label": "Yılın özeti"
 }
