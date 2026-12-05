@@ -2051,6 +2051,66 @@
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
 }
 
+/* The profile foot's get-your-card band: the home hero's tier glow and dots, boxed in a band and tinted by the viewed card. */
+.cta-band {
+  --tier: #e9bf55;
+  background:
+    radial-gradient(
+      45% 90% at 85% 50%,
+      color-mix(in srgb, var(--tier) 22%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      40% 80% at 0% 0%,
+      color-mix(in srgb, var(--tier) 12%, transparent),
+      transparent 80%
+    ),
+    var(--card);
+}
+
+.cta-band[data-rarity="silver"] {
+  --tier: #c9d1da;
+}
+
+.cta-band[data-rarity="bronze"] {
+  --tier: #d08a55;
+}
+
+.cta-band[data-rarity="icon"] {
+  --tier: #d9c27a;
+}
+
+.cta-band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 16px 16px;
+  mask-image: radial-gradient(60% 100% at 85% 50%, #000, transparent);
+}
+
+/* Four unrevealed cards fanned out from a common bottom point; they open up a little on hover. */
+.cta-fan-card {
+  transform-origin: 50% 140%;
+  translate: -50% 0;
+  rotate: calc(var(--fan-index) * 12deg);
+  transition: rotate 300ms var(--ease-out);
+}
+
+.cta-band:hover .cta-fan-card {
+  rotate: calc(var(--fan-index) * 16deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-fan-card {
+    transition: none;
+  }
+}
+
 /* Hall of Fame backdrop: scattered royal-purple & champagne-gold radial washes across the full viewport + dot-matrix. */
 .hall-page-bg {
   --hof-purple: #7c3aed;

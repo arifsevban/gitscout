@@ -14,7 +14,6 @@ import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { CountryLink } from "@/features/scout/components/CountryLink"
 import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
-import { GetYourCard } from "@/features/scout/components/GetYourCard"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
 import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/scout/components/OwnerNudge"
@@ -22,6 +21,7 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
+import { ProfileCta } from "@/features/scout/components/ProfileCta"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
@@ -265,7 +265,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           size="lg"
           className="mx-auto w-full max-w-3xl scroll-mt-20 p-5"
         />
-        <GetYourCard source="profile" className="max-w-3xl" />
+        <ProfileCta player={player} />
       </div>
     </main>
   )

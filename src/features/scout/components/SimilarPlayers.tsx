@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { Swords } from "lucide-react"
+import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
@@ -15,9 +16,11 @@ type SimilarPlayersProps = {
   players: ListPlayer[]
 }
 
+const FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+
 /**
- * A light "where to next" row: same-position developers with the closest score. One compact line each, so
- * the profile doesn't grow by a block of cards. Phones scroll the row sideways.
+ * A light "where to next" row: same-position developers with the closest score, each with a duel button.
+ * Phones scroll the row sideways.
  */
 export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
   if (players.length === 0) return null
@@ -28,24 +31,24 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
       <h2 id="similar-heading" className="text-xl font-semibold">
         {m.similar_title()}
       </h2>
-      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0">
         {players.map((player) => (
           <li
             key={player.login}
-            className="surface flex w-64 shrink-0 snap-start items-center gap-2 py-2 ps-2 pe-1.5 lg:w-auto"
+            className="surface flex w-72 shrink-0 snap-start flex-col gap-3 p-3 lg:w-auto"
           >
             <Link
               to="/{-$lang}/u/$username"
               params={{ lang, username: player.login }}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+              className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-md", FOCUS_RING)}
             >
               <img
-                src={avatarSrc(player.avatarUrl, 32)}
+                src={avatarSrc(player.avatarUrl, 40)}
                 alt=""
-                width={32}
-                height={32}
+                width={40}
+                height={40}
                 loading="lazy"
-                className="size-8 shrink-0 rounded-full bg-muted"
+                className="size-10 shrink-0 rounded-full bg-muted"
               />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium">{player.name}</span>
@@ -53,17 +56,23 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
                   {titleText(player.title)}
                 </span>
               </span>
-              <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />
+              <RarityChip ovr={player.ovr} rarity={player.rarity} />
             </Link>
-            <Link
-              to="/{-$lang}/vs/$left/$right"
-              params={{ lang, left: login, right: player.login }}
-              aria-label={m.similar_duel({ name: player.name })}
-              title={m.similar_duel({ name: player.name })}
-              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-            >
-              <Swords aria-hidden className="size-4" />
-            </Link>
+            <div className="flex items-center justify-between gap-2 border-t pt-3">
+              <span className="truncate text-xs text-muted-foreground">{player.login}</span>
+              <Link
+                to="/{-$lang}/vs/$left/$right"
+                params={{ lang, left: login, right: player.login }}
+                aria-label={m.similar_duel({ name: player.name })}
+                className={cn(
+                  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted",
+                  FOCUS_RING
+                )}
+              >
+                <Swords aria-hidden className="size-4" />
+                {m.similar_duel_short()}
+              </Link>
+            </div>
           </li>
         ))}
       </ul>
