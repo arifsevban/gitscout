@@ -20,6 +20,7 @@ import { countryName } from "@/features/scout/helpers/player-country"
 import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
+import { dayMonth } from "@/features/scout/helpers/season-story-text"
 import {
   capitalize,
   monthName,
@@ -45,8 +46,8 @@ type RecapBentoStillProps = {
 /**
  * The recap's summary as an upright story picture without the player card: the
  * person's photo and card line, then the year's numbers as a bento of small cards from their own deck (the
- * card's metal, face and finish): the year's count beside its growth, the rhythm, the standing, then languages
- * and repos side by side. Drawn at the story's 540×960 so it saves the same way.
+ * card's metal, face and finish): the year's count beside its growth, the rhythm, the standing, languages and
+ * repos side by side, and the year's record day. Drawn at the story's 540×960 so it saves the same way.
  */
 export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
   const { card, season } = report
@@ -220,6 +221,21 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               </ol>
             </Tile>
           ) : null}
+          {season.peakDay ? (
+            <Tile
+              rarity={card.rarity}
+              label={m.recap_cover_peak_day()}
+              className="col-span-6"
+              inline
+            >
+              <span className="flex items-baseline gap-2">
+                <Value text={dayMonth(season.peakDay.date)} size="text-[24px]" />
+                <span className="font-mono text-sm font-bold opacity-75">
+                  {m.recap_cover_peak_count({ count: number(season.peakDay.count) })}
+                </span>
+              </span>
+            </Tile>
+          ) : null}
         </div>
       </div>
       <div className="flex px-6 pb-5">
@@ -276,6 +292,7 @@ function Tile({
   className,
   bigLabel,
   list,
+  inline,
   children
 }: {
   rarity: Rarity
@@ -283,6 +300,8 @@ function Tile({
   className?: string
   bigLabel?: boolean
   list?: boolean
+  /** A thin full-width strip: the label and the value on one line. */
+  inline?: boolean
   children: ReactNode
 }) {
   return (
@@ -297,7 +316,7 @@ function Tile({
       <div
         className={cn(
           "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
-          "min-h-28 flex-col gap-2"
+          inline ? "items-center justify-between gap-3" : "min-h-28 flex-col gap-2"
         )}
       >
         <div
@@ -317,7 +336,12 @@ function Tile({
           {label}
         </p>
         {/* Numbers sit at the foot of their cell; lists start right under the label. */}
-        <div className={cn("relative flex", list ? "flex-col" : "flex-1 flex-col justify-end")}>
+        <div
+          className={cn(
+            "relative flex",
+            inline ? "items-center" : list ? "flex-col" : "flex-1 flex-col justify-end"
+          )}
+        >
           {children}
         </div>
       </div>

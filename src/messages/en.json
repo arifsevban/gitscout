@@ -1158,5 +1158,7 @@
   "recap_cover_format_slides": "Slides",
   "recap_cover_day_unit": "days",
   "recap_cover_repos": "Top repos",
-  "recap_cover_growth": "vs last year"
+  "recap_cover_growth": "vs last year",
+  "recap_cover_peak_day": "Record day",
+  "recap_cover_peak_count": "{count} contributions"
 }
