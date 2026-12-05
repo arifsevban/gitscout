@@ -131,21 +131,17 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
       </PromptCard>
     )
   }
-  return <SupportCard highlight />
+  return <SupportCard />
 }
 
-/** `highlight` tints it in Buy Me a Coffee's yellow, for the owner who has nothing else left to do. */
-function SupportCard({ highlight = false }: { highlight?: boolean }) {
+/** Tinted in Buy Me a Coffee's yellow wherever it appears, so the one ask on the page is easy to spot. */
+function SupportCard() {
   return (
     <PromptCard
       icon={Coffee}
       title={m.home_support_title()}
       text={m.prompt_support_lead()}
-      className={
-        highlight
-          ? "border-[#ffdd00]/50 bg-[color-mix(in_oklab,#ffdd00_7%,var(--card))] [&_h2_svg]:text-[#e6c700]"
-          : undefined
-      }
+      className="border-[#ffdd00]/50 bg-[color-mix(in_oklab,#ffdd00_7%,var(--card))] [&_h2_svg]:text-[#e6c700]"
     >
       <a
         href={siteConfig.links.buyMeACoffee}
