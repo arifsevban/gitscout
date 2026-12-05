@@ -314,10 +314,10 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
 /**
  * Room the summary keeps around the card: the top bar, the summary's lines and the buttons in
- * the live story (no title there), the title, the address and the logo instead of the buttons in a still copy.
+ * the live story (no title there); the season, a one-line name and the brand in a still copy.
  */
 export const STORY_FINALE_CHROME = 500
-export const STORY_STILL_FINALE_CHROME = 630
+export const STORY_STILL_FINALE_CHROME = 590
 /** On a landscape frame the card has the right half to itself, less the top bars and the padding. */
 export const STORY_WIDE_FINALE_CHROME = 250
 export const STORY_WIDE_CARD_SHARE = 0.5

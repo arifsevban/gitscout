@@ -90,8 +90,9 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             className="size-24 shrink-0 rounded-3xl object-cover ring-2 ring-(--tier) ring-offset-4 ring-offset-neutral-950"
           />
           <div className="flex min-w-0 flex-col gap-1.5">
-            <p className="season-share-headline text-[44px] leading-none">
-              {m.season_summary_year({ year })}
+            {/* The season is in the corner; the heading names whose year it is. */}
+            <p className="season-share-headline line-clamp-2 text-[38px] leading-[1.05]">
+              {card.name}
             </p>
             <p className="truncate font-mono text-base text-white/80">@{card.login}</p>
             <p className="w-fit rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-neutral-950">
@@ -180,7 +181,7 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
                 {repos.map((name, index) => (
                   <li key={name} className="flex min-w-0 items-baseline gap-2">
                     <span className="scout-card-accent tabular-nums">{index + 1}</span>
-                    <span className="truncate">{name}</span>
+                    <span className="truncate">{fitRepoName(name)}</span>
                   </li>
                 ))}
               </ol>
@@ -193,6 +194,18 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
       </div>
     </div>
   )
+}
+
+/** Longest repo name a half-width cell holds on one line beside its number. */
+const REPO_NAME_FIT = 20
+
+/**
+ * A repo as the cell fits it: an organisation's repo keeps its owner ("virastack/start") while that fits,
+ * and drops to the repo's own name ("virastack.com") when it would run past the cell.
+ */
+function fitRepoName(name: string): string {
+  const slash = name.indexOf("/")
+  return name.length > REPO_NAME_FIT && slash >= 0 ? name.slice(slash + 1) : name
 }
 
 /** A number set like the card's rating, a unit beside it set smaller. */

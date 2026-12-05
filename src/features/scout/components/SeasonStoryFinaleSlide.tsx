@@ -58,7 +58,8 @@ export function SeasonStoryFinaleSlide({
       className={wide ? undefined : cn("items-center text-center", titled ? "gap-3" : "gap-6")}
     >
       {titled ? (
-        <Part kind="lead">
+        // A saved upright picture lets the name breathe below the season in its corner.
+        <Part kind="lead" className={wide ? undefined : "pt-6"}>
           <div
             style={step(0)}
             className={cn("flex flex-col gap-1", wide ? "items-start" : "items-center")}
@@ -71,13 +72,11 @@ export function SeasonStoryFinaleSlide({
                 {m.season_heading_own({ year: season.year })}
               </p>
             ) : (
-              // Beside the card the title follows the link preview: one line where it fits. Upright,
-              // name and year always take lines of their own. Either way the separator never opens a line.
+              // Beside the card the title follows the link preview: one line where it fits, the separator
+              // never opening a line. Upright it is the name alone.
               <p className="season-share-headline flex max-w-full flex-col text-[clamp(1.75rem,9cqw,2.75rem)]">
-                {(wide
-                  ? recapTitleLines(card.name, season.year)
-                  : [card.name, m.season_summary_year({ year: season.year })]
-                ).map((line) => (
+                {/* Upright the title only shows on a saved picture, whose corner already says the year. */}
+                {(wide ? recapTitleLines(card.name, season.year) : [card.name]).map((line) => (
                   <span key={line} className="truncate">
                     {line}
                   </span>
@@ -91,7 +90,8 @@ export function SeasonStoryFinaleSlide({
         <ScaledCard
           index={1}
           scale={cardScale}
-          card={<PlayerCard player={card} occasion={occasion ?? undefined} />}
+          // The year's summary shows the card by its rarity: a Hall of Fame face could stop being true later.
+          card={<PlayerCard player={card} occasion={occasion ?? undefined} plain />}
         />
       </Part>
       <Part kind="tail">

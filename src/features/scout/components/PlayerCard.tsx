@@ -40,6 +40,11 @@ type PlayerCardProps = {
    * kutlama satırı. Puanı değiştirmez; doğum günü kartının 100 puanını çağıran verir.
    */
   occasion?: CardOccasion
+  /**
+   * The card as its rarity draws it, without the Hall of Fame face a creator's card otherwise wears, for pictures
+   * that should still be true if that honour changes (the year recap).
+   */
+  plain?: boolean
 }
 
 /** Kutlama kartlarının boş alanlarına serpiştirilen süsler. Takım kartlarında süs yerine arma filigranı var. */
@@ -71,8 +76,8 @@ function teamStyle(team: Team): CSSProperties {
 /** Büyük harfe çevirirken i/İ doğru olsun: Türkçe karakter yoksa İngilizce kural. */
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
-export function PlayerCard({ player, ref, occasion }: PlayerCardProps) {
-  const effectiveOccasion = occasion ?? creatorCardFor(player.login)
+export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
+  const effectiveOccasion = occasion ?? (plain ? undefined : creatorCardFor(player.login))
   const special = effectiveOccasion ? CARD_OCCASIONS[effectiveOccasion] : undefined
   const Decorations = effectiveOccasion ? DECORATIONS[effectiveOccasion] : undefined
   const country = playerCountry(player)
