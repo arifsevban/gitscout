@@ -129,7 +129,7 @@ describe("SeasonPage", () => {
     )
     expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
     expect(screen.getByText("Stars")).toBeInTheDocument()
-    expect(screen.getByText("1,200")).toBeInTheDocument()
+    expect(screen.getByText("1.2")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
   })

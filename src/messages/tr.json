@@ -1111,5 +1111,6 @@
   "recap_cover_download_lead": "Kart ve yılın rakamları tek bir görselde. Hikâyeyi izlemeden indir; LinkedIn'de ya da X'te paylaş.",
   "recap_cover_image_meta": "PNG · 1200 × 630 · bağlantı önizlemesiyle aynı görsel",
   "recap_cover_streak": "Seri",
-  "recap_cover_month": "En iyi ay"
+  "recap_cover_month": "En iyi ay",
+  "recap_cover_days": "{days}g"
 }

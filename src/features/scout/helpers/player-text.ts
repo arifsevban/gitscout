@@ -24,6 +24,23 @@ export function number(value: number, locale: Locale = getLocale()): string {
   return new Intl.NumberFormat(locale).format(Math.round(value))
 }
 
+/** Below this a short number keeps one decimal ("12,5 B"); above it the decimal would only add length. */
+const COMPACT_DECIMAL_LIMIT = 100_000
+
+/**
+ * A number shortened the page's way: "4,5 B" and "1,2 Mn" in Turkish, "4.5K" and "1.2M" in English, small
+ * numbers as they are. The decimal is cut, not rounded, so a count never reads higher than it is.
+ */
+export function compactNumber(value: number, locale: Locale = getLocale()): string {
+  // `roundingMode` is ES2023; the project's lib stops at ES2022, but every supported runtime has it.
+  const options = {
+    notation: "compact",
+    maximumFractionDigits: value < COMPACT_DECIMAL_LIMIT ? 1 : 0,
+    roundingMode: "trunc"
+  } as Intl.NumberFormatOptions
+  return new Intl.NumberFormat(locale, options).format(value)
+}
+
 /** 0-100 arası tam sayı: Türkçede "%45", İngilizcede "45%". */
 export function percent(value: number): string {
   return new Intl.NumberFormat(getLocale(), { style: "percent" }).format(value / 100)
