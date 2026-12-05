@@ -42,7 +42,7 @@ const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
 
 /**
- * Stale cards, Türkiye first and then the oldest, fetched again from GitHub `concurrency` at a time; stops when
+ * Stale cards (verified owners' after a day, the rest after a week), Türkiye first and then the oldest, fetched again from GitHub `concurrency` at a time; stops when
  * the time budget is spent. One card's error doesn't stop the others; a quota or token error, or reaching the
  * visitors' reserve, ends the run.
  */
@@ -61,7 +61,11 @@ export async function refreshStalePlayers(
     reserved: false
   }
   const startedAt = clock()
-  const logins = await getStaleLogins(REFRESH.maxPerRun, staleBefore)
+  // Before the weekly snapshot `staleBefore` can be later than a day ago; verified cards follow it then too.
+  const verifiedBefore = new Date(
+    Math.max(staleBefore.getTime(), clock() - REFRESH.verifiedMaxAgeDays * DAY_MS)
+  )
+  const logins = await getStaleLogins(REFRESH.maxPerRun, staleBefore, verifiedBefore)
   let next = 0
   let stopped = false
 

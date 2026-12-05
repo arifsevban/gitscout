@@ -48,15 +48,26 @@ export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
 
 /* ---------- Haftalık yenileme (yalnızca gitscout_refresher rolüyle) ---------- */
 
-/** Cards fetched before `before` join the queue: Türkiye first, then the oldest data. */
-export async function getStaleLogins(limit: number, before: Date): Promise<string[]> {
+/**
+ * Cards fetched before `before`, and verified owners' cards fetched before `verifiedBefore`, join the queue:
+ * Türkiye first, then the oldest data.
+ */
+export async function getStaleLogins(
+  limit: number,
+  before: Date,
+  verifiedBefore: Date
+): Promise<string[]> {
   const sql = getRefreshDb()
   const rows = z.array(z.object({ login: z.string() })).parse(
     await sql`
-      select login from players
-      where fetched_at < ${before}
+      select p.login from players p
+      where p.fetched_at < ${before}
+        or (
+          p.fetched_at < ${verifiedBefore}
+          and exists (select 1 from accounts a where a.github_id = p.github_id and a.eligible)
+        )
       -- Türkiye first: most of the site's visitors are there, so their cards go stale the least.
-      order by coalesce(country = 'TR', false) desc, fetched_at asc
+      order by coalesce(p.country = 'TR', false) desc, p.fetched_at asc
       limit ${limit}
     `
   )
