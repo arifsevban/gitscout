@@ -145,6 +145,8 @@ export function seasonStorySlideTitle(
         m.season_story_mentors_eyebrow_own(),
         ...slide.mentors.map((mentor) => `${mentor.player.name} (${mentor.player.ovr})`)
       ].join(", ")
+    case "start":
+      return `${m.season_story_start_eyebrow()}: ${plainText(m.season_story_start_title())}`
     case "scout":
       return [
         m.season_story_scout_eyebrow(),

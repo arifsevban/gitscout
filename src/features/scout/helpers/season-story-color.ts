@@ -78,6 +78,7 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
           : { color: tier }
       case "rival":
       case "mentors":
+      case "start":
       case "scout":
       case "open":
       case "finale":
