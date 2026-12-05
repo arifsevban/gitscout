@@ -1,4 +1,5 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { creatorCardFor } from "@/features/scout/helpers/creator-card"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
@@ -51,4 +52,30 @@ export function similarPlayersFrom(
     (other) => !picked.has(other.login.toLowerCase())
   )
   return [...local, ...rest].slice(0, limit)
+}
+
+/**
+ * Hall of Fame creators closest in overall score to `player`, nearest first, whatever their position: the
+ * duel picker pits a creator against other creators. Empty when `player` is not a creator.
+ */
+export function similarCreators(
+  player: { login: string; ovrExact: number },
+  players: readonly ListPlayer[],
+  limit: number = SIMILAR_LIMIT
+): ListPlayer[] {
+  const self = player.login.toLowerCase()
+  if (creatorCardFor(self) === undefined) return []
+  return players
+    .map((candidate, index) => ({ candidate, index }))
+    .filter(
+      ({ candidate }) =>
+        candidate.login.toLowerCase() !== self && creatorCardFor(candidate.login) !== undefined
+    )
+    .sort(
+      (a, b) =>
+        Math.abs(a.candidate.ovrExact - player.ovrExact) -
+          Math.abs(b.candidate.ovrExact - player.ovrExact) || a.index - b.index
+    )
+    .slice(0, limit)
+    .map(({ candidate }) => candidate)
 }

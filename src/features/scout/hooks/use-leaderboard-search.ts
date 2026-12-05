@@ -5,12 +5,14 @@ import type { CountryFilter } from "@/features/scout/constants/player-country.co
 import { parseExtraColumns, serializeExtraColumns } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
+  parseHallOfFame,
   parseLanguage,
   parsePositions,
   parseRarities,
   parseStar,
   parseVerified,
   serializeCountry,
+  serializeHallOfFame,
   serializeLanguage,
   serializePositions,
   serializeRarities,
@@ -40,6 +42,7 @@ type Filters = {
   language: Language | undefined
   star: boolean
   verified: boolean
+  hallOfFame: boolean
 }
 
 /**
@@ -55,7 +58,8 @@ export function useLeaderboardSearch() {
     country: parseCountry(search.country),
     language: parseLanguage(search.language),
     star: parseStar(search.program),
-    verified: parseVerified(search.verified)
+    verified: parseVerified(search.verified),
+    hallOfFame: parseHallOfFame(search.hof)
   }
 
   const extraColumns = parseExtraColumns(search)
@@ -77,7 +81,8 @@ export function useLeaderboardSearch() {
       country: serializeCountry("country" in next ? next.country : filters.country),
       language: serializeLanguage("language" in next ? next.language : filters.language),
       program: serializeStar(next.star ?? filters.star),
-      verified: serializeVerified(next.verified ?? filters.verified)
+      verified: serializeVerified(next.verified ?? filters.verified),
+      hof: serializeHallOfFame(next.hallOfFame ?? filters.hallOfFame)
     })
   }
 

@@ -58,7 +58,13 @@ export function PlayerCardMedium({ player, className }: PlayerCardMediumProps) {
             </span>
             <span
               lang="en"
-              className="mt-1 text-[10px] font-semibold tracking-wider uppercase min-[360px]:tracking-widest"
+              className={cn(
+                "mt-1 font-semibold whitespace-nowrap uppercase",
+                // "Full Stack" wraps onto a second line in the narrow card, so long roles get a smaller, tighter label.
+                player.position.length > 8
+                  ? "text-[9px] tracking-normal"
+                  : "text-[10px] tracking-wider min-[360px]:tracking-widest"
+              )}
             >
               {player.position}
             </span>

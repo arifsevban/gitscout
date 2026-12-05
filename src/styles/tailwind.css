@@ -565,47 +565,15 @@
   --role-c: 0.16;
 }
 
-/* Hall of Fame creator cards: dark-face contrast tokens, subtle holographic foil, and matching ambient halo. */
+/* Hall of Fame creator cards: contrast tokens and the icon card's sheen, as both share a dark face. */
 .scout-card[data-creator] {
+  --card-sheen: 0.09;
   --card-verified: #3cbbf9;
-  --glare-max: 0.72;
   --stat-poor: #f87171;
   --stat-fair: #fb923c;
   --stat-good: #facc15;
   --stat-great: #a3e635;
   --stat-elite: #4ade80;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--frame-1) 70%, transparent),
-    0 0 28px color-mix(in oklab, var(--card-line) 24%, transparent),
-    0 24px 48px -14px color-mix(in oklab, var(--frame-2) 38%, transparent);
-  transition: box-shadow 220ms var(--ease-out);
-}
-
-.card-tilt[data-tilting] .scout-card[data-creator],
-.scout-card[data-creator]:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--frame-1) 88%, transparent),
-    0 0 38px color-mix(in oklab, var(--card-line) 36%, transparent),
-    0 24px 52px -12px color-mix(in oklab, var(--frame-2) 48%, transparent);
-}
-
-.scout-card[data-creator] .scout-card-foil {
-  background-image: repeating-linear-gradient(
-    112deg,
-    rgb(255 255 255 / 0.45) 0%,
-    rgb(255 255 255 / 0.08) 9%,
-    var(--card-accent) 18%,
-    rgb(255 255 255 / 0.45) 27%
-  );
-  background-size: 300% 300%;
-  background-position: var(--card-mx) var(--card-my);
-  mix-blend-mode: overlay;
-  opacity: 0.48;
-  transition: opacity 200ms var(--ease-out);
-}
-
-.card-tilt[data-tilting] .scout-card[data-creator] .scout-card-foil {
-  opacity: 0.68;
 }
 
 @layer components {
@@ -811,13 +779,17 @@
   }
 
   /* Kartın arkasındaki nadirlik renginde ışıma. */
+  /*
+   * Kept narrow at the sides and pushed down: cards sit at the edge of clipped page columns, so a glow
+   * that spreads sideways gets cut into a hard line.
+   */
   .scout-card-glow {
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--frame-2) 45%, transparent),
+      color-mix(in oklab, var(--frame-2) 30%, transparent),
       transparent
     );
-    filter: blur(24px);
+    filter: blur(18px);
   }
 }
 
@@ -1914,8 +1886,7 @@
   }
 
   /* Silver: fine brushed lines with a broad band of light that follows the pointer up and down. */
-  .scout-card[data-rarity="silver"]:not([data-occasion], [data-team], [data-creator])
-    .scout-card-finish {
+  .scout-card[data-rarity="silver"]:not([data-occasion], [data-team]) .scout-card-finish {
     background-image:
       linear-gradient(
         180deg,
@@ -1933,12 +1904,13 @@
 
   /*
    * Icon: a warm foil (champagne, rose gold, pale green-gold), not the rainbow the GitHub Star card
-   * already uses. On the dark face, colour-dodge lights up only the dotted texture.
+   * already uses. On the dark face, colour-dodge lights up only the dotted texture. Hall of Fame
+   * cards share that dark face, so they take the same finish.
    */
-  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team], [data-creator])
-    .scout-card-finish,
-  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team], [data-creator])
-    .scout-card-foil {
+  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team]) .scout-card-finish,
+  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team]) .scout-card-foil,
+  .scout-card[data-creator] .scout-card-finish,
+  .scout-card[data-creator] .scout-card-foil {
     background-image: repeating-linear-gradient(
       110deg,
       #f6e3a8 0%,
@@ -1950,15 +1922,15 @@
     background-position: var(--card-mx) var(--card-my);
   }
 
-  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team], [data-creator])
-    .scout-card-finish {
+  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team]) .scout-card-finish,
+  .scout-card[data-creator] .scout-card-finish {
     mix-blend-mode: color-dodge;
     opacity: 0.35;
     mask-image: linear-gradient(180deg, black, transparent 70%);
   }
 
-  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team], [data-creator])
-    .scout-card-foil {
+  .scout-card[data-rarity="icon"]:not([data-occasion], [data-team]) .scout-card-foil,
+  .scout-card[data-creator] .scout-card-foil {
     mix-blend-mode: overlay;
     opacity: 0.55;
   }
@@ -2049,68 +2021,6 @@
   );
   background-size: 16px 16px;
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
-}
-
-/* Hall of Fame backdrop: scattered royal-purple & champagne-gold radial washes across the full viewport + dot-matrix. */
-.hall-page-bg {
-  --hof-purple: #7c3aed;
-  --hof-gold: #e4c166;
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  top: -7rem;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background:
-    radial-gradient(
-      42% 28% at 6% 8%,
-      color-mix(in srgb, var(--hof-purple) 26%, transparent),
-      transparent 78%
-    ),
-    radial-gradient(
-      44% 26% at 92% 10%,
-      color-mix(in srgb, var(--hof-purple) 24%, transparent),
-      transparent 78%
-    ),
-    radial-gradient(
-      36% 22% at 50% 14%,
-      color-mix(in srgb, var(--hof-gold) 14%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      42% 28% at 90% 44%,
-      color-mix(in srgb, var(--hof-purple) 18%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      36% 24% at 10% 52%,
-      color-mix(in srgb, var(--hof-gold) 12%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      44% 28% at 16% 82%,
-      color-mix(in srgb, var(--hof-purple) 20%, transparent),
-      transparent 82%
-    ),
-    radial-gradient(
-      38% 24% at 84% 88%,
-      color-mix(in srgb, var(--hof-gold) 13%, transparent),
-      transparent 82%
-    );
-  mask-image: linear-gradient(#000 94%, transparent);
-}
-
-.hall-page-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
-    transparent 1.2px
-  );
-  background-size: 16px 16px;
-  mask-image: radial-gradient(92% 96% at 50% 45%, rgb(0 0 0 / 0.3), #000);
 }
 
 /* The home and recap heroes draw the same dots on a canvas that reacts to the pointer, so the CSS texture steps aside. */

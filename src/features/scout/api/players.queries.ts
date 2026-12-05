@@ -69,6 +69,7 @@ export type LeaderboardSliceParams = Pick<
   | "language"
   | "program"
   | "verified"
+  | "hof"
   | "sort"
   | "dir"
   | "limit"

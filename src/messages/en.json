@@ -1113,10 +1113,9 @@
   "hall_of_fame_title": "Hall of Fame",
   "hall_of_fame_lead": "Signature custom cards honoring standout creators, maintainers, and notable developers.",
   "hall_of_fame_sublead": "Each card carries a dedicated look while keeping real Gitscout scores untouched.",
+  "hall_of_fame_on_leaderboard": "See them on the leaderboard",
   "hall_of_fame_creator_of": "Creator of {work}",
-  "hall_of_fame_cocreator_of": "Co-creator of {work}",
   "hall_of_fame_card": "{name} — {work}",
-  "hall_of_fame_open_card": "Open card",
   "special_cards_hall_of_fame_title": "Hall of Fame",
   "special_cards_hall_of_fame_lead": "Signature cards dedicated to standout creators, maintainers, and contributors."
 }

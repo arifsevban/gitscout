@@ -501,6 +501,7 @@ export type LeaderboardFacets = {
   positions: Position[]
   hasStars: boolean
   hasVerified: boolean
+  hasHallOfFame: boolean
   countries: { country: CountryCode; count: number }[]
   unknownCountry: number
   /** Players matching every filter but the country. */
@@ -529,6 +530,8 @@ export type PlayerDetail = ScoredPlayer & {
   similar: ListPlayer[]
   /** The same, players in Türkiye first; the duel picker suggests these on Turkish pages. */
   similarTr: ListPlayer[]
+  /** For a Hall of Fame creator, the creators closest in score; the duel picker suggests these. Else empty. */
+  similarCreators: ListPlayer[]
   /** Years with a frozen season report, newest first. */
   seasons: number[]
   /** The rating before and after the last weekly snapshot, as on the risers page; null unless it rose. */

@@ -24,7 +24,11 @@ import {
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { seasonLanguages } from "@/features/scout/helpers/season-languages"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
-import { similarPlayers, similarPlayersFrom } from "@/features/scout/helpers/similar-players"
+import {
+  similarCreators,
+  similarPlayers,
+  similarPlayersFrom
+} from "@/features/scout/helpers/similar-players"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, PlayerDetail } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -78,6 +82,7 @@ export const getPlayer = createServerFn({ method: "GET" })
       dreamTeam: dreamTeam.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
       similar: similarPlayers(player, all),
       similarTr: similarPlayersFrom(player, all, "TR"),
+      similarCreators: similarCreators(player, all),
       seasons,
       weeklyRise: rise ? { before: rise.before, after: rise.after } : null
     }

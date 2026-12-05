@@ -89,6 +89,8 @@ export const leaderboardSearchSchema = z.object({
   program: z.string().optional().catch(undefined),
   /** Yalnızca onaylı hesaplar: `?verified=1`. Sayı tutulur ki router değeri tırnağa almasın. */
   verified: z.literal(1).optional().catch(undefined),
+  /** Only Hall of Fame creators: `?hof=1`. */
+  hof: z.literal(1).optional().catch(undefined),
   /** Extra columns, comma separated: `?cols=prs,stars`; `none` hides them all, missing means the default. */
   cols: z.string().optional().catch(undefined),
   /** Hidden columns, comma separated: `?hide=role,language,stats`. */

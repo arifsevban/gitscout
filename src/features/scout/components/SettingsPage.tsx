@@ -188,7 +188,10 @@ function SettingsContent({
         data-rarity={shown === "birthday" ? "icon" : previewPlayer.rarity}
         className="relative flex w-full justify-center perspective-distant"
       >
-        <div aria-hidden className="scout-card-glow pointer-events-none absolute -inset-8" />
+        <div
+          aria-hidden
+          className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
+        />
         {/* İki yüzlü kart, yalnızca önizleme: gerçek, doğum günü ya da Kadınlar Günü kartı. */}
         <div
           className="relative transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none"

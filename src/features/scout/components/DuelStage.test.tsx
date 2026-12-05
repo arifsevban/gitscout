@@ -50,7 +50,8 @@ describe("DuelStage", () => {
     vi.mocked(getPlayer).mockResolvedValue({
       ...LEFT,
       similar: [RIVAL],
-      similarTr: []
+      similarTr: [],
+      similarCreators: []
     } as unknown as PlayerDetail)
   })
 
@@ -59,7 +60,8 @@ describe("DuelStage", () => {
     vi.mocked(getPlayer).mockResolvedValue({
       ...LEFT,
       similar: [],
-      similarTr: []
+      similarTr: [],
+      similarCreators: []
     } as unknown as PlayerDetail)
     renderWithProviders(
       <>

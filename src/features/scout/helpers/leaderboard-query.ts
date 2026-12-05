@@ -1,7 +1,9 @@
 import { UNKNOWN_COUNTRY } from "@/features/scout/constants/player-country.constants"
+import { creatorCardFor } from "@/features/scout/helpers/creator-card"
 import { extraColumnValue, isSortableExtraColumn } from "@/features/scout/helpers/extra-columns"
 import {
   parseCountry,
+  parseHallOfFame,
   parseLanguage,
   parsePositions,
   parseRarities,
@@ -33,6 +35,7 @@ type QueryParams = Pick<
   | "language"
   | "program"
   | "verified"
+  | "hof"
   | "sort"
   | "dir"
   | "limit"
@@ -60,7 +63,7 @@ function sortValue(player: LeaderboardPlayer, sort: QueryParams["sort"]): string
 
 type FilterParams = Pick<
   QueryParams,
-  "pos" | "rarity" | "country" | "language" | "program" | "verified"
+  "pos" | "rarity" | "country" | "language" | "program" | "verified" | "hof"
 >
 
 function filterPlayers<T extends ListPlayer>(players: readonly T[], params: FilterParams): T[] {
@@ -70,6 +73,7 @@ function filterPlayers<T extends ListPlayer>(players: readonly T[], params: Filt
   const language = parseLanguage(params.language)
   const star = parseStar(params.program)
   const verified = parseVerified(params.verified)
+  const hallOfFame = parseHallOfFame(params.hof)
 
   return players.filter(
     (player) =>
@@ -78,7 +82,8 @@ function filterPlayers<T extends ListPlayer>(players: readonly T[], params: Filt
       (country === undefined || playerCountryFilter(player) === country) &&
       (language === undefined || playerLanguages(player).includes(language)) &&
       (!star || isGithubStar(player.login)) &&
-      (!verified || player.verified === true)
+      (!verified || player.verified === true) &&
+      (!hallOfFame || creatorCardFor(player.login) !== undefined)
   )
 }
 
@@ -147,6 +152,7 @@ export function leaderboardFacets(
     ),
     hasStars: players.some((player) => isGithubStar(player.login)),
     hasVerified: players.some((player) => player.verified === true),
+    hasHallOfFame: players.some((player) => creatorCardFor(player.login) !== undefined),
     countries,
     unknownCountry: unknown,
     countryTotal: countryPool.length,

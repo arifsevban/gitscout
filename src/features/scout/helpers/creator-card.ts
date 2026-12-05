@@ -24,7 +24,6 @@ export type CreatorCssVars = {
   "--card-ink": string
   "--card-muted": string
   "--card-line": string
-  "--card-sheen": string
   backgroundImage: string
 }
 
@@ -47,9 +46,7 @@ export function creatorSpecFor(login: string): CreatorCardSpec | undefined {
 export function creatorHonorWish(id: CreatorId, locale?: Locale): string {
   const spec = CREATOR_CARD_BY_ID[id]
   const options = locale ? { locale } : undefined
-  return spec.role === "cocreator"
-    ? m.hall_of_fame_cocreator_of({ work: spec.work }, options)
-    : m.hall_of_fame_creator_of({ work: spec.work }, options)
+  return m.hall_of_fame_creator_of({ work: spec.work }, options)
 }
 
 /** Build CSS custom property overrides for card surfaces matching the creator theme. */
@@ -64,7 +61,6 @@ export function creatorCardVars(id: CreatorId): CreatorCssVars {
     "--card-ink": theme.ink,
     "--card-muted": theme.muted,
     "--card-line": theme.line,
-    "--card-sheen": "0.13",
     backgroundImage: theme.frameGradient
   }
 }

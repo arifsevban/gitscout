@@ -36,6 +36,7 @@ const leaderboardSliceSchema = leaderboardSearchSchema
     language: true,
     program: true,
     verified: true,
+    hof: true,
     sort: true,
     dir: true,
     limit: true
