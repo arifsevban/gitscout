@@ -2366,7 +2366,7 @@
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    color-mix(in srgb, var(--foreground) 10%, transparent) 1px,
+    color-mix(in srgb, var(--foreground) 15%, transparent) 1px,
     transparent 1.2px
   );
   background-size: 14px 14px;
