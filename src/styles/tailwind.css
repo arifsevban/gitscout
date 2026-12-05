@@ -2863,8 +2863,17 @@
     animation-name: recap-peek-pop;
   }
 
+  /* The bars, the language bar, the line and the card ease in and out, so they never land with a thud. */
+  .recap-peek-grow,
+  .recap-peek-fill,
+  .recap-peek-draw,
+  .recap-peek-tilt {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+
   .recap-peek-grow {
     animation-name: season-story-grow;
+    animation-duration: 700ms;
     transform-origin: bottom;
   }
 
@@ -2875,18 +2884,19 @@
 
   .recap-peek-fill {
     animation-name: season-story-fill-x;
+    animation-duration: 700ms;
     transform-origin: left;
   }
 
   /* Revealed left to right by a clip: dashes would be measured on screen here, since the stroke doesn't scale. */
   .recap-peek-draw {
     animation-name: recap-peek-draw;
-    animation-duration: 1100ms;
+    animation-duration: 1300ms;
   }
 
   .recap-peek-tilt {
     animation-name: recap-peek-tilt;
-    animation-duration: 900ms;
+    animation-duration: 1000ms;
   }
 
   /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */

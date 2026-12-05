@@ -92,49 +92,58 @@ function PeekCard({ title, text, children }: { title: string; text: string; chil
   )
 }
 
-/** Each drawing's small hover move: from part of the way back to finished, so nothing vanishes and starts over. */
-const NUDGES: { selector: string; keyframes: Keyframe[]; duration: number; stagger: number }[] = [
+/** Every card's hover move ends this long after it starts, the contribution grid's pace, so none feels rushed. */
+const NUDGE_TOTAL = 850
+
+/** Eases in and out gently, so a move neither jumps at the start nor stops dead. */
+const SOFT = "cubic-bezier(0.37, 0, 0.23, 1)"
+
+/**
+ * Each drawing's small hover move: from part of the way back to finished, so nothing vanishes and starts over.
+ * `stagger` spaces the parts by their `--i`; each part's length is whatever is left of the total after its delay.
+ */
+const NUDGES: { selector: string; keyframes: Keyframe[]; stagger: number; easing: string }[] = [
   {
     selector: ".recap-peek-pop",
     keyframes: [
       { opacity: 0.55, scale: "0.8" },
       { opacity: 1, scale: "1" }
     ],
-    duration: 450,
-    stagger: 30
+    stagger: 30,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)"
   },
   {
     selector: ".recap-peek-grow",
-    keyframes: [{ transform: "scaleY(0.55)" }, { transform: "scaleY(1)" }],
-    duration: 500,
-    stagger: 30
+    keyframes: [{ transform: "scaleY(0.8)" }, { transform: "scaleY(1)" }],
+    stagger: 30,
+    easing: SOFT
   },
   {
     selector: ".recap-peek-light",
     keyframes: [{ opacity: 0.35 }, { opacity: 1 }],
-    duration: 400,
-    stagger: 60
+    stagger: 40,
+    easing: "ease-out"
   },
   {
     selector: ".recap-peek-fill",
-    keyframes: [{ transform: "scaleX(0.7)" }, { transform: "scaleX(1)" }],
-    duration: 500,
-    stagger: 30
+    keyframes: [{ transform: "scaleX(0.85)" }, { transform: "scaleX(1)" }],
+    stagger: 30,
+    easing: SOFT
   },
   {
     selector: ".recap-peek-draw",
     keyframes: [{ clipPath: "inset(-25% 45% -25% 0)" }, { clipPath: "inset(-25% 0 -25% 0)" }],
-    duration: 700,
-    stagger: 0
+    stagger: 0,
+    easing: SOFT
   },
   {
     selector: ".recap-peek-tilt",
     keyframes: [
-      { rotate: "-8deg", translate: "0 0.25rem" },
+      { rotate: "-4deg", translate: "0 0.15rem" },
       { rotate: "0deg", translate: "0 0" }
     ],
-    duration: 600,
-    stagger: 0
+    stagger: 0,
+    easing: SOFT
   }
 ]
 
@@ -147,13 +156,14 @@ function nudge(event: PointerEvent<HTMLLIElement>) {
   const card = event.currentTarget
   if (card.dataset.nudging !== undefined || !card.closest("[data-seen]")) return
   if (prefersReducedMotion()) return
-  const running = NUDGES.flatMap(({ selector, keyframes, duration, stagger }) =>
+  const running = NUDGES.flatMap(({ selector, keyframes, stagger, easing }) =>
     Array.from(card.querySelectorAll<HTMLElement>(selector), (element) => {
       const index = Number(element.style.getPropertyValue("--i")) || 0
+      const delay = Math.min(index * stagger, NUDGE_TOTAL / 2)
       return element.animate(keyframes, {
-        duration,
-        delay: index * stagger,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: NUDGE_TOTAL - delay,
+        delay,
+        easing,
         fill: "backwards"
       })
     })
