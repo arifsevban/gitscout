@@ -1538,8 +1538,16 @@
 }
 
 .season-story-frame .home-hero-dots {
-  z-index: 0;
   color: #fff;
+}
+
+/* The summary bento drawn bare inside the live story: the frame already has the ground and the dots. */
+.season-share[data-bare] {
+  background: none;
+}
+
+.season-share[data-bare]::before {
+  content: none;
 }
 
 /* A place counted in a country: the country's flag, large and blurred, behind the screen, darkened at

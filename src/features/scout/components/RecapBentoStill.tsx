@@ -36,6 +36,9 @@ import * as m from "@/paraglide/messages.js"
 
 const SPARK = { width: 300, height: 64 }
 
+/** The cells' width inside the picture's side padding, so a bare bento lays out exactly as the picture's. */
+const BARE_WIDTH = STORY_FRAME.width - 2 * 32 + 8
+
 /** Columns each cell takes when a row of the six-column grid holds one, two or three of them. */
 const ROW_SPANS: Record<number, string> = {
   1: "col-span-6",
@@ -54,8 +57,11 @@ type RecapBentoStillProps = {
   theme?: RecapTheme
   report: SeasonReport
   slides: readonly SeasonStorySlide[]
-  /** The site and year along the foot; the live story leaves them out, its own top bar already says both. */
-  brand?: boolean
+  /**
+   * Only the photo row and the cells, at the content's own height, with no ground, padding or footer: the
+   * live story scales this to fill its room, its own top bar already says the site and the year.
+   */
+  bare?: boolean
 }
 
 /**
@@ -68,7 +74,7 @@ export function RecapBentoStill({
   report,
   slides,
   theme = DEFAULT_RECAP_THEME,
-  brand = true
+  bare = false
 }: RecapBentoStillProps) {
   const { card, season } = report
   const year = season.year
@@ -101,8 +107,8 @@ export function RecapBentoStill({
   }
   const spark = contributions ? sparklinePaths(contributions.weeks, SPARK) : null
   const style = {
-    width: STORY_FRAME.width,
-    height: STORY_FRAME.height,
+    width: bare ? BARE_WIDTH : STORY_FRAME.width,
+    height: bare ? undefined : STORY_FRAME.height,
     "--tier": theme.accent ?? SEASON_SHARE_TIER[card.rarity],
     "--accent": SEASON_SHARE_ACCENT,
     // The story frame's ink, which the brand row reads.
@@ -115,13 +121,16 @@ export function RecapBentoStill({
       style={style}
       data-ground={theme.ground}
       data-tiles={theme.tiles}
+      data-bare={bare || undefined}
       className="season-share relative flex flex-col overflow-hidden text-white"
     >
       {/*
         A fixed top rather than centred: with fewer languages or repos the cells get shorter, and the versions
         should still start at the same height, leaving any spare room at the foot.
       */}
-      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-[124px] pb-4">
+      <div
+        className={cn("flex min-h-0 flex-1 flex-col gap-6", bare ? "p-1" : "px-8 pt-[124px] pb-4")}
+      >
         {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
           the numbers, the heading only says whose they are. */}
         <div className="flex h-24 items-center gap-5">
@@ -302,12 +311,12 @@ export function RecapBentoStill({
         </div>
       </div>
       {/* Out of the flow, so the bento is centred in the whole picture rather than in the room above this row. */}
-      {brand ? (
+      {bare ? null : (
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
           <SeasonStoryMark />
           <SeasonStoryYear year={year} />
         </div>
-      ) : null}
+      )}
     </div>
   )
 }

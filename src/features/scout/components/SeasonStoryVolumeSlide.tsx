@@ -101,8 +101,8 @@ function Growth({
 }) {
   const max = Math.max(current, previous, 1)
   const years = [
-    { year: year - 1, value: previous, now: false },
-    { year, value: current, now: true }
+    { year, value: current, now: true },
+    { year: year - 1, value: previous, now: false }
   ]
   return (
     <div className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3">

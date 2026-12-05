@@ -18,7 +18,6 @@ import {
   summaryValue
 } from "@/features/scout/helpers/season-summary-text"
 import { sparklinePaths } from "@/features/scout/helpers/sparkline"
-import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonStoryActions } from "@/features/scout/types/season-story.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -159,7 +158,9 @@ export function SeasonStoryFinaleSlide({
   )
 }
 
-/** The bento picture at its own 540×960, scaled as a whole to fit the box it is given. */
+const BENTO_FILL = 0.93
+
+/** The bento's photo row and cells, scaled as a whole to fill the room the box gives it. */
 function FittedBento({
   report,
   slide
@@ -168,34 +169,49 @@ function FittedBento({
   slide: Extract<Slide, { kind: "finale" }>
 }) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState<number | null>(null)
+  const bentoRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<{ scale: number; width: number; height: number } | null>(null)
 
   useLayoutEffect(() => {
     const box = boxRef.current
-    if (!box) return
-    const fit = () =>
-      setScale(Math.min(box.clientWidth / STORY_FRAME.width, box.clientHeight / STORY_FRAME.height))
-    fit()
-    const resize = new ResizeObserver(fit)
+    const bento = bentoRef.current
+    if (!box || !bento) return
+    const measure = () => {
+      // The bento's own size, before the scale; its height follows its languages and repos.
+      const width = bento.offsetWidth
+      const height = bento.offsetHeight
+      if (!width || !height) return
+      // A little short of the full room, so the bento keeps some air around it.
+      const scale = BENTO_FILL * Math.min(box.clientWidth / width, box.clientHeight / height)
+      setFit({ scale, width, height })
+    }
+    measure()
+    const resize = new ResizeObserver(measure)
     resize.observe(box)
+    resize.observe(bento)
     return () => resize.disconnect()
   }, [])
 
   return (
-    <div ref={boxRef} style={step(0)} className="relative flex min-h-0 flex-1 justify-center">
+    <div
+      ref={boxRef}
+      style={step(0)}
+      className="relative flex min-h-0 flex-1 items-center justify-center"
+    >
       <div
         style={{
-          width: STORY_FRAME.width * (scale ?? 0),
-          height: STORY_FRAME.height * (scale ?? 0),
-          opacity: scale === null ? 0 : 1
+          width: fit ? fit.width * fit.scale : 0,
+          height: fit ? fit.height * fit.scale : 0,
+          opacity: fit ? 1 : 0
         }}
-        className="relative overflow-hidden"
+        className="relative"
       >
         <div
-          style={{ transform: `scale(${scale ?? 1})` }}
+          ref={bentoRef}
+          style={{ transform: `scale(${fit?.scale ?? 1})` }}
           className="absolute top-0 left-0 origin-top-left"
         >
-          <RecapBentoStill report={report} slides={[slide]} brand={false} />
+          <RecapBentoStill report={report} slides={[slide]} bare />
         </div>
       </div>
     </div>

@@ -21,6 +21,7 @@ import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 
+import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
@@ -319,6 +320,8 @@ export function SeasonStory({
             className="season-story-backdrop"
           />
         ) : null}
+        {/* The opening screen's dots react to the pointer and cover the whole frame, under the top bar too. */}
+        {slide?.kind === "open" ? <HeroDotField /> : null}
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
           <ol aria-hidden className="flex gap-1">

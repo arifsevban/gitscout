@@ -16,7 +16,6 @@ import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-
 import { step } from "@/features/scout/helpers/season-story-step"
 import { dayMonth, monthShort } from "@/features/scout/helpers/season-story-text"
 import { capitalize } from "@/features/scout/helpers/season-summary-text"
-import { weekGrid } from "@/features/scout/helpers/week-grid"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -88,23 +87,31 @@ export function SeasonStoryRhythmSlide({
 }
 
 const WEEK_GAP = 6
+const WEEK_COLUMNS = 7
 /** Small squares, so the grid reads as a calendar rather than a wall of tiles. */
-const WEEK_MAX = 28
+const WEEK_MAX = 31
 
 /**
- * One square a week, the year at a glance. The column count follows the room left, so the squares fill
- * the screen's width from the same left edge as the words instead of a narrow block in the middle.
+ * One square a week, seven to a row, from the same left edge as the words. The squares stay small, and
+ * shrink further only when the rows would not fit the room left.
  */
 function WeekSquares({ weeks, label }: { weeks: SeasonWeek[]; label: string }) {
   const boxRef = useRef<HTMLDivElement>(null)
-  const [grid, setGrid] = useState({ columns: 7, size: 0 })
+  const [size, setSize] = useState(0)
 
-  // Measured before paint, so a saved screen is drawn with the fitted grid too.
+  // Measured before paint, so a saved screen is drawn with the fitted squares too.
   useLayoutEffect(() => {
     const box = boxRef.current
     if (!box) return
+    const rows = Math.ceil(weeks.length / WEEK_COLUMNS)
     const fit = () =>
-      setGrid(weekGrid(weeks.length, box.clientWidth, box.clientHeight, WEEK_GAP, WEEK_MAX))
+      setSize(
+        Math.min(
+          WEEK_MAX,
+          (box.clientWidth - (WEEK_COLUMNS - 1) * WEEK_GAP) / WEEK_COLUMNS,
+          (box.clientHeight - (rows - 1) * WEEK_GAP) / rows
+        )
+      )
     fit()
     const resize = new ResizeObserver(fit)
     resize.observe(box)
@@ -117,7 +124,7 @@ function WeekSquares({ weeks, label }: { weeks: SeasonWeek[]; label: string }) {
         aria-label={label}
         style={{
           gap: WEEK_GAP,
-          gridTemplateColumns: `repeat(${grid.columns}, ${grid.size > 0 ? `${grid.size}px` : "minmax(0, 1fr)"})`
+          gridTemplateColumns: `repeat(${WEEK_COLUMNS}, ${size > 0 ? `${size}px` : "minmax(0, 1fr)"})`
         }}
         className="grid content-start"
       >

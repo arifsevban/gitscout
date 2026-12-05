@@ -1,6 +1,5 @@
 import { avatarSrc } from "@/helpers/avatar-src"
 
-import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
@@ -20,8 +19,6 @@ export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOp
   const { card, season } = report
   return (
     <Screen wide={wide}>
-      {/* A saved image keeps the CSS dots; only the live story reacts to the pointer. */}
-      {still ? null : <HeroDotField />}
       <Outline year={season.year} />
       <Part kind="lead" alone>
         <Eyebrow index={0}>{m.season_story_open_eyebrow({ year: season.year })}</Eyebrow>
