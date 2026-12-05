@@ -13,8 +13,27 @@ export type SeasonMentor = {
   sharedStrengths: StatKey[]
 }
 
-/** Cards that get mentors: the two lower tiers, who have the most to gain from someone a little ahead. */
-const MENTORED: readonly Rarity[] = ["bronze", "silver"]
+/**
+ * The screen's suggestions: who to follow, and for a gold card the one stat they are picked for (null for
+ * bronze and silver, whose mentors are simply further along).
+ */
+export type SeasonMentors = { focus: StatKey | null; list: SeasonMentor[] }
+
+const NO_MENTORS: SeasonMentors = { focus: null, list: [] }
+
+/** The two lower tiers get people further along to follow. */
+const LOWER_TIERS: readonly Rarity[] = ["bronze", "silver"]
+
+/**
+ * A gold card gets suggestions only for a clear gap: rated under this (an elite card is on its way already),
+ * with a stat at or under FOCUS_WEAK_UPTO that can be worked on (seniority only measures time).
+ */
+const GOLD_BELOW = 85
+const FOCUS_WEAK_UPTO = 65
+/** Someone suggested for a gold card's weak stat is at least this strong in it, whatever their rating. */
+const FOCUS_STRONG_FROM = 80
+/** For a gold card's weak stat, the match weighs the languages and how strong the person is in that stat. */
+const FOCUS_WEIGHTS = { languages: 0.6, stat: 0.4 }
 
 /** A mentor is at least this far ahead in rating; how far beyond that doesn't matter, the match does. */
 const MIN_LEAD = 5
@@ -100,16 +119,28 @@ type Candidate = {
   languages: number
 }
 
+/** A gold card's weakest stat that can be worked on, when the card isn't elite and the gap is clear. */
+function goldFocus(player: ListPlayer): StatKey | null {
+  if (player.rarity !== "gold" || player.ovr >= GOLD_BELOW) return null
+  const weakest = STAT_ORDER.filter((key) => key !== "exp").sort(
+    (a, b) => player.stats[a].value - player.stats[b].value
+  )[0]
+  return weakest && player.stats[weakest].value <= FOCUS_WEAK_UPTO ? weakest : null
+}
+
 /**
- * Developers a bronze or silver card can follow and learn from: in the same field, ahead in rating (by any
- * amount past a few points), writing the player's main language, and the closest match on the languages
- * they write in the same share order, then on the way they work (the shape of their six stats). Someone from the player's own country comes first
- * while nearly as good a match as anyone. Among close matches the pick rotates by the player's name, so a
- * field's best-known card isn't everyone's suggestion. Empty for gold and icon cards, for a card with no known
- * languages, and when fewer than two fit; the screen is then left out.
+ * Developers a card can follow and learn from, in the same field and writing the player's main language,
+ * ranked by how well the languages match in share order. A bronze or silver card gets people further along
+ * (by any amount past a few points), also matched on the way they work (the shape of their six stats). A gold
+ * card under 85 with a clear gap gets people strong in that one stat, whatever their rating; other gold cards
+ * and icons get none. Someone from the player's own country comes first while nearly as good a match as
+ * anyone, and among close matches the pick rotates by the player's name, so a field's best-known card isn't
+ * everyone's suggestion. Empty without known languages or when fewer than two fit; the screen is then left out.
  */
-export function seasonMentors(player: ListPlayer, all: readonly ListPlayer[]): SeasonMentor[] {
-  if (!MENTORED.includes(player.rarity)) return []
+export function seasonMentors(player: ListPlayer, all: readonly ListPlayer[]): SeasonMentors {
+  const lower = LOWER_TIERS.includes(player.rarity)
+  const focus = lower ? null : goldFocus(player)
+  if (!lower && !focus) return NO_MENTORS
   const self = player.login.toLowerCase()
   const mine = rankedLanguages(player)
   const country = playerCountry(player)
@@ -117,22 +148,28 @@ export function seasonMentors(player: ListPlayer, all: readonly ListPlayer[]): S
 
   // Without known languages there is nothing to match on, so the screen is left out.
   const main = mine[0]
-  if (!main) return []
-  // Only the same field (a Frontend card is never sent to a Backend one), ahead, writing the main language,
-  // and a real match on the languages overall.
+  if (!main) return NO_MENTORS
+  // Only the same field (a Frontend card is never sent to a Backend one), writing the main language, a real
+  // match on the languages overall, and either further along (bronze, silver) or strong in the gold card's
+  // weak stat, whatever their rating.
   const candidates: Candidate[] = all
     .filter(
       (other) =>
         other.login.toLowerCase() !== self &&
         other.position === player.position &&
-        other.ovrExact >= player.ovrExact + MIN_LEAD &&
-        rankedLanguages(other).includes(main)
+        rankedLanguages(other).includes(main) &&
+        (focus
+          ? other.stats[focus].value >= FOCUS_STRONG_FROM
+          : other.ovrExact >= player.ovrExact + MIN_LEAD)
     )
     .map((other) => {
       const theirs = rankedLanguages(other)
       const languages = languageMatch(mine, theirs)
       const style = styleMatch(player, other)
-      const score = WEIGHTS.languages * languages + WEIGHTS.style * Math.max(0, style)
+      const score = focus
+        ? FOCUS_WEIGHTS.languages * languages +
+          (FOCUS_WEIGHTS.stat * other.stats[focus].value) / 100
+        : WEIGHTS.languages * languages + WEIGHTS.style * Math.max(0, style)
       const shared = theirs.filter((language) => mine.includes(language))
       return { player: other, score, style, shared, languages }
     })
@@ -167,12 +204,15 @@ export function seasonMentors(player: ListPlayer, all: readonly ListPlayer[]): S
     taken.add(pick.player.login.toLowerCase())
     picks.push(pick)
   }
-  if (picks.length < MIN_MENTORS) return []
+  if (picks.length < MIN_MENTORS) return NO_MENTORS
 
   // In pick order: the player's own country first while it is as good a match, then the rest.
-  return picks.map((candidate) => ({
-    player: candidate.player,
-    shared: candidate.shared.slice(0, MAX_SHARED),
-    sharedStrengths: mineTop.filter((key) => topStats(candidate.player).includes(key)).slice(0, 2)
-  }))
+  return {
+    focus,
+    list: picks.map((candidate) => ({
+      player: candidate.player,
+      shared: candidate.shared.slice(0, MAX_SHARED),
+      sharedStrengths: mineTop.filter((key) => topStats(candidate.player).includes(key)).slice(0, 2)
+    }))
+  }
 }

@@ -48,7 +48,7 @@ describe("seasonMentors", () => {
   it("suggests up to five people ahead in the same field, the closest language match first", () => {
     const me = card("me", 50, { country: "TR", languages: ["TypeScript", "Go"] })
     const tsGo = card("ts-go", 80, { country: "TR", languages: ["TypeScript", "Go"] })
-    const picks = seasonMentors(me, [me, ...field, tsGo])
+    const picks = seasonMentors(me, [me, ...field, tsGo]).list
     expect(picks).toHaveLength(5)
     expect(picks[0]?.player.login).toBe("ts-go")
     expect(picks.every((pick) => pick.player.ovr >= me.ovr + 5)).toBe(true)
@@ -57,24 +57,42 @@ describe("seasonMentors", () => {
 
   it("leaves the screen out without known languages", () => {
     const me = card("me", 50, { languages: [] })
-    expect(seasonMentors(me, [me, ...field])).toEqual([])
+    expect(seasonMentors(me, [me, ...field]).list).toEqual([])
   })
 
   it("matches the languages and says which ones are shared", () => {
     const me = card("me", 50, { country: "TR" })
-    const picks = seasonMentors(me, [me, ...field])
+    const picks = seasonMentors(me, [me, ...field]).list
     expect(picks.map((pick) => pick.player.login)).not.toContain("far-python")
     expect(picks[0]?.shared).toEqual(["TypeScript", "JavaScript"])
   })
 
-  it("gives gold and icon cards no mentors", () => {
+  it("gives a gold card with a clear gap people strong in that stat, whatever their rating", () => {
+    const me = card("me", 78, { shape: { rep: 59 } })
+    const strongRep = card("strong-rep", 72, { shape: { rep: 90 } })
+    const weakRep = card("weak-rep", 88, { shape: { rep: 60 } })
+    const otherRep = card("other-rep", 76, { shape: { rep: 85 } })
+    const picks = seasonMentors(me, [me, strongRep, weakRep, otherRep])
+    expect(picks.focus).toBe("rep")
+    expect(picks.list.map((pick) => pick.player.login).sort()).toEqual(["other-rep", "strong-rep"])
+  })
+
+  it("gives an elite gold card, or one without a clear gap, no suggestions", () => {
+    const elite = card("elite", 88, { shape: { rep: 60 } })
+    const close = card("close", 80, { shape: { rep: 68 } })
+    const helpers = [card("a", 70, { shape: { rep: 90 } }), card("b", 72, { shape: { rep: 90 } })]
+    expect(seasonMentors(elite, [elite, ...helpers]).list).toEqual([])
+    expect(seasonMentors(close, [close, ...helpers]).list).toEqual([])
+  })
+
+  it("gives icon cards and gold cards without a gap no mentors", () => {
     const gold = card("gold", 80)
-    expect(seasonMentors(gold, [gold, ...field, card("icon", 95)])).toEqual([])
+    expect(seasonMentors(gold, [gold, ...field, card("icon", 95)]).list).toEqual([])
   })
 
   it("lists nobody when fewer than two fit", () => {
     const me = card("me", 50)
-    expect(seasonMentors(me, [me, card("only", 60)])).toEqual([])
+    expect(seasonMentors(me, [me, card("only", 60)]).list).toEqual([])
   })
 
   it("doesn't hand everyone the same mentor among equally good matches", () => {
@@ -82,7 +100,7 @@ describe("seasonMentors", () => {
     const firsts = new Set(
       ["ali", "ayse", "mehmet", "zeynep", "can", "deniz"].map((login) => {
         const me = card(login, 50)
-        return seasonMentors(me, [me, ...twins, ...field])[0]?.player.login
+        return seasonMentors(me, [me, ...twins, ...field]).list[0]?.player.login
       })
     )
     expect(firsts.size).toBeGreaterThan(1)

@@ -83,7 +83,7 @@ const report = (overrides: Partial<SeasonReport> = {}): SeasonReport =>
     fieldRank: { position: "Frontend", rank: 7, total: 210, country: "TR" },
     rival: { ...CARD, login: "rival", name: "Rival" },
     rivalLocal: true,
-    mentors: [],
+    mentors: { focus: null, list: [] },
     languageRank: { language: "TypeScript", rank: 12, total: 480, country: null },
     repos: ["gitscout", "virastack/start"],
     languages: [

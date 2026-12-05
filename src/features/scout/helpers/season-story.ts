@@ -79,7 +79,12 @@ export type SeasonStorySlide =
       nth: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
-  | { kind: "mentors"; mentors: SeasonMentor[] }
+  | {
+      kind: "mentors"
+      /** A gold card's weak stat the people are picked for; null when they are simply further along. */
+      focus: StatKey | null
+      mentors: SeasonMentor[]
+    }
   | {
       kind: "scout"
       /** Strong stats, strongest first. */
@@ -324,8 +329,10 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
 
-  // Bronze and silver cards get a few people a step to well ahead to follow.
-  if (report.mentors.length > 0) slides.push({ kind: "mentors", mentors: report.mentors })
+  // People to follow: further along for bronze and silver, strong in a gold card's clear gap.
+  if (report.mentors.list.length > 0) {
+    slides.push({ kind: "mentors", focus: report.mentors.focus, mentors: report.mentors.list })
+  }
 
   // Gitscout's own word on the player before the card: what went well, what to work on.
   const note = seasonScoutNote(report.player.stats)

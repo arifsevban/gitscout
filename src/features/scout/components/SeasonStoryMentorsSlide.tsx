@@ -18,6 +18,7 @@ import { statLabel } from "@/features/scout/helpers/player-text"
 import type { SeasonMentor } from "@/features/scout/helpers/season-mentors"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
+import type { StatKey } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -32,8 +33,8 @@ type SeasonStoryMentorsSlideProps = {
 const ITEM_STEPS = 2
 
 /**
- * Developers in the same field a bronze or silver card can follow, the closest match first, each with why
- * they were picked: the languages both write and the strengths they share. In the live story each one
+ * Developers in the same field to follow, the closest match first, each with why they were picked: the
+ * languages both write, and the strengths they share or, for a gold card, their score in its weak stat. In the live story each one
  * opens their card.
  */
 export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStoryMentorsSlideProps) {
@@ -46,17 +47,27 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
         <div style={step(1)} data-enter="reveal">
           <SeasonHeadline
             as="p"
-            text={m.season_story_mentors_title()}
+            text={
+              slide.focus
+                ? m.season_story_mentors_focus_title({ stat: statLabel(slide.focus) })
+                : m.season_story_mentors_title()
+            }
             className="text-[clamp(2.25rem,12cqw,3.75rem)]"
           />
         </div>
         <p style={step(2)} className="max-w-[34ch] text-base text-pretty text-(--ink-soft)">
-          {own ? m.season_story_mentors_text_own() : m.season_story_mentors_text_other()}
+          {slide.focus
+            ? own
+              ? m.season_story_mentors_focus_text_own({ stat: statLabel(slide.focus) })
+              : m.season_story_mentors_focus_text_other({ stat: statLabel(slide.focus) })
+            : own
+              ? m.season_story_mentors_text_own()
+              : m.season_story_mentors_text_other()}
         </p>
         <ul data-enter="none" className={cn("mt-1 flex flex-col gap-1.5", wide && "my-auto")}>
           {slide.mentors.map((mentor, index) => (
             <li key={mentor.player.login} style={step(3 + index * ITEM_STEPS)} data-enter="left">
-              <Mentor mentor={mentor} own={own} still={still} />
+              <Mentor mentor={mentor} focus={slide.focus} own={own} still={still} />
             </li>
           ))}
         </ul>
@@ -69,7 +80,17 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
  * One mentor on a solid panel: the photo with their rating, the name with their country's flag, the languages
  * both write, and a line on the strengths they share.
  */
-function Mentor({ mentor, own, still }: { mentor: SeasonMentor; own: boolean; still: boolean }) {
+function Mentor({
+  mentor,
+  focus,
+  own,
+  still
+}: {
+  mentor: SeasonMentor
+  focus: StatKey | null
+  own: boolean
+  still: boolean
+}) {
   const { player } = mentor
   const country = playerCountry(player)
   const strengths = new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(
@@ -113,7 +134,15 @@ function Mentor({ mentor, own, still }: { mentor: SeasonMentor; own: boolean; st
             </span>
           ))}
         </span>
-        {mentor.sharedStrengths.length > 0 ? (
+        {focus ? (
+          // What they were picked for: their score in the stat the player is working on.
+          <span className="text-xs text-white/55">
+            {m.season_story_mentors_focus_line({
+              stat: statLabel(focus),
+              value: player.stats[focus].value
+            })}
+          </span>
+        ) : mentor.sharedStrengths.length > 0 ? (
           <span className="line-clamp-2 text-xs leading-snug text-white/55">
             {own
               ? m.season_story_mentors_strengths_own({ stats: strengths })
