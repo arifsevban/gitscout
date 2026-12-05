@@ -6,7 +6,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
-import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
+import { SeasonStoryMark, SeasonStoryYear } from "@/features/scout/components/SeasonStoryBrand"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LANGUAGE_ICONS,
@@ -39,7 +39,7 @@ type RecapBentoStillProps = {
 }
 
 /**
- * The recap's summary as an upright story picture without the player card: the story's brand row, the
+ * The recap's summary as an upright story picture without the player card: the season, the
  * person's photo and card line, then the year's numbers as a bento of small cards from their own deck (the
  * card's metal, face and finish): the year's counts, the place in the field, then languages and repos side by side. Drawn at the story's 540×960 so it saves the same way.
  */
@@ -75,12 +75,11 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
 
   return (
     <div style={style} className="season-share relative flex flex-col overflow-hidden text-white">
-      {/* The brand row where the story's own screens have it, so every saved picture starts the same. */}
-      <div className="flex flex-col gap-3 px-3 pt-3">
-        <div className="h-[3px]" />
-        <SeasonStoryBrand login={card.login} year={year} />
+      {/* The season at the top right and the brand at the foot, as on the story's own saved screens. */}
+      <div className="flex px-6 pt-5">
+        <SeasonStoryYear year={year} />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-4 pb-8">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-2 pb-4">
         <div className="flex items-center gap-5">
           <img
             src={avatarSrc(card.avatarUrl, 192)}
@@ -188,6 +187,9 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             </Tile>
           ) : null}
         </div>
+      </div>
+      <div className="flex px-6 pb-5">
+        <SeasonStoryMark />
       </div>
     </div>
   )
