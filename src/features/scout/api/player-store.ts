@@ -73,7 +73,8 @@ const listRowSchema = accountColumnsSchema.extend({
  * Bütün oyuncular, liste ekranlarının ihtiyacı kadar veriyle, genel puana göre sıralı. Hafifletme
  * SQL'de yapılır: veritabanı uzak bölgede olduğu için taşınan her bayt istek süresine yansır.
  * Rol dağılımı, repolar, arşetip ve stat parçaları atılır; statlardan yalnızca görünen puan kalır.
- * With `since`, only the players added, refreshed or whose account changed after it. `changedAt` tells, for
+ * With `since`, only the players whose row (added, refreshed, rescored or edited by hand) or account changed
+ * after it. `changedAt` tells, for
  * the recent ones, when that last happened: a profile kept from before it is out of date.
  */
 export async function getListPlayers(
@@ -106,16 +107,12 @@ export async function getListPlayers(
           end as summary,
         coalesce(a.eligible, false) as verified,
         p.country as claimed_country,
-        case when greatest(p.created_at, p.fetched_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
-          then greatest(p.created_at, p.fetched_at, a.updated_at) end as changed_at
+        case when greatest(p.updated_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
+          then greatest(p.updated_at, a.updated_at) end as changed_at
       from players p
       -- Linked by GitHub's account id, never the login: a login can change hands.
       left join accounts a on a.github_id = p.github_id
-      ${
-        since
-          ? sql`where p.created_at > ${since} or p.fetched_at > ${since} or a.updated_at > ${since}`
-          : sql``
-      }
+      ${since ? sql`where p.updated_at > ${since} or a.updated_at > ${since}` : sql``}
       order by p.ovr desc, p.login
     `
   )

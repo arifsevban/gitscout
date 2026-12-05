@@ -35,6 +35,10 @@ vi.mock("@/features/scout/api/league.functions", () => ({
 vi.mock("@/features/scout/api/home-top.functions", () => ({
   findTop: vi.fn()
 }))
+const listState = vi.hoisted(() => ({ at: 0 }))
+vi.mock("@/features/scout/api/list-cache", () => ({
+  cachedList: vi.fn(async () => ({ at: listState.at }))
+}))
 vi.mock("@/features/scout/api/player-list.functions", () => ({
   findListPlayers: vi.fn()
 }))
@@ -497,6 +501,25 @@ describe("previews drawn from the cached list", () => {
     vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Octocat", newerAt))
     const response = await playerOgResponse("Octocat", playerUrl(ogVersion(Date.parse(newerAt))))
     expect(response.status).toBe(200)
+    expect(getScoredPlayer).toHaveBeenCalledTimes(1)
+  })
+
+  it("trusts the list for a version older than its last look", async () => {
+    listWith(card("Octocat"))
+    listState.at = Date.parse(newerAt) + 10 * 60_000
+    try {
+      await playerOgResponse("Octocat", playerUrl(ogVersion(Date.parse(newerAt))))
+      expect(getScoredPlayer).not.toHaveBeenCalled()
+    } finally {
+      listState.at = 0
+    }
+  })
+
+  it("reads a card live once a minute however the version is varied", async () => {
+    listWith(card("Ocat"))
+    vi.mocked(getScoredPlayer).mockResolvedValue(makeScoredPlayer("Ocat", newerAt))
+    await playerOgResponse("Ocat", playerUrl(ogVersion(Date.parse(newerAt))))
+    await playerOgResponse("Ocat", playerUrl(ogVersion(Date.parse(newerAt) + 1)))
     expect(getScoredPlayer).toHaveBeenCalledTimes(1)
   })
 

@@ -88,6 +88,30 @@ describe("cachedProfile", () => {
     expect(getProfile).not.toHaveBeenCalled()
   })
 
+  it("shares a changed player's read with servers that start later", async () => {
+    const shared = new Map<string, unknown>()
+    vi.mocked(writeShared).mockImplementation(async (key, value) => {
+      shared.set(key, value)
+    })
+    vi.mocked(readShared).mockImplementation(async (key) => shared.get(key) ?? null)
+    try {
+      const changed = list({ changedAt: { ada: Date.now() } })
+      await (
+        await load()
+      )("ada", changed)
+      vi.resetModules()
+      await (
+        await load()
+      )("ada", changed)
+
+      // One read for the group and one for the changed player, both shared with the second server.
+      expect(getCacheableProfiles).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.mocked(writeShared).mockImplementation(async () => {})
+      vi.mocked(readShared).mockImplementation(async () => null)
+    }
+  })
+
   it("reads a changed player again after the next change", async () => {
     const cachedProfile = await load()
     const first = Date.now()
