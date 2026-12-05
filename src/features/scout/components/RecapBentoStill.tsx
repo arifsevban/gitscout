@@ -95,6 +95,9 @@ export function RecapBentoStill({
   const rhythmSpan = ROW_SPANS[[streak, month, weekday].filter(Boolean).length]
   // The report keeps up to five; the story's own summary shows three, this taller cell all of them.
   const repos = report.repos
+  // The languages and repos share the last row; one alone takes all of it rather than leave a hole.
+  const listSpan =
+    languages && languages.names.length > 0 && repos.length > 0 ? "col-span-3" : "col-span-6"
   // A white logo vanishes on a light metal face; the Icon card's face and the plain dark cells keep it as drawn.
   const darkLogo = (name: string) => {
     const icon = LANGUAGE_ICONS[name]
@@ -292,7 +295,7 @@ export function RecapBentoStill({
               order={8}
               rarity={card.rarity}
               label={summaryLabel(languages)}
-              className="col-span-3"
+              className={listSpan}
               list
             >
               <ul className="flex flex-col gap-1.5">
@@ -314,7 +317,7 @@ export function RecapBentoStill({
               order={9}
               rarity={card.rarity}
               label={m.recap_cover_repos()}
-              className="col-span-3"
+              className={listSpan}
               list
             >
               {/* Most worked on first; the order is the ranking, so no share is shown. */}

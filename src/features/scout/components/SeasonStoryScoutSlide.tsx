@@ -73,7 +73,7 @@ export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryS
             </ul>
           ) : null}
           {slide.growth.length > 0 ? (
-            <div data-enter="none" className="flex flex-col gap-1.5">
+            <div data-enter="none" className="mt-3 flex flex-col gap-1.5">
               <p
                 style={step(firstGrowth)}
                 data-enter="left"
