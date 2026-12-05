@@ -1,4 +1,9 @@
-import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
+import { Link } from "@tanstack/react-router"
+import { ArrowRight } from "lucide-react"
+
+import { getLangParam } from "@/helpers/localized-url"
+
+import { buttonVariants } from "@/components/ui/button"
 import { number } from "@/features/scout/helpers/player-text"
 import type { PlayerDetail, Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -6,15 +11,20 @@ import * as m from "@/paraglide/messages.js"
 type ProfileCtaProps = {
   /** The profile being viewed: its rarity tints the band and its ranking gives the player count. */
   player: Pick<PlayerDetail, "rarity" | "ranking">
+  /** The signed-in visitor's login: they already have a card, so the box sends them to it. */
+  viewerLogin: string | null
 }
 
 const FAN_RARITIES: Rarity[] = ["bronze", "silver", "gold", "icon"]
 
 /**
  * The "get your card" box at the foot of a profile: the home hero's glow in the viewed card's tier, with a
- * small fan of unrevealed cards in every rarity. The duel page keeps the plain `GetYourCard` box.
+ * small fan of unrevealed cards in every rarity. It sends the visitor to the home page's form rather than
+ * holding one; a signed-in visitor is sent to their own card. The duel page keeps the plain `GetYourCard` box.
  */
-export function ProfileCta({ player }: ProfileCtaProps) {
+export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
+  const lang = getLangParam()
+
   return (
     <section
       aria-labelledby="get-your-card-heading"
@@ -45,13 +55,31 @@ export function ProfileCta({ player }: ProfileCtaProps) {
             id="get-your-card-heading"
             className="font-display text-2xl font-semibold tracking-tight"
           >
-            {m.cta_title()}
+            {viewerLogin ? m.prompt_my_card_title() : m.cta_title()}
           </h2>
         </div>
-        <p className="-mt-1 text-sm text-pretty text-muted-foreground">{m.cta_lead()}</p>
-        <div className="mt-auto">
-          <AddPlayerForm source="profile" compact />
-        </div>
+        <p className="-mt-1 text-sm text-pretty text-muted-foreground">
+          {viewerLogin ? m.prompt_my_card_lead() : m.prompt_your_card_lead()}
+        </p>
+        {viewerLogin ? (
+          <Link
+            to="/{-$lang}/u/$username"
+            params={{ lang, username: viewerLogin }}
+            className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
+          >
+            {m.prompt_my_card_cta()}
+            <ArrowRight aria-hidden />
+          </Link>
+        ) : (
+          <Link
+            to="/{-$lang}"
+            params={{ lang }}
+            className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
+          >
+            {m.prompt_your_card_cta()}
+            <ArrowRight aria-hidden />
+          </Link>
+        )}
       </div>
     </section>
   )

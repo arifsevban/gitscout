@@ -1085,5 +1085,16 @@
   "footer_cards": "Kartlar",
   "cta_band_count": "{total} geliştiricinin kartı hazır. Sıra sende.",
   "similar_duel_short": "Kapış",
-  "dream_team_prompt_visitor": "İlham aldığın en fazla beş geliştiriciyi seç, kendi profilinde görünsün."
+  "prompt_your_card_lead": "Ana sayfada GitHub kullanıcı adını yaz, liderlik tablosunda nereye düştüğünü gör.",
+  "prompt_your_card_cta": "Kartını oluştur",
+  "prompt_my_card_title": "Senin kartın",
+  "prompt_my_card_lead": "Puanın, sıran ve istatistiklerin kendi profilinde seni bekliyor.",
+  "prompt_my_card_cta": "Kartına git",
+  "prompt_duel_owner_lead": "Kartını başka bir geliştiricinin kartıyla yan yana koy, istatistik istatistik karşılaştır.",
+  "prompt_duel_visitor_lead": "Bu kartı kendi kartınla ya da istediğin biriyle yan yana koy.",
+  "prompt_birthday_lead": "Doğum tarihini ekle, o gün kartın bir günlüğüne 100 puan olsun.",
+  "prompt_birthday_cta": "Doğum tarihini ekle",
+  "prompt_email_lead": "Kartın yükseldiği haftalarda pazartesi günü kısa bir özet gelsin.",
+  "prompt_email_cta": "Bildirimleri aç",
+  "prompt_support_lead": "Gitscout ücretsiz ve açık kaynak. Sunucu masraflarını küçük destekler karşılıyor."
 }

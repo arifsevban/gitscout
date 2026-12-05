@@ -1,0 +1,80 @@
+import type { ReactNode } from "react"
+
+import { render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { ProfilePrompts } from "@/features/scout/components/ProfilePrompts"
+import type { PlayerDetail } from "@/features/scout/types/player.types"
+import * as m from "@/paraglide/messages.js"
+
+const state = vi.hoisted(() => ({
+  viewer: null as { login: string; birthDate: string | null } | null,
+  weekly: false
+}))
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>
+}))
+
+vi.mock("@/hooks/use-viewer", () => ({
+  useViewer: () => ({ data: state.viewer })
+}))
+
+vi.mock("@/features/scout/hooks/use-email-prefs", () => ({
+  useEmailPrefs: () => ({ prefs: { weekly: state.weekly, news: false }, loaded: true })
+}))
+
+const player = {
+  login: "octocat",
+  name: "Octo Cat",
+  rarity: "gold",
+  ranking: { total: 1000 },
+  dreamTeam: []
+} as unknown as Pick<PlayerDetail, "login" | "name" | "rarity" | "ranking" | "dreamTeam">
+
+describe("ProfilePrompts", () => {
+  beforeEach(() => {
+    state.viewer = null
+    state.weekly = false
+  })
+
+  it("sends a signed-out visitor to the home page, a duel and the support card", () => {
+    render(<ProfilePrompts player={player} />)
+    expect(screen.getByText(m.cta_title())).toBeTruthy()
+    expect(screen.getByText(m.prompt_your_card_cta())).toBeTruthy()
+    expect(screen.getByText(m.similar_duel({ name: player.name }))).toBeTruthy()
+    expect(screen.getByText(m.home_support_title())).toBeTruthy()
+    expect(screen.queryByText(m.league_title())).toBeNull()
+  })
+
+  it("sends a signed-in visitor to their own card", () => {
+    state.viewer = { login: "someone", birthDate: null }
+    render(<ProfilePrompts player={player} />)
+    expect(screen.getByText(m.prompt_my_card_cta())).toBeTruthy()
+    expect(screen.queryByText(m.cta_title())).toBeNull()
+  })
+
+  it("asks the owner for a birth date first", () => {
+    state.viewer = { login: "octocat", birthDate: null }
+    render(<ProfilePrompts player={player} />)
+    expect(screen.getByText(m.dream_team_title())).toBeTruthy()
+    expect(screen.getByText(m.league_title())).toBeTruthy()
+    expect(screen.getByText(m.home_duel_find_rival())).toBeTruthy()
+    expect(screen.getByText(m.prompt_birthday_cta())).toBeTruthy()
+    expect(screen.queryByText(m.cta_title())).toBeNull()
+  })
+
+  it("asks an owner with a birth date to turn on emails", () => {
+    state.viewer = { login: "octocat", birthDate: "1990-01-01" }
+    render(<ProfilePrompts player={player} />)
+    expect(screen.getByText(m.prompt_email_cta())).toBeTruthy()
+  })
+
+  it("shows the support card once both are done, and no team prompt with a team", () => {
+    state.viewer = { login: "octocat", birthDate: "1990-01-01" }
+    state.weekly = true
+    render(<ProfilePrompts player={{ ...player, dreamTeam: [player] as never }} />)
+    expect(screen.getByText(m.home_support_title())).toBeTruthy()
+    expect(screen.queryByText(m.dream_team_title())).toBeNull()
+  })
+})

@@ -12,7 +12,11 @@ export function EmailPrefsSection() {
   const update = useUpdateEmailPrefs()
 
   return (
-    <section aria-labelledby="email-prefs-heading" className="surface flex flex-col gap-3 p-4">
+    <section
+      id="email-prefs"
+      aria-labelledby="email-prefs-heading"
+      className="surface flex scroll-mt-20 flex-col gap-3 p-4"
+    >
       <div className="flex flex-col gap-1">
         <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
           <Mail aria-hidden className="size-4" />

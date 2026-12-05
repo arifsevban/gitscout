@@ -1120,5 +1120,16 @@
   "footer_cards": "Cards",
   "cta_band_count": "{total} developers already have a card. Your turn.",
   "similar_duel_short": "Duel",
-  "dream_team_prompt_visitor": "Pick up to five developers who inspire you; they show on your own profile."
+  "prompt_your_card_lead": "Type your GitHub username on the home page and see where you land on the leaderboard.",
+  "prompt_your_card_cta": "Create your card",
+  "prompt_my_card_title": "Your card",
+  "prompt_my_card_lead": "Your rating, rank and stats are waiting on your own profile.",
+  "prompt_my_card_cta": "Go to your card",
+  "prompt_duel_owner_lead": "Put your card next to another developer's and compare them stat by stat.",
+  "prompt_duel_visitor_lead": "Put this card next to yours or anyone else's.",
+  "prompt_birthday_lead": "Add your birth date and your card hits a 100 rating for the day.",
+  "prompt_birthday_cta": "Add your birth date",
+  "prompt_email_lead": "Get a short summary on Monday in the weeks your card goes up.",
+  "prompt_email_cta": "Turn on emails",
+  "prompt_support_lead": "Gitscout is free and open source. Small contributions cover the server costs."
 }
