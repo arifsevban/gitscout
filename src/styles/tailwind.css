@@ -2835,7 +2835,6 @@
    on screen (`data-seen`). Without motion the drawings simply stand finished. */
 @media (prefers-reduced-motion: no-preference) {
   .recap-peek-pop,
-  .recap-peek-grow,
   .recap-peek-light,
   .recap-peek-fill,
   .recap-peek-draw,
@@ -2848,14 +2847,7 @@
   }
 
   .recap-peek[data-seen]
-    :is(
-      .recap-peek-pop,
-      .recap-peek-grow,
-      .recap-peek-light,
-      .recap-peek-fill,
-      .recap-peek-draw,
-      .recap-peek-tilt
-    ) {
+    :is(.recap-peek-pop, .recap-peek-light, .recap-peek-fill, .recap-peek-draw, .recap-peek-tilt) {
     animation-play-state: running;
   }
 
@@ -2863,18 +2855,11 @@
     animation-name: recap-peek-pop;
   }
 
-  /* The bars, the language bar, the line and the card ease in and out, so they never land with a thud. */
-  .recap-peek-grow,
+  /* The language bar, the line and the card ease in and out, so they never land with a thud. */
   .recap-peek-fill,
   .recap-peek-draw,
   .recap-peek-tilt {
     animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
-  }
-
-  .recap-peek-grow {
-    animation-name: season-story-grow;
-    animation-duration: 700ms;
-    transform-origin: bottom;
   }
 
   .recap-peek-light {
@@ -2901,7 +2886,7 @@
 
   /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */
   .recap-peek-blink,
-  .recap-peek-glow,
+  .recap-peek-ping,
   .recap-peek-flicker,
   .recap-peek-sheen,
   .recap-peek-bob,
@@ -2916,7 +2901,7 @@
     ul:not([data-paused])
     :is(
       .recap-peek-blink,
-      .recap-peek-glow,
+      .recap-peek-ping,
       .recap-peek-flicker,
       .recap-peek-sheen,
       .recap-peek-bob,
@@ -2931,9 +2916,11 @@
     animation-duration: 2s;
   }
 
-  .recap-peek-glow {
-    animation-name: recap-peek-glow;
+  .recap-peek-ping {
+    opacity: 0;
+    animation-name: recap-peek-ping;
     animation-duration: 2.6s;
+    animation-timing-function: ease-out;
   }
 
   .recap-peek-flicker {
@@ -2956,18 +2943,6 @@
   .recap-peek-float {
     animation-name: recap-peek-float;
     animation-duration: 4s;
-  }
-
-  .recap-peek-card {
-    transition:
-      translate 200ms ease,
-      box-shadow 200ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .recap-peek-card:hover {
-      translate: 0 -2px;
-    }
   }
 }
 
@@ -2999,9 +2974,15 @@
   }
 }
 
-@keyframes recap-peek-glow {
-  50% {
-    box-shadow: 0 0 12px 1px rgb(251 191 36 / 0.55);
+@keyframes recap-peek-ping {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    scale: 1.45;
   }
 }
 
@@ -3036,14 +3017,12 @@
 @keyframes recap-peek-float {
   50% {
     translate: 0 -3px;
-    rotate: 2deg;
   }
 }
 
 @keyframes recap-peek-tilt {
   from {
     opacity: 0;
-    rotate: -14deg;
     translate: 0 0.75rem;
   }
 }

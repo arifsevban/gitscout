@@ -12,7 +12,7 @@ describe("RecapPeek", () => {
       .map((heading) => heading.textContent)
     expect(titles).toEqual([
       "Contributions",
-      "Best month",
+      "People to learn from",
       "Longest streak",
       "Main languages",
       "Rank",

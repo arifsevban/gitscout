@@ -1,6 +1,6 @@
 import type { CSSProperties, PointerEvent, ReactNode } from "react"
 
-import { Flame, TrendingUp } from "lucide-react"
+import { Flame, TrendingUp, UserRound } from "lucide-react"
 
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
@@ -14,9 +14,12 @@ const GRID_LEVELS = [
   2, 1, 0, 0, 2, 3, 4, 4, 3, 2, 1, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4, 4, 3, 2, 3, 4, 3, 4, 2, 3, 4
 ] as const
 
-/** The twelve months' heights in percent; the tallest is the year's best month. */
-const MONTH_HEIGHTS = [34, 42, 30, 55, 48, 62, 40, 52, 66, 74, 100, 58] as const
-const BEST_MONTH = 10
+/** The mentors' faces, drawn in three colours; the middle one is a step ahead and stands out. */
+const MENTOR_TONES = [
+  "from-sky-300 to-sky-500",
+  "from-amber-200 to-amber-400",
+  "from-violet-300 to-violet-500"
+] as const
 
 /** Days in the streak row; the run lights up from the left. */
 const STREAK_DAYS = 10
@@ -29,8 +32,8 @@ const LANGUAGE_SHARES = [
 ] as const
 
 /**
- * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the best
- * month, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
+ * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the mentors
+ * suggested to bronze and silver cards, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
  * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen; then
  * one small detail on each card keeps moving, gently, while the row is on screen, and pointing at a card gives its
  * drawing a small move.
@@ -54,8 +57,8 @@ export function RecapPeek() {
         <PeekCard title={m.season_summary_contributions()} text={m.recap_peek_contributions()}>
           <ContributionGrid />
         </PeekCard>
-        <PeekCard title={m.recap_peek_month_title()} text={m.recap_peek_month()}>
-          <MonthBars />
+        <PeekCard title={m.recap_peek_mentors_title()} text={m.recap_peek_mentors()}>
+          <Mentors />
         </PeekCard>
         <PeekCard title={m.season_summary_streak()} text={m.recap_peek_streak()}>
           <StreakRow />
@@ -113,12 +116,6 @@ const NUDGES: { selector: string; keyframes: Keyframe[]; stagger: number; easing
     easing: "cubic-bezier(0.22, 1, 0.36, 1)"
   },
   {
-    selector: ".recap-peek-grow",
-    keyframes: [{ transform: "scaleY(0.8)" }, { transform: "scaleY(1)" }],
-    stagger: 30,
-    easing: SOFT
-  },
-  {
     selector: ".recap-peek-light",
     keyframes: [{ opacity: 0.35 }, { opacity: 1 }],
     stagger: 40,
@@ -139,8 +136,8 @@ const NUDGES: { selector: string; keyframes: Keyframe[]; stagger: number; easing
   {
     selector: ".recap-peek-tilt",
     keyframes: [
-      { rotate: "-4deg", translate: "0 0.15rem" },
-      { rotate: "0deg", translate: "0 0" }
+      { translate: "0 0.2rem", scale: "0.96" },
+      { translate: "0 0", scale: "1" }
     ],
     stagger: 0,
     easing: SOFT
@@ -205,20 +202,24 @@ function ContributionGrid() {
   )
 }
 
-function MonthBars() {
+function Mentors() {
   return (
-    <div className="flex h-full w-full items-end gap-1">
-      {MONTH_HEIGHTS.map((height, index) => (
-        <span
-          key={index}
-          style={{ ...step(index), height: `${height}%` }}
-          className={`recap-peek-grow relative flex-1 rounded-t-sm ${index === BEST_MONTH ? "bg-amber-400" : "bg-foreground/15"}`}
-        >
-          {index === BEST_MONTH ? (
-            <span className="recap-peek-glow absolute inset-0 rounded-t-sm" />
-          ) : null}
-        </span>
-      ))}
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="flex -space-x-2.5">
+        {MENTOR_TONES.map((tone, index) => (
+          <span
+            key={tone}
+            style={step(index * 3)}
+            className={`recap-peek-pop relative grid size-11 place-items-center rounded-full bg-linear-to-b ring-3 ring-card ${tone} ${index === 1 ? "z-10 -translate-y-1" : ""}`}
+          >
+            <UserRound className="size-5 text-white/85" />
+            {/* A soft ring keeps calling attention to the one a step ahead. */}
+            {index === 1 ? (
+              <span className="recap-peek-ping absolute inset-0 rounded-full ring-2 ring-amber-300" />
+            ) : null}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
