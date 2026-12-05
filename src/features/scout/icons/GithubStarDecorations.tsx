@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { useId } from "react"
 
 import { STAR_POINTS } from "@/features/scout/constants/star-shape.constants"
 
@@ -79,12 +80,41 @@ function Star({ spec }: { spec: StarSpec }) {
 }
 
 /**
+ * Large corner star behind the chip, in the same place and strength as the Hall of Fame logo
+ * watermark, so both showcase cards read as one family.
+ */
+function StarWatermark() {
+  // Every card on a page draws this gradient, so each needs its own id.
+  const gradientId = useId()
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-[20px] opacity-[0.28]">
+      <svg
+        viewBox="0 0 24 24"
+        width={124}
+        height={124}
+        className="card-float-in absolute top-14 -right-2 rotate-[8deg]"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={TONES.cyan} />
+            <stop offset="0.5" stopColor="#b388ff" />
+            <stop offset="1" stopColor={TONES.pink} />
+          </linearGradient>
+        </defs>
+        <polygon points={STAR_POINTS} fill={`url(#${gradientId})`} />
+      </svg>
+    </div>
+  )
+}
+
+/**
  * GitHub Star kartının yıldız gökyüzü: farklı boy ve renkte, bir kısmı soluk yıldızlar avatarın
  * çevresine dağılır. Diğer özel kartların süsleriyle aynı süzülmeyle gelir.
  */
 export function GithubStarDecorations() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
+      <StarWatermark />
       {STARS.map((spec) => (
         <Star key={`${spec.top}-${spec.left ?? spec.right}`} spec={spec} />
       ))}

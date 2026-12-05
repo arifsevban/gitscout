@@ -1876,7 +1876,8 @@
 
   /* The polished band moves with the light instead of sitting still. */
   .scout-card:not([data-occasion], [data-team]) .scout-card-inner,
-  .scout-card[data-creator] .scout-card-inner {
+  .scout-card[data-creator] .scout-card-inner,
+  .scout-card[data-occasion="github-star"] .scout-card-inner {
     background-size:
       250% 100%,
       auto;
@@ -1931,6 +1932,34 @@
 
   .scout-card[data-rarity="icon"]:not([data-occasion], [data-team]) .scout-card-foil,
   .scout-card[data-creator] .scout-card-foil {
+    mix-blend-mode: overlay;
+    opacity: 0.55;
+  }
+
+  /*
+   * GitHub Star: the same pointer-led foil as Hall of Fame cards, but in the card's own holographic
+   * rainbow (cyan, lavender, pink) instead of the icon card's warm gold.
+   */
+  .scout-card[data-occasion="github-star"] .scout-card-finish,
+  .scout-card[data-occasion="github-star"] .scout-card-foil {
+    background-image: repeating-linear-gradient(
+      110deg,
+      #7ee8fa 0%,
+      #b388ff 7%,
+      #ff9ad5 14%,
+      #7ee8fa 21%
+    );
+    background-size: 300% 300%;
+    background-position: var(--card-mx) var(--card-my);
+  }
+
+  .scout-card[data-occasion="github-star"] .scout-card-finish {
+    mix-blend-mode: color-dodge;
+    opacity: 0.35;
+    mask-image: linear-gradient(180deg, black, transparent 70%);
+  }
+
+  .scout-card[data-occasion="github-star"] .scout-card-foil {
     mix-blend-mode: overlay;
     opacity: 0.55;
   }
