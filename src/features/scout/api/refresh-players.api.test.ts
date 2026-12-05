@@ -48,7 +48,21 @@ describe("refreshStalePlayers", () => {
 
     await refreshStalePlayers(fakeClock(1_000), REFRESH.timeBudgetMs, 1, before)
 
-    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, before)
+    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, before, before)
+  })
+
+  it("onaylı kartları bir gün, diğerlerini bir hafta sonra eskimiş sayar", async () => {
+    vi.mocked(getStaleLogins).mockResolvedValue([])
+    const now = Date.parse("2026-12-06T12:00:00Z")
+    const day = 24 * 60 * 60_000
+
+    await refreshStalePlayers(() => now)
+
+    expect(getStaleLogins).toHaveBeenCalledWith(
+      REFRESH.maxPerRun,
+      new Date(now - REFRESH.maxAgeDays * day),
+      new Date(now - REFRESH.verifiedMaxAgeDays * day)
+    )
   })
 
   it("süre yettiği sürece bütün eskimiş kartları yeniler", async () => {
@@ -57,7 +71,11 @@ describe("refreshStalePlayers", () => {
 
     const result = await refreshStalePlayers(clock)
 
-    expect(getStaleLogins).toHaveBeenCalledWith(REFRESH.maxPerRun, expect.any(Date))
+    expect(getStaleLogins).toHaveBeenCalledWith(
+      REFRESH.maxPerRun,
+      expect.any(Date),
+      expect.any(Date)
+    )
     expect(result.refreshed).toEqual(["a", "b", "c", "d", "e"])
     expect(result.skipped).toEqual([])
     expect(replacePlayerFacts).toHaveBeenCalledTimes(5)

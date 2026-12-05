@@ -60,6 +60,7 @@ describe("OwnerNudge", () => {
     startGithubLogin.mockRejectedValue(new Error("auth:start-failed"))
     renderNudge()
 
+    expect(await screen.findByText("Your card updates every day")).toBeInTheDocument()
     await userEvent.click(await screen.findByRole("button", { name: "Verify with GitHub" }))
 
     expect(trackEvent).toHaveBeenCalledWith({ name: "sign_in_started", placement: "card_reveal" })

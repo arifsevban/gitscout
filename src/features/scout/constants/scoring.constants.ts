@@ -38,6 +38,11 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
  */
 export const REFRESH = {
   maxAgeDays: 7,
+  /**
+   * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card, so even
+   * 1,000 verified accounts take ~9,000 of the day's ~84,000 refresh points.
+   */
+  verifiedMaxAgeDays: 1,
   maxPerRun: 30,
   timeBudgetMs: 50_000,
   /** Cards refreshed at once in a run; big profiles take 15-25 s each, so one at a time fits only ~3 a run. */

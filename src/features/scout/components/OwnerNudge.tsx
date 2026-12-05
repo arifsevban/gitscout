@@ -1,4 +1,4 @@
-import { BadgeCheck, FileText, Flag, Trophy } from "lucide-react"
+import { BadgeCheck, FileText, Flag, RefreshCw, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
 
@@ -77,6 +77,7 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
   // Only what signing in unlocks today; a vague "verify" alone drew 3 sign-ins from 93 reveals.
   const perks = [
     { Icon: BadgeCheck, text: m.owner_nudge_perk_check(), className: "text-verified" },
+    { Icon: RefreshCw, text: m.owner_nudge_perk_daily(), className: "text-foreground" },
     { Icon: Flag, text: m.owner_nudge_perk_profile(), className: "text-foreground" },
     { Icon: Trophy, text: m.owner_nudge_perk_league(), className: "text-foreground" }
   ]
