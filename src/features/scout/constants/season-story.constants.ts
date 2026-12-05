@@ -19,6 +19,7 @@ export const SEASON_STORY_TONE: Record<SeasonStoryKind, SeasonStoryTone> = {
   place: "fill",
   rival: "duel",
   mentors: "center",
+  start: "center",
   scout: "top",
   finale: "full"
 }
@@ -38,6 +39,7 @@ export const SEASON_STORY_SCREEN_IDS = {
   place: "rank",
   rival: "rival",
   mentors: "mentors",
+  start: "start",
   scout: "scout-note",
   finale: "summary"
 } as const satisfies Record<SeasonStoryKind, string>

@@ -5,7 +5,7 @@ import { seasonScoutNote } from "@/features/scout/helpers/archetype"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
 import type { SeasonMentor } from "@/features/scout/helpers/season-mentors"
-import type { ListPlayer, Position, StatKey } from "@/features/scout/types/player.types"
+import type { ListPlayer, Position, Rarity, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
 /** As many as the languages screen and a half-width summary line hold at 375px. */
@@ -86,6 +86,11 @@ export type SeasonStorySlide =
       /** The card's own score in that stat, which the screen names as the reason. */
       focusValue: number | null
       mentors: SeasonMentor[]
+    }
+  | {
+      kind: "start"
+      /** Years on GitHub: a newcomer gets first steps, a seasoned one ways to show work kept private. */
+      years: number
     }
   | {
       kind: "scout"
@@ -252,6 +257,9 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
   return Math.min(year, ...career.filter((entry) => entry.total > 0).map((entry) => entry.year))
 }
 
+/** Cards shown where to start when they have no public repos: the two lower tiers. */
+const START_TIERS: readonly Rarity[] = ["bronze", "silver"]
+
 /**
  * The story's screens for one season, in order. Every screen with data is shown, so every card tells the
  * same story; only a screen with nothing to show (no contributions, no languages) is left out. It always
@@ -335,6 +343,15 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   // Gitscout's own word on the player: what went well, what to work on.
   const note = seasonScoutNote(report.player.stats)
   if (note.strengths.length + note.growth.length > 0) slides.push({ kind: "scout", ...note })
+
+  // A card with no public repos can't be matched or analysed: where to start, instead of people to follow.
+  if (report.player.positionBreakdown.repoCount === 0 && START_TIERS.includes(report.card.rarity)) {
+    slides.push({
+      kind: "start",
+      years:
+        report.player.stats.exp.summary.key === "exp" ? report.player.stats.exp.summary.years : 0
+    })
+  }
 
   // Then people to follow, after the note has said what to work on: further along for bronze and silver,
   // strong in a gold card's clear gap.

@@ -125,6 +125,31 @@ describe("seasonStorySlides", () => {
     })
   })
 
+  it("shows a bronze or silver card with no public repos where to start, after the scout note", () => {
+    const noRepos = {
+      ...CARD,
+      rarity: "silver",
+      positionBreakdown: { roles: [], languages: [], repoCount: 0, pythonAsData: false },
+      stats: {
+        ...CARD.stats,
+        exp: { key: "exp", value: 40, summary: { key: "exp", years: 1, contributions: 50 } }
+      }
+    } as unknown as SeasonReport["player"]
+    const kinds = (player: SeasonReport["player"], card: SeasonReport["card"]) =>
+      seasonStorySlides(report({ player, card })).map((slide) => slide.kind)
+    const silverCard = { ...CARD, rarity: "silver" } as SeasonReport["card"]
+    const silver = kinds(noRepos, silverCard)
+    expect(silver.indexOf("start")).toBe(silver.indexOf("scout") + 1)
+    expect(
+      seasonStorySlides(report({ player: noRepos, card: silverCard })).find(
+        (slide) => slide.kind === "start"
+      )
+    ).toEqual({ kind: "start", years: 1 })
+    // A gold card, or one with public repos, gets no such screen.
+    expect(kinds(noRepos, CARD)).not.toContain("start")
+    expect(kinds(CARD as unknown as SeasonReport["player"], silverCard)).not.toContain("start")
+  })
+
   it("adds the language place as a second line whenever there is one", () => {
     const language = (languageRank: SeasonReport["languageRank"]) => {
       const place = seasonStorySlides(report({ languageRank })).find(

@@ -8,6 +8,7 @@ import { SeasonStoryPlaceSlide } from "@/features/scout/components/SeasonStoryPl
 import { SeasonStoryRhythmSlide } from "@/features/scout/components/SeasonStoryRhythmSlide"
 import { SeasonStoryRivalSlide } from "@/features/scout/components/SeasonStoryRivalSlide"
 import { SeasonStoryScoutSlide } from "@/features/scout/components/SeasonStoryScoutSlide"
+import { SeasonStoryStartSlide } from "@/features/scout/components/SeasonStoryStartSlide"
 import { SeasonStoryVolumeSlide } from "@/features/scout/components/SeasonStoryVolumeSlide"
 import { SeasonStoryWeekdaySlide } from "@/features/scout/components/SeasonStoryWeekdaySlide"
 import type {
@@ -66,6 +67,7 @@ const COLUMN_ON_WIDE: ReadonlySet<SeasonStoryKind> = new Set([
   "rival",
   "mentors",
   "scout",
+  "start",
   "finale"
 ])
 
@@ -104,6 +106,8 @@ function SlideBody({
       )
     case "mentors":
       return <SeasonStoryMentorsSlide slide={slide} own={own} still={still} wide={wide} />
+    case "start":
+      return <SeasonStoryStartSlide slide={slide} still={still} />
     case "scout":
       return <SeasonStoryScoutSlide slide={slide} report={report} own={own} wide={wide} />
     case "finale":

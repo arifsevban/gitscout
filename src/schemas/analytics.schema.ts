@@ -122,6 +122,7 @@ const RECAP_IMAGES = [
   "place",
   "rival",
   "mentors",
+  "start",
   "scout",
   "summary"
 ] as const
