@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Swords } from "lucide-react"
+import { Sword, Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -82,9 +82,16 @@ export function SeasonStoryRivalSlide({
             rarity={card.rarity}
             side={-1}
           />
-          {/* The swords land once both faces have stopped. */}
-          <span style={step(5)} data-enter="slam" className="mt-[min(3.5rem,13cqw)]">
-            <Swords aria-hidden className="size-7 text-(--ink-soft)" />
+          {/* Once both faces have stopped, each side draws its sword and they clash in the middle. */}
+          <span
+            aria-hidden
+            style={step(5)}
+            data-enter="none"
+            className="relative mt-[min(3.5rem,13cqw)] size-8 text-(--ink-soft)"
+          >
+            <Sword data-side="left" className="season-story-sword absolute inset-0 size-full" />
+            <Sword data-side="right" className="season-story-sword absolute inset-0 size-full" />
+            <span className="season-story-spark" />
           </span>
           <Face
             name={rival.name}

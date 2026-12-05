@@ -9,8 +9,8 @@ import { step } from "@/features/scout/helpers/season-story-step"
 import { capitalize, weekdayName } from "@/features/scout/helpers/season-summary-text"
 import * as m from "@/paraglide/messages.js"
 
-/** When the last day's bar has filled: 300ms + 6 × 2 × 50ms + 600ms. */
-const WEEKDAY_LATE = "1500ms"
+/** Halfway through the bars filling (they end near 1500ms), so the answer follows them closely. */
+const WEEKDAY_LATE = "750ms"
 
 type SeasonStoryWeekdaySlideProps = {
   slide: Extract<Slide, { kind: "weekday" }>

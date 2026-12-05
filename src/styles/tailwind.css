@@ -2017,6 +2017,28 @@
     animation-delay: calc(var(--late, 0ms) + 120ms + var(--l, 0) * 45ms);
   }
 
+  /* The duel's swords: each swings in from its own side, they meet, and a spark flashes where they cross. */
+  .season-story-sword {
+    animation: season-sword-draw 640ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-spark {
+    animation: season-sword-spark 520ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 100ms + 380ms);
+  }
+
+  /* The live summary: the photo row first, then the cells one after another in reading order. */
+  .season-story-bento-live .season-bento-head {
+    animation: season-enter-left 600ms cubic-bezier(0.3, 1.25, 0.5, 1) both;
+    animation-delay: 150ms;
+  }
+
+  .season-story-bento-live .season-bento-tile {
+    animation: season-enter-pop 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i, 0) * 90ms);
+  }
+
   .season-story-marquee-row {
     animation: season-marquee 36s linear infinite;
   }
@@ -2135,6 +2157,63 @@
   }
   100% {
     scale: 1;
+  }
+}
+
+/* The left sword as drawn, the right one mirrored; `--dir` mirrors the swing too, since the individual
+   `translate` and `rotate` act before the mirroring `transform`. */
+.season-story-sword[data-side="left"] {
+  --dir: 1;
+}
+
+.season-story-sword[data-side="right"] {
+  --dir: -1;
+  transform: scaleX(-1);
+}
+
+.season-story-spark {
+  position: absolute;
+  inset: -40%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes season-sword-draw {
+  0% {
+    opacity: 0;
+    translate: calc(var(--dir) * -2.5rem) 0.25rem;
+    rotate: calc(var(--dir) * -55deg);
+  }
+  60% {
+    opacity: 1;
+    translate: calc(var(--dir) * 0.15rem) 0;
+    rotate: calc(var(--dir) * 10deg);
+  }
+  /* The knock back from the clash. */
+  80% {
+    translate: calc(var(--dir) * -0.2rem) 0;
+    rotate: calc(var(--dir) * -4deg);
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes season-sword-spark {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.4;
   }
 }
 

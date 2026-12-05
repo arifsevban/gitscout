@@ -209,7 +209,7 @@ function FittedBento({
         <div
           ref={bentoRef}
           style={{ transform: `scale(${fit?.scale ?? 1})` }}
-          className="absolute top-0 left-0 origin-top-left"
+          className="season-story-bento-live absolute top-0 left-0 origin-top-left"
         >
           <RecapBentoStill report={report} slides={[slide]} bare />
         </div>

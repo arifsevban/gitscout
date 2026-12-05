@@ -133,7 +133,7 @@ export function RecapBentoStill({
       >
         {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
           the numbers, the heading only says whose they are. */}
-        <div className="flex h-24 items-center gap-5">
+        <div className="season-bento-head flex h-24 items-center gap-5">
           <img
             src={avatarSrc(card.avatarUrl, 192)}
             alt=""
@@ -164,10 +164,11 @@ export function RecapBentoStill({
         <div className="grid grid-cols-6 gap-3">
           {contributions ? (
             <Tile
+              order={1}
               rarity={card.rarity}
               label={summaryLabel(contributions)}
               list
-              className={cn("order-1", FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
+              className={cn(FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
             >
               <Value text={number(contributions.value)} size="-mt-1 text-[44px]" />
               {spark ? (
@@ -199,9 +200,10 @@ export function RecapBentoStill({
           ) : null}
           {growth !== null && season.previous ? (
             <Tile
+              order={2}
               rarity={card.rarity}
               label={m.recap_cover_growth()}
-              className={cn("order-2 col-span-2", FIRST_ROW)}
+              className={cn("col-span-2", FIRST_ROW)}
             >
               <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
               <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
@@ -211,9 +213,10 @@ export function RecapBentoStill({
           ) : null}
           {streak ? (
             <Tile
+              order={5}
               rarity={card.rarity}
               label={m.recap_cover_streak()}
-              className={cn(rhythmSpan, "order-5")}
+              className={rhythmSpan}
             >
               <Value
                 text={number(streak.value)}
@@ -224,29 +227,32 @@ export function RecapBentoStill({
           ) : null}
           {month ? (
             <Tile
+              order={6}
               rarity={card.rarity}
               label={m.recap_cover_month()}
-              className={cn(rhythmSpan, "order-6")}
+              className={rhythmSpan}
             >
               <Value text={capitalize(monthName(month.month, year))} size="text-[26px]" />
             </Tile>
           ) : null}
           {weekday ? (
             <Tile
+              order={7}
               rarity={card.rarity}
               label={summaryLabel(weekday)}
-              className={cn(rhythmSpan, "order-7")}
+              className={rhythmSpan}
             >
               <Value text={capitalize(weekdayName(weekday.day, "long"))} size="text-[26px]" />
             </Tile>
           ) : null}
           {place ? (
             <Tile
+              order={3}
               rarity={card.rarity}
               // The place says where it is counted: in the player's country when it has enough players, else
               // everywhere, so a rank among a country's few never reads as a world one.
               label={`${place.position} · ${place.country ? countryName(place.country) : m.recap_cover_world()}`}
-              className={cn("order-3", standingSpan)}
+              className={standingSpan}
               bigLabel
             >
               <span className="flex items-center gap-2.5">
@@ -263,17 +269,19 @@ export function RecapBentoStill({
             </Tile>
           ) : null}
           <Tile
+            order={4}
             rarity={card.rarity}
             label={m.recap_cover_stars()}
-            className={cn("order-4", standingSpan)}
+            className={standingSpan}
           >
             <Value text={number(report.player.career.stars)} size="text-[30px]" />
           </Tile>
           {languages && languages.names.length > 0 ? (
             <Tile
+              order={8}
               rarity={card.rarity}
               label={summaryLabel(languages)}
-              className={"order-8 col-span-3"}
+              className="col-span-3"
               list
             >
               <ul className="flex flex-col gap-1.5">
@@ -292,9 +300,10 @@ export function RecapBentoStill({
           ) : null}
           {repos.length > 0 ? (
             <Tile
+              order={9}
               rarity={card.rarity}
               label={m.recap_cover_repos()}
-              className={"order-9 col-span-3"}
+              className="col-span-3"
               list
             >
               {/* Most worked on first; the order is the ranking, so no share is shown. */}
@@ -363,6 +372,7 @@ function Value({
  * texture and finish, the label along the top. `bigLabel` sets the label a step larger for a wide cell.
  */
 function Tile({
+  order,
   rarity,
   label,
   className,
@@ -370,6 +380,8 @@ function Tile({
   list,
   children
 }: {
+  /** Where the cell sits in reading order; the live summary also brings the cells in in this order. */
+  order: number
   rarity: Rarity
   label: string
   className?: string
@@ -380,7 +392,11 @@ function Tile({
   return (
     <div
       data-rarity={rarity}
-      className={cn("scout-card relative flex overflow-hidden rounded-[18px] p-1", className)}
+      style={{ order, "--i": order }}
+      className={cn(
+        "scout-card season-bento-tile relative flex overflow-hidden rounded-[18px] p-1",
+        className
+      )}
     >
       <div
         aria-hidden
