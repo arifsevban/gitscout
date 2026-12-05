@@ -19,9 +19,9 @@ export function ProfileCta({ player }: ProfileCtaProps) {
     <section
       aria-labelledby="get-your-card-heading"
       data-rarity={player.rarity}
-      className="cta-band relative isolate w-full overflow-hidden rounded-xl border"
+      className="cta-band relative isolate flex w-full flex-1 flex-col overflow-hidden rounded-xl border"
     >
-      <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-4 p-5">
         {/* A small fan of unrevealed cards in the corner; the copy keeps clear of it. */}
         <div aria-hidden className="absolute top-5 right-9 h-16 w-12">
           {FAN_RARITIES.map((rarity, index) => (
@@ -49,7 +49,9 @@ export function ProfileCta({ player }: ProfileCtaProps) {
           </h2>
         </div>
         <p className="-mt-1 text-sm text-pretty text-muted-foreground">{m.cta_lead()}</p>
-        <AddPlayerForm source="profile" compact />
+        <div className="mt-auto">
+          <AddPlayerForm source="profile" compact />
+        </div>
       </div>
     </section>
   )

@@ -270,7 +270,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             className="w-full scroll-mt-20 p-5"
           />
           <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
-            <div className="sm:max-lg:col-span-2">
+            {/* Grows to take up whatever height the badge leaves, so both columns end on the same line. */}
+            <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
               <ProfileCta player={player} />
             </div>
             <DreamTeamPrompts owner={player} hasDreamTeam={player.dreamTeam.length > 0} />
