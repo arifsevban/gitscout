@@ -38,12 +38,10 @@ export function computeArchetype(stats: Record<StatKey, Stat>, rarity: Rarity): 
   return { rarity, strengths, growth: weak.slice(0, NOTE_ITEMS - strengths.length) }
 }
 
-/** The recap's longer scout note: up to this many strengths and this many pieces of advice. */
-const SEASON_NOTE_ITEMS = 3
-
 /**
- * The year recap's scout note, longer than the profile's: the strong stats, strongest first, and the
- * weak ones to work on, weakest first, up to three of each. Seniority stays last in both, as on the card.
+ * The year recap's scout note, longer than the profile's: every one of the card's six stats, the strong
+ * ones first (strongest first), then the weak ones to work on (weakest first). Seniority stays last in
+ * both, as on the card.
  */
 export function seasonScoutNote(stats: Record<StatKey, Stat>): {
   strengths: StatKey[]
@@ -51,11 +49,9 @@ export function seasonScoutNote(stats: Record<StatKey, Stat>): {
 } {
   const ranked = [...STAT_ORDER].sort((a, b) => stats[b].raw - stats[a].raw)
   return {
-    strengths: lastResortLast(
-      ranked.filter((key) => stats[key].value >= ARCHETYPE_WEAK_BELOW)
-    ).slice(0, SEASON_NOTE_ITEMS),
+    strengths: lastResortLast(ranked.filter((key) => stats[key].value >= ARCHETYPE_WEAK_BELOW)),
     growth: lastResortLast(
       ranked.filter((key) => stats[key].value < ARCHETYPE_WEAK_BELOW).reverse()
-    ).slice(0, SEASON_NOTE_ITEMS)
+    )
   }
 }

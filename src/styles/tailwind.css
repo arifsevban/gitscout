@@ -1521,6 +1521,12 @@
   rotate: -2deg;
 }
 
+/* A scout note's panel: solid, so the dots behind never show through the words. */
+.season-story-note {
+  background: #161616;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
 /* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
 .season-story-frame[data-tone="plain"] {
   background: #070707;

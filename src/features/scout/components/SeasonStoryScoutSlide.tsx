@@ -8,7 +8,7 @@ import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonS
 import { growthText, statShort, strengthText } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
-import type { StatKey } from "@/features/scout/types/player.types"
+import type { Rarity, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -20,22 +20,30 @@ type SeasonStoryScoutSlideProps = {
 }
 
 /** Each note comes in this many entrance steps after the one before it (100ms a step). */
-const ITEM_STEPS = 3
-/** From this many notes on, the rows get tighter. */
-const COMPACT_FROM = 5
+const ITEM_STEPS = 2
 
 /**
- * Gitscout's scout note on the year, longer than the profile's: what went well, each with its stat and the
- * figure behind it, then what to work on. The strengths come in one by one, the advice after them.
+ * A note's sentence split at its first ":" or ";" (every scout note message has one): the lead in bold,
+ * the rest as the line under it. A sentence without one stays whole.
+ */
+function splitNote(text: string): { lead: string; detail: string | null } {
+  const at = text.search(/[:;]/)
+  if (at < 0) return { lead: text, detail: null }
+  return { lead: text.slice(0, at).trim(), detail: text.slice(at + 1).trim() }
+}
+
+/**
+ * Gitscout's scout note on the year, longer than the profile's: all six of the card's stats, what went well
+ * first, each with the figure behind it, then what to work on. The notes come in one by one.
  */
 export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryScoutSlideProps) {
   const { stats } = report.player
+  const { rarity } = report.card
   const firstGrowth = 2 + slide.strengths.length * ITEM_STEPS
-  // Five or six notes need tighter rows to fit a phone's frame.
-  const compact = slide.strengths.length + slide.growth.length >= COMPACT_FROM
   return (
     <Screen wide={false} free={wide} className={wide ? "mx-auto w-[min(100%,40rem)]" : undefined}>
-      <Part kind="lead">
+      {/* One column, the notes right under the headline, so all six fit a phone's frame. */}
+      <Part kind="lead" alone>
         <Eyebrow index={0}>{m.season_story_scout_eyebrow()}</Eyebrow>
         {slide.strengths.length > 0 ? (
           <div style={step(1)} data-enter="reveal">
@@ -44,47 +52,45 @@ export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryS
               text={
                 own ? m.season_story_scout_strengths_own() : m.season_story_scout_strengths_other()
               }
-              className="text-[clamp(2.25rem,12cqw,4rem)]"
+              className="text-[clamp(2rem,10cqw,3.25rem)]"
             />
           </div>
         ) : null}
-      </Part>
-      <Part kind="visual" deep>
-        <div data-enter="none" className={cn("flex flex-col gap-5", wide && "my-auto")}>
+        <div data-enter="none" className={cn("flex flex-col gap-3.5", wide && "my-auto")}>
           {slide.strengths.length > 0 ? (
-            <ul data-enter="none" className="flex flex-col gap-2.5">
+            <ul data-enter="none" className="flex flex-col gap-1.5">
               {slide.strengths.map((key, index) => (
                 <Note
                   key={key}
                   stat={key}
                   value={stats[key].value}
+                  rarity={rarity}
                   text={strengthText(stats[key].summary)}
                   order={2 + index * ITEM_STEPS}
                   good
-                  compact={compact}
                 />
               ))}
             </ul>
           ) : null}
           {slide.growth.length > 0 ? (
-            <div data-enter="none" className="flex flex-col gap-2.5">
+            <div data-enter="none" className="flex flex-col gap-1.5">
               <p
                 style={step(firstGrowth)}
                 data-enter="left"
-                className="font-mono text-sm font-semibold tracking-widest text-(--ink-soft) uppercase"
+                className="font-mono text-xs font-semibold tracking-widest text-(--ink-soft) uppercase"
               >
                 {own ? m.season_story_scout_growth_own() : m.season_story_scout_growth_other()}
               </p>
-              <ul data-enter="none" className="flex flex-col gap-2.5">
+              <ul data-enter="none" className="flex flex-col gap-1.5">
                 {slide.growth.map((key, index) => (
                   <Note
                     key={key}
                     stat={key}
                     value={stats[key].value}
+                    rarity={rarity}
                     text={growthText(key)}
                     order={firstGrowth + 1 + index * ITEM_STEPS}
                     good={false}
-                    compact={compact}
                   />
                 ))}
               </ul>
@@ -96,55 +102,86 @@ export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryS
   )
 }
 
-/** One note: its stat on the card with the score, the mark (done or to do) and the sentence. */
+/**
+ * One note on a solid panel, so the dots behind never show through the words: the stat as a mini player
+ * card (the card's own metal for a strength, a plain dark one for advice), the lead in bold over its detail,
+ * and the mark (done or to do).
+ */
 function Note({
   stat,
   value,
+  rarity,
   text,
   order,
-  good,
-  compact
+  good
 }: {
   stat: StatKey
   value: number
+  rarity: Rarity
   text: string
   order: number
   good: boolean
-  compact: boolean
 }) {
   const Icon = good ? Check : ArrowUpRight
+  const { lead, detail } = splitNote(text)
   return (
     <li
       style={step(order)}
       data-enter="left"
-      className={cn(
-        "flex items-center gap-3 rounded-2xl px-3.5",
-        compact ? "py-2" : "py-3",
-        good ? "bg-white/[0.07]" : "bg-white/[0.035]"
-      )}
+      className="season-story-note flex items-center gap-3 rounded-2xl py-1.5 pr-3.5 pl-1.5"
     >
-      <span
-        className={cn(
-          "flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5 font-mono leading-none",
-          good ? "bg-(--tier) text-black" : "bg-white/10 text-(--ink-soft)"
-        )}
-      >
-        <span className="text-[10px] font-semibold tracking-widest">{statShort(stat)}</span>
-        <span className="text-lg font-bold tabular-nums">{value}</span>
-      </span>
-      <span
-        className={cn(
-          "min-w-0 flex-1 leading-snug text-pretty",
-          compact ? "text-sm" : "text-[15px]",
-          good ? "font-semibold" : "text-(--ink-soft)"
-        )}
-      >
-        {text}
+      <MiniCard stat={stat} value={value} rarity={good ? rarity : null} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug">
+        <span className={cn("text-sm font-bold text-pretty", !good && "text-(--ink-soft)")}>
+          {lead}
+        </span>
+        {detail ? <span className="text-xs text-pretty text-white/60">{detail}</span> : null}
       </span>
       <Icon
         aria-hidden
-        className={cn("size-5 shrink-0", good ? "text-(--accent)" : "text-(--ink-soft)")}
+        className={cn("size-5 shrink-0", good ? "text-(--accent)" : "text-white/45")}
       />
     </li>
+  )
+}
+
+/** A stat as a tiny player card: the card's metal frame and face with the stat and its score, as on the card. */
+function MiniCard({
+  stat,
+  value,
+  rarity
+}: {
+  stat: StatKey
+  value: number
+  rarity: Rarity | null
+}) {
+  if (!rarity) {
+    return (
+      <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white/[0.06] font-mono leading-none text-white/55 ring-1 ring-white/15">
+        <span className="text-[9px] font-semibold tracking-widest">{statShort(stat)}</span>
+        <span className="text-base font-bold tabular-nums">{value}</span>
+      </span>
+    )
+  }
+  return (
+    <span
+      data-rarity={rarity}
+      className="scout-card relative flex h-12 w-11 shrink-0 overflow-hidden rounded-[10px] p-[3px]"
+    >
+      <span
+        aria-hidden
+        className="scout-card-foil pointer-events-none absolute inset-0 rounded-[10px]"
+      />
+      <span className="scout-card-inner relative flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[7px] font-mono leading-none">
+        <span
+          aria-hidden
+          className="scout-card-texture pointer-events-none absolute inset-0 rounded-[7px]"
+        />
+        <span className="scout-card-muted relative text-[9px] font-semibold tracking-widest">
+          {statShort(stat)}
+        </span>
+        <span className="scout-card-accent relative text-base font-bold tabular-nums">{value}</span>
+      </span>
+    </span>
   )
 }

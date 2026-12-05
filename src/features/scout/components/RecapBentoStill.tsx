@@ -174,7 +174,8 @@ export function RecapBentoStill({
               list
               className={cn(FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
             >
-              <Value text={number(contributions.value)} size="-mt-1 text-[44px]" />
+              {/* Pulled up, so a busy year's line under it never runs into the number. */}
+              <Value text={number(contributions.value)} size="-mt-2.5 text-[44px]" />
               {spark ? (
                 <svg
                   aria-hidden
@@ -236,7 +237,10 @@ export function RecapBentoStill({
               label={m.recap_cover_month()}
               className={rhythmSpan}
             >
-              <Value text={capitalize(monthName(month.month, year))} size="text-[26px]" />
+              <Value
+                text={capitalize(monthName(month.month, year))}
+                size={nameSize(monthName(month.month, year))}
+              />
             </Tile>
           ) : null}
           {weekday ? (
@@ -246,7 +250,10 @@ export function RecapBentoStill({
               label={summaryLabel(weekday)}
               className={rhythmSpan}
             >
-              <Value text={capitalize(weekdayName(weekday.day, "long"))} size="text-[26px]" />
+              <Value
+                text={capitalize(weekdayName(weekday.day, "long"))}
+                size={nameSize(weekdayName(weekday.day, "long"))}
+              />
             </Tile>
           ) : null}
           {place ? (
@@ -332,6 +339,15 @@ export function RecapBentoStill({
       )}
     </div>
   )
+}
+
+/**
+ * A month's or a day's name sized to its third-width cell: the long ones ("Pazartesi", "Wednesday",
+ * "September") a step smaller, so no name runs past the cell in any language.
+ */
+function nameSize(name: string): string {
+  if (name.length <= 7) return "text-[26px]"
+  return name.length === 8 ? "text-[23px]" : "text-[20px]"
 }
 
 /** Longest repo name a half-width cell holds on one line beside its number. */
