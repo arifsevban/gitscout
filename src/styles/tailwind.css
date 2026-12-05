@@ -2830,3 +2830,104 @@
     --duel-t: 10;
   }
 }
+
+/* The recap page's "what's in it" cards: each drawing plays once, staggered by `--i`, when the row first comes
+   on screen (`data-seen`). Without motion the drawings simply stand finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .recap-peek-pop,
+  .recap-peek-grow,
+  .recap-peek-light,
+  .recap-peek-fill,
+  .recap-peek-draw,
+  .recap-peek-tilt {
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--i, 0) * 45ms + 150ms);
+    animation-play-state: paused;
+  }
+
+  .recap-peek[data-seen]
+    :is(
+      .recap-peek-pop,
+      .recap-peek-grow,
+      .recap-peek-light,
+      .recap-peek-fill,
+      .recap-peek-draw,
+      .recap-peek-tilt
+    ) {
+    animation-play-state: running;
+  }
+
+  .recap-peek-pop {
+    animation-name: recap-peek-pop;
+  }
+
+  .recap-peek-grow {
+    animation-name: season-story-grow;
+    transform-origin: bottom;
+  }
+
+  .recap-peek-light {
+    animation-name: recap-peek-light;
+    animation-delay: calc(var(--i, 0) * 80ms + 150ms);
+  }
+
+  .recap-peek-fill {
+    animation-name: season-story-fill-x;
+    transform-origin: left;
+  }
+
+  /* Revealed left to right by a clip: dashes would be measured on screen here, since the stroke doesn't scale. */
+  .recap-peek-draw {
+    animation-name: recap-peek-draw;
+    animation-duration: 1100ms;
+  }
+
+  .recap-peek-tilt {
+    animation-name: recap-peek-tilt;
+    animation-duration: 900ms;
+  }
+
+  .recap-peek-card {
+    transition:
+      translate 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .recap-peek-card:hover {
+      translate: 0 -2px;
+    }
+  }
+}
+
+@keyframes recap-peek-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes recap-peek-light {
+  from {
+    opacity: 0.12;
+  }
+}
+
+@keyframes recap-peek-draw {
+  from {
+    clip-path: inset(-25% 100% -25% 0);
+  }
+  to {
+    clip-path: inset(-25% 0 -25% 0);
+  }
+}
+
+@keyframes recap-peek-tilt {
+  from {
+    opacity: 0;
+    rotate: -14deg;
+    translate: 0 0.75rem;
+  }
+}

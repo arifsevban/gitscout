@@ -1,0 +1,213 @@
+import type { CSSProperties, ReactNode } from "react"
+
+import { Flame, TrendingUp } from "lucide-react"
+
+import { useSeenOnce } from "@/features/scout/hooks/use-seen-once"
+import * as m from "@/paraglide/messages.js"
+
+/** How busy each day of the small contribution grid looks, 0 to 4; 14 weeks of 7 days, read column by column. */
+const GRID_LEVELS = [
+  0, 1, 0, 2, 1, 0, 0, 1, 2, 1, 3, 2, 1, 0, 2, 3, 2, 1, 0, 1, 0, 0, 1, 2, 3, 4, 2, 1, 1, 2, 3, 2, 1,
+  0, 0, 2, 3, 4, 3, 2, 1, 1, 0, 1, 2, 1, 3, 2, 0, 1, 2, 3, 4, 3, 2, 1, 2, 3, 2, 4, 3, 1, 0, 1, 2, 3,
+  2, 1, 0, 0, 2, 3, 4, 4, 3, 2, 1, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4, 4, 3, 2, 3, 4, 3, 4, 2, 3, 4
+] as const
+
+/** The twelve months' heights in percent; the tallest is the year's best month. */
+const MONTH_HEIGHTS = [34, 42, 30, 55, 48, 62, 40, 52, 66, 74, 100, 58] as const
+const BEST_MONTH = 10
+
+/** Days in the streak row; the run lights up from the left. */
+const STREAK_DAYS = 10
+
+/** The language bar's three shares, largest first. */
+const LANGUAGE_SHARES = [
+  { share: 58, className: "bg-sky-400" },
+  { share: 27, className: "bg-amber-400" },
+  { share: 15, className: "bg-violet-400" }
+] as const
+
+/**
+ * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the best
+ * month, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
+ * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen.
+ */
+export function RecapPeek() {
+  const ref = useSeenOnce<HTMLElement>()
+  return (
+    <section
+      ref={ref}
+      aria-labelledby="recap-peek-title"
+      className="recap-peek flex flex-col gap-4"
+    >
+      <h2
+        id="recap-peek-title"
+        className="font-mono text-xs tracking-widest text-muted-foreground uppercase"
+      >
+        {m.recap_peek_title()}
+      </h2>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <PeekCard title={m.season_summary_contributions()} text={m.recap_peek_contributions()}>
+          <ContributionGrid />
+        </PeekCard>
+        <PeekCard title={m.recap_peek_month_title()} text={m.recap_peek_month()}>
+          <MonthBars />
+        </PeekCard>
+        <PeekCard title={m.season_summary_streak()} text={m.recap_peek_streak()}>
+          <StreakRow />
+        </PeekCard>
+        <PeekCard title={m.season_summary_languages()} text={m.recap_peek_languages()}>
+          <LanguageBar />
+        </PeekCard>
+        <PeekCard title={m.recap_peek_rank_title()} text={m.recap_peek_rank()}>
+          <RankLine />
+        </PeekCard>
+        <PeekCard title={m.recap_peek_card_title()} text={m.recap_peek_card()}>
+          <MiniCard />
+        </PeekCard>
+      </ul>
+    </section>
+  )
+}
+
+function PeekCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <li className="recap-peek-card flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
+      {/* A drawing only; the title and line below say what it stands for. */}
+      <div aria-hidden className="flex h-16 items-end">
+        {children}
+      </div>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-medium">{title}</h3>
+        <p className="text-xs text-pretty text-muted-foreground">{text}</p>
+      </div>
+    </li>
+  )
+}
+
+/** A stagger index for the CSS animation delay. */
+const step = (index: number) => ({ "--i": index }) as CSSProperties
+
+const LEVEL_CLASS = [
+  "bg-foreground/8",
+  "bg-sky-400/30",
+  "bg-sky-400/50",
+  "bg-sky-400/75",
+  "bg-sky-400"
+] as const
+
+function ContributionGrid() {
+  return (
+    <div className="grid h-full w-full grid-flow-col grid-rows-7 gap-0.5">
+      {GRID_LEVELS.map((level, index) => (
+        <span
+          key={index}
+          style={step(Math.floor(index / 7))}
+          className={`recap-peek-pop rounded-[2px] ${LEVEL_CLASS[level]}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+function MonthBars() {
+  return (
+    <div className="flex h-full w-full items-end gap-1">
+      {MONTH_HEIGHTS.map((height, index) => (
+        <span
+          key={index}
+          style={{ ...step(index), height: `${height}%` }}
+          className={`recap-peek-grow flex-1 rounded-t-sm ${index === BEST_MONTH ? "bg-amber-400" : "bg-foreground/15"}`}
+        />
+      ))}
+    </div>
+  )
+}
+
+function StreakRow() {
+  return (
+    <div className="flex w-full items-center gap-1">
+      {Array.from({ length: STREAK_DAYS }, (_, index) => (
+        <span
+          key={index}
+          style={step(index)}
+          className="recap-peek-light aspect-square flex-1 rounded-[3px] bg-orange-400"
+        />
+      ))}
+      <Flame
+        style={step(STREAK_DAYS)}
+        className="recap-peek-pop ms-1 size-6 shrink-0 fill-orange-400/30 text-orange-400"
+      />
+    </div>
+  )
+}
+
+function LanguageBar() {
+  return (
+    <div className="flex w-full flex-col gap-2.5">
+      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
+        {LANGUAGE_SHARES.map((part, index) => (
+          <span
+            key={part.className}
+            style={{ ...step(index * 3), width: `${part.share}%` }}
+            className={`recap-peek-fill h-full ${part.className}`}
+          />
+        ))}
+      </div>
+      <div className="flex gap-3">
+        {LANGUAGE_SHARES.map((part, index) => (
+          <span
+            key={part.className}
+            style={step(index * 3 + 4)}
+            className="recap-peek-pop flex items-center gap-1"
+          >
+            <span className={`size-2 rounded-full ${part.className}`} />
+            <span className="h-1.5 w-6 rounded-full bg-foreground/15" />
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function RankLine() {
+  return (
+    <div className="relative h-full w-full">
+      <svg
+        viewBox="0 0 120 48"
+        preserveAspectRatio="none"
+        className="recap-peek-draw h-full w-full overflow-visible"
+      >
+        <polyline
+          points="2,40 18,36 34,38 50,28 66,30 82,18 100,12"
+          className="fill-none stroke-emerald-400"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <span
+        style={step(12)}
+        className="recap-peek-pop absolute -top-1 right-0 grid size-6 place-items-center rounded-full bg-emerald-400/15 text-emerald-400"
+      >
+        <TrendingUp className="size-3.5" />
+      </span>
+    </div>
+  )
+}
+
+function MiniCard() {
+  return (
+    <div className="flex h-full w-full items-end justify-center">
+      <div className="recap-peek-tilt flex h-16 w-12 flex-col items-center gap-1 rounded-md bg-linear-to-b from-amber-200 to-amber-400 p-1.5 shadow-sm">
+        <span className="size-4 rounded-full bg-amber-900/25" />
+        <span className="h-1 w-7 rounded-full bg-amber-900/30" />
+        <span className="mt-auto grid w-full grid-cols-3 gap-0.5">
+          {Array.from({ length: 6 }, (_, index) => (
+            <span key={index} className="h-1 rounded-full bg-amber-900/25" />
+          ))}
+        </span>
+      </div>
+    </div>
+  )
+}

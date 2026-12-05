@@ -14,6 +14,7 @@ import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
 import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
+import { RecapPeek } from "@/features/scout/components/RecapPeek"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
@@ -75,6 +76,7 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
         </section>
         <FeaturedRecapCard players={cards} />
       </div>
+      <RecapPeek />
     </main>
   )
 }
