@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react"
 
-/** Grid spacing and dot radius match the old CSS texture so the hero looks the same at rest. */
-const PITCH = 16
+/** Grid spacing and dot radius match the season share image; the dots are a little stronger, since the site ground is lighter than its near-black one. */
+const PITCH = 14
 const RADIUS = 1
 /** How far from the pointer dots react, in CSS px. */
 const REACH = 180
 /** How far a dot at the pointer is pushed away, in CSS px. */
 const PUSH = 7
-const BASE_ALPHA = 0.13
+const BASE_ALPHA = 0.12
 
 /**
  * The home hero's dot texture on a canvas: dots near the pointer grow, brighten into the rarity tint and

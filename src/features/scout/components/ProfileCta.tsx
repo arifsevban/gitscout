@@ -9,7 +9,7 @@ import type { PlayerDetail, Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 type ProfileCtaProps = {
-  /** The profile being viewed: its rarity tints the band and its ranking gives the player count. */
+  /** The profile being viewed: its rarity colours the count line and its ranking gives the player count. */
   player: Pick<PlayerDetail, "rarity" | "ranking">
   /** The signed-in visitor's login: they already have a card, so the box sends them to it. */
   viewerLogin: string | null
@@ -18,7 +18,7 @@ type ProfileCtaProps = {
 const FAN_RARITIES: Rarity[] = ["bronze", "silver", "gold", "icon"]
 
 /**
- * The "get your card" box at the foot of a profile: the home hero's glow in the viewed card's tier, with a
+ * The "get your card" box at the foot of a profile: the home hero's dots, with a
  * small fan of unrevealed cards in every rarity. It sends the visitor to the home page's form rather than
  * holding one; a signed-in visitor is sent to their own card. The duel page keeps the plain `GetYourCard` box.
  */

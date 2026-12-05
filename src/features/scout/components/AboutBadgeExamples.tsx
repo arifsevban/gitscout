@@ -40,7 +40,7 @@ export function AboutBadgeExamples() {
         <FileText aria-hidden className="size-3.5" />
         README.md
       </div>
-      <div className="flex flex-wrap items-end justify-center gap-x-10 gap-y-8 bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[14px_14px] px-4 py-8">
+      <div className="flex flex-wrap items-end justify-center gap-x-10 gap-y-8 bg-[radial-gradient(color-mix(in_srgb,var(--foreground)_12%,transparent)_1px,transparent_1.2px)] bg-size-[14px_14px] px-4 py-8">
         <Example label={m.readme_size_mini()} hint={m.about_badge_mini()}>
           <img
             src={svgDataUri(playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale }))}
