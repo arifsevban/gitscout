@@ -37,9 +37,7 @@ export function SeasonStoryVolumeSlide({
         <BigNumber index={1} text={plain(slide.contributions)} enter="flip">
           <Count still={still} value={slide.contributions} format={plain} />
         </BigNumber>
-        <Unit index={2} enter="right">
-          {m.season_story_volume_unit()}
-        </Unit>
+        <Unit index={2}>{m.season_story_volume_unit()}</Unit>
       </Part>
       <Part kind="visual">
         {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
@@ -57,7 +55,7 @@ export function SeasonStoryVolumeSlide({
         </div>
       </Part>
       <Part kind="tail">
-        <Facts index={3} enter="reveal">
+        <Facts index={3}>
           {slide.peak ? (
             <li>
               {m.season_story_volume_peak({

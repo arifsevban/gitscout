@@ -7,8 +7,8 @@ export type SeasonStoryActions = {
 
 /**
  * How a piece of a story screen arrives, so screens don't all rise from below the same way: from the left
- * or right with a spring, up from the bottom edge, tipping down, dropping in and bouncing, slamming down from large, zooming out of a
- * blur, or uncovered from below. "none" keeps a wrapper still while its children move on their own.
+ * or right with a spring, up from the bottom edge, tipping down, dropping in and bouncing, slamming down
+ * from large, zooming out of a blur, uncovered from below, or meeting from both edges ("clash"). "none" keeps a wrapper still while its children move on their own.
  */
 export type StoryEnter =
-  "left" | "right" | "below" | "flip" | "drop" | "slam" | "zoom" | "reveal" | "none"
+  "left" | "right" | "below" | "flip" | "drop" | "slam" | "zoom" | "reveal" | "clash" | "none"

@@ -37,7 +37,7 @@ export function SeasonStoryRivalSlide({
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
-        <div style={step(1)} data-enter="reveal">
+        <div style={step(1)} data-enter="reveal" className={cn(!wide && "mt-auto")}>
           <SeasonHeadline
             as="p"
             text={
@@ -57,7 +57,7 @@ export function SeasonStoryRivalSlide({
         <div
           style={step(2)}
           data-enter="none"
-          className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "my-auto")}
+          className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "mt-8")}
         >
           {/* The two sides come in from either edge and meet in the middle. */}
           <Face
@@ -65,9 +65,10 @@ export function SeasonStoryRivalSlide({
             avatar={card.avatarUrl}
             ovr={card.ovr}
             rarity={card.rarity}
-            enter="left"
+            side={-1}
           />
-          <span style={step(4)} data-enter="slam" className="mt-[min(3.5rem,13cqw)]">
+          {/* The swords land once both faces have stopped. */}
+          <span style={step(5)} data-enter="slam" className="mt-[min(3.5rem,13cqw)]">
             <Swords aria-hidden className="size-7 text-(--ink-soft)" />
           </span>
           <Face
@@ -75,18 +76,18 @@ export function SeasonStoryRivalSlide({
             avatar={rival.avatarUrl}
             ovr={rival.ovr}
             rarity={rival.rarity}
-            enter="right"
+            side={1}
           />
         </div>
         {/* Under the two faces, the way into the duel between them. */}
         {still ? null : (
           <Link
-            style={step(3)}
+            style={step(7)}
             to="/{-$lang}/vs/$left/$right"
             params={{ lang, left: card.login, right: rival.login }}
             className={cn(
               "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
-              wide && "mt-6"
+              wide ? "mt-6" : "mt-6 mb-auto"
             )}
           >
             <Swords aria-hidden className="size-4" />
@@ -103,18 +104,19 @@ function Face({
   avatar,
   ovr,
   rarity,
-  enter
+  side
 }: {
   name: string
   avatar: string
   ovr: number
   rarity: SeasonReport["card"]["rarity"]
-  enter: "left" | "right"
+  /** Which edge the face comes in from: -1 the left, 1 the right. */
+  side: -1 | 1
 }) {
   return (
     <div
-      style={step(enter === "left" ? 2 : 3)}
-      data-enter={enter}
+      style={{ "--side": side }}
+      data-enter="clash"
       className="flex min-w-0 flex-col items-center gap-2 text-center"
     >
       <img

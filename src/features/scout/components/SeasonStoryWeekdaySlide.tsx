@@ -31,7 +31,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         >
           {capitalize(weekdayName(slide.best, "long"))}
         </p>
-        <p style={step(2)} data-enter="right" className="text-xl font-semibold text-(--ink-soft)">
+        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
           {m.season_story_weekday_count({
             count: number(slide.weekdays[slide.best] ?? 0),
             day: capitalize(weekdayName(slide.best, "long"))
@@ -48,7 +48,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
           {slide.weekdays.map((count, day) => (
             <li
               key={day}
-              style={step(day + 2)}
+              style={step(day + 3)}
               data-enter="right"
               className="grid grid-cols-[2.75rem_1fr] items-center gap-3"
             >

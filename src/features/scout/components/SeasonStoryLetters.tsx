@@ -6,7 +6,8 @@ export function SeasonStoryLetters({ text }: { text: string }) {
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>
+      {/* One line, so a long month never breaks inside the word. */}
+      <span aria-hidden className="whitespace-nowrap">
         {Array.from(text).map((letter, index) => (
           <span
             // Letters repeat ("Çarşamba"), so the place keeps each one apart.

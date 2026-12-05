@@ -35,11 +35,11 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
         <p
           style={step(1)}
           data-enter="none"
-          className="season-share-headline text-[clamp(3.5rem,20cqw,7rem)] break-words"
+          className="season-share-headline text-[clamp(3rem,17cqw,7rem)]"
         >
           <Letters text={capitalize(monthName(slide.best, season.year))} />
         </p>
-        <p style={step(2)} data-enter="left" className="text-xl font-semibold text-(--ink-soft)">
+        <p style={step(2)} className="text-xl font-semibold text-(--ink-soft)">
           {m.season_story_month_count({
             count: number(slide.monthly[slide.best] ?? 0),
             month: capitalize(monthName(slide.best, season.year))
@@ -47,7 +47,7 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
         </p>
       </Part>
       <Part kind="visual">
-        <ol aria-hidden className="mt-auto flex min-h-[36cqh] flex-1 items-end gap-1.5">
+        <ol aria-hidden className="flex min-h-[36cqh] flex-1 items-end gap-1.5">
           {slide.monthly.map((count, month) => (
             <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
               <span className="flex flex-1 flex-col justify-end">
@@ -55,7 +55,8 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
                   style={{ ...step(month * 2), height: `${(count / max) * 100}%` }}
                   className={cn(
                     "season-story-bar block min-h-0.5 rounded-t-[4px]",
-                    month === slide.best ? "bg-(--mark)" : "bg-(--track)"
+                    // Solid, so the drifting months behind never show through a bar.
+                    month === slide.best ? "bg-(--mark)" : "bg-(--track-solid)"
                   )}
                 />
               </span>

@@ -1,3 +1,5 @@
+import { cn } from "cn"
+
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { SeasonStoryBigNumber as BigNumber } from "@/features/scout/components/SeasonStoryBigNumber"
@@ -30,10 +32,10 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         </Eyebrow>
       </Part>
       <Part kind="visual">
-        <div style={step(1)} data-enter="none" className="my-auto flex flex-col gap-6">
+        <div style={step(1)} data-enter="none" className="mt-auto flex flex-col gap-6">
           {slide.country ? (
-            // The flag drops in like a sticker.
-            <span style={step(1)} data-enter="drop" className="self-start">
+            // The flag drops in like a sticker, once the place has landed.
+            <span style={step(4)} data-enter="drop" className="self-start">
               {/* Eager: screens are captured while off screen, where a lazy flag may never load. */}
               <FlagImage
                 src={COUNTRY_FLAG_URLS[slide.country]}
@@ -42,24 +44,29 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
               />
             </span>
           ) : null}
-          <BigNumber index={2} text={`#${plain(slide.rank)}`} enter="slam">
+          <BigNumber index={1} text={`#${plain(slide.rank)}`} enter="slam">
             <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
           </BigNumber>
         </div>
       </Part>
       <Part kind="tail">
         <p
-          style={step(3)}
-          data-enter="reveal"
-          className="max-w-[24ch] text-xl font-semibold text-balance"
+          style={step(2)}
+          // The group sits in the middle; without a language line this one closes it.
+          className={cn(
+            "max-w-[24ch] text-xl font-semibold text-balance",
+            !wide && !slide.language && "mb-auto"
+          )}
         >
           {fieldPlaceText(slide)}
         </p>
         {slide.language ? (
           <p
-            style={step(4)}
-            data-enter="right"
-            className="flex items-center gap-2 text-base text-(--ink-soft)"
+            style={step(3)}
+            className={cn(
+              "flex items-center gap-2 text-base text-(--ink-soft)",
+              !wide && "mb-auto"
+            )}
           >
             <LanguageIcon name={slide.language.name} className="size-5" />
             {languagePlaceText(slide.language)}

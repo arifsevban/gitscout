@@ -36,14 +36,8 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
         The top language large right under the heading, the others close beneath it. One or two
         languages would leave the lower half empty, so a short list sits in the middle instead.
       */}
-        <div
-          data-enter="none"
-          className={cn(
-            "flex flex-col",
-            slide.languages.length <= 2 && "flex-1 justify-center pb-[12cqh]"
-          )}
-        >
-          <ol className="mt-[4cqh] flex flex-col gap-6">
+        <div data-enter="none" className="flex flex-1 flex-col justify-center pb-[8cqh]">
+          <ol className="flex flex-col gap-6">
             {slide.languages.map((language, index) => {
               const share = Math.round(language.share * 100)
               const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
@@ -77,7 +71,7 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
                     >
                       <span
                         style={{
-                          ...step(index * 4),
+                          ...step(index * 2),
                           width: `${share}%`,
                           backgroundColor: color
                         }}

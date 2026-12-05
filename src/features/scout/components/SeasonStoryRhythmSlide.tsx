@@ -38,11 +38,9 @@ export function SeasonStoryRhythmSlide({
         <BigNumber index={1} text={plain(slide.streak)} enter="zoom">
           <Count still={still} value={slide.streak} format={plain} />
         </BigNumber>
-        <Unit index={2} enter="left">
-          {m.season_story_rhythm_unit()}
-        </Unit>
+        <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
         {slide.span ? (
-          <p style={step(3)} data-enter="reveal" className="font-mono text-base text-(--ink-soft)">
+          <p style={step(3)} className="font-mono text-base text-(--ink-soft)">
             {m.season_story_rhythm_span({
               start: dayMonth(slide.span.start),
               end: dayMonth(slide.span.end)
@@ -61,7 +59,7 @@ export function SeasonStoryRhythmSlide({
               total: season.weeks.length
             })}
             // As wide as the screen allows but never taller than the room left: seven rows of squares.
-            className="mx-auto my-auto grid w-[min(100%,40cqh)] grid-cols-7 gap-2"
+            className="mx-auto my-auto grid w-[min(100%,34cqh)] grid-cols-7 gap-2"
           >
             {season.weeks.map((week, index) => (
               <li
