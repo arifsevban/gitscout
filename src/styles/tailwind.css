@@ -2056,12 +2056,12 @@
   --tier: #e9bf55;
   background:
     radial-gradient(
-      45% 90% at 85% 50%,
+      70% 55% at 50% 90%,
       color-mix(in srgb, var(--tier) 22%, transparent),
       transparent 75%
     ),
     radial-gradient(
-      40% 80% at 0% 0%,
+      60% 45% at 0% 0%,
       color-mix(in srgb, var(--tier) 12%, transparent),
       transparent 80%
     ),
@@ -2090,7 +2090,7 @@
     transparent 1.2px
   );
   background-size: 16px 16px;
-  mask-image: radial-gradient(60% 100% at 85% 50%, #000, transparent);
+  mask-image: radial-gradient(80% 60% at 50% 90%, #000, transparent);
 }
 
 /* Four unrevealed cards fanned out from a common bottom point; they open up a little on hover. */

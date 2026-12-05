@@ -25,6 +25,7 @@ import { ProfileCta } from "@/features/scout/components/ProfileCta"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
+import { RemoveCardLink } from "@/features/scout/components/RemoveCardLink"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -259,13 +260,18 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       <div className="mt-4 flex flex-col gap-6">
         <SimilarPlayers login={player.login} players={player.similar} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        <ReadmeBadgeSection
-          id={README_BADGE_ID}
-          player={player}
-          size="lg"
-          className="mx-auto w-full max-w-3xl scroll-mt-20 p-5"
-        />
-        <ProfileCta player={player} />
+        {/* The badge serves the profile's owner, the band the visitor; side by side they close the page
+            at the full width, the band last as the page's final action. */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <ReadmeBadgeSection
+            id={README_BADGE_ID}
+            player={player}
+            size="lg"
+            className="w-full scroll-mt-20 p-5"
+          />
+          <ProfileCta player={player} />
+        </div>
+        <RemoveCardLink />
       </div>
     </main>
   )

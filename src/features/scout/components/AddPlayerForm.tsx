@@ -178,10 +178,15 @@ export function AddPlayerForm({
     <form
       onSubmit={onSubmit}
       noValidate
-      // Compact sits in a box that already sets the width.
-      className={cn("flex w-full flex-col gap-2", !compact && "max-w-2xl")}
+      // Compact sits in a box that already sets the width, so it lines up by that box rather than the screen.
+      className={cn("flex w-full flex-col gap-2", compact ? "@container" : "max-w-2xl")}
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div
+        className={cn(
+          "flex flex-col gap-2",
+          compact ? "@md:flex-row @md:items-start" : "sm:flex-row sm:items-start"
+        )}
+      >
         <Controller
           name="username"
           control={form.control}
@@ -213,7 +218,7 @@ export function AddPlayerForm({
           disabled={isSubmitting}
           aria-busy={isSubmitting}
           // Bekleme yazısı gelince buton genişliği oynamasın.
-          className={cn("h-11 px-5", compact ? "sm:w-44" : "sm:w-48")}
+          className={cn("h-11 px-5", compact ? "@md:w-44" : "sm:w-48")}
         >
           {isSubmitting ? (
             <>
