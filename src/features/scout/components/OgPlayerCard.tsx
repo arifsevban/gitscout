@@ -25,13 +25,25 @@ type OgPlayerCardProps = {
   locale?: Locale
   /** Country flag image under the position, as on the site card; omitted when the country is unknown. */
   flag?: string
+  /**
+   * The card as its rarity draws it, without the Hall of Fame face, for pictures that should stay true if
+   * that honour changes (the year recap).
+   */
+  plain?: boolean
 }
 
 /** Satori adds padding to the size (content-box), so the frame is taken off to land on the site's 320×480. */
 const FRAME = 8
 
-export function OgPlayerCard({ player, avatar, signature, locale, flag }: OgPlayerCardProps) {
-  const creator = creatorSpecFor(player.login)
+export function OgPlayerCard({
+  player,
+  avatar,
+  signature,
+  locale,
+  flag,
+  plain
+}: OgPlayerCardProps) {
+  const creator = plain ? undefined : creatorSpecFor(player.login)
   const colors = creator ? creator.theme : RARITY_COLORS[player.rarity]
   const verifiedColor = creator ? VERIFIED_ON_CARD.icon : VERIFIED_ON_CARD[player.rarity]
   const name = fitCardName(drawableName(player.name, player.login), "full")

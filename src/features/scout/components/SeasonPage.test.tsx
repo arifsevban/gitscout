@@ -67,9 +67,9 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/HeroDotField", () => ({ HeroDotField: () => null }))
-// The upright summary draws the whole player card; the cover only needs its frame here.
-vi.mock("@/features/scout/components/SeasonStoryStill", () => ({
-  SeasonStoryStill: () => <div data-testid="story-still" />
+// The recap pictures draw the whole player card; the cover only needs their frames here.
+vi.mock("@/features/scout/components/RecapCoverStill", () => ({
+  RecapCoverStill: ({ label }: { label: string }) => <div role="img" aria-label={label} />
 }))
 // Records what the page hands the story, so a test can check how it starts.
 const storyProps = vi.fn()
@@ -136,15 +136,13 @@ describe("SeasonPage", () => {
 
   it("opens a bare address on the cover, with its numbers and no story", async () => {
     renderPage()
-    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Gold" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("rarity=gold")
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+      "The Octocat · 2026 recap"
     )
-    // The stat cards; the bento story picture repeats the same numbers further down.
+    // The stat cards; the pictures further down repeat the same numbers.
     const stats = within(screen.getByRole("list", { name: "The year in short" }))
-    expect(stats.getByText("Stars")).toBeInTheDocument()
-    expect(stats.getByText("1,200")).toBeInTheDocument()
+    expect(stats.getByText("Contributions")).toBeInTheDocument()
+    expect(stats.getByText("900")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
   })
@@ -152,7 +150,9 @@ describe("SeasonPage", () => {
   it("offers the formats as tabs, with the link preview's picture under them", async () => {
     const user = userEvent.setup()
     renderPage()
-    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(2)
+    // Four pictures, each with its own download and colour choices.
+    expect(await screen.findAllByRole("button", { name: /^Download: / })).toHaveLength(4)
+    expect(screen.getAllByRole("group", { name: "Colour options" })).toHaveLength(4)
     expect(screen.getByText("TikTok")).toBeInTheDocument()
     // The landscape summary is drawn on the page; only its download asks the server for the PNG.
     expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).not.toHaveAttribute(
@@ -164,10 +164,11 @@ describe("SeasonPage", () => {
     )
 
     await user.click(screen.getByRole("tab", { name: /Square/ }))
-    expect(await screen.findAllByText("Soon")).toHaveLength(2)
-    expect(screen.getByText("LinkedIn")).toBeInTheDocument()
+    expect(await screen.findByText("LinkedIn")).toBeInTheDocument()
+    expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("link", { name: "Download image" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Embed it anywhere" })).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

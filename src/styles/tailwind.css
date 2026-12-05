@@ -1354,36 +1354,60 @@
   }
 }
 
-/* Season share image: fixed colours so a shared image looks the same in either site theme. The rarity
-   tint reaches the edges, so the bands a story app covers still look designed. */
+/* Season share image: fixed colours so a shared image looks the same in either site theme. One dark ground
+   for every rarity, lit only by a faint neutral light from the top: the card, the numbers and the bars carry
+   the colour. */
 .season-share {
   font-family: "Bricolage Grotesque Variable", var(--font-sans);
   background:
-    radial-gradient(
-      110% 45% at 50% 0%,
-      color-mix(in srgb, var(--tier) 46%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      110% 40% at 50% 100%,
-      color-mix(in srgb, var(--tier) 40%, transparent),
-      transparent 80%
-    ),
-    radial-gradient(
-      70% 40% at 50% 55%,
-      color-mix(in srgb, var(--tier) 22%, transparent),
-      transparent 80%
-    ),
-    #0a0a0a;
+    radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%), #070707;
 }
 
 .season-share::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.2px);
+  background-image: radial-gradient(var(--dot, rgb(255 255 255 / 0.05)) 1px, transparent 1.2px);
   background-size: 14px 14px;
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.25) 35%, rgb(0 0 0 / 0.25) 65%, #000);
+  /* A quiet texture at the top that fades out before the content, so the site's address stays clear. */
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.3) 30%, transparent 70%);
+}
+
+/* The flat backdrop choice: the same dark ground without its light. */
+.season-share[data-ground="flat"] {
+  background: #070707;
+}
+
+/* The light choice: warm paper with the dots in ink, for a picture that reads like print. */
+.season-share[data-ground="paper"] {
+  background: #f3f1ea;
+}
+
+/* The pure black choice: no glow and no dots, only the card and the numbers. */
+.season-share[data-ground="black"] {
+  background: #000;
+}
+
+.season-share[data-ground="black"]::before {
+  display: none;
+}
+
+/* The plain cells choice: the bento's metal cells as one dark glass, numbers in the picture's colour. */
+.season-share[data-tiles="flat"] .scout-card {
+  --frame-1: rgb(255 255 255 / 0.14);
+  --frame-2: rgb(255 255 255 / 0.07);
+  --bg-1: #151515;
+  --bg-2: #101010;
+  --card-ink: #fff;
+  --card-accent: var(--tier);
+  --card-muted: rgb(255 255 255 / 0.6);
+  --card-line: #fff;
+  --card-sheen: 0;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.season-share[data-tiles="flat"] :is(.scout-card-foil, .scout-card-finish, .scout-card-texture) {
+  display: none;
 }
 
 .season-share-headline {
@@ -1409,12 +1433,13 @@
 }
 
 /* Each screen moves its colour's glow, so a run of screens has a rhythm instead of one backdrop. The
-   colour comes from what the screen is about (`--screen`), the card's rarity colour otherwise. */
+   colour comes from what the screen is about (`--screen`), the card's rarity colour otherwise, and stays
+   faint, as on the share image. */
 .season-story-frame[data-tone="top"] {
   background:
     radial-gradient(
       130% 60% at 50% 0%,
-      color-mix(in srgb, var(--screen, var(--tier)) 55%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 15%, transparent),
       transparent 75%
     ),
     #0a0a0a;
@@ -1424,7 +1449,7 @@
   background:
     radial-gradient(
       130% 60% at 50% 100%,
-      color-mix(in srgb, var(--screen, var(--tier)) 55%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 15%, transparent),
       transparent 75%
     ),
     #0a0a0a;
@@ -1434,7 +1459,7 @@
   background:
     radial-gradient(
       90% 55% at 50% 50%,
-      color-mix(in srgb, var(--screen, var(--tier)) 50%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 14%, transparent),
       transparent 80%
     ),
     #0a0a0a;

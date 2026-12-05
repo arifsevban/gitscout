@@ -114,9 +114,7 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   )
 
   if (!playing) {
-    return (
-      <RecapCover report={data} own={voice === "own"} onWatch={watch} shareInput={shareInput} />
-    )
+    return <RecapCover report={data} onWatch={watch} shareInput={shareInput} />
   }
 
   if (!hydrated) return <SeasonPageSkeleton />

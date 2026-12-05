@@ -21,13 +21,20 @@ type RecapShareButtonProps = {
   className?: string
   /** Restyles the button itself; the story's bright pill is the default. */
   buttonClassName?: string
+  /** The button's text; "Share" by default. */
+  label?: string
 }
 
 /**
  * One "Share" button for the recap. Phones get their own share sheet with the ready-made text and link;
  * elsewhere a small list offers X, LinkedIn (with the longer text) and WhatsApp.
  */
-export function RecapShareButton({ input, className, buttonClassName }: RecapShareButtonProps) {
+export function RecapShareButton({
+  input,
+  className,
+  buttonClassName,
+  label
+}: RecapShareButtonProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -127,7 +134,7 @@ export function RecapShareButton({ input, className, buttonClassName }: RecapSha
         }
       >
         <Share2 aria-hidden className="size-4" />
-        {m.recap_share()}
+        {label ?? m.recap_share()}
       </button>
       {open ? (
         <div

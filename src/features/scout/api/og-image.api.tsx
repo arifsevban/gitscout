@@ -195,12 +195,7 @@ export async function recapOgResponse(username: string, url: URL): Promise<Respo
         const facts = finale?.kind === "finale" ? finale.facts : []
         const avatar = await loadAvatar(report.card.avatarUrl)
         const png = await renderOgPng(
-          <OgRecapImage
-            card={report.card}
-            avatar={avatar}
-            year={report.season.year}
-            facts={facts}
-          />
+          <OgRecapImage report={report} avatar={avatar} facts={facts} />
         )
         // The key comes from the list's card and the drawing from the report's read; a picture of another
         // refresh than its key names would be kept for a week under the wrong name.

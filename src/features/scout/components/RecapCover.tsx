@@ -21,18 +21,15 @@ import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapCoverStill } from "@/features/scout/components/RecapCoverStill"
 import { RecapCoverStory } from "@/features/scout/components/RecapCoverStory"
 import { RecapCoverTiles } from "@/features/scout/components/RecapCoverTiles"
+import { RecapEmbed } from "@/features/scout/components/RecapEmbed"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
+import { RecapWideStill, WIDE_FRAME } from "@/features/scout/components/RecapWideStill"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
-import { SeasonStoryStill } from "@/features/scout/components/SeasonStoryStill"
 import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
-import { playerCountry } from "@/features/scout/helpers/player-country"
-import { rarityLabel } from "@/features/scout/helpers/player-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import { seasonStorySlides } from "@/features/scout/helpers/season-story"
 import { storyScreenFileName } from "@/features/scout/helpers/story-frame"
-import { POSITION_SLUGS } from "@/features/scout/schemas/leaderboard-search.schema"
-import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
@@ -42,15 +39,12 @@ import { localizeHref } from "@/paraglide/runtime.js"
  * as the live story is on a wide screen, so the title fits on one line. Loading the cover costs no image; the
  * button still downloads the server's PNG, only when pressed.
  */
-const WIDE_FRAME = { width: 1600, height: 840 } as const
 
 /** Lighter than the recap's home page: the numbers and the picture should stay the calmest things here. */
 const SNOW_FLAKES = 100
 
 type RecapCoverProps = {
   report: SeasonReport
-  /** The person's own recap reads "you"; anyone else's names them. */
-  own: boolean
   onWatch: () => void
   shareInput: SeasonShareInput
 }
@@ -61,16 +55,13 @@ type RecapCoverProps = {
  * to save or share. A shared link lands here, so whoever just wants the picture gets it without sitting through
  * the story, and the story starts with sound on the tap.
  */
-export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps) {
+export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
   const lang = getLangParam()
   const { player, card, season } = report
   const image = localizeHref(`${recapOgPath(player.login)}?v=${recapOgVersion(player.fetchedAt)}`)
-  const title = own
-    ? m.recap_landing_title_own({ year: season.year })
-    : m.recap_cover_title_other({ name: player.name, year: season.year })
+  const title = m.recap_cover_title({ name: player.name, year: season.year })
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
-  const finale = slides.find((slide) => slide.kind === "finale")
   const style = { "--tier": SEASON_SHARE_TIER[card.rarity] } as CSSProperties
 
   return (
@@ -78,7 +69,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
       id="main-content"
       tabIndex={-1}
       style={style}
-      className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center gap-20 px-4 pt-10 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-20 px-4 pt-10 pb-20 outline-none sm:px-6"
     >
       <SeasonSnow count={SNOW_FLAKES} />
       {/* The home hero's glow and pointer-following dots, tinted by the stat cards' rarity through `:has()`. */}
@@ -98,7 +89,6 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
             {m.season_story_open_eyebrow({ year: season.year })}
           </p>
           <h1 className="season-share-headline text-4xl text-balance sm:text-6xl">{title}</h1>
-          <ProfileLine card={card} />
         </header>
 
         <RecapCoverTiles report={report} slides={slides} />
@@ -106,7 +96,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
         <div className="flex flex-wrap justify-center gap-3">
           <Button size="lg" onClick={onWatch}>
             <Play aria-hidden className="fill-current" />
-            {own ? m.recap_landing_watch_own() : m.recap_cover_watch()}
+            {m.recap_cover_watch()}
           </Button>
           <Link
             to="/{-$lang}/u/$username"
@@ -125,7 +115,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
       >
         <header className="flex max-w-xl flex-col items-center gap-3 text-center">
           <h2 id="recap-cover-download" className="season-share-headline text-3xl sm:text-5xl">
-            {own ? m.recap_cover_download_title_own() : m.recap_cover_download_title_other()}
+            {m.recap_cover_download_title()}
           </h2>
           <p className="text-pretty text-muted-foreground sm:text-lg">
             {m.recap_cover_download_lead()}
@@ -133,12 +123,27 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
         </header>
         {/* Two styles of the same summary: around the player card, and the numbers alone as a bento. */}
         <RecapFormats
-          story={
-            <div className="grid w-full grid-cols-2 gap-4 sm:gap-6">
-              <RecapCoverStory report={report} slides={slides} variant="card" />
-              <RecapCoverStory report={report} slides={slides} variant="bento" />
+          pictures={(format) => (
+            // Four upright stories fit a row; the square and 4:3 pictures go two by two, larger.
+            <div
+              className={cn(
+                "mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-5",
+                format === "story"
+                  ? "max-w-xs sm:max-w-none lg:grid-cols-4"
+                  : "max-w-md sm:max-w-none"
+              )}
+            >
+              {RECAP_STYLES.map((variant) => (
+                <RecapCoverStory
+                  key={variant}
+                  report={report}
+                  slides={slides}
+                  variant={variant}
+                  format={format}
+                />
+              ))}
             </div>
-          }
+          )}
         />
         {/* The link preview's own picture, under the formats whatever is open: the one shared most. */}
         <figure className="flex w-full flex-col items-center gap-3">
@@ -148,20 +153,12 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
               aria-hidden
               className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
             />
-            {finale ? (
-              <RecapCoverStill
-                frame={WIDE_FRAME}
-                label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
-              >
-                <SeasonStoryStill
-                  report={report}
-                  slide={finale}
-                  voice="other"
-                  occasion={null}
-                  frame={WIDE_FRAME}
-                />
-              </RecapCoverStill>
-            ) : null}
+            <RecapCoverStill
+              frame={WIDE_FRAME}
+              label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
+            >
+              <RecapWideStill report={report} slides={slides} />
+            </RecapCoverStill>
           </div>
           <figcaption className="font-mono text-xs text-muted-foreground">
             {m.recap_cover_image_meta()}
@@ -177,57 +174,29 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
                   "cover:summary"
                 )
               }
-              className={buttonVariants({ size: "lg" })}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
               <Download aria-hidden />
               {m.recap_cover_download()}
             </a>
+            {/* It shares the page's link, not a file, so it says so and stays quieter than the download. */}
             <RecapShareButton
               input={shareInput}
-              buttonClassName={buttonVariants({ variant: "outline", size: "lg" })}
+              label={m.recap_share_link()}
+              buttonClassName={buttonVariants({ variant: "ghost", size: "lg" })}
             />
           </div>
+          <RecapEmbed login={player.login} name={player.name} year={season.year} />
         </figure>
       </section>
     </main>
   )
 }
 
-/**
- * Whose year it is in one line from the card: rarity, rating and field. The rarity and the field open the
- * leaderboard filtered to them, within Türkiye for a player there, so the reader sees where the card stands.
- */
-function ProfileLine({ card }: { card: ListPlayer }) {
-  const lang = getLangParam()
-  const country = playerCountry(card) === "TR" ? { country: "tr" } : {}
-  const link =
-    "underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:rounded-sm focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
-  return (
-    <p className="text-pretty text-muted-foreground sm:text-lg">
-      <Link
-        to="/{-$lang}/leaderboard"
-        params={{ lang }}
-        search={{ rarity: card.rarity, ...country }}
-        className={link}
-      >
-        {rarityLabel(card.rarity)}
-      </Link>
-      {" · "}
-      <span className="tabular-nums">{card.ovr}</span>
-      {" · "}
-      <Link
-        to="/{-$lang}/leaderboard"
-        params={{ lang }}
-        search={{ pos: POSITION_SLUGS[card.position], ...country }}
-        className={link}
-      >
-        {card.position}
-      </Link>
-    </p>
-  )
-}
-
 type RecapFormat = "story" | "square" | "wide"
+
+/** The four pictures in the order they are shown: the card first, the bento last. */
+const RECAP_STYLES = ["showcase", "poster", "terminal", "bento"] as const
 
 /** A place a picture is made for: its name, by the platform's own spelling, and its logo. */
 type Place = { name: () => string; icon: ReactNode }
@@ -287,26 +256,6 @@ const FORMATS: readonly {
   }
 ]
 
-/** Frames a format will fill, side by side like the stories. */
-const SOON_SLOTS = ["first", "second"] as const
-
-/** A format whose pictures aren't drawn yet: two empty frames of its shape, saying so. */
-function ComingSoon({ ratio }: { ratio: string }) {
-  return (
-    <div className="grid w-full grid-cols-2 gap-4 sm:gap-6">
-      {SOON_SLOTS.map((slot) => (
-        <div
-          key={slot}
-          style={{ aspectRatio: ratio.replace(":", " / ") }}
-          className="grid place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground"
-        >
-          {m.recap_cover_format_soon()}
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /** The open format's size and the platforms it is for, the names set apart so they read at a glance. */
 function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
   return (
@@ -328,9 +277,9 @@ function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
 
 /**
  * The download section's formats as tabs, with a line under the switch saying what the open format is for.
- * Only the upright stories are drawn so far; the square and 4:3 tabs hold empty frames of their shape.
+ * Each tab holds the same four pictures in its shape: upright, or set in a square or 4:3 frame.
  */
-function RecapFormats({ story }: { story: ReactNode }) {
+function RecapFormats({ pictures }: { pictures: (format: RecapFormat) => ReactNode }) {
   const [format, setFormat] = useState<RecapFormat>("story")
   const open = FORMATS.find((item) => item.value === format)
 
@@ -353,15 +302,11 @@ function RecapFormats({ story }: { story: ReactNode }) {
         </TabsList>
         {open ? <FormatHint format={open} /> : null}
       </div>
-      <TabsContent value="story" className="flex w-full justify-center">
-        {story}
-      </TabsContent>
-      <TabsContent value="square" className="flex w-full justify-center">
-        <ComingSoon ratio="1:1" />
-      </TabsContent>
-      <TabsContent value="wide" className="flex w-full justify-center">
-        <ComingSoon ratio="4:3" />
-      </TabsContent>
+      {FORMATS.map((item) => (
+        <TabsContent key={item.value} value={item.value} className="flex w-full justify-center">
+          {pictures(item.value)}
+        </TabsContent>
+      ))}
     </Tabs>
   )
 }
