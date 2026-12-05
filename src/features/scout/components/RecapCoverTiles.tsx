@@ -121,13 +121,6 @@ function StatCard({ card, rarity }: { card: StatCardData; rarity: Rarity }) {
           aria-hidden
           className="scout-card-finish pointer-events-none absolute inset-0 rounded-[12px]"
         />
-        {/* The stat's mark, large and faint behind the number, like a watermark on the face. */}
-        <span
-          aria-hidden
-          className="scout-card-accent pointer-events-none absolute -end-5 -bottom-4 opacity-[0.09] [&_svg]:size-24 [&_svg]:stroke-[1.5]"
-        >
-          {card.icon}
-        </span>
 
         <div className="relative flex items-center gap-2">
           <p className="flex min-w-0 items-center gap-1.5 text-[10px] font-semibold tracking-widest uppercase">
