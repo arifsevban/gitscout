@@ -135,11 +135,13 @@ describe("seasonStorySlides", () => {
     expect(language({ language: "TypeScript", rank: 9, total: 120, country: "TR" })).toEqual({
       name: "TypeScript",
       rank: 9,
+      total: 120,
       country: "TR"
     })
     expect(language({ language: "TypeScript", rank: 400, total: 1000, country: null })).toEqual({
       name: "TypeScript",
       rank: 400,
+      total: 1000,
       country: null
     })
     expect(language(null)).toBeNull()

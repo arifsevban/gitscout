@@ -24,16 +24,38 @@ type SeasonStoryPlaceSlideProps = {
 
 export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStoryPlaceSlideProps) {
   const plain = (value: number) => number(value)
+  const { language } = slide
+  // The better place leads in the big number: the main language's when it is higher than the field's
+  // (#4 among JavaScript developers over #53 among Frontend ones), the field's otherwise.
+  const languageLeads = language !== null && language.rank < slide.rank
+  const rank = languageLeads ? language.rank : slide.rank
   const figure = (
-    <BigNumber index={1} text={`#${plain(slide.rank)}`} enter="slam">
-      <Count still={still} value={slide.rank} format={(value) => `#${plain(value)}`} />
+    <BigNumber index={1} text={`#${plain(rank)}`} enter="slam">
+      <Count still={still} value={rank} format={(value) => `#${plain(value)}`} />
     </BigNumber>
   )
   const field = (
     <p style={step(2)} className="max-w-[24ch] text-xl font-semibold text-balance">
-      {fieldPlaceText(slide)}
+      {languageLeads
+        ? fieldPlaceText({
+            total: language.total,
+            position: language.name,
+            country: language.country
+          })
+        : fieldPlaceText(slide)}
     </p>
   )
+  // The other place, on the line at the foot.
+  const second = languageLeads ? (
+    <p style={step(3)} className="text-base text-(--ink-soft)">
+      {languagePlaceText({ name: slide.position, rank: slide.rank, country: slide.country })}
+    </p>
+  ) : language ? (
+    <p style={step(3)} className="flex items-center gap-2 text-base text-(--ink-soft)">
+      <LanguageIcon name={language.name} className="size-5" />
+      {languagePlaceText(language)}
+    </p>
+  ) : null
   // The flag fades in once the place has landed.
   const flag = slide.country ? (
     <span style={step(4)} data-enter="fade" className="self-start">
@@ -70,12 +92,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       </Part>
       <Part kind="tail">
         {wide ? field : null}
-        {slide.language ? (
-          <p style={step(3)} className="flex items-center gap-2 text-base text-(--ink-soft)">
-            <LanguageIcon name={slide.language.name} className="size-5" />
-            {languagePlaceText(slide.language)}
-          </p>
-        ) : null}
+        {second}
       </Part>
     </Screen>
   )

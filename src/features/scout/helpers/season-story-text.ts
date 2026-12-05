@@ -29,7 +29,8 @@ export const monthShort = (month: number, year: number) =>
 
 /** Where a field place is counted: among the field's developers in the country, or on Gitscout. */
 export function fieldPlaceText(
-  slide: Pick<SeasonFieldRank, "total" | "position" | "country">
+  // A field (Frontend) or a language (JavaScript): the sentence reads the same for both.
+  slide: Pick<SeasonFieldRank, "total" | "country"> & { position: string }
 ): string {
   return slide.country
     ? m.season_story_place_country({
