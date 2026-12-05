@@ -47,6 +47,8 @@ export type SeasonStorySlide =
   | {
       kind: "volume"
       contributions: number
+      /** Change against last year in whole percent, up or down; null when last year had nothing. */
+      growth: number | null
       activeWeeks: number
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
@@ -242,6 +244,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     slides.push({
       kind: "volume",
       contributions: season.contributions,
+      growth: seasonGrowth(season),
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
       peak: season.peakWeek

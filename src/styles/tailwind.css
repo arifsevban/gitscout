@@ -1512,6 +1512,27 @@
   background: #0a0a0a;
 }
 
+/* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
+.season-story-frame[data-tone="plain"] {
+  background: #070707;
+}
+
+.season-story-frame[data-tone="plain"]::before {
+  background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
+}
+
+/* The live story draws the same dots on the pointer-reactive canvas, so the CSS texture steps aside. */
+.season-story-frame:has(.home-hero-dots)::before {
+  content: none;
+}
+
+.season-story-frame .home-hero-dots {
+  z-index: 0;
+  color: #fff;
+}
+
 /* A place counted in a country: the country's flag, large and blurred, behind the screen, darkened at
    the bottom where the words sit. Any flag works, so every country gets its own colours. */
 .season-story-frame[data-tone="flag"] {
@@ -1828,8 +1849,10 @@
   line-height: 1;
   letter-spacing: -0.04em;
   white-space: nowrap;
-  color: var(--screen, var(--tier));
-  opacity: 0.13;
+  /* Outlined and faint, so the drifting words stay behind the screen's headline. */
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--screen, var(--tier));
+  opacity: 0.22;
 }
 
 .season-story-marquee-row[data-row="1"] {
@@ -1842,7 +1865,8 @@
   left: 50%;
   translate: -50% -50%;
   rotate: -90deg;
-  font-size: 60cqh;
+  /* Small enough that all four digits fit the frame's height once turned. */
+  font-size: 40cqh;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1875,6 +1899,11 @@
 
   .season-story-outline {
     animation: season-story-fade 900ms ease-out both;
+  }
+
+  /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
+  .season-story-part > .season-story-after-chart {
+    animation-delay: 1800ms;
   }
 
   .season-story-bar {

@@ -48,7 +48,7 @@ const CARD = {
 } as unknown as ListPlayer
 
 const REPORT = {
-  player: CARD,
+  player: { ...CARD, career: { stars: 120 } },
   card: CARD,
   season: {
     year: 2026,

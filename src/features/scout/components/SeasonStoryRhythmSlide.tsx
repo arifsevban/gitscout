@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from "react"
+
 import { cn } from "cn"
 
 import { SeasonStoryBigNumber as BigNumber } from "@/features/scout/components/SeasonStoryBigNumber"
@@ -8,11 +10,13 @@ import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStory
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { SeasonStoryUnit as Unit } from "@/features/scout/components/SeasonStoryUnit"
 import { number } from "@/features/scout/helpers/player-text"
+import type { SeasonWeek } from "@/features/scout/helpers/season"
 import { calendarBands, dailyCell, dailyLevels } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import { dayMonth, monthShort } from "@/features/scout/helpers/season-story-text"
 import { capitalize } from "@/features/scout/helpers/season-summary-text"
+import { weekGrid } from "@/features/scout/helpers/week-grid"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -52,26 +56,13 @@ export function SeasonStoryRhythmSlide({
         {wide ? (
           <DailyCalendar daily={slide.daily} year={slide.year} />
         ) : (
-          // One square a week, seven to a row: the year at a glance, large enough to fill the frame.
-          <ol
-            aria-label={m.season_story_rhythm_label({
+          <WeekSquares
+            weeks={season.weeks}
+            label={m.season_story_rhythm_label({
               active: season.activeWeeks,
               total: season.weeks.length
             })}
-            // As wide as the screen allows but never taller than the room left: seven rows of squares.
-            className="mx-auto grid aspect-[6/7] h-full max-w-full grid-cols-7 content-start gap-2"
-          >
-            {season.weeks.map((week, index) => (
-              <li
-                key={week.start}
-                style={step(index)}
-                className={cn(
-                  "season-story-dot aspect-square rounded-md",
-                  week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
-                )}
-              />
-            ))}
-          </ol>
+          />
         )}
       </Part>
       <Part kind="tail">
@@ -93,6 +84,52 @@ export function SeasonStoryRhythmSlide({
         </Facts>
       </Part>
     </Screen>
+  )
+}
+
+const WEEK_GAP = 8
+
+/**
+ * One square a week, the year at a glance. The column count follows the room left, so the squares fill
+ * the screen's width from the same left edge as the words instead of a narrow block in the middle.
+ */
+function WeekSquares({ weeks, label }: { weeks: SeasonWeek[]; label: string }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [grid, setGrid] = useState({ columns: 7, size: 0 })
+
+  // Measured before paint, so a saved screen is drawn with the fitted grid too.
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const fit = () => setGrid(weekGrid(weeks.length, box.clientWidth, box.clientHeight, WEEK_GAP))
+    fit()
+    const resize = new ResizeObserver(fit)
+    resize.observe(box)
+    return () => resize.disconnect()
+  }, [weeks.length])
+
+  return (
+    <div ref={boxRef} className="min-h-0 flex-1">
+      <ol
+        aria-label={label}
+        style={{
+          gap: WEEK_GAP,
+          gridTemplateColumns: `repeat(${grid.columns}, ${grid.size > 0 ? `${grid.size}px` : "minmax(0, 1fr)"})`
+        }}
+        className="grid content-start"
+      >
+        {weeks.map((week, index) => (
+          <li
+            key={week.start}
+            style={step(index)}
+            className={cn(
+              "season-story-dot aspect-square rounded-md",
+              week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
+            )}
+          />
+        ))}
+      </ol>
+    </div>
   )
 }
 

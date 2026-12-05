@@ -38,6 +38,7 @@ export function SeasonStoryVolumeSlide({
           <Count still={still} value={slide.contributions} format={plain} />
         </BigNumber>
         <Unit index={2}>{m.season_story_volume_unit()}</Unit>
+        {slide.growth === null ? null : <Growth pct={slide.growth} year={season.year - 1} />}
       </Part>
       <Part kind="visual">
         {/* The chart fills the visual band, so the tallest week reaches its top. */}
@@ -73,5 +74,18 @@ export function SeasonStoryVolumeSlide({
         </Facts>
       </Part>
     </Screen>
+  )
+}
+
+/** Last year's comparison, shown once the weekly chart has finished growing. */
+function Growth({ pct, year }: { pct: number; year: number }) {
+  const up = pct >= 0
+  return (
+    <p className="season-story-after-chart flex items-center gap-2 self-start rounded-full bg-(--ink) py-1.5 pr-3.5 pl-2.5 font-mono text-[15px] font-bold text-(--screen,var(--tier))">
+      <span aria-hidden>{up ? "▲" : "▼"}</span>
+      {up
+        ? m.season_story_volume_growth_up({ pct: number(pct), year })
+        : m.season_story_volume_growth_down({ pct: number(-pct), year })}
+    </p>
   )
 }
