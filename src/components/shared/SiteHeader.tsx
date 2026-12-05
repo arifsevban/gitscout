@@ -25,8 +25,9 @@ export function SiteHeader() {
           to="/{-$lang}"
           params={{ lang }}
           lang="en"
-          className="rounded-sm font-mono text-sm font-bold tracking-wide uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:text-xl"
+          className="relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
         >
+          <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
           Gitscout
         </Link>
         <nav
