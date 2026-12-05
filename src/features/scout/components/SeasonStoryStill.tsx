@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import { SeasonStoryMark, SeasonStoryYear } from "@/features/scout/components/SeasonStoryBrand"
+import { SeasonStoryMark } from "@/features/scout/components/SeasonStoryBrand"
 import { SeasonStorySlide } from "@/features/scout/components/SeasonStorySlide"
 import {
   SEASON_SHARE_ACCENT,
@@ -30,8 +30,7 @@ type SeasonStoryStillProps = {
 
 /**
  * One story screen at its own size (540×960, or a landscape frame), still and in its final state: no entrance, no counting, no
- * buttons. A saved screen captures it; the recap's cover shows it scaled down. The season sits at the top right
- * and the brand at the foot.
+ * buttons. A saved screen captures it; the recap's cover shows it scaled down. The brand sits at the foot.
  */
 export function SeasonStoryStill({
   report,
@@ -72,11 +71,8 @@ export function SeasonStoryStill({
           className="season-story-backdrop"
         />
       ) : null}
-      {/* The season at the top right, the brand at the foot: the player's name is already in the picture. */}
-      <div className="relative z-10 flex px-6 pt-5">
-        <SeasonStoryYear year={report.season.year} />
-      </div>
-      <div className="[container-type:size] relative min-h-0 flex-1 overflow-clip px-6 pt-4 pb-4">
+      {/* The brand at the foot; the picture itself names the player. Room is kept at the top as before. */}
+      <div className="[container-type:size] relative min-h-0 flex-1 overflow-clip px-6 pt-14 pb-4">
         <SeasonStorySlide
           slide={slide}
           report={report}

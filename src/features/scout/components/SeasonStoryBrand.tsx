@@ -32,10 +32,3 @@ export function SeasonStoryMark() {
     </p>
   )
 }
-
-/** The season at the top right of a saved picture. */
-export function SeasonStoryYear({ year }: { year: number }) {
-  return (
-    <p className="ms-auto font-mono text-sm font-semibold text-(--ink-soft) tabular-nums">{year}</p>
-  )
-}

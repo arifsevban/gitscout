@@ -6,7 +6,7 @@ import { avatarSrc } from "@/helpers/avatar-src"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
-import { SeasonStoryMark, SeasonStoryYear } from "@/features/scout/components/SeasonStoryBrand"
+import { SeasonStoryMark } from "@/features/scout/components/SeasonStoryBrand"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LANGUAGE_ICONS,
@@ -33,13 +33,16 @@ import * as m from "@/paraglide/messages.js"
 
 const SPARK = { width: 300, height: 64 }
 
+/** Room under the weekly line, so its quiet weeks sit above the cell's floor with the fill running under them. */
+const SPARK_FLOOR = 14
+
 type RecapBentoStillProps = {
   report: SeasonReport
   slides: readonly SeasonStorySlide[]
 }
 
 /**
- * The recap's summary as an upright story picture without the player card: the season, the
+ * The recap's summary as an upright story picture without the player card: the
  * person's photo and card line, then the year's numbers as a bento of small cards from their own deck (the
  * card's metal, face and finish): the year's counts, the place in the field, then languages and repos side by side. Drawn at the story's 540×960 so it saves the same way.
  */
@@ -75,11 +78,8 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
 
   return (
     <div style={style} className="season-share relative flex flex-col overflow-hidden text-white">
-      {/* The season at the top right and the brand at the foot, as on the story's own saved screens. */}
-      <div className="flex px-6 pt-5">
-        <SeasonStoryYear year={year} />
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-2 pb-4">
+      {/* The brand at the foot, as on the story's own saved screens. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-12 pb-4">
         <div className="flex items-center gap-5">
           <img
             src={avatarSrc(card.avatarUrl, 192)}
@@ -108,11 +108,16 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               {spark ? (
                 <svg
                   aria-hidden
-                  viewBox={`0 0 ${SPARK.width} ${SPARK.height}`}
+                  viewBox={`0 0 ${SPARK.width} ${SPARK.height + SPARK_FLOOR}`}
                   preserveAspectRatio="none"
-                  className="scout-card-accent mt-auto h-14 w-full"
+                  className="scout-card-accent mt-auto h-16 w-full"
                 >
-                  <path d={spark.area} fill="currentColor" opacity={0.18} />
+                  {/* The fill reaches the foot of the drawing, below the line's own floor. */}
+                  <path
+                    d={`${spark.line}L${SPARK.width} ${SPARK.height + SPARK_FLOOR}L0 ${SPARK.height + SPARK_FLOOR}Z`}
+                    fill="currentColor"
+                    opacity={0.18}
+                  />
                   <path
                     d={spark.line}
                     fill="none"
