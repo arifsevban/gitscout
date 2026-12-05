@@ -54,6 +54,8 @@ type RecapBentoStillProps = {
   theme?: RecapTheme
   report: SeasonReport
   slides: readonly SeasonStorySlide[]
+  /** The site and year along the foot; the live story leaves them out, its own top bar already says both. */
+  brand?: boolean
 }
 
 /**
@@ -65,7 +67,8 @@ type RecapBentoStillProps = {
 export function RecapBentoStill({
   report,
   slides,
-  theme = DEFAULT_RECAP_THEME
+  theme = DEFAULT_RECAP_THEME,
+  brand = true
 }: RecapBentoStillProps) {
   const { card, season } = report
   const year = season.year
@@ -299,10 +302,12 @@ export function RecapBentoStill({
         </div>
       </div>
       {/* Out of the flow, so the bento is centred in the whole picture rather than in the room above this row. */}
-      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
-        <SeasonStoryMark />
-        <SeasonStoryYear year={year} />
-      </div>
+      {brand ? (
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
+          <SeasonStoryMark />
+          <SeasonStoryYear year={year} />
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -50,7 +50,10 @@ export function SeasonStoryFinaleSlide({
       <div className="flex h-full flex-col gap-4">
         <FittedBento report={report} slide={slide} />
         {actions ? (
-          <div style={step(1)} className="season-story-action grid w-full shrink-0 gap-2">
+          <div
+            style={step(1)}
+            className="season-story-action mx-auto grid w-full max-w-56 shrink-0 gap-2"
+          >
             {actions.share}
           </div>
         ) : null}
@@ -186,13 +189,13 @@ function FittedBento({
           height: STORY_FRAME.height * (scale ?? 0),
           opacity: scale === null ? 0 : 1
         }}
-        className="relative overflow-hidden rounded-2xl ring-1 ring-white/10"
+        className="relative overflow-hidden"
       >
         <div
           style={{ transform: `scale(${scale ?? 1})` }}
           className="absolute top-0 left-0 origin-top-left"
         >
-          <RecapBentoStill report={report} slides={[slide]} />
+          <RecapBentoStill report={report} slides={[slide]} brand={false} />
         </div>
       </div>
     </div>
