@@ -25,7 +25,7 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
 /**
- * Secondary header items on narrow screens: the season (by name; the bar shows only its snowflake), special cards, league, language, GitHub and account share one
+ * Secondary header items on narrow screens: the season (by name; the bar shows only its snowflake), the three card showcases, league, language, GitHub and account share one
  * menu; the main links stay visible in the header. The trigger is the avatar when signed in.
  */
 export function MobileMenu() {
@@ -64,6 +64,10 @@ export function MobileMenu() {
         <DropdownMenuItem render={<Link to="/{-$lang}/hall-of-fame" params={{ lang }} />}>
           <Crown aria-hidden />
           {m.nav_hall_of_fame()}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link to="/{-$lang}/github-stars" params={{ lang }} />}>
+          <Star aria-hidden />
+          {m.nav_github_stars()}
         </DropdownMenuItem>
         {/* Signed-in people have it among their account items below. */}
         {viewer ? null : (

@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
+import { CardsMenu } from "@/components/shared/CardsMenu"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
@@ -51,13 +52,7 @@ export function SiteHeader() {
             {m.nav_league()}
           </Link>
           {/* Below md the main links stay visible; secondary items move into one menu. */}
-          <Link
-            to="/{-$lang}/special-cards"
-            params={{ lang }}
-            className={cn(navLinkClass, "max-md:hidden")}
-          >
-            {m.nav_special_cards()}
-          </Link>
+          <CardsMenu className={cn(navLinkClass, "max-md:hidden")} />
           <div className="flex items-center gap-4 max-md:hidden lg:gap-5">
             <LanguageSwitcher />
             <GithubStarButton />
