@@ -1,5 +1,5 @@
 import type * as TanStackRouter from "@tanstack/react-router"
-import { act, screen, waitFor } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -141,8 +141,10 @@ describe("SeasonPage", () => {
       "href",
       expect.stringContaining("rarity=gold")
     )
-    expect(screen.getByText("Stars")).toBeInTheDocument()
-    expect(screen.getByText("1,200")).toBeInTheDocument()
+    // The stat cards; the bento story picture repeats the same numbers further down.
+    const stats = within(screen.getByRole("list", { name: "The year in short" }))
+    expect(stats.getByText("Stars")).toBeInTheDocument()
+    expect(stats.getByText("1,200")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
   })
@@ -150,16 +152,19 @@ describe("SeasonPage", () => {
   it("offers the formats as tabs, with the link preview's picture under them", async () => {
     const user = userEvent.setup()
     renderPage()
-    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(4)
+    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(2)
     expect(screen.getByText("TikTok")).toBeInTheDocument()
-    expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).toHaveAttribute(
-      "src",
+    // The landscape summary is drawn on the page; only its download asks the server for the PNG.
+    expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).not.toHaveAttribute(
+      "src"
+    )
+    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute(
+      "href",
       expect.stringContaining("/og/recap/octocat")
     )
-    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
 
     await user.click(screen.getByRole("tab", { name: /Square/ }))
-    expect(await screen.findAllByText("Soon")).toHaveLength(4)
+    expect(await screen.findAllByText("Soon")).toHaveLength(2)
     expect(screen.getByText("LinkedIn")).toBeInTheDocument()
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("link", { name: "Download image" })).toBeInTheDocument()

@@ -1155,5 +1155,6 @@
   "recap_cover_format_wide": "Wide",
   "recap_cover_format_soon": "Soon",
   "recap_cover_image_meta": "PNG · 1200 × 630 · for link previews and LinkedIn",
-  "recap_cover_format_slides": "Slides"
+  "recap_cover_format_slides": "Slides",
+  "recap_cover_day_unit": "days"
 }

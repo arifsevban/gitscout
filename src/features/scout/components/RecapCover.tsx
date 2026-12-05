@@ -2,19 +2,28 @@ import { useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Download, IdCard, Play } from "lucide-react"
+import { Download, IdCard, Play, Presentation } from "lucide-react"
 import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Facebook } from "@/components/ui/svgs/facebook"
+import { Instagram } from "@/components/ui/svgs/instagram"
+import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { Tiktok } from "@/components/ui/svgs/tiktok"
+import { Whatsapp } from "@/components/ui/svgs/whatsapp"
+import { X } from "@/components/ui/svgs/x"
+import { XDark } from "@/components/ui/svgs/xDark"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
+import { RecapCoverStill } from "@/features/scout/components/RecapCoverStill"
 import { RecapCoverStory } from "@/features/scout/components/RecapCoverStory"
 import { RecapCoverTiles } from "@/features/scout/components/RecapCoverTiles"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
+import { SeasonStoryStill } from "@/features/scout/components/SeasonStoryStill"
 import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import { playerCountry } from "@/features/scout/helpers/player-country"
@@ -28,8 +37,12 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
 
-/** Places for the upright story pictures; one style fills all four until the others exist. */
-const STORY_SLOTS = ["first", "second", "third", "fourth"] as const
+/**
+ * The landscape summary drawn on the page, in the link preview's shape (1200×630) but laid out at a larger size,
+ * as the live story is on a wide screen, so the title fits on one line. Loading the cover costs no image; the
+ * button still downloads the server's PNG, only when pressed.
+ */
+const WIDE_FRAME = { width: 1600, height: 840 } as const
 
 /** Lighter than the recap's home page: the numbers and the picture should stay the calmest things here. */
 const SNOW_FLAKES = 100
@@ -57,6 +70,7 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
     : m.recap_cover_title_other({ name: player.name, year: season.year })
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
+  const finale = slides.find((slide) => slide.kind === "finale")
   const style = { "--tier": SEASON_SHARE_TIER[card.rarity] } as CSSProperties
 
   return (
@@ -117,32 +131,37 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
             {m.recap_cover_download_lead()}
           </p>
         </header>
-        {/* The four are copies of one story screen for now, holding the places of the styles to come. */}
+        {/* Two styles of the same summary: around the player card, and the numbers alone as a bento. */}
         <RecapFormats
           story={
-            <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
-              {STORY_SLOTS.map((slot) => (
-                <RecapCoverStory key={slot} report={report} slides={slides} />
-              ))}
+            <div className="grid w-full grid-cols-2 gap-4 sm:gap-6">
+              <RecapCoverStory report={report} slides={slides} variant="card" />
+              <RecapCoverStory report={report} slides={slides} variant="bento" />
             </div>
           }
         />
         {/* The link preview's own picture, under the formats whatever is open: the one shared most. */}
-        <figure className="flex w-full max-w-3xl flex-col items-center gap-3">
+        <figure className="flex w-full flex-col items-center gap-3">
           <div className="relative isolate w-full">
             {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
             <span
               aria-hidden
               className="absolute inset-x-10 inset-y-6 -z-10 rounded-full bg-(--tier) opacity-25 blur-3xl"
             />
-            <img
-              src={image}
-              alt={m.recap_cover_image_alt({ name: player.name, year: season.year })}
-              width={1200}
-              height={630}
-              loading="lazy"
-              className="aspect-1200/630 w-full rounded-2xl bg-muted shadow-2xl ring-1 ring-border"
-            />
+            {finale ? (
+              <RecapCoverStill
+                frame={WIDE_FRAME}
+                label={m.recap_cover_image_alt({ name: player.name, year: season.year })}
+              >
+                <SeasonStoryStill
+                  report={report}
+                  slide={finale}
+                  voice="other"
+                  occasion={null}
+                  frame={WIDE_FRAME}
+                />
+              </RecapCoverStill>
+            ) : null}
           </div>
           <figcaption className="font-mono text-xs text-muted-foreground">
             {m.recap_cover_image_meta()}
@@ -210,6 +229,30 @@ function ProfileLine({ card }: { card: ListPlayer }) {
 
 type RecapFormat = "story" | "square" | "wide"
 
+/** A place a picture is made for: its name, by the platform's own spelling, and its logo. */
+type Place = { name: () => string; icon: ReactNode }
+
+const ICON = "size-3.5 shrink-0"
+
+const PLACES = {
+  instagram: { name: () => "Instagram", icon: <Instagram aria-hidden className={ICON} /> },
+  whatsapp: { name: () => "WhatsApp", icon: <Whatsapp aria-hidden className={ICON} /> },
+  tiktok: { name: () => "TikTok", icon: <Tiktok aria-hidden className={ICON} /> },
+  linkedin: { name: () => "LinkedIn", icon: <Linkedin aria-hidden className={ICON} /> },
+  // X's mark is black or white; the site's theme picks which, as on the profile's links.
+  x: {
+    name: () => "X",
+    icon: (
+      <>
+        <X aria-hidden className={cn(ICON, "dark:hidden")} />
+        <XDark aria-hidden className={cn(ICON, "hidden dark:block")} />
+      </>
+    )
+  },
+  facebook: { name: () => "Facebook", icon: <Facebook aria-hidden className={ICON} /> },
+  slides: { name: m.recap_cover_format_slides, icon: <Presentation aria-hidden className={ICON} /> }
+} satisfies Record<string, Place>
+
 /**
  * Each format's switch: its ratio beside the name, then the line under the switch: the picture's size and the
  * places it is made for, the platforms by their own names.
@@ -219,38 +262,38 @@ const FORMATS: readonly {
   ratio: string
   size: string
   label: () => string
-  places: readonly (string | (() => string))[]
+  places: readonly Place[]
 }[] = [
   {
     value: "story",
     ratio: "9:16",
     size: "1080 × 1920",
     label: m.recap_cover_format_story,
-    places: ["Instagram", "WhatsApp", "TikTok"]
+    places: [PLACES.instagram, PLACES.whatsapp, PLACES.tiktok]
   },
   {
     value: "square",
     ratio: "1:1",
     size: "1080 × 1080",
     label: m.recap_cover_format_square,
-    places: ["Instagram", "LinkedIn"]
+    places: [PLACES.instagram, PLACES.linkedin]
   },
   {
     value: "wide",
     ratio: "4:3",
     size: "1440 × 1080",
     label: m.recap_cover_format_wide,
-    places: ["X", "Facebook", m.recap_cover_format_slides]
+    places: [PLACES.x, PLACES.facebook, PLACES.slides]
   }
 ]
 
-/** Frames a format will fill, two by two, like the stories on a phone. */
-const SOON_SLOTS = ["first", "second", "third", "fourth"] as const
+/** Frames a format will fill, side by side like the stories. */
+const SOON_SLOTS = ["first", "second"] as const
 
-/** A format whose pictures aren't drawn yet: four empty frames of its shape, two by two, saying so. */
-function ComingSoon({ ratio, className }: { ratio: string; className?: string }) {
+/** A format whose pictures aren't drawn yet: two empty frames of its shape, saying so. */
+function ComingSoon({ ratio }: { ratio: string }) {
   return (
-    <div className={cn("grid w-full grid-cols-2 gap-4", className)}>
+    <div className="grid w-full grid-cols-2 gap-4 sm:gap-6">
       {SOON_SLOTS.map((slot) => (
         <div
           key={slot}
@@ -270,17 +313,15 @@ function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
     <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
       <span className="font-mono text-xs tabular-nums">{format.size}</span>
       <span aria-hidden>·</span>
-      {format.places.map((place) => {
-        const name = typeof place === "string" ? place : place()
-        return (
-          <span
-            key={name}
-            className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground"
-          >
-            {name}
-          </span>
-        )
-      })}
+      {format.places.map((place) => (
+        <span
+          key={place.name()}
+          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground"
+        >
+          {place.icon}
+          {place.name()}
+        </span>
+      ))}
     </p>
   )
 }
@@ -316,10 +357,10 @@ function RecapFormats({ story }: { story: ReactNode }) {
         {story}
       </TabsContent>
       <TabsContent value="square" className="flex w-full justify-center">
-        <ComingSoon ratio="1:1" className="max-w-md" />
+        <ComingSoon ratio="1:1" />
       </TabsContent>
       <TabsContent value="wide" className="flex w-full justify-center">
-        <ComingSoon ratio="4:3" className="max-w-2xl" />
+        <ComingSoon ratio="4:3" />
       </TabsContent>
     </Tabs>
   )

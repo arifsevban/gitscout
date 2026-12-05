@@ -7,32 +7,51 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
-import { STORY_STILL_FINALE_CHROME, storyCardScale } from "@/features/scout/helpers/season-story"
+import {
+  STORY_STILL_FINALE_CHROME,
+  STORY_WIDE_CARD_SHARE,
+  STORY_WIDE_FINALE_CHROME,
+  storyCardScale
+} from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { storyScreenColor } from "@/features/scout/helpers/season-story-color"
 import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
-const CARD_SCALE = storyCardScale(STORY_FRAME, STORY_STILL_FINALE_CHROME)
-
 type SeasonStoryStillProps = {
   report: SeasonReport
   slide: Slide
   voice: "own" | "other"
   occasion: CardOccasion | null
+  /** The screen's size; upright 540×960 when missing, a wider one lays the screen out landscape. */
+  frame?: { width: number; height: number }
 }
 
 /**
- * One story screen at its own size (540×960), still and in its final state: no entrance, no counting, no
+ * One story screen at its own size (540×960, or a landscape frame), still and in its final state: no entrance, no counting, no
  * buttons. A saved screen captures it; the recap link's landing page shows the showcase one scaled down. The progress bars are
  * left as an empty row.
  */
-export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStoryStillProps) {
+export function SeasonStoryStill({
+  report,
+  slide,
+  voice,
+  occasion,
+  frame = STORY_FRAME
+}: SeasonStoryStillProps) {
   const screenColor = storyScreenColor(slide, report)
+  // As in the live story: a frame wider than tall lays the screen out landscape, the card on its own half.
+  const wide = frame.width > frame.height
+  const cardScale = wide
+    ? storyCardScale(
+        { width: frame.width * STORY_WIDE_CARD_SHARE, height: frame.height },
+        STORY_WIDE_FINALE_CHROME
+      )
+    : storyCardScale(frame, STORY_STILL_FINALE_CHROME)
   const style: CSSProperties = {
-    width: STORY_FRAME.width,
-    height: STORY_FRAME.height,
+    width: frame.width,
+    height: frame.height,
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
     "--accent": SEASON_SHARE_ACCENT,
     "--screen": screenColor.color
@@ -63,7 +82,8 @@ export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStory
           report={report}
           voice={voice}
           occasion={occasion}
-          cardScale={CARD_SCALE}
+          cardScale={cardScale}
+          wide={wide}
         />
       </div>
     </div>
