@@ -25,13 +25,15 @@ type OgPlayerCardMediumProps = {
   avatar: string | null
   /** Kart metinlerinin dili; verilmezse isteğin dili. Tarayıcıdaki README önizlemesi rozet dilini verir. */
   locale?: Locale
+  /** Country flag image beside the position; omitted when the country is unknown. */
+  flag?: string
 }
 
 /**
  * Sitedeki `PlayerCardMedium` düzeninin Satori sürümü: avatar ve puan üstte, ad ve unvan ortada,
  * altı stat 3×2 ızgarada. Satori yalnızca flex düzen ve satır içi stil desteklediği için ayrı yazılır.
  */
-export function OgPlayerCardMedium({ player, avatar, locale }: OgPlayerCardMediumProps) {
+export function OgPlayerCardMedium({ player, avatar, locale, flag }: OgPlayerCardMediumProps) {
   const creator = creatorSpecFor(player.login)
   const colors = creator ? creator.theme : RARITY_COLORS[player.rarity]
   const verifiedColor = creator ? VERIFIED_ON_CARD.icon : VERIFIED_ON_CARD[player.rarity]
@@ -86,7 +88,19 @@ export function OgPlayerCardMedium({ player, avatar, locale }: OgPlayerCardMediu
             >
               {String(player.ovr)}
             </div>
-            <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, letterSpacing: 1.5 }}>
+            {/* Beside the position rather than below it: the header keeps the avatar's height. */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
+                marginTop: 6,
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: 1.5
+              }}
+            >
+              {flag ? <img src={flag} width={15} height={10} style={{ borderRadius: 2 }} /> : null}
               {player.position.toUpperCase()}
             </div>
           </div>

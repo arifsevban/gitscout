@@ -1402,16 +1402,19 @@
   --ink-soft: rgb(255 255 255 / 0.84);
   --mark: var(--accent);
   --track: rgb(255 255 255 / 0.28);
+  /* The track's look as one solid colour, for bars that must hide what moves behind them. */
+  --track-solid: #4b4b4b;
   font-family: "Bricolage Grotesque Variable", var(--font-sans);
   color: var(--ink);
 }
 
-/* Each screen moves the rarity glow, so a run of screens has a rhythm instead of one backdrop. */
+/* Each screen moves its colour's glow, so a run of screens has a rhythm instead of one backdrop. The
+   colour comes from what the screen is about (`--screen`), the card's rarity colour otherwise. */
 .season-story-frame[data-tone="top"] {
   background:
     radial-gradient(
       130% 60% at 50% 0%,
-      color-mix(in srgb, var(--tier) 55%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 55%, transparent),
       transparent 75%
     ),
     #0a0a0a;
@@ -1421,7 +1424,7 @@
   background:
     radial-gradient(
       130% 60% at 50% 100%,
-      color-mix(in srgb, var(--tier) 55%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 55%, transparent),
       transparent 75%
     ),
     #0a0a0a;
@@ -1431,24 +1434,85 @@
   background:
     radial-gradient(
       90% 55% at 50% 50%,
-      color-mix(in srgb, var(--tier) 50%, transparent),
+      color-mix(in srgb, var(--screen, var(--tier)) 50%, transparent),
       transparent 80%
     ),
     #0a0a0a;
 }
 
-/* The two big-number screens fill the frame with the rarity colour and set the type dark. */
+/* The two big-number screens fill the frame with their colour and set the type dark, or light over a dark
+   colour. */
 .season-story-frame[data-tone="fill"] {
   --ink: #0a0a0a;
   --ink-soft: rgb(10 10 10 / 0.8);
   --mark: #0a0a0a;
   --track: rgb(10 10 10 / 0.22);
   background:
-    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%), var(--tier);
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%),
+    var(--screen, var(--tier));
 }
 
 .season-story-frame[data-tone="fill"]::before {
   background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.2px);
+}
+
+.season-story-frame[data-tone="fill"][data-ink="light"] {
+  --ink: #fff;
+  --ink-soft: rgb(255 255 255 / 0.86);
+  --mark: #fff;
+  --track: rgb(255 255 255 / 0.28);
+}
+
+.season-story-frame[data-tone="fill"][data-ink="light"]::before {
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.2px);
+}
+
+/* The languages screen's main language: a card tinted with the screen's colour, lit from its top corner. */
+.season-story-lead-card {
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--screen, var(--tier)) 34%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--screen, var(--tier)) 12%, #141414);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--screen, var(--tier)) 45%, transparent),
+    0 20px 40px rgb(0 0 0 / 0.35);
+  rotate: -1.5deg;
+}
+
+/* Two sides of a duel: the plain dark frame, so the two faces carry the screen. */
+.season-story-frame[data-tone="duel"] {
+  background: #0a0a0a;
+}
+
+/* A place counted in a country: the country's flag, large and blurred, behind the screen, darkened at
+   the bottom where the words sit. Any flag works, so every country gets its own colours. */
+.season-story-frame[data-tone="flag"] {
+  --ink: #fff;
+  --ink-soft: rgb(255 255 255 / 0.86);
+  /* The green label disappears on a red or green flag, so it turns white here. */
+  --mark: #fff;
+  --track: rgb(255 255 255 / 0.28);
+  background: #0a0a0a;
+}
+
+.season-story-backdrop {
+  position: absolute;
+  inset: -20%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(64px) saturate(1.3);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.season-story-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.35) 45%, rgb(0 0 0 / 0.65));
 }
 
 /*
@@ -1516,6 +1580,44 @@
 /* A portrait screen ignores its parts; a landscape one puts the words left and the picture right. */
 .season-story-part {
   display: contents;
+}
+
+/* A portrait screen is three bands: the words, the visual, the foot. The first is as tall as the tallest
+   lead (label, number, unit, one line), so the visual starts and ends at the same height on every screen
+   and moving from one screen to the next keeps everything in place. */
+.season-story-screen:not([data-wide], [data-free]) {
+  --story-figure-max: 20cqh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(calc(20cqh + 8rem), auto) minmax(0, 1fr) minmax(3.5rem, auto);
+}
+
+.season-story-screen:not([data-wide], [data-free]) > .season-story-part {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="lead"] {
+  grid-row: 1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="lead"][data-alone] {
+  grid-row: 1 / -1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="visual"] {
+  grid-row: 2;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="visual"][data-deep] {
+  grid-row: 2 / -1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="tail"] {
+  grid-row: 3;
 }
 
 .season-story-screen[data-wide] {
@@ -1691,6 +1793,24 @@
   }
 }
 
+/* The marquee's rows: one line of large, faint, filled words, wider than the frame. Filled rather than
+   outlined, since an outline shows where a letter's strokes overlap ("A"). */
+.season-story-marquee-row {
+  display: flex;
+  width: max-content;
+  font-size: 17cqw;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--screen, var(--tier));
+  opacity: 0.13;
+}
+
+.season-story-marquee-row[data-row="1"] {
+  margin-left: -25%;
+}
+
 .season-story-outline {
   position: absolute;
   top: 50%;
@@ -1740,8 +1860,83 @@
 
   .season-story-fill-x {
     transform-origin: left;
-    animation: season-story-fill-x 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(400ms + var(--i, 0) * 60ms);
+    animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(300ms + var(--i, 0) * 50ms);
+  }
+
+  /*
+    Each screen moves its pieces its own way (`data-enter`), so a run of screens doesn't rise from below
+    every time. The stagger (`--i`) stays the same, and nothing waits longer than the default rise.
+  */
+  .season-story-screen [data-enter="none"] {
+    animation: none;
+  }
+
+  .season-story-screen [data-enter="left"] {
+    animation: season-enter-left 600ms cubic-bezier(0.3, 1.25, 0.5, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="right"] {
+    animation: season-enter-right 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="below"] {
+    animation: season-enter-below 640ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="fade"] {
+    animation: season-story-fade 700ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="flip"] {
+    transform-origin: 50% 0;
+    animation: season-enter-flip 640ms cubic-bezier(0.34, 1.25, 0.64, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="drop"] {
+    transform-origin: 50% 100%;
+    animation: season-enter-drop 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="slam"] {
+    animation: season-enter-slam 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  /* The two sides of a duel, mirrored: each from its own edge (`--side`), at the same moment. */
+  .season-story-screen [data-enter="clash"] {
+    animation: season-enter-clash 560ms cubic-bezier(0.22, 1.2, 0.36, 1) 200ms both;
+  }
+
+  .season-story-screen [data-enter="zoom"] {
+    animation: season-enter-zoom 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="reveal"] {
+    animation: season-enter-reveal 640ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 100ms);
+  }
+
+  .season-story-screen [data-enter="letter"] {
+    transform-origin: 50% 100%;
+    animation: season-enter-letter 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+    animation-delay: calc(120ms + var(--l, 0) * 45ms);
+  }
+
+  .season-story-marquee-row {
+    animation: season-marquee 36s linear infinite;
+  }
+
+  .season-story-marquee-row[data-row="1"] {
+    animation-direction: reverse;
+    animation-duration: 44s;
   }
 
   .season-story-dot {
@@ -1753,6 +1948,8 @@
     animation:
       season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
       season-story-nudge 1.6s ease-in-out 1.2s infinite;
+    /* The shorthand resets the stagger, so the hint would show before the name row it sits under. */
+    animation-delay: 900ms, 2s;
   }
 }
 
@@ -1785,6 +1982,110 @@
   from {
     opacity: 0;
     transform: scale(0.4);
+  }
+}
+
+@keyframes season-enter-left {
+  from {
+    opacity: 0;
+    translate: -60% 0;
+  }
+}
+
+@keyframes season-enter-right {
+  from {
+    opacity: 0;
+    translate: 3.5rem 0;
+  }
+}
+
+@keyframes season-enter-below {
+  from {
+    opacity: 0;
+    translate: 0 40cqh;
+  }
+}
+
+@keyframes season-enter-flip {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-92deg);
+  }
+}
+
+@keyframes season-enter-drop {
+  0% {
+    opacity: 0;
+    translate: 0 -70cqh;
+    rotate: -9deg;
+    /* A falling thing speeds up until it lands. */
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  55% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1.06 0.88;
+  }
+  78% {
+    scale: 0.97 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes season-enter-slam {
+  0% {
+    opacity: 0;
+    scale: 2.3;
+    /* It speeds up into the hit instead of easing down onto it. */
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  60% {
+    opacity: 1;
+    scale: 0.94;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes season-enter-zoom {
+  from {
+    opacity: 0;
+    scale: 0.55;
+    filter: blur(6px);
+  }
+}
+
+@keyframes season-enter-clash {
+  from {
+    opacity: 0;
+    translate: calc(var(--side, 1) * 45cqw) 0;
+  }
+}
+
+@keyframes season-enter-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.5em;
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+
+@keyframes season-enter-letter {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(95deg);
+  }
+}
+
+@keyframes season-marquee {
+  to {
+    translate: -50% 0;
   }
 }
 
@@ -2050,6 +2351,66 @@
   );
   background-size: 16px 16px;
   mask-image: radial-gradient(70% 90% at 50% 40%, rgb(0 0 0 / 0.35), #000);
+}
+
+/* The profile foot's get-your-card band: the home hero's tier glow and dots, boxed in a band and tinted by the viewed card. */
+.cta-band {
+  --tier: #e9bf55;
+  background:
+    radial-gradient(
+      60% 70% at 90% 10%,
+      color-mix(in srgb, var(--tier) 22%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      50% 60% at 0% 100%,
+      color-mix(in srgb, var(--tier) 12%, transparent),
+      transparent 80%
+    ),
+    var(--card);
+}
+
+.cta-band[data-rarity="silver"] {
+  --tier: #c9d1da;
+}
+
+.cta-band[data-rarity="bronze"] {
+  --tier: #d08a55;
+}
+
+.cta-band[data-rarity="icon"] {
+  --tier: #d9c27a;
+}
+
+.cta-band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 16px 16px;
+  mask-image: radial-gradient(70% 80% at 90% 10%, #000, transparent);
+}
+
+/* Four small unrevealed cards fanned out from a common bottom point; they open up a little on hover. */
+.cta-fan-card {
+  transform-origin: 50% 140%;
+  translate: -50% 0;
+  rotate: calc(var(--fan-index) * 12deg);
+  transition: rotate 300ms var(--ease-out);
+}
+
+.cta-band:hover .cta-fan-card {
+  rotate: calc(var(--fan-index) * 16deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-fan-card {
+    transition: none;
+  }
 }
 
 /* The home and recap heroes draw the same dots on a canvas that reacts to the pointer, so the CSS texture steps aside. */

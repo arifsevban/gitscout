@@ -33,11 +33,26 @@ export function SeasonStoryRivalSlide({
   const { card } = report
   const lang = getLangParam()
   const { rival } = slide
+  // The way into the duel between the two faces.
+  const duel = still ? null : (
+    <Link
+      style={step(7)}
+      to="/{-$lang}/vs/$left/$right"
+      params={{ lang, left: card.login, right: rival.login }}
+      className={cn(
+        "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
+        wide && "mt-6"
+      )}
+    >
+      <Swords aria-hidden className="size-4" />
+      {m.season_rival_duel()}
+    </Link>
+  )
   return (
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
-        <div style={step(1)}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline
             as="p"
             text={
@@ -56,28 +71,33 @@ export function SeasonStoryRivalSlide({
       <Part kind="visual">
         <div
           style={step(2)}
-          className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "my-auto")}
+          data-enter="none"
+          className="grid grid-cols-[1fr_auto_1fr] items-start gap-3"
         >
-          <Face name={card.name} avatar={card.avatarUrl} ovr={card.ovr} rarity={card.rarity} />
-          <Swords aria-hidden className="mt-[min(3.5rem,13cqw)] size-7 text-(--ink-soft)" />
-          <Face name={rival.name} avatar={rival.avatarUrl} ovr={rival.ovr} rarity={rival.rarity} />
+          {/* The two sides come in from either edge and meet in the middle. */}
+          <Face
+            name={card.name}
+            avatar={card.avatarUrl}
+            ovr={card.ovr}
+            rarity={card.rarity}
+            side={-1}
+          />
+          {/* The swords land once both faces have stopped. */}
+          <span style={step(5)} data-enter="slam" className="mt-[min(3.5rem,13cqw)]">
+            <Swords aria-hidden className="size-7 text-(--ink-soft)" />
+          </span>
+          <Face
+            name={rival.name}
+            avatar={rival.avatarUrl}
+            ovr={rival.ovr}
+            rarity={rival.rarity}
+            side={1}
+          />
         </div>
-        {/* Under the two faces, the way into the duel between them. */}
-        {still ? null : (
-          <Link
-            style={step(3)}
-            to="/{-$lang}/vs/$left/$right"
-            params={{ lang, left: card.login, right: rival.login }}
-            className={cn(
-              "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
-              wide && "mt-6"
-            )}
-          >
-            <Swords aria-hidden className="size-4" />
-            {m.season_rival_duel()}
-          </Link>
-        )}
+        {wide ? duel : null}
       </Part>
+      {/* On a portrait screen the button takes the foot band, where every screen's last line sits. */}
+      {!wide && duel ? <Part kind="tail">{duel}</Part> : null}
     </Screen>
   )
 }
@@ -86,15 +106,22 @@ function Face({
   name,
   avatar,
   ovr,
-  rarity
+  rarity,
+  side
 }: {
   name: string
   avatar: string
   ovr: number
   rarity: SeasonReport["card"]["rarity"]
+  /** Which edge the face comes in from: -1 the left, 1 the right. */
+  side: -1 | 1
 }) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-2 text-center">
+    <div
+      style={{ "--side": side }}
+      data-enter="clash"
+      className="flex min-w-0 flex-col items-center gap-2 text-center"
+    >
       <img
         src={avatarSrc(avatar, 288)}
         alt=""

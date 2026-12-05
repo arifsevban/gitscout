@@ -29,7 +29,11 @@ import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
-import { SEASON_STORY_TONE } from "@/features/scout/constants/season-story.constants"
+import {
+  SEASON_STORY_SCREEN_IDS,
+  SEASON_STORY_TONE
+} from "@/features/scout/constants/season-story.constants"
+import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
@@ -43,6 +47,7 @@ import {
   storyCardScale,
   storyScreenName
 } from "@/features/scout/helpers/season-story"
+import { storyScreenColor } from "@/features/scout/helpers/season-story-color"
 import { seasonStorySlideTitle } from "@/features/scout/helpers/season-story-text"
 import { useSeasonMusic } from "@/features/scout/hooks/use-season-music"
 import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
@@ -66,6 +71,10 @@ type SeasonStoryProps = {
   startMuted?: boolean
   /** What the finale's share button shares. */
   shareInput: SeasonShareInput
+  /** The screen to open on, from the address; the first one when missing or not in this story. */
+  initialScreen?: SeasonStoryScreenId
+  /** Told each screen the story moves to, so the page can keep it in the address. */
+  onScreenChange?: (screen: SeasonStoryScreenId) => void
 }
 
 /**
@@ -80,10 +89,17 @@ export function SeasonStory({
   occasion,
   onClose,
   startMuted = false,
-  shareInput
+  shareInput,
+  initialScreen,
+  onScreenChange
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      slides.findIndex((item) => SEASON_STORY_SCREEN_IDS[item.kind] === initialScreen)
+    )
+  )
   // Bumped to restart the current screen's timer, as when going back from the first screen.
   const [run, setRun] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -141,6 +157,11 @@ export function SeasonStory({
     setRun(run + 1)
     setPaused(false)
   }
+
+  const screenKind = slide?.kind
+  useEffect(() => {
+    if (screenKind) onScreenChange?.(SEASON_STORY_SCREEN_IDS[screenKind])
+  }, [screenKind, onScreenChange])
 
   // Reaching the last screen counts as having watched the recap; skipping ahead with the arrows counts too.
   useEffect(() => {
@@ -252,9 +273,15 @@ export function SeasonStory({
     share: <RecapShareButton input={shareInput} />
   }
 
+  const screenColor = slide ? storyScreenColor(slide, report) : null
   const style: CSSProperties = {
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
-    "--accent": SEASON_SHARE_ACCENT
+    "--accent": SEASON_SHARE_ACCENT,
+    ...(screenColor
+      ? {
+          "--screen": screenColor.color
+        }
+      : {})
   }
 
   return (
@@ -281,9 +308,17 @@ export function SeasonStory({
       <div
         ref={frameRef}
         data-rarity={report.card.rarity}
-        data-tone={slide ? SEASON_STORY_TONE[slide.kind] : undefined}
+        data-tone={slide ? (screenColor?.tone ?? SEASON_STORY_TONE[slide.kind]) : undefined}
+        data-ink={screenColor?.ink}
         className="season-share season-story-frame season-story-live relative flex h-dvh w-full flex-col overflow-clip sm:aspect-9/16 sm:h-[min(100dvh-2rem,56rem)] sm:w-auto sm:rounded-3xl"
       >
+        {screenColor?.backdrop ? (
+          <div
+            aria-hidden
+            style={{ backgroundImage: `url(${screenColor.backdrop})` }}
+            className="season-story-backdrop"
+          />
+        ) : null}
         <div className="relative z-10 flex flex-col gap-3 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           {/* The status line below says where the viewer is; the bars are for the eye. */}
           <ol aria-hidden className="flex gap-1">

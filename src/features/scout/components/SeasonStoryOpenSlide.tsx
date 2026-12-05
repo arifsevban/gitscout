@@ -36,7 +36,7 @@ export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOp
         <p style={step(2)} className="max-w-[28ch] text-lg text-pretty text-(--ink-soft)">
           {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
         </p>
-        <div style={step(3)} className="mt-auto flex items-center gap-3">
+        <div style={step(3)} data-enter="below" className="mt-auto flex items-center gap-3">
           <img
             src={avatarSrc(card.avatarUrl, 112)}
             alt=""

@@ -13,8 +13,7 @@ import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { CountryLink } from "@/features/scout/components/CountryLink"
-import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
-import { GetYourCard } from "@/features/scout/components/GetYourCard"
+import { DreamTeamPrompts, DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/scout/components/HallOfFameBadge"
 import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
@@ -23,9 +22,11 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
+import { ProfileCta } from "@/features/scout/components/ProfileCta"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
+import { RemoveCardLink } from "@/features/scout/components/RemoveCardLink"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
@@ -268,13 +269,24 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       <div className="mt-4 flex flex-col gap-6">
         <SimilarPlayers login={player.login} players={player.similar} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        <ReadmeBadgeSection
-          id={README_BADGE_ID}
-          player={player}
-          size="lg"
-          className="mx-auto w-full max-w-3xl scroll-mt-20 p-5"
-        />
-        <GetYourCard source="profile" className="max-w-3xl" />
+        {/* The badge serves the profile's owner; the side column the visitor: their own card first, then the
+            smaller ways to stay (a dream team, a friend league). */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <ReadmeBadgeSection
+            id={README_BADGE_ID}
+            player={player}
+            size="lg"
+            className="w-full scroll-mt-20 p-5"
+          />
+          <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
+            {/* Grows to take up whatever height the badge leaves, so both columns end on the same line. */}
+            <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
+              <ProfileCta player={player} />
+            </div>
+            <DreamTeamPrompts owner={player} hasDreamTeam={player.dreamTeam.length > 0} />
+          </div>
+        </div>
+        <RemoveCardLink />
       </div>
     </main>
   )

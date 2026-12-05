@@ -64,6 +64,6 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
 
 function SeasonRoute() {
   const { username } = Route.useParams()
-  const { year } = Route.useSearch()
-  return <SeasonPage username={username} year={year} />
+  const { year, s } = Route.useSearch()
+  return <SeasonPage username={username} year={year} screen={s} />
 }

@@ -786,7 +786,6 @@
   "season_story_weekday_count": "{day} günlerinde toplam {count} katkı",
   "season_story_languages_eyebrow_own": "En çok kullandığın diller",
   "season_story_languages_eyebrow_other": "En çok kullandığı diller",
-  "season_story_languages_caption": "Kod payı",
   "season_story_rhythm_eyebrow": "En uzun seri",
   "season_story_rhythm_unit": "gün üst üste",
   "season_story_rhythm_days": "{total} günün {days} gününde aktif",
@@ -1090,5 +1089,8 @@
   "github_stars_lead": "GitHub'ın bilgi paylaşımı ve topluluğa katkıları için Stars programıyla tanıdığı geliştiricilerin kartları.",
   "github_stars_on_leaderboard": "Liderlik tablosunda gör",
   "github_stars_program_link": "GitHub Stars programı",
-  "footer_cards": "Kartlar"
+  "footer_cards": "Kartlar",
+  "cta_band_count": "{total} geliştiricinin kartı hazır. Sıra sende.",
+  "similar_duel_short": "Kapış",
+  "dream_team_prompt_visitor": "İlham aldığın en fazla beş geliştiriciyi seç, kendi profilinde görünsün."
 }

@@ -1,11 +1,9 @@
-import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
 import type { CardRequestSource } from "@/schemas/analytics.schema"
 
-import { getLangParam } from "@/helpers/localized-url"
-
 import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
+import { RemoveCardLink } from "@/features/scout/components/RemoveCardLink"
 import * as m from "@/paraglide/messages.js"
 
 type GetYourCardProps = {
@@ -34,14 +32,7 @@ export function GetYourCard({ source, className }: GetYourCardProps) {
         </div>
         <AddPlayerForm source={source} compact />
       </section>
-      <Link
-        to="/{-$lang}/about"
-        params={{ lang: getLangParam() }}
-        hash="remove-card"
-        className="inline-flex min-h-6 items-center rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        {m.remove_card_link()}
-      </Link>
+      <RemoveCardLink />
     </div>
   )
 }

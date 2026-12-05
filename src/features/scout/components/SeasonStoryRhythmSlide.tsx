@@ -35,7 +35,7 @@ export function SeasonStoryRhythmSlide({
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rhythm_eyebrow()}</Eyebrow>
-        <BigNumber index={1} text={plain(slide.streak)}>
+        <BigNumber index={1} text={plain(slide.streak)} enter="zoom">
           <Count still={still} value={slide.streak} format={plain} />
         </BigNumber>
         <Unit index={2}>{m.season_story_rhythm_unit()}</Unit>
@@ -59,7 +59,7 @@ export function SeasonStoryRhythmSlide({
               total: season.weeks.length
             })}
             // As wide as the screen allows but never taller than the room left: seven rows of squares.
-            className="mx-auto my-auto grid w-[min(100%,40cqh)] grid-cols-7 gap-2"
+            className="mx-auto grid aspect-[6/7] h-full max-w-full grid-cols-7 content-start gap-2"
           >
             {season.weeks.map((week, index) => (
               <li

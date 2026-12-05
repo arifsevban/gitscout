@@ -807,7 +807,6 @@
   "season_story_weekday_count": "{count} contributions on {day}s",
   "season_story_languages_eyebrow_own": "Your most used languages",
   "season_story_languages_eyebrow_other": "Their most used languages",
-  "season_story_languages_caption": "Share of code",
   "season_story_rhythm_eyebrow": "Longest streak",
   "season_story_rhythm_unit": "days in a row",
   "season_story_rhythm_days": "Active on {days} of {total} days",
@@ -1125,5 +1124,8 @@
   "github_stars_lead": "The cards of developers GitHub recognizes in its Stars program for sharing knowledge and helping the community.",
   "github_stars_on_leaderboard": "See them on the leaderboard",
   "github_stars_program_link": "GitHub Stars program",
-  "footer_cards": "Cards"
+  "footer_cards": "Cards",
+  "cta_band_count": "{total} developers already have a card. Your turn.",
+  "similar_duel_short": "Duel",
+  "dream_team_prompt_visitor": "Pick up to five developers who inspire you; they show on your own profile."
 }

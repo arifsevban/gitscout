@@ -1,10 +1,27 @@
 import type { ReactNode } from "react"
 
-import { step } from "@/features/scout/helpers/season-story-step"
+import { cn } from "cn"
 
-export function SeasonStoryFacts({ children, index }: { children: ReactNode; index: number }) {
+import { step } from "@/features/scout/helpers/season-story-step"
+import type { StoryEnter } from "@/features/scout/types/season-story.types"
+
+export function SeasonStoryFacts({
+  children,
+  index,
+  enter,
+  className
+}: {
+  children: ReactNode
+  index: number
+  enter?: StoryEnter
+  className?: string
+}) {
   return (
-    <ul style={step(index)} className="flex flex-col gap-1 text-[17px] text-(--ink-soft)">
+    <ul
+      style={step(index)}
+      data-enter={enter}
+      className={cn("flex flex-col gap-1 text-[17px] text-(--ink-soft)", className)}
+    >
       {children}
     </ul>
   )

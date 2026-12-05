@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { readSharedBytes, writeSharedBytes } from "@/lib/shared-cache"
 
 import { OG_DESIGN_VERSION } from "@/features/scout/helpers/og-version"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { Locale } from "@/paraglide/runtime.js"
 
@@ -55,6 +56,7 @@ export function drawnCard(player: ListPlayer) {
     title: [title.stat, title.rarity, title.variant],
     stats,
     verified: player.verified === true,
+    country: playerCountry(player) ?? null,
     fetchedAt
   }
 }

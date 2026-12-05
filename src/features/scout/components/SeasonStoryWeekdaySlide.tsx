@@ -22,6 +22,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         <Eyebrow index={0}>{m.season_story_weekday_eyebrow()}</Eyebrow>
         <p
           style={step(1)}
+          data-enter="left"
           className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
         >
           {capitalize(weekdayName(slide.best, "long"))}
@@ -34,10 +35,22 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         </p>
       </Part>
       <Part kind="visual">
-        {/* Bars lie down here, so the week reads apart from the month's columns. */}
-        <ol aria-hidden className={cn("flex flex-col gap-2.5", !wide && "mt-auto")}>
+        {/* Bars lie down here, so the week reads apart from the month's columns; they fill the visual band. */}
+        <ol
+          aria-hidden
+          data-enter="none"
+          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 gap-2")}
+        >
           {slide.weekdays.map((count, day) => (
-            <li key={day} className="grid grid-cols-[2.75rem_1fr] items-center gap-3">
+            <li
+              key={day}
+              style={step(day + 3)}
+              data-enter="right"
+              className={cn(
+                "grid grid-cols-[2.75rem_1fr] items-center gap-3",
+                !wide && "max-h-7 min-h-0 flex-1"
+              )}
+            >
               <span
                 className={cn(
                   "font-mono text-sm",
@@ -46,7 +59,12 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
               >
                 {weekdayName(day, "short")}
               </span>
-              <span className="h-[min(1.75rem,6cqh)] overflow-hidden rounded-md bg-(--track)/40">
+              <span
+                className={cn(
+                  "overflow-hidden rounded-md bg-(--track)/40",
+                  wide ? "h-[min(1.75rem,6cqh)]" : "self-stretch"
+                )}
+              >
                 <span
                   style={{ ...step(day * 2), width: `${(count / max) * 100}%` }}
                   className={cn(
