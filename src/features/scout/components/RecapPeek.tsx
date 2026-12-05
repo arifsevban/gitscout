@@ -151,14 +151,21 @@ function Mentors() {
   )
 }
 
+/** The streak warms from yellow through orange to red as it runs on, ending at the flame's red. */
+const streakColor = (index: number) => {
+  const t = index / (STREAK_DAYS - 1)
+  // Darker and stronger towards red, so the last days read red rather than coral.
+  return `oklch(${0.84 - t * 0.2} ${0.17 + t * 0.07} ${90 - t * 65})`
+}
+
 function StreakRow() {
   return (
     <div className="flex w-full items-center gap-1">
       {Array.from({ length: STREAK_DAYS }, (_, index) => (
         <span
           key={index}
-          style={step(index)}
-          className="recap-peek-light aspect-square flex-1 rounded-[3px] bg-red-500"
+          style={{ ...step(index), background: streakColor(index) }}
+          className="recap-peek-light aspect-square flex-1 rounded-[3px]"
         />
       ))}
       <span style={step(STREAK_DAYS)} className="recap-peek-pop ms-1 shrink-0">
