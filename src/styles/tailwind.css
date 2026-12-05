@@ -2889,19 +2889,6 @@
     animation-duration: 900ms;
   }
 
-  /* Pointing at a card takes its drawings away for one layout, so they start over (see RecapPeek). */
-  .recap-peek-card[data-replay]
-    :is(
-      .recap-peek-pop,
-      .recap-peek-grow,
-      .recap-peek-light,
-      .recap-peek-fill,
-      .recap-peek-draw,
-      .recap-peek-tilt
-    ) {
-    animation-name: none;
-  }
-
   /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */
   .recap-peek-blink,
   .recap-peek-glow,

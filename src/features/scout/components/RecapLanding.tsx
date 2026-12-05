@@ -27,8 +27,8 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Snow as on the recap page, a little lighter: the search should stay the calmest thing on the page. */
-const SNOW_FLAKES = 160
+/** Light snow: the username box and the cards below have to stay easy to read through it. */
+const SNOW_FLAKES = 80
 
 /**
  * The recap's home page: a large title, the home page's username box, how many recaps are ready, and a New Year

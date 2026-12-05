@@ -2,6 +2,7 @@ import type { CSSProperties, PointerEvent, ReactNode } from "react"
 
 import { Flame, TrendingUp } from "lucide-react"
 
+import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
 import { useSeenOnce } from "@/features/scout/hooks/use-seen-once"
 import * as m from "@/paraglide/messages.js"
@@ -31,8 +32,8 @@ const LANGUAGE_SHARES = [
  * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the best
  * month, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
  * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen; then
- * one small detail on each card keeps moving, gently, while the row is on screen, and pointing at a card plays its
- * drawing again.
+ * one small detail on each card keeps moving, gently, while the row is on screen, and pointing at a card gives its
+ * drawing a small move.
  */
 export function RecapPeek() {
   const ref = useSeenOnce<HTMLElement>()
@@ -76,7 +77,7 @@ export function RecapPeek() {
 function PeekCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <li
-      onPointerEnter={replay}
+      onPointerEnter={nudge}
       className="recap-peek-card flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
     >
       {/* A drawing only; the title and line below say what it stands for. */}
@@ -91,18 +92,77 @@ function PeekCard({ title, text, children }: { title: string; text: string; chil
   )
 }
 
+/** Each drawing's small hover move: from part of the way back to finished, so nothing vanishes and starts over. */
+const NUDGES: { selector: string; keyframes: Keyframe[]; duration: number; stagger: number }[] = [
+  {
+    selector: ".recap-peek-pop",
+    keyframes: [
+      { opacity: 0.55, scale: "0.8" },
+      { opacity: 1, scale: "1" }
+    ],
+    duration: 450,
+    stagger: 30
+  },
+  {
+    selector: ".recap-peek-grow",
+    keyframes: [{ transform: "scaleY(0.55)" }, { transform: "scaleY(1)" }],
+    duration: 500,
+    stagger: 30
+  },
+  {
+    selector: ".recap-peek-light",
+    keyframes: [{ opacity: 0.35 }, { opacity: 1 }],
+    duration: 400,
+    stagger: 60
+  },
+  {
+    selector: ".recap-peek-fill",
+    keyframes: [{ transform: "scaleX(0.7)" }, { transform: "scaleX(1)" }],
+    duration: 500,
+    stagger: 30
+  },
+  {
+    selector: ".recap-peek-draw",
+    keyframes: [{ clipPath: "inset(-25% 45% -25% 0)" }, { clipPath: "inset(-25% 0 -25% 0)" }],
+    duration: 700,
+    stagger: 0
+  },
+  {
+    selector: ".recap-peek-tilt",
+    keyframes: [
+      { rotate: "-8deg", translate: "0 0.25rem" },
+      { rotate: "0deg", translate: "0 0" }
+    ],
+    duration: 600,
+    stagger: 0
+  }
+]
+
 /**
- * Plays the card's one-off drawing again from the start; the endless details carry on as they are. A finished
- * CSS animation can't be rewound from script, so its name is taken away for one layout and given back.
+ * A small move on the card's drawing when it is pointed at, starting part of the way back rather than from
+ * nothing. It always plays to the end: pointing again while it runs does nothing, so hovering on and off never
+ * rewinds it. Not before the row's own first play, and not for people who ask for reduced motion.
  */
-function replay(event: PointerEvent<HTMLLIElement>) {
+function nudge(event: PointerEvent<HTMLLIElement>) {
   const card = event.currentTarget
-  // Before the row has been seen the drawing hasn't played yet, so there is nothing to replay.
-  if (!card.closest("[data-seen]")) return
-  card.setAttribute("data-replay", "")
-  // Reading the layout makes the browser drop the animations before they are given back.
-  void card.offsetWidth
-  card.removeAttribute("data-replay")
+  if (card.dataset.nudging !== undefined || !card.closest("[data-seen]")) return
+  if (prefersReducedMotion()) return
+  const running = NUDGES.flatMap(({ selector, keyframes, duration, stagger }) =>
+    Array.from(card.querySelectorAll<HTMLElement>(selector), (element) => {
+      const index = Number(element.style.getPropertyValue("--i")) || 0
+      return element.animate(keyframes, {
+        duration,
+        delay: index * stagger,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "backwards"
+      })
+    })
+  )
+  card.dataset.nudging = ""
+  // A cancelled animation rejects its promise; either way the card is free for the next pointing.
+  void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+    delete card.dataset.nudging
+  })
 }
 
 /** A stagger index for the CSS animation delay. */
