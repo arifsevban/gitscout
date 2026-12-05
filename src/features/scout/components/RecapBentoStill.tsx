@@ -45,7 +45,8 @@ type RecapBentoStillProps = {
 /**
  * The recap's summary as an upright story picture without the player card: the
  * person's photo and card line, then the year's numbers as a bento of small cards from their own deck (the
- * card's metal, face and finish): the year's counts, the place in the field, then languages and repos side by side. Drawn at the story's 540×960 so it saves the same way.
+ * card's metal, face and finish): the year's count beside its growth, the rhythm, the standing, then languages
+ * and repos side by side. Drawn at the story's 540×960 so it saves the same way.
  */
 export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
   const { card, season } = report
@@ -106,9 +107,14 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
           </div>
         </div>
 
+        {/* Read top down as the questions come: how much, against last year; when; where it stands; on what. */}
         <div className="grid grid-cols-6 gap-3">
           {contributions ? (
-            <Tile rarity={card.rarity} label={summaryLabel(contributions)} className="col-span-4">
+            <Tile
+              rarity={card.rarity}
+              label={summaryLabel(contributions)}
+              className={growth !== null ? "col-span-4" : "col-span-6"}
+            >
               <Value text={number(contributions.value)} size="text-[56px]" />
               {spark ? (
                 <svg
@@ -136,9 +142,21 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               ) : null}
             </Tile>
           ) : null}
+          {growth !== null && season.previous ? (
+            <Tile rarity={card.rarity} label={m.recap_cover_growth()} className="col-span-2">
+              <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
+              <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
+                {year - 1}: {number(season.previous)}
+              </span>
+            </Tile>
+          ) : null}
           {streak ? (
             <Tile rarity={card.rarity} label={m.recap_cover_streak()} className="col-span-2">
-              <Value text={number(streak.value)} unit={m.recap_cover_day_unit()} />
+              <Value
+                text={number(streak.value)}
+                unit={m.recap_cover_day_unit()}
+                size="text-[30px]"
+              />
             </Tile>
           ) : null}
           {month ? (
@@ -151,11 +169,8 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               <Value text={capitalize(weekdayName(weekday.day, "long"))} size="text-[26px]" />
             </Tile>
           ) : null}
-          <Tile rarity={card.rarity} label={m.recap_cover_stars()} className="col-span-2">
-            <Value text={number(report.player.career.stars)} size="text-[30px]" />
-          </Tile>
           {place ? (
-            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-6" row>
+            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-4" row>
               <span className="flex items-center gap-2.5">
                 <Value text={`#${number(place.rank)}`} size="text-[34px]" />
                 {place.country ? (
@@ -169,6 +184,13 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
               </span>
             </Tile>
           ) : null}
+          <Tile
+            rarity={card.rarity}
+            label={m.recap_cover_stars()}
+            className={place ? "col-span-2" : "col-span-6"}
+          >
+            <Value text={number(report.player.career.stars)} size="text-[30px]" />
+          </Tile>
           {languages && languages.names.length > 0 ? (
             <Tile rarity={card.rarity} label={summaryLabel(languages)} className="col-span-3" list>
               <ul className="flex flex-col gap-1.5">
@@ -197,26 +219,6 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
                 ))}
               </ol>
             </Tile>
-          ) : null}
-          {growth !== null && season.previous ? (
-            <>
-              <Tile
-                rarity={card.rarity}
-                label={m.recap_cover_growth()}
-                className="col-span-3"
-                compact
-              >
-                <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
-              </Tile>
-              <Tile
-                rarity={card.rarity}
-                label={m.recap_cover_previous({ year: year - 1 })}
-                className="col-span-3"
-                compact
-              >
-                <Value text={number(season.previous)} size="text-[30px]" />
-              </Tile>
-            </>
           ) : null}
         </div>
       </div>
@@ -274,7 +276,6 @@ function Tile({
   className,
   row,
   list,
-  compact,
   children
 }: {
   rarity: Rarity
@@ -282,8 +283,6 @@ function Tile({
   className?: string
   row?: boolean
   list?: boolean
-  /** A short cell: no minimum height, the value right under its label. */
-  compact?: boolean
   children: ReactNode
 }) {
   return (
@@ -298,7 +297,7 @@ function Tile({
       <div
         className={cn(
           "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
-          row ? "items-center justify-between" : cn("flex-col gap-2", !compact && "min-h-28")
+          row ? "items-center justify-between" : "min-h-28 flex-col gap-2"
         )}
       >
         <div

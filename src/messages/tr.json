@@ -1123,6 +1123,5 @@
   "recap_cover_format_slides": "Sunumlar",
   "recap_cover_day_unit": "gün",
   "recap_cover_repos": "Repolar",
-  "recap_cover_growth": "Geçen yıla göre",
-  "recap_cover_previous": "{year} katkısı"
+  "recap_cover_growth": "Geçen yıla göre"
 }
