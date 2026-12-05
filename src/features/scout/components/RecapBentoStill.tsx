@@ -122,7 +122,11 @@ export function RecapBentoStill({
       data-ground={theme.ground}
       data-tiles={theme.tiles}
       data-bare={bare || undefined}
-      className="season-share relative flex flex-col overflow-hidden text-white"
+      // Bare, the cells' glow and shadows reach past the edge instead of being cut off in a line.
+      className={cn(
+        "season-share relative flex flex-col text-white",
+        bare ? "overflow-visible" : "overflow-hidden"
+      )}
     >
       {/*
         A fixed top rather than centred: with fewer languages or repos the cells get shorter, and the versions

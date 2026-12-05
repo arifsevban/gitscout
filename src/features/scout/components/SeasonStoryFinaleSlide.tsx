@@ -46,14 +46,17 @@ export function SeasonStoryFinaleSlide({
   // Upright, the summary is the recap's bento picture, scaled to the room above the share button.
   if (!wide) {
     return (
-      <div className="flex h-full flex-col gap-4">
+      <div className="flex h-full flex-col">
         <FittedBento report={report} slide={slide} />
+        {/* The share button sits in the middle of the room under the bento, not on the frame's edge. */}
         {actions ? (
-          <div
-            style={step(1)}
-            className="season-story-action season-story-bento-share mx-auto grid w-full max-w-56 shrink-0 gap-2"
-          >
-            {actions.share}
+          <div className="flex shrink-0 basis-[18%] items-center justify-center">
+            <div
+              style={step(1)}
+              className="season-story-action season-story-bento-share grid w-full max-w-56 gap-2"
+            >
+              {actions.share}
+            </div>
           </div>
         ) : null}
       </div>
