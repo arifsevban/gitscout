@@ -27,8 +27,6 @@ const LIFTED_DARK = "#6b7280"
 /** A screen's colour and whether type set on it, when it fills the screen, reads best dark or light. */
 export type StoryScreenColor = {
   color: string
-  /** The second card's colour on the rival screen. */
-  second?: string
   ink: "dark" | "light"
   /** A picture painted behind the screen, blurred: the flag of the country a place is counted in. */
   backdrop?: string
@@ -79,7 +77,6 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
           ? { color: tier, backdrop: COUNTRY_FLAG_URLS[slide.country], tone: "flag" }
           : { color: tier }
       case "rival":
-        return { color: tier, second: SEASON_SHARE_TIER[slide.rival.rarity] }
       case "open":
       case "finale":
         return { color: tier }

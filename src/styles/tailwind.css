@@ -1495,21 +1495,9 @@
   background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1.2px);
 }
 
-/* Two sides of a duel: a long light from each edge in its card's colour, the dark band between them where
-   the swords sit. Works the same when both cards share a colour. */
+/* Two sides of a duel: the plain dark frame, so the two faces carry the screen. */
 .season-story-frame[data-tone="duel"] {
-  background:
-    radial-gradient(
-      60% 130% at 0% 50%,
-      color-mix(in srgb, var(--screen, var(--tier)) 45%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      60% 130% at 100% 50%,
-      color-mix(in srgb, var(--screen-2, var(--tier)) 45%, transparent),
-      transparent 72%
-    ),
-    #0a0a0a;
+  background: #0a0a0a;
 }
 
 /* A place counted in a country: the country's flag, large and blurred, behind the screen, darkened at
@@ -1517,6 +1505,8 @@
 .season-story-frame[data-tone="flag"] {
   --ink: #fff;
   --ink-soft: rgb(255 255 255 / 0.86);
+  /* The green label disappears on a red or green flag, so it turns white here. */
+  --mark: #fff;
   --track: rgb(255 255 255 / 0.28);
   background: #0a0a0a;
 }
@@ -1603,6 +1593,44 @@
 /* A portrait screen ignores its parts; a landscape one puts the words left and the picture right. */
 .season-story-part {
   display: contents;
+}
+
+/* A portrait screen is three bands: the words, the visual, the foot. The first is as tall as the tallest
+   lead (label, number, unit, one line), so the visual starts and ends at the same height on every screen
+   and moving from one screen to the next keeps everything in place. */
+.season-story-screen:not([data-wide], [data-free]) {
+  --story-figure-max: 20cqh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(calc(20cqh + 8rem), auto) minmax(0, 1fr) minmax(3.5rem, auto);
+}
+
+.season-story-screen:not([data-wide], [data-free]) > .season-story-part {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="lead"] {
+  grid-row: 1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="lead"][data-alone] {
+  grid-row: 1 / -1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="visual"] {
+  grid-row: 2;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="visual"][data-deep] {
+  grid-row: 2 / -1;
+}
+
+.season-story-screen:not([data-wide], [data-free]) > [data-part="tail"] {
+  grid-row: 3;
 }
 
 .season-story-screen[data-wide] {

@@ -52,10 +52,7 @@ describe("storyScreenColor", () => {
     }
   })
 
-  it("lights each side of the rival screen in its card's colour", () => {
-    expect(color({ kind: "rival", rival: { rarity: "silver" } })).toMatchObject({
-      color: "#e9bf55",
-      second: "#c9d1da"
-    })
+  it("keeps the card's colour on the rival screen", () => {
+    expect(color({ kind: "rival", rival: { rarity: "silver" } }).color).toBe("#e9bf55")
   })
 })

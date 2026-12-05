@@ -40,8 +40,8 @@ export function SeasonStoryVolumeSlide({
         <Unit index={2}>{m.season_story_volume_unit()}</Unit>
       </Part>
       <Part kind="visual">
-        {/* The chart takes the room left under the number, so the tallest week reaches up to it. */}
-        <div aria-hidden className="mt-6 flex min-h-[30cqh] flex-1 items-end gap-px">
+        {/* The chart fills the visual band, so the tallest week reaches its top. */}
+        <div aria-hidden className="flex min-h-0 flex-1 items-end gap-px">
           {slide.weeks.map((week, index) => (
             <span
               key={week.start}

@@ -23,7 +23,10 @@ export function SeasonStoryBigNumber({
 }) {
   return (
     <p
-      style={{ ...step(index), fontSize: `min(${storyFigureSize(text)}cqw, 15rem)` }}
+      style={{
+        ...step(index),
+        fontSize: `min(${storyFigureSize(text)}cqw, 15rem, var(--story-figure-max, 15rem))`
+      }}
       data-enter={enter}
       className={cn("season-share-headline -mb-2 whitespace-nowrap tabular-nums", className)}
     >

@@ -55,6 +55,7 @@ export function SeasonStoryFinaleSlide({
     <Screen
       wide={wide}
       flipped
+      free
       className={wide ? undefined : cn("items-center text-center", titled ? "gap-3" : "gap-6")}
     >
       {titled ? (

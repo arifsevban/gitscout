@@ -47,7 +47,7 @@ export function SeasonStoryMonthSlide({ slide, report, wide }: SeasonStoryMonthS
         </p>
       </Part>
       <Part kind="visual">
-        <ol aria-hidden className="flex min-h-[36cqh] flex-1 items-end gap-1.5">
+        <ol aria-hidden className="flex min-h-0 flex-1 items-end gap-1.5">
           {slide.monthly.map((count, month) => (
             <li key={month} className="flex h-full min-w-0 flex-1 flex-col gap-1.5">
               <span className="flex flex-1 flex-col justify-end">

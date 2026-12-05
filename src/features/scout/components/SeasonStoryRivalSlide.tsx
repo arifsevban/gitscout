@@ -33,11 +33,26 @@ export function SeasonStoryRivalSlide({
   const { card } = report
   const lang = getLangParam()
   const { rival } = slide
+  // The way into the duel between the two faces.
+  const duel = still ? null : (
+    <Link
+      style={step(7)}
+      to="/{-$lang}/vs/$left/$right"
+      params={{ lang, left: card.login, right: rival.login }}
+      className={cn(
+        "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
+        wide && "mt-6"
+      )}
+    >
+      <Swords aria-hidden className="size-4" />
+      {m.season_rival_duel()}
+    </Link>
+  )
   return (
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_rival_eyebrow()}</Eyebrow>
-        <div style={step(1)} data-enter="reveal" className={cn(!wide && "mt-auto")}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline
             as="p"
             text={
@@ -57,7 +72,7 @@ export function SeasonStoryRivalSlide({
         <div
           style={step(2)}
           data-enter="none"
-          className={cn("grid grid-cols-[1fr_auto_1fr] items-start gap-3", !wide && "mt-8")}
+          className="grid grid-cols-[1fr_auto_1fr] items-start gap-3"
         >
           {/* The two sides come in from either edge and meet in the middle. */}
           <Face
@@ -79,22 +94,10 @@ export function SeasonStoryRivalSlide({
             side={1}
           />
         </div>
-        {/* Under the two faces, the way into the duel between them. */}
-        {still ? null : (
-          <Link
-            style={step(7)}
-            to="/{-$lang}/vs/$left/$right"
-            params={{ lang, left: card.login, right: rival.login }}
-            className={cn(
-              "season-story-action inline-flex h-12 w-fit items-center gap-2 self-center rounded-full bg-white px-6 font-bold text-black outline-none focus-visible:ring-4 focus-visible:ring-(--accent)/60",
-              wide ? "mt-6" : "mt-6 mb-auto"
-            )}
-          >
-            <Swords aria-hidden className="size-4" />
-            {m.season_rival_duel()}
-          </Link>
-        )}
+        {wide ? duel : null}
       </Part>
+      {/* On a portrait screen the button takes the foot band, where every screen's last line sits. */}
+      {!wide && duel ? <Part kind="tail">{duel}</Part> : null}
     </Screen>
   )
 }

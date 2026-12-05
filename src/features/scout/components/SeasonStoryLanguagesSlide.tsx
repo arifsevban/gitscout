@@ -20,82 +20,88 @@ type SeasonStoryLanguagesSlideProps = {
 }
 
 export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLanguagesSlideProps) {
-  // A list reads best as one column; a landscape screen keeps it narrow and centred instead of split.
+  const [first, ...rest] = slide.languages
+  // Portrait: the main language is the screen's fact in the words band, the others fill the visual band.
+  // A landscape screen keeps one narrow, centred column instead.
   return (
-    <Screen
-      wide={false}
-      className={wide ? "mx-auto w-[min(100%,44rem)] justify-center" : undefined}
-    >
+    <Screen wide={false} free={wide} className={wide ? "mx-auto w-[min(100%,44rem)]" : undefined}>
       <Part kind="lead">
         <Eyebrow index={0}>
           {own ? m.season_story_languages_eyebrow_own() : m.season_story_languages_eyebrow_other()}
         </Eyebrow>
+        {first ? (
+          <div
+            style={step(1)}
+            data-enter="right"
+            className={cn("flex flex-col gap-3", wide && "mt-auto")}
+          >
+            <LanguageRow language={first} index={0} top />
+          </div>
+        ) : null}
       </Part>
-      <Part kind="visual">
-        {/*
-        The top language large right under the heading, the others close beneath it. One or two
-        languages would leave the lower half empty, so a short list sits in the middle instead.
-      */}
-        <div data-enter="none" className="flex flex-1 flex-col justify-center pb-[8cqh]">
-          <ol className="flex flex-col gap-6">
-            {slide.languages.map((language, index) => {
-              const share = Math.round(language.share * 100)
-              const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
-              const top = index === 0
-              return (
-                <li
-                  key={language.name}
-                  style={step(index + 1)}
-                  // The main language tips down into place, the others slide in after it.
-                  data-enter={top ? "flip" : "right"}
-                  // The smaller rows keep their name close to their bar.
-                  className={cn("flex flex-col", top ? "gap-3" : "gap-1.5")}
-                >
-                  <span
-                    className={cn(
-                      "season-share-headline flex min-w-0 items-center gap-3",
-                      top
-                        ? "text-[clamp(2.25rem,11cqw,4.5rem)]"
-                        : "text-[clamp(1.5rem,7cqw,2.5rem)]"
-                    )}
-                  >
-                    <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
-                    <span className="truncate">{language.name}</span>
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={cn(
-                        "flex-1 overflow-hidden rounded-full bg-(--track)",
-                        top ? "h-7" : "h-5"
-                      )}
-                    >
-                      <span
-                        style={{
-                          ...step(index * 2),
-                          width: `${share}%`,
-                          backgroundColor: color
-                        }}
-                        className="season-story-fill-x block h-full rounded-full"
-                      />
-                    </span>
-                    {/* One width for every share, so all the bars end in one line. */}
-                    <span
-                      className={cn(
-                        "season-share-headline w-[min(6rem,22cqw)] shrink-0 text-right tabular-nums",
-                        top
-                          ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
-                          : "text-[clamp(1.25rem,6cqw,2rem)]"
-                      )}
-                    >
-                      {percent(share)}
-                    </span>
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
+      <Part kind="visual" deep>
+        <ol
+          data-enter="none"
+          className={cn("flex flex-col gap-6", wide && "mt-2 mb-auto pb-[8cqh]")}
+        >
+          {rest.map((language, offset) => (
+            <li
+              key={language.name}
+              style={step(offset + 2)}
+              data-enter="right"
+              className="flex flex-col gap-1.5"
+            >
+              <LanguageRow language={language} index={offset + 1} top={false} />
+            </li>
+          ))}
+        </ol>
       </Part>
     </Screen>
+  )
+}
+
+/** One language: its logo and name over its bar, the share at the end in one width for every row. */
+function LanguageRow({
+  language,
+  index,
+  top
+}: {
+  language: { name: string; share: number }
+  index: number
+  top: boolean
+}) {
+  const share = Math.round(language.share * 100)
+  const color = LANGUAGE_COLORS[language.name] ?? LANGUAGE_COLOR_FALLBACK
+  return (
+    <>
+      <span
+        className={cn(
+          "season-share-headline flex min-w-0 items-center gap-3",
+          top ? "text-[clamp(2.25rem,11cqw,4.5rem)]" : "text-[clamp(1.5rem,7cqw,2.5rem)]"
+        )}
+      >
+        <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
+        <span className="truncate">{language.name}</span>
+      </span>
+      <div className="flex items-center gap-3">
+        <span
+          className={cn("flex-1 overflow-hidden rounded-full bg-(--track)", top ? "h-7" : "h-5")}
+        >
+          <span
+            style={{ ...step(index * 2), width: `${share}%`, backgroundColor: color }}
+            className="season-story-fill-x block h-full rounded-full"
+          />
+        </span>
+        {/* One width for every share, so all the bars end in one line. */}
+        <span
+          className={cn(
+            "season-share-headline w-[min(6rem,22cqw)] shrink-0 text-right tabular-nums",
+            top ? "text-[clamp(1.75rem,8cqw,2.75rem)]" : "text-[clamp(1.25rem,6cqw,2rem)]"
+          )}
+        >
+          {percent(share)}
+        </span>
+      </div>
+    </>
   )
 }

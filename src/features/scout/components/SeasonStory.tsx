@@ -279,8 +279,7 @@ export function SeasonStory({
     "--accent": SEASON_SHARE_ACCENT,
     ...(screenColor
       ? {
-          "--screen": screenColor.color,
-          ...(screenColor.second ? { "--screen-2": screenColor.second } : {})
+          "--screen": screenColor.color
         }
       : {})
   }

@@ -35,8 +35,7 @@ export function SeasonStoryStill({ report, slide, voice, occasion }: SeasonStory
     height: STORY_FRAME.height,
     "--tier": SEASON_SHARE_TIER[report.card.rarity],
     "--accent": SEASON_SHARE_ACCENT,
-    "--screen": screenColor.color,
-    ...(screenColor.second ? { "--screen-2": screenColor.second } : {})
+    "--screen": screenColor.color
   }
 
   return (

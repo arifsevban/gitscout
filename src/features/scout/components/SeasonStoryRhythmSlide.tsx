@@ -59,7 +59,7 @@ export function SeasonStoryRhythmSlide({
               total: season.weeks.length
             })}
             // As wide as the screen allows but never taller than the room left: seven rows of squares.
-            className="mx-auto my-auto grid w-[min(100%,34cqh)] grid-cols-7 gap-2"
+            className="mx-auto grid aspect-[6/7] h-full max-w-full grid-cols-7 content-start gap-2"
           >
             {season.weeks.map((week, index) => (
               <li

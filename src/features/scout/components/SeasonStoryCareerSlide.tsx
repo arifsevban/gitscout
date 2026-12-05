@@ -30,7 +30,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
     <Screen wide={wide}>
       <Part kind="lead">
         <Eyebrow index={0}>{m.season_story_career_eyebrow()}</Eyebrow>
-        <div style={step(1)} data-enter="reveal" className={cn(!wide && "mt-auto")}>
+        <div style={step(1)} data-enter="reveal">
           <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
         </div>
       </Part>
@@ -40,8 +40,10 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
             from: first?.year ?? season.year,
             to: last?.year ?? season.year
           })}
-          // The headline and the years sit together in the middle, under the eyebrow.
-          className={cn("flex h-[42cqh] shrink-0 items-end gap-1.5", wide ? "mt-auto" : "mt-8")}
+          className={cn(
+            "flex items-end gap-1.5",
+            wide ? "mt-auto h-[42cqh] shrink-0" : "min-h-0 flex-1"
+          )}
         >
           {slide.years.map((entry, index) => {
             const current = entry.year === season.year
@@ -74,7 +76,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
         </ol>
       </Part>
       <Part kind="tail">
-        <Facts index={3} className={cn(!wide && "mb-auto")}>
+        <Facts index={3}>
           <li>
             {m.season_story_career_caption({
               from: first?.year ?? season.year,
