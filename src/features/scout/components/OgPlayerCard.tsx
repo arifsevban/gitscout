@@ -23,12 +23,14 @@ type OgPlayerCardProps = {
   signature?: string
   /** Kart metinlerinin dili; verilmezse isteğin dili. Tarayıcıdaki README önizlemesi rozet dilini verir. */
   locale?: Locale
+  /** Country flag image under the position, as on the site card; omitted when the country is unknown. */
+  flag?: string
 }
 
 /** Satori adds padding to the size (content-box), so the frame is taken off to land on the site's 320×480. */
 const FRAME = 8
 
-export function OgPlayerCard({ player, avatar, signature, locale }: OgPlayerCardProps) {
+export function OgPlayerCard({ player, avatar, signature, locale, flag }: OgPlayerCardProps) {
   const creator = creatorSpecFor(player.login)
   const colors = creator ? creator.theme : RARITY_COLORS[player.rarity]
   const verifiedColor = creator ? VERIFIED_ON_CARD.icon : VERIFIED_ON_CARD[player.rarity]
@@ -74,7 +76,8 @@ export function OgPlayerCard({ player, avatar, signature, locale }: OgPlayerCard
           </div>
         ) : null}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
+          {/* The flag is taken out of the flow, like on the site card, so it never pushes the portrait down. */}
+          <div style={{ display: "flex", flexDirection: "column", position: "relative" }}>
             <div
               style={{
                 fontSize: 60,
@@ -89,6 +92,20 @@ export function OgPlayerCard({ player, avatar, signature, locale }: OgPlayerCard
             <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, letterSpacing: 2 }}>
               {player.position.toUpperCase()}
             </div>
+            {flag ? (
+              <img
+                src={flag}
+                width={30}
+                height={20}
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  left: 0,
+                  marginTop: 8,
+                  borderRadius: 3
+                }}
+              />
+            ) : null}
           </div>
           <div
             style={{

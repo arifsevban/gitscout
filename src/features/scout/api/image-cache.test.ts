@@ -102,15 +102,16 @@ describe("drawnCard", () => {
   })
 
   it("ignores what the picture does not show", () => {
-    const today = { ...player, birthdayToday: true, country: "TR" } as ListPlayer
+    const today = { ...player, birthdayToday: true } as ListPlayer
     expect(drawnCard(today)).toEqual(drawnCard(player))
   })
 
-  it("follows the refresh time, verification and stat values", () => {
+  it("follows the refresh time, verification, country and stat values", () => {
     const base = JSON.stringify(drawnCard(player))
     const changes: ListPlayer[] = [
       { ...player, fetchedAt: "2026-12-06T00:00:00Z" },
       { ...player, verified: true },
+      { ...player, country: "TR" },
       { ...player, stats: { ...player.stats, act: { key: "act", value: 86 } } }
     ]
     for (const changed of changes) expect(JSON.stringify(drawnCard(changed))).not.toBe(base)

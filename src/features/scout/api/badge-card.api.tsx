@@ -10,10 +10,12 @@ import {
 import { loadAvatar, redirectTo } from "@/features/scout/api/og-image.api"
 import { getBadgePlayer } from "@/features/scout/api/players.functions"
 import { OgBadgeUnranked } from "@/features/scout/components/OgBadgeUnranked"
+import { ogFlagSrc } from "@/features/scout/components/OgFlag"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { OgPlayerCardMedium } from "@/features/scout/components/OgPlayerCardMedium"
 import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { BadgeCardSize, BadgeLocale } from "@/features/scout/schemas/badge.schema"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -30,12 +32,14 @@ function CardFor({
   player: ListPlayer
   avatar: string | null
 }) {
+  const country = playerCountry(player)
+  const flag = country ? ogFlagSrc(country) : undefined
   return (
     <div style={{ display: "flex", fontFamily: OG_FONT_FAMILY }}>
       {size === "medium" ? (
-        <OgPlayerCardMedium player={player} avatar={avatar} />
+        <OgPlayerCardMedium player={player} avatar={avatar} flag={flag} />
       ) : (
-        <OgPlayerCard player={player} avatar={avatar} signature={BADGE_SIGNATURE} />
+        <OgPlayerCard player={player} avatar={avatar} signature={BADGE_SIGNATURE} flag={flag} />
       )}
     </div>
   )

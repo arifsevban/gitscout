@@ -1,6 +1,8 @@
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
 import { OgPlayerCardMedium } from "@/features/scout/components/OgPlayerCardMedium"
 import { BADGE_CARD_SIZES, BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { BadgeCardSize, BadgeLocale } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -22,6 +24,9 @@ type BadgeCardPreviewProps = {
 export function BadgeCardPreview({ player, size, locale, width }: BadgeCardPreviewProps) {
   const natural = BADGE_CARD_SIZES[size]
   const scale = width / natural.width
+  // The site's hashed flag files: the embedded SVGs the PNG uses would bundle every flag in the browser.
+  const country = playerCountry(player)
+  const flag = country ? COUNTRY_FLAG_URLS[country] : undefined
 
   return (
     <div
@@ -37,13 +42,19 @@ export function BadgeCardPreview({ player, size, locale, width }: BadgeCardPrevi
         className="flex font-mono leading-[normal] [&_*]:box-content [&_*]:shrink-0"
       >
         {size === "medium" ? (
-          <OgPlayerCardMedium player={player} avatar={player.avatarUrl} locale={locale} />
+          <OgPlayerCardMedium
+            player={player}
+            avatar={player.avatarUrl}
+            locale={locale}
+            flag={flag}
+          />
         ) : (
           <OgPlayerCard
             player={player}
             avatar={player.avatarUrl}
             signature={BADGE_SIGNATURE}
             locale={locale}
+            flag={flag}
           />
         )}
       </div>
