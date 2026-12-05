@@ -9,6 +9,10 @@ import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { SeasonStoryBrand } from "@/features/scout/components/SeasonStoryBrand"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
+  LANGUAGE_ICONS,
+  LIGHT_LANGUAGE_ICONS
+} from "@/features/scout/constants/language-icons.constants"
+import {
   SEASON_SHARE_ACCENT,
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
@@ -53,6 +57,11 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
   const place = fact("place")
   // The report keeps up to five; the story's own summary shows three, this taller cell all of them.
   const repos = report.repos
+  // A white logo vanishes on a light metal face; the Icon card's face is dark and keeps it as drawn.
+  const darkLogo = (name: string) => {
+    const icon = LANGUAGE_ICONS[name]
+    return card.rarity !== "icon" && icon !== undefined && LIGHT_LANGUAGE_ICONS.has(icon)
+  }
   const spark = contributions ? sparklinePaths(contributions.weeks, SPARK) : null
   const style = {
     width: STORY_FRAME.width,
@@ -150,14 +159,15 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             </Tile>
           ) : null}
           {languages && languages.names.length > 0 ? (
-            <Tile rarity={card.rarity} label={summaryLabel(languages)} className="col-span-3">
-              <ul className="mt-auto flex flex-col gap-1.5">
+            <Tile rarity={card.rarity} label={summaryLabel(languages)} className="col-span-3" list>
+              <ul className="flex flex-col gap-1.5">
                 {languages.names.map((name) => (
                   <li key={name} className="flex items-center gap-1.5 text-sm font-bold">
-                    {/* On a dark chip, so a white or yellow logo still reads on a light metal card. */}
-                    <span className="grid size-6 shrink-0 place-items-center rounded-md bg-neutral-900">
-                      <LanguageIcon name={name} loading="eager" className="size-4 text-[10px]" />
-                    </span>
+                    <LanguageIcon
+                      name={name}
+                      loading="eager"
+                      className={cn("size-4.5 text-[10px]", darkLogo(name) && "brightness-0")}
+                    />
                     {name}
                   </li>
                 ))}
@@ -165,9 +175,9 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             </Tile>
           ) : null}
           {repos.length > 0 ? (
-            <Tile rarity={card.rarity} label={m.recap_cover_repos()} className="col-span-3">
+            <Tile rarity={card.rarity} label={m.recap_cover_repos()} className="col-span-3" list>
               {/* Most worked on first; the order is the ranking, so no share is shown. */}
-              <ol className="mt-auto flex flex-col gap-1 font-mono text-sm font-bold">
+              <ol className="flex flex-col gap-1 font-mono text-sm font-bold">
                 {repos.map((name, index) => (
                   <li key={name} className="flex min-w-0 items-baseline gap-2">
                     <span className="scout-card-accent tabular-nums">{index + 1}</span>
@@ -217,12 +227,14 @@ function Tile({
   label,
   className,
   row,
+  list,
   children
 }: {
   rarity: Rarity
   label: string
   className?: string
   row?: boolean
+  list?: boolean
   children: ReactNode
 }) {
   return (
@@ -248,10 +260,21 @@ function Tile({
           aria-hidden
           className="scout-card-finish pointer-events-none absolute inset-0 rounded-[14px]"
         />
-        <p className="scout-card-muted relative font-mono text-[11px] font-semibold tracking-widest uppercase">
+        <p
+          className={cn(
+            "scout-card-muted relative font-mono font-semibold tracking-widest uppercase",
+            row ? "text-sm" : "text-[11px]"
+          )}
+        >
           {label}
         </p>
-        <div className={cn("relative flex", row ? "items-center" : "flex-1 flex-col justify-end")}>
+        {/* Numbers sit at the foot of their cell; lists start right under the label. */}
+        <div
+          className={cn(
+            "relative flex",
+            row ? "items-center" : list ? "flex-col" : "flex-1 flex-col justify-end"
+          )}
+        >
           {children}
         </div>
       </div>
