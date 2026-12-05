@@ -15,7 +15,7 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number, percent } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import { dailyCell, dailyLevels } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
@@ -149,7 +149,7 @@ export function RecapPosterStill({
                       ) : (
                         <TrendingDown aria-hidden className="size-6 text-white/70" />
                       )}
-                      {percent(Math.abs(growth))}
+                      {growthPercent(Math.abs(growth))}
                     </p>
                     <p className="font-mono text-xs font-semibold tracking-wider text-white/70 uppercase">
                       {m.recap_cover_growth()}

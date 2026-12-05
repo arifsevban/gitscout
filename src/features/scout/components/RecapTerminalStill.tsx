@@ -12,7 +12,7 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number, percent } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
 import { capitalize, monthName, weekdayName } from "@/features/scout/helpers/season-summary-text"
@@ -73,7 +73,7 @@ export function RecapTerminalStill({
           {growth !== null ? (
             <span className="text-white/55">
               {" "}
-              # {growth >= 0 ? "▲" : "▼"} {percent(Math.abs(growth))}
+              # {growth >= 0 ? "▲" : "▼"} {growthPercent(Math.abs(growth))}
             </span>
           ) : null}
         </>

@@ -5,7 +5,7 @@ import { Globe, TrendingDown, TrendingUp } from "lucide-react"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
 import { capitalize, monthName, summaryLabel } from "@/features/scout/helpers/season-summary-text"
@@ -64,7 +64,7 @@ export function RecapCoverTiles({
     },
     growth !== null && {
       key: "growth",
-      value: percent(growth),
+      value: growthPercent(growth),
       label: m.recap_cover_growth(),
       // The arrow beside the number says which way; a plus would only crowd it.
       badge:

@@ -29,6 +29,26 @@ export function percent(value: number): string {
   return new Intl.NumberFormat(getLocale(), { style: "percent" }).format(value / 100)
 }
 
+/** From here on a change against last year is written in thousands, so it never runs past its cell. */
+const LARGE_PERCENT = 10_000
+
+/**
+ * The figure of a change in percent, without the sign: "1.420", or to the nearest thousand once it is huge
+ * ("50bin", "50K"), for a message that places the percent sign itself.
+ */
+export function percentFigure(value: number): string {
+  return Math.abs(value) >= LARGE_PERCENT
+    ? m.number_thousands({ n: number(Math.round(value / 1000)) })
+    : number(value)
+}
+
+/** A change in percent: "%142", or to the nearest thousand once it is huge ("%50bin", "50K%"). */
+export function growthPercent(value: number): string {
+  return Math.abs(value) >= LARGE_PERCENT
+    ? m.percent_thousands({ n: number(Math.round(value / 1000)) })
+    : percent(value)
+}
+
 const STAT_LABELS = {
   act: m.stat_act,
   imp: m.stat_imp,

@@ -7,7 +7,7 @@ import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { RECAP_VOLT } from "@/features/scout/constants/recap-theme.constants"
 import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import { dailyCell, dailyLevels } from "@/features/scout/helpers/season-story"
 import type { SummaryFact } from "@/features/scout/helpers/season-story"
@@ -165,7 +165,7 @@ export function OgRecapImage({ report, avatar, facts }: OgRecapImageProps) {
                       fontWeight: 700
                     }}
                   >
-                    {percent(Math.abs(growth))}
+                    {growthPercent(Math.abs(growth))}
                   </div>
                   <div style={{ display: "flex", fontSize: 15, color: INK_SOFT }}>
                     {m.recap_cover_growth()}
