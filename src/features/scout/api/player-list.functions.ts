@@ -12,7 +12,11 @@ import { dailyBest } from "@/features/scout/helpers/daily-best"
 import type { DailyBestSlot } from "@/features/scout/helpers/daily-best"
 import { popularPresets } from "@/features/scout/helpers/duel-presets"
 import type { DuelPreset } from "@/features/scout/helpers/duel-presets"
-import { leaderboardFacets, queryLeaderboard } from "@/features/scout/helpers/leaderboard-query"
+import {
+  filterPlayers,
+  leaderboardFacets,
+  queryLeaderboard
+} from "@/features/scout/helpers/leaderboard-query"
 import { pickRandomRival } from "@/features/scout/helpers/pick-random-rival"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { rankChanges } from "@/features/scout/helpers/rank-change"
@@ -66,10 +70,10 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
       const slice = queryLeaderboard(viewed, data, data.locale)
       // Only the rows on screen carry these. Read after the list: queries share one connection.
       const trends = data.trend ? await cachedTrends() : null
-      // Worked out over the whole list, so a filter or another sort doesn't change it.
+      // Worked out inside the filtered list, like the rank beside it; another sort or the search doesn't change it.
       const changes = data.change
         ? rankChanges(
-            players.map((player) => player.login),
+            filterPlayers(players, data).map((player) => player.login),
             await cachedRankBaseline()
           )
         : null

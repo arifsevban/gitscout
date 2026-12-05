@@ -66,7 +66,11 @@ type FilterParams = Pick<
   "pos" | "rarity" | "country" | "language" | "program" | "verified" | "hof"
 >
 
-function filterPlayers<T extends ListPlayer>(players: readonly T[], params: FilterParams): T[] {
+/** The players the leaderboard's filters keep, in their incoming order; the search is not a filter. */
+export function filterPlayers<T extends ListPlayer>(
+  players: readonly T[],
+  params: FilterParams
+): T[] {
   const positions = parsePositions(params.pos)
   const rarities = parseRarities(params.rarity)
   const country = parseCountry(params.country)

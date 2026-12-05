@@ -17,6 +17,12 @@ describe("rankChanges", () => {
     expect(rankChanges(["b"], { a: 1, b: 2 }).get("b")).toBe(0)
   })
 
+  it("measures a filtered list against its own members only", () => {
+    // y climbed from 3rd to 2nd overall but was already first among the filtered players.
+    const changes = rankChanges(["y", "t"], { x: 1, w: 2, y: 3, t: 4 })
+    expect(Object.fromEntries(changes)).toEqual({ y: 0, t: 0 })
+  })
+
   it("reads logins in any letter case", () => {
     expect(rankChanges(["B", "A"], { a: 1, b: 2 }).get("b")).toBe(1)
   })
