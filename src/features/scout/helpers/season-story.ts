@@ -1,9 +1,10 @@
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { seasonScoutNote } from "@/features/scout/helpers/archetype"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
-import type { ListPlayer, Position } from "@/features/scout/types/player.types"
+import type { ListPlayer, Position, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
 /** As many as the languages screen and a half-width summary line hold at 375px. */
@@ -77,6 +78,13 @@ export type SeasonStorySlide =
       nth: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
+  | {
+      kind: "scout"
+      /** Strong stats, strongest first. */
+      strengths: StatKey[]
+      /** Weak stats to work on, weakest first. */
+      growth: StatKey[]
+    }
   | {
       kind: "place"
       position: Position
@@ -205,7 +213,7 @@ function summaryFacts(
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
 const READING_SLIDE_MS = 8000
-const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "rival"]
+const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "rival", "scout"]
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
   return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
@@ -307,6 +315,10 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   })
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
+
+  // Gitscout's own word on the player before the card: what went well, what to work on.
+  const note = seasonScoutNote(report.player.stats)
+  if (note.strengths.length + note.growth.length > 0) slides.push({ kind: "scout", ...note })
 
   slides.push({
     kind: "finale",

@@ -6,6 +6,7 @@ import { SeasonStoryOpenSlide } from "@/features/scout/components/SeasonStoryOpe
 import { SeasonStoryPlaceSlide } from "@/features/scout/components/SeasonStoryPlaceSlide"
 import { SeasonStoryRhythmSlide } from "@/features/scout/components/SeasonStoryRhythmSlide"
 import { SeasonStoryRivalSlide } from "@/features/scout/components/SeasonStoryRivalSlide"
+import { SeasonStoryScoutSlide } from "@/features/scout/components/SeasonStoryScoutSlide"
 import { SeasonStoryVolumeSlide } from "@/features/scout/components/SeasonStoryVolumeSlide"
 import { SeasonStoryWeekdaySlide } from "@/features/scout/components/SeasonStoryWeekdaySlide"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
@@ -66,6 +67,8 @@ export function SeasonStorySlide({
       return (
         <SeasonStoryRivalSlide slide={slide} report={report} own={own} still={still} wide={wide} />
       )
+    case "scout":
+      return <SeasonStoryScoutSlide slide={slide} report={report} own={own} wide={wide} />
     case "finale":
       return (
         <SeasonStoryFinaleSlide

@@ -105,6 +105,7 @@ describe("seasonStorySlides", () => {
       "languages",
       "place",
       "rival",
+      "scout",
       "finale"
     ])
   })
@@ -203,6 +204,7 @@ describe("seasonStorySlides", () => {
       "weekday",
       "rhythm",
       "place",
+      "scout",
       "finale"
     ])
   })
@@ -222,7 +224,12 @@ describe("seasonStorySlides", () => {
       languageRank: null,
       languages: []
     })
-    expect(seasonStorySlides(empty).map((slide) => slide.kind)).toEqual(["open", "place", "finale"])
+    expect(seasonStorySlides(empty).map((slide) => slide.kind)).toEqual([
+      "open",
+      "place",
+      "scout",
+      "finale"
+    ])
   })
 })
 

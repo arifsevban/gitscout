@@ -17,7 +17,16 @@ const CARD = {
   rarity: "gold",
   title: { stat: "act", rarity: "gold", variant: 0 },
   positionBreakdown: { languages: [] },
-  career: { followers: 10, stars: 1200, contributions: 900 }
+  career: { followers: 10, stars: 1200, contributions: 900 },
+  // The story's scout note reads the full stats.
+  stats: {
+    act: { key: "act", value: 80, raw: 80, summary: { key: "act", contributions: 900 } },
+    imp: { key: "imp", value: 60, raw: 60, summary: { key: "imp", stars: 1200, forks: 4 } },
+    com: { key: "com", value: 55, raw: 55, summary: { key: "com", followers: 10 } },
+    rep: { key: "rep", value: 70, raw: 70, summary: { key: "rep", prs: 12, reviews: 3 } },
+    con: { key: "con", value: 75, raw: 75, summary: { key: "con", days: 150, streak: 12 } },
+    exp: { key: "exp", value: 70, raw: 70, summary: { key: "exp", years: 8, contributions: 4000 } }
+  }
 } as unknown as ListPlayer
 
 const REPORT = {

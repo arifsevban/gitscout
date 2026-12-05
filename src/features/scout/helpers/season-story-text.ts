@@ -1,6 +1,6 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthText, number, percent, strengthText } from "@/features/scout/helpers/player-text"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import {
@@ -110,6 +110,12 @@ export function seasonStorySlideTitle(
       return `#${number(slide.rank)} ${fieldPlaceText(slide)}`
     case "rival":
       return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
+    case "scout":
+      return [
+        m.season_story_scout_eyebrow(),
+        ...slide.strengths.map((key) => strengthText(report.player.stats[key].summary)),
+        ...slide.growth.map((key) => growthText(key))
+      ].join(". ")
     case "finale":
       return [
         own

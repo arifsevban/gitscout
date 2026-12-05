@@ -14,6 +14,7 @@ export const SEASON_MUSIC_ENERGY: Record<SeasonStoryKind, SeasonMusicEnergy> = {
   languages: 0,
   place: 1,
   rival: 0,
+  scout: 0,
   finale: 2
 }
 
