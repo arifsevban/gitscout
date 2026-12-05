@@ -170,7 +170,7 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
             </Tile>
           ) : null}
           {place ? (
-            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-4" bigLabel>
+            <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-3" bigLabel>
               <span className="flex items-center gap-2.5">
                 <Value text={`#${number(place.rank)}`} size="text-[34px]" />
                 {place.country ? (
@@ -187,7 +187,7 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
           <Tile
             rarity={card.rarity}
             label={m.recap_cover_stars()}
-            className={place ? "col-span-2" : "col-span-6"}
+            className={place ? "col-span-3" : "col-span-6"}
           >
             <Value text={number(report.player.career.stars)} size="text-[30px]" />
           </Tile>
