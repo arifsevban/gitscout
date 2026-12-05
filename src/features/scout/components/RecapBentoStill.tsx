@@ -36,8 +36,8 @@ import * as m from "@/paraglide/messages.js"
 
 const SPARK = { width: 300, height: 64 }
 
-/** The cells' width inside the picture's side padding, so a bare bento lays out exactly as the picture's. */
-const BARE_WIDTH = STORY_FRAME.width - 2 * 32 + 8
+/** The cells' width inside the picture's side padding, plus room for the photo's ring, so a bare bento lays out as the picture's. */
+const BARE_WIDTH = STORY_FRAME.width - 2 * 32 + 16
 
 /** Columns each cell takes when a row of the six-column grid holds one, two or three of them. */
 const ROW_SPANS: Record<number, string> = {
@@ -129,7 +129,7 @@ export function RecapBentoStill({
         should still start at the same height, leaving any spare room at the foot.
       */}
       <div
-        className={cn("flex min-h-0 flex-1 flex-col gap-6", bare ? "p-1" : "px-8 pt-[124px] pb-4")}
+        className={cn("flex min-h-0 flex-1 flex-col gap-6", bare ? "p-2" : "px-8 pt-[124px] pb-4")}
       >
         {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
           the numbers, the heading only says whose they are. */}
