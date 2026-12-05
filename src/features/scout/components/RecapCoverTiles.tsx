@@ -72,7 +72,7 @@ export function RecapCoverTiles({
       {cards.map((card) => (
         <li key={card.key}>
           <CardTilt>
-            <StatCard card={card} rarity={report.card.rarity} year={year} />
+            <StatCard card={card} rarity={report.card.rarity} />
           </CardTilt>
         </li>
       ))}
@@ -97,9 +97,9 @@ function valueStyle(main: string, unit: string): CSSProperties {
 
 /**
  * One number as a landscape card from the person's own deck: the same metal frame, face, dot texture and finish
- * as their player card, the label and year along the top, and the number set like the card's rating below.
+ * as their player card, the label along the top, and the number set like the card's rating below.
  */
-function StatCard({ card, rarity, year }: { card: StatCardData; rarity: Rarity; year: number }) {
+function StatCard({ card, rarity }: { card: StatCardData; rarity: Rarity }) {
   const [, figure, unit] = NUMBER_AND_UNIT.exec(card.value) ?? []
   const main = figure ?? card.value
 
@@ -129,7 +129,7 @@ function StatCard({ card, rarity, year }: { card: StatCardData; rarity: Rarity; 
           {card.icon}
         </span>
 
-        <div className="relative flex items-center justify-between gap-2">
+        <div className="relative flex items-center gap-2">
           <p className="flex min-w-0 items-center gap-1.5 text-[10px] font-semibold tracking-widest uppercase">
             <span
               aria-hidden
@@ -139,12 +139,6 @@ function StatCard({ card, rarity, year }: { card: StatCardData; rarity: Rarity; 
             </span>
             <span className="truncate">{card.label}</span>
           </p>
-          <span
-            aria-hidden
-            className="scout-card-muted shrink-0 text-[10px] font-semibold tracking-widest tabular-nums"
-          >
-            {year}
-          </span>
         </div>
 
         <p
