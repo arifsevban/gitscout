@@ -15,6 +15,7 @@ import { CardTilt } from "@/features/scout/components/CardTilt"
 import { CountryLink } from "@/features/scout/components/CountryLink"
 import { DreamTeamPrompts, DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
+import { HallOfFameBadge } from "@/features/scout/components/HallOfFameBadge"
 import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/scout/components/OwnerNudge"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
@@ -178,7 +179,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               key={revealing ? shownCard.rarity : undefined}
               aria-hidden
               className={cn(
-                "scout-card-glow pointer-events-none absolute -inset-8",
+                "scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10",
                 revealing && "card-reveal-glow"
               )}
             />
@@ -195,6 +196,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
           {isGithubStar(player.login) ? <GithubStarBadge login={player.login} /> : null}
+          {creatorCard ? <HallOfFameBadge /> : null}
           <CardActions
             player={player}
             onDownload={download}

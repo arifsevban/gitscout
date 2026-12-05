@@ -63,7 +63,7 @@ export function MobileMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/{-$lang}/hall-of-fame" params={{ lang }} />}>
           <Crown aria-hidden />
-          <span lang="en">{m.nav_hall_of_fame()}</span>
+          {m.nav_hall_of_fame()}
         </DropdownMenuItem>
         {/* Signed-in people have it among their account items below. */}
         {viewer ? null : (

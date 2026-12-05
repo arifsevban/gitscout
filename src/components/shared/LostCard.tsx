@@ -26,7 +26,7 @@ export function LostCard({ name, subtitle }: LostCardProps) {
   return (
     // Same rarity scope and glow as a player card on its own page; smaller on phones so the form stays close.
     <div aria-hidden data-rarity="gold" className="relative flex justify-center max-md:[zoom:0.8]">
-      <div className="scout-card-glow pointer-events-none absolute -inset-8" />
+      <div className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10" />
       <figure
         data-rarity="gold"
         className="lost-card scout-card relative flex h-120 w-80 shrink-0 flex-col overflow-hidden rounded-[28px] p-2 max-[351px]:[zoom:0.9]"

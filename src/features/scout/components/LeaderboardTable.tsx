@@ -21,6 +21,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { GithubStarIcon } from "@/features/scout/components/GithubStarIcon"
+import { HallOfFameIcon } from "@/features/scout/components/HallOfFameIcon"
 import { PlayerLanguages } from "@/features/scout/components/PlayerLanguages"
 import { RankChangeBadge } from "@/features/scout/components/RankChangeBadge"
 import { RarityChip } from "@/features/scout/components/RarityChip"
@@ -30,6 +31,7 @@ import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/countr
 import type { Language } from "@/features/scout/constants/language.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
+import { creatorCardFor } from "@/features/scout/helpers/creator-card"
 import { extraColumnLabel, extraColumnShort } from "@/features/scout/helpers/extra-column-text"
 import {
   extraColumnValue,
@@ -251,6 +253,7 @@ function RankMedal({ rank, medal }: { rank: number; medal: (typeof MEDALS)[1 | 2
 
 function PlayerCell({ player }: { player: ListPlayer }) {
   const country = playerCountry(player)
+  const creator = creatorCardFor(player.login)
   return (
     <Link
       to="/{-$lang}/u/$username"
@@ -271,6 +274,7 @@ function PlayerCell({ player }: { player: ListPlayer }) {
           <span className="min-w-0 truncate font-medium text-foreground">{player.name}</span>
           {player.verified && <VerifiedIcon />}
           {isGithubStar(player.login) && <GithubStarIcon />}
+          {creator ? <HallOfFameIcon creator={creator} /> : null}
           {country ? (
             <FlagImage
               src={COUNTRY_FLAG_URLS[country]}

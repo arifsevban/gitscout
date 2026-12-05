@@ -152,7 +152,8 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocat,
       similar: [ada],
-      similarTr: []
+      similarTr: [],
+      similarCreators: []
     } as unknown as PlayerDetail)
 
     const { router } = await renderDuelPicker("/vs?left=octocat&challenge=1", [octocat])
@@ -179,7 +180,8 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocatLower,
       similar: [octocatMixed],
-      similarTr: []
+      similarTr: [],
+      similarCreators: []
     } as unknown as PlayerDetail)
 
     await renderDuelPicker("/vs?left=octocat", [octocatLower])
@@ -205,7 +207,8 @@ describe("DuelPicker", () => {
     vi.mocked(getPlayer).mockResolvedValue({
       ...octocat,
       similar: [],
-      similarTr: []
+      similarTr: [],
+      similarCreators: []
     } as unknown as PlayerDetail)
 
     const { router } = await renderDuelPicker("/vs?left=octocat", [octocat])

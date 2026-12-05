@@ -16,7 +16,7 @@ const SEARCH_DEBOUNCE_MS = 250
 export function useLeaderboardSlice() {
   const { search } = useLeaderboardSearch()
   const q = useDebouncedValue(search.q, SEARCH_DEBOUNCE_MS)
-  const { pos, rarity, country, language, program, verified, sort, dir, limit } = search
+  const { pos, rarity, country, language, program, verified, hof, sort, dir, limit } = search
   return useQuery({
     ...leaderboardSliceQueryOptions({
       q,
@@ -26,6 +26,7 @@ export function useLeaderboardSlice() {
       language,
       program,
       verified,
+      hof,
       sort,
       dir,
       limit,

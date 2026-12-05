@@ -13,6 +13,7 @@ import type { Position, Rarity } from "@/features/scout/types/player.types"
 const SEPARATOR = ","
 const STAR_PROGRAM = "star"
 const VERIFIED_ON = 1
+const HALL_OF_FAME_ON = 1
 
 const split = (value: string | undefined) =>
   (value ?? "")
@@ -80,4 +81,14 @@ export function parseVerified(value: number | undefined): boolean {
 /** Kapalı filtre URL'den kalksın diye undefined döner. */
 export function serializeVerified(verified: boolean): typeof VERIFIED_ON | undefined {
   return verified ? VERIFIED_ON : undefined
+}
+
+/** `?hof=1` turns the Hall of Fame filter on; any other value counts as off. */
+export function parseHallOfFame(value: number | undefined): boolean {
+  return value === HALL_OF_FAME_ON
+}
+
+/** Returns undefined when off, so the filter leaves the URL. */
+export function serializeHallOfFame(on: boolean): typeof HALL_OF_FAME_ON | undefined {
+  return on ? HALL_OF_FAME_ON : undefined
 }

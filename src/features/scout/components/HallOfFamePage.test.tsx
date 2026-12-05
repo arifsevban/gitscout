@@ -59,16 +59,17 @@ describe("HallOfFamePage", () => {
     vi.mocked(getPlayersByLogin).mockResolvedValue([])
   })
 
-  it("renders every first-batch creator card with its own theme and profile link", async () => {
+  it("renders every creator card with its own theme, linked to the profile", async () => {
     const { container } = renderHallOfFame()
 
     expect(await screen.findByRole("heading", { name: "Hall of Fame" })).toBeInTheDocument()
 
     for (const creator of CREATOR_CARDS) {
-      expect(screen.getByRole("heading", { name: creator.name })).toBeInTheDocument()
       expect(container.querySelector(`figure[data-creator="${creator.id}"]`)).toBeInTheDocument()
-      const links = screen.getAllByRole("link", { name: /open card/i })
-      expect(links.some((link) => link.getAttribute("href") === `/u/${creator.login}`)).toBe(true)
+      expect(screen.getByRole("link", { name: `Open ${creator.name}'s card` })).toHaveAttribute(
+        "href",
+        `/u/${creator.login}`
+      )
     }
   }, 15_000)
 
@@ -79,7 +80,7 @@ describe("HallOfFamePage", () => {
 
     const { container } = renderHallOfFame()
 
-    await screen.findByRole("heading", { name: "Linus Torvalds" })
+    await screen.findByRole("link", { name: "Open Linus Torvalds's card" })
     await waitFor(() => {
       const figure = container.querySelector('figure[data-creator="torvalds"]')
       expect(figure).toBeInTheDocument()

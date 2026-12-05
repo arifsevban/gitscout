@@ -1,4 +1,4 @@
-import { BadgeCheck, ListFilter, Star } from "lucide-react"
+import { BadgeCheck, Crown, ListFilter, Star } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -12,21 +12,22 @@ import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 type LeaderboardFiltersProps = {
-  facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified">
+  facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified" | "hasHallOfFame">
 }
 
 /** Öğenin odak stili alt öğelerin hepsini boyar; simge çizgileri beyaza dönmesin diye svg'nin rengini miras alırlar. */
 const KEEP_ICON_COLOR = "focus:**:text-inherit"
 
 /**
- * The less used on/off filters (GitHub Star, verified) behind one "More" menu; role, country and language
+ * The less used on/off filters (GitHub Star, Hall of Fame, verified) behind one "More" menu; role, country and language
  * have their own menus. Only options that exist in the table are listed, and nothing renders without any.
  */
 export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
   const { filters, setFilters } = useLeaderboardSearch()
-  const { hasStars, hasVerified } = facets
-  if (!hasStars && !hasVerified) return null
-  const activeCount = (filters.star ? 1 : 0) + (filters.verified ? 1 : 0)
+  const { hasStars, hasVerified, hasHallOfFame } = facets
+  if (!hasStars && !hasVerified && !hasHallOfFame) return null
+  const activeCount =
+    (filters.star ? 1 : 0) + (filters.verified ? 1 : 0) + (filters.hallOfFame ? 1 : 0)
 
   return (
     <DropdownMenu>
@@ -49,6 +50,16 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
           >
             <Star aria-hidden className="size-3.5 fill-github-star text-github-star!" />
             {m.github_star()}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {hasHallOfFame ? (
+          <DropdownMenuCheckboxItem
+            className={KEEP_ICON_COLOR}
+            checked={filters.hallOfFame}
+            onCheckedChange={(checked) => setFilters({ hallOfFame: checked })}
+          >
+            <Crown aria-hidden className="size-3.5 text-amber-400!" />
+            {m.nav_hall_of_fame()}
           </DropdownMenuCheckboxItem>
         ) : null}
         {hasVerified ? (

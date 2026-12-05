@@ -74,7 +74,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link to="/{-$lang}/hall-of-fame" params={{ lang }} className={navLinkClass}>
-                    <span lang="en">{m.nav_hall_of_fame()}</span>
+                    {m.nav_hall_of_fame()}
                   </Link>
                 </li>
               </ul>

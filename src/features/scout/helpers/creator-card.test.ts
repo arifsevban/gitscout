@@ -27,8 +27,8 @@ describe("creator-card helpers", () => {
   it("keeps proper nouns intact across English and Turkish honor wishes", () => {
     expect(creatorHonorWish("josevalim", "en")).toBe("Creator of Elixir")
     expect(creatorHonorWish("josevalim", "tr")).toBe("Elixir yaratıcısı")
-    expect(creatorHonorWish("robpike", "en")).toBe("Co-creator of Go & UTF-8")
-    expect(creatorHonorWish("robpike", "tr")).toBe("Go & UTF-8 ortak yaratıcısı")
+    expect(creatorHonorWish("robpike", "en")).toBe("Creator of Go & UTF-8")
+    expect(creatorHonorWish("robpike", "tr")).toBe("Go & UTF-8 yaratıcısı")
   })
 
   it("builds valid fallback players and CSS custom properties for every creator", () => {
