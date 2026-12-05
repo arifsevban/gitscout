@@ -33,8 +33,8 @@ export function percent(value: number): string {
 const LARGE_PERCENT = 10_000
 
 /**
- * The figure of a change in percent, without the sign: "1.420", or in thousands once it is huge ("50bin",
-^ * "50K"), for a message that places the percent sign itself.
+ * The figure of a change in percent, without the sign: "1.420", or to the nearest thousand once it is huge
+ * ("50bin", "50K"), for a message that places the percent sign itself.
  */
 export function percentFigure(value: number): string {
   return Math.abs(value) >= LARGE_PERCENT
