@@ -11,13 +11,10 @@ import {
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { useViewer } from "@/hooks/use-viewer"
-
 import { RecapCover } from "@/features/scout/components/RecapCover"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import type { SeasonStoryScreenId } from "@/features/scout/constants/season-story.constants"
-import { sameLogin } from "@/features/scout/helpers/same-login"
 import { SEASON_YEAR } from "@/features/scout/helpers/season"
 import { useSeason } from "@/features/scout/hooks/use-season"
 
@@ -30,7 +27,6 @@ type SeasonPageProps = {
 }
 
 /** Whose report it is: the person's own reads "you", anyone else's reads "they". */
-type Voice = "own" | "other"
 
 export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   const { data } = useSeason(username, year)
@@ -41,9 +37,6 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   // True once the person got here by moving around the site; false on a shared link opened cold.
   const canGoBack = useCanGoBack()
   const from = useLocation({ select: (location) => location.state.recapFrom ?? "link" })
-  const { data: viewer } = useViewer()
-  // The viewer arrives after the first paint; until then the story reads in the third person.
-  const voice: Voice = sameLogin(viewer?.login, player.login) ? "own" : "other"
   const current = season.year === SEASON_YEAR
   // A link on the site plays the story at once; the address opened on its own (a shared link, even one copied
   // mid-story with `?s=`) shows the cover first, so a silent story doesn't start over someone who may only want
@@ -127,7 +120,8 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
     >
       <SeasonStory
         report={data}
-        voice={voice}
+        // The story speaks to the person whose year it is, whoever watches: anyone else knows whose it is.
+        voice="own"
         occasion={null}
         onClose={closeStory}
         // Browsers only let sound start after a tap; a link opened cold starts quiet with the switch at hand.

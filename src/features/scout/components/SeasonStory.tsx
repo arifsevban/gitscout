@@ -519,7 +519,7 @@ export function SeasonStory({
         className="pointer-events-none fixed top-0 -left-[10000px]"
       >
         {savingSlide ? (
-          <SeasonStoryStill report={report} slide={savingSlide} voice="other" occasion={occasion} />
+          <SeasonStoryStill report={report} slide={savingSlide} voice={voice} occasion={occasion} />
         ) : null}
       </div>
 
