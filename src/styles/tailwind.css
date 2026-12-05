@@ -1512,6 +1512,15 @@
   background: #0a0a0a;
 }
 
+/* The contributions screen's change against last year: a dark card on the green, tilted like the
+   languages screen's lead card. */
+.season-story-growth {
+  background: #0a0a0a;
+  color: #fff;
+  box-shadow: 0 16px 32px rgb(0 0 0 / 0.3);
+  rotate: -2deg;
+}
+
 /* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
 .season-story-frame[data-tone="plain"] {
   background: #070707;
@@ -1850,8 +1859,11 @@
   letter-spacing: -0.04em;
   white-space: nowrap;
   /* Outlined and faint, so the drifting words stay behind the screen's headline. */
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--screen, var(--tier));
+  /* The letters' own overlapping strokes would show inside an outline; a dark fill painted over the stroke
+     hides them and leaves only each letter's edge. */
+  color: #0a0a0a;
+  -webkit-text-stroke: 3px var(--screen, var(--tier));
+  paint-order: stroke fill;
   opacity: 0.22;
 }
 
@@ -1904,6 +1916,13 @@
   /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
   .season-story-part > .season-story-after-chart {
     animation-delay: 1800ms;
+  }
+
+  /* The two years' bars fill in once the card has landed. */
+  .season-story-growth-bar {
+    transform-origin: left;
+    animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(2200ms + var(--i, 0) * 150ms);
   }
 
   .season-story-bar {

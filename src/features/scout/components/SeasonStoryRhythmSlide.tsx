@@ -87,7 +87,9 @@ export function SeasonStoryRhythmSlide({
   )
 }
 
-const WEEK_GAP = 8
+const WEEK_GAP = 6
+/** Small squares, so the grid reads as a calendar rather than a wall of tiles. */
+const WEEK_MAX = 28
 
 /**
  * One square a week, the year at a glance. The column count follows the room left, so the squares fill
@@ -101,7 +103,8 @@ function WeekSquares({ weeks, label }: { weeks: SeasonWeek[]; label: string }) {
   useLayoutEffect(() => {
     const box = boxRef.current
     if (!box) return
-    const fit = () => setGrid(weekGrid(weeks.length, box.clientWidth, box.clientHeight, WEEK_GAP))
+    const fit = () =>
+      setGrid(weekGrid(weeks.length, box.clientWidth, box.clientHeight, WEEK_GAP, WEEK_MAX))
     fit()
     const resize = new ResizeObserver(fit)
     resize.observe(box)
@@ -123,7 +126,7 @@ function WeekSquares({ weeks, label }: { weeks: SeasonWeek[]; label: string }) {
             key={week.start}
             style={step(index)}
             className={cn(
-              "season-story-dot aspect-square rounded-md",
+              "season-story-dot aspect-square rounded-[5px]",
               week.count > 0 ? "bg-(--mark)" : "bg-(--track)"
             )}
           />

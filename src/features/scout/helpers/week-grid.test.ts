@@ -17,4 +17,10 @@ describe("weekGrid", () => {
     expect(columns * size + (columns - 1) * 8).toBeLessThanOrEqual(360.01)
     expect(rows * size + (rows - 1) * 8).toBeLessThanOrEqual(300.01)
   })
+
+  it("adds columns instead of growing past the size cap", () => {
+    const { columns, size } = weekGrid(49, 327, 400, 6, 28)
+    expect(columns).toBeGreaterThan(7)
+    expect(size).toBeLessThan(34)
+  })
 })
