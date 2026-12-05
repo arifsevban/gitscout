@@ -14,7 +14,7 @@ const GRID_LEVELS = [
   2, 1, 0, 0, 2, 3, 4, 4, 3, 2, 1, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 4, 4, 3, 2, 3, 4, 3, 4, 2, 3, 4
 ] as const
 
-/** The mentors' faces, drawn in three colours; the middle one is a step ahead and stands out. */
+/** The mentors' faces, drawn in three colours; the middle one is a step ahead and sits a little higher. */
 const MENTOR_TONES = [
   "from-sky-300 to-sky-500",
   "from-amber-200 to-amber-400",
@@ -35,7 +35,7 @@ const LANGUAGE_SHARES = [
  * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the mentors
  * suggested to bronze and silver cards, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
  * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen; then
- * one small detail on each card keeps moving, gently, while the row is on screen, and pointing at a card gives its
+ * one small detail on most cards keeps moving, gently, while the row is on screen, and pointing at a card gives its
  * drawing a small move.
  */
 export function RecapPeek() {
@@ -105,15 +105,33 @@ const SOFT = "cubic-bezier(0.37, 0, 0.23, 1)"
  * Each drawing's small hover move: from part of the way back to finished, so nothing vanishes and starts over.
  * `stagger` spaces the parts by their `--i`; each part's length is whatever is left of the total after its delay.
  */
-const NUDGES: { selector: string; keyframes: Keyframe[]; stagger: number; easing: string }[] = [
+const NUDGES: {
+  selector: string
+  keyframes: Keyframe[]
+  stagger: number
+  easing: string
+  /** A longer total for a move that should feel slower than the rest. */
+  total?: number
+}[] = [
   {
-    selector: ".recap-peek-pop",
+    selector: ".recap-peek-pop:not(.recap-peek-avatar)",
     keyframes: [
       { opacity: 0.55, scale: "0.8" },
       { opacity: 1, scale: "1" }
     ],
     stagger: 30,
     easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+  },
+  {
+    // Scale only: the middle face's lift is a translate, which an animated translate would undo.
+    selector: ".recap-peek-avatar",
+    keyframes: [
+      { opacity: 0.8, scale: "0.9" },
+      { opacity: 1, scale: "1" }
+    ],
+    stagger: 40,
+    easing: SOFT,
+    total: 1100
   },
   {
     selector: ".recap-peek-light",
@@ -153,12 +171,12 @@ function nudge(event: PointerEvent<HTMLLIElement>) {
   const card = event.currentTarget
   if (card.dataset.nudging !== undefined || !card.closest("[data-seen]")) return
   if (prefersReducedMotion()) return
-  const running = NUDGES.flatMap(({ selector, keyframes, stagger, easing }) =>
+  const running = NUDGES.flatMap(({ selector, keyframes, stagger, easing, total = NUDGE_TOTAL }) =>
     Array.from(card.querySelectorAll<HTMLElement>(selector), (element) => {
       const index = Number(element.style.getPropertyValue("--i")) || 0
-      const delay = Math.min(index * stagger, NUDGE_TOTAL / 2)
+      const delay = Math.min(index * stagger, total / 2)
       return element.animate(keyframes, {
-        duration: NUDGE_TOTAL - delay,
+        duration: total - delay,
         delay,
         easing,
         fill: "backwards"
@@ -210,13 +228,9 @@ function Mentors() {
           <span
             key={tone}
             style={step(index * 3)}
-            className={`recap-peek-pop relative grid size-11 place-items-center rounded-full bg-linear-to-b ring-3 ring-card ${tone} ${index === 1 ? "z-10 -translate-y-1" : ""}`}
+            className={`recap-peek-pop recap-peek-avatar relative grid size-11 place-items-center rounded-full bg-linear-to-b ring-3 ring-card ${tone} ${index === 1 ? "z-10 -translate-y-1" : ""}`}
           >
             <UserRound className="size-5 text-white/85" />
-            {/* A soft ring keeps calling attention to the one a step ahead. */}
-            {index === 1 ? (
-              <span className="recap-peek-ping absolute inset-0 rounded-full ring-2 ring-amber-300" />
-            ) : null}
           </span>
         ))}
       </div>

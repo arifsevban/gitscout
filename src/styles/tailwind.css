@@ -2855,6 +2855,12 @@
     animation-name: recap-peek-pop;
   }
 
+  /* The mentors' faces arrive slower and softer than the grid's small cells. */
+  .recap-peek-avatar {
+    animation-duration: 800ms;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+
   /* The language bar, the line and the card ease in and out, so they never land with a thud. */
   .recap-peek-fill,
   .recap-peek-draw,
@@ -2886,7 +2892,6 @@
 
   /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */
   .recap-peek-blink,
-  .recap-peek-ping,
   .recap-peek-flicker,
   .recap-peek-sheen,
   .recap-peek-bob,
@@ -2901,7 +2906,6 @@
     ul:not([data-paused])
     :is(
       .recap-peek-blink,
-      .recap-peek-ping,
       .recap-peek-flicker,
       .recap-peek-sheen,
       .recap-peek-bob,
@@ -2914,13 +2918,6 @@
     opacity: 0;
     animation-name: recap-peek-blink;
     animation-duration: 2s;
-  }
-
-  .recap-peek-ping {
-    opacity: 0;
-    animation-name: recap-peek-ping;
-    animation-duration: 2.6s;
-    animation-timing-function: ease-out;
   }
 
   .recap-peek-flicker {
@@ -2971,18 +2968,6 @@
 @keyframes recap-peek-blink {
   50% {
     opacity: 0.85;
-  }
-}
-
-@keyframes recap-peek-ping {
-  0% {
-    opacity: 0.7;
-    scale: 1;
-  }
-  60%,
-  100% {
-    opacity: 0;
-    scale: 1.45;
   }
 }
 
