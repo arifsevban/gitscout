@@ -4,7 +4,7 @@ import { CalendarDays, Flame, GitCommitHorizontal, Star } from "lucide-react"
 
 import { number } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
-import { summaryLabel, summaryValue } from "@/features/scout/helpers/season-summary-text"
+import { summaryValue } from "@/features/scout/helpers/season-summary-text"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -13,8 +13,7 @@ type TileData = { key: string; value: string; label: string; icon: ReactNode }
 /**
  * The year in four numbers: contributions, the longest streak, the card's stars and the best month. The year's
  * values come from the story's summary lines, so the page, the story and the picture agree. Stars are the
- * card's career total (the person's own repos plus their credited share of organisation repos), labelled as a
- * total rather than as this year's.
+ * card's career total (the person's own repos plus their credited share of organisation repos).
  */
 export function RecapCoverTiles({
   report,
@@ -25,23 +24,22 @@ export function RecapCoverTiles({
 }) {
   const year = report.season.year
   const facts = slides.find((slide) => slide.kind === "finale")?.facts ?? []
-  const fromFact = (kind: SummaryFact["kind"], icon: ReactNode): TileData | null => {
+  // Shorter labels than the story's: a tile has room for a word or two under its number.
+  const fromFact = (kind: SummaryFact["kind"], label: string, icon: ReactNode): TileData | null => {
     const fact = facts.find((item) => item.kind === kind)
-    return fact
-      ? { key: kind, value: summaryValue(fact, year), label: summaryLabel(fact), icon }
-      : null
+    return fact ? { key: kind, value: summaryValue(fact, year), label, icon } : null
   }
 
   const tiles = [
-    fromFact("contributions", <GitCommitHorizontal />),
-    fromFact("streak", <Flame />),
+    fromFact("contributions", m.season_summary_contributions(), <GitCommitHorizontal />),
+    fromFact("streak", m.recap_cover_streak(), <Flame />),
     {
       key: "stars",
       value: number(report.player.career.stars),
       label: m.recap_cover_stars(),
       icon: <Star />
     },
-    fromFact("month", <CalendarDays />)
+    fromFact("month", m.recap_cover_month(), <CalendarDays />)
   ].filter((tile) => tile !== null)
 
   return (

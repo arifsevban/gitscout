@@ -1141,8 +1141,10 @@
   "recap_cover_download_title_own": "Download your card",
   "recap_cover_download_title_other": "Download the card",
   "recap_cover_summary_label": "The year in short",
-  "recap_cover_stars": "Total stars",
+  "recap_cover_stars": "Stars",
   "recap_cover_ovr": "{ovr} overall",
   "recap_cover_download_lead": "The card and the year's numbers in one picture. Save it without watching the story; share it on LinkedIn or X.",
-  "recap_cover_image_meta": "PNG · 1200 × 630 · the same picture as the link preview"
+  "recap_cover_image_meta": "PNG · 1200 × 630 · the same picture as the link preview",
+  "recap_cover_streak": "Streak",
+  "recap_cover_month": "Best month"
 }

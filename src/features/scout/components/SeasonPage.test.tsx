@@ -128,7 +128,7 @@ describe("SeasonPage", () => {
       expect.stringContaining("/og/recap/octocat")
     )
     expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
-    expect(screen.getByText("Total stars")).toBeInTheDocument()
+    expect(screen.getByText("Stars")).toBeInTheDocument()
     expect(screen.getByText("1,200")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
