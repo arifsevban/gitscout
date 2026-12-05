@@ -1123,5 +1123,6 @@
   "meta_github_stars_description": "Gitscout cards of every developer in the GitHub Stars program.",
   "github_stars_title": "GitHub Stars",
   "github_stars_lead": "The cards of developers GitHub recognizes in its Stars program for sharing knowledge and helping the community.",
-  "github_stars_on_leaderboard": "See them on the leaderboard"
+  "github_stars_on_leaderboard": "See them on the leaderboard",
+  "github_stars_program_link": "GitHub Stars program"
 }

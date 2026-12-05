@@ -98,6 +98,9 @@ export const GITHUB_STARS: ReadonlySet<string> = new Set([
   "yutaka-art"
 ])
 
+/** GitHub's own directory of the program's members. */
+export const GITHUB_STARS_PROGRAM_URL = "https://stars.github.com/profiles/"
+
 const LOGIN_BATCH_SIZE = 10
 
 /** GitHub Stars logins split into batches the players-by-login server function accepts. */

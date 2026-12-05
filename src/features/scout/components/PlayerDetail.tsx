@@ -197,8 +197,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
-          {isGithubStar(player.login) ? <GithubStarBadge login={player.login} /> : null}
-          {creatorCard ? <HallOfFameBadge /> : null}
+          {isGithubStar(player.login) || creatorCard ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {isGithubStar(player.login) ? <GithubStarBadge /> : null}
+              {creatorCard ? <HallOfFameBadge /> : null}
+            </div>
+          ) : null}
           <CardActions
             player={player}
             onDownload={download}
