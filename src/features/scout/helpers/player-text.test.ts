@@ -130,8 +130,9 @@ describe("growthPercent", () => {
   it("writes a huge change in thousands, so it fits its cell", () => {
     expect(growthPercent(142)).toBe(percent(142))
     expect(growthPercent(9_999)).toBe(percent(9_999))
-    expect(growthPercent(49_763)).toBe("49K%")
-    expect(percentFigure(49_763)).toBe("49K")
+    expect(growthPercent(49_763)).toBe("50K%")
+    expect(percentFigure(49_763)).toBe("50K")
+    expect(growthPercent(12_400)).toBe("12K%")
     expect(percentFigure(-40)).toBe(number(-40))
   })
 })

@@ -33,19 +33,19 @@ export function percent(value: number): string {
 const LARGE_PERCENT = 10_000
 
 /**
- * The figure of a change in percent, without the sign: "1.420", or in thousands once it is huge ("49bin",
- * "49K"), for a message that places the percent sign itself.
+ * The figure of a change in percent, without the sign: "1.420", or in thousands once it is huge ("50bin",
+^ * "50K"), for a message that places the percent sign itself.
  */
 export function percentFigure(value: number): string {
   return Math.abs(value) >= LARGE_PERCENT
-    ? m.number_thousands({ n: number(Math.trunc(value / 1000)) })
+    ? m.number_thousands({ n: number(Math.round(value / 1000)) })
     : number(value)
 }
 
-/** A change in percent: "%142", or in thousands once it is huge ("%49bin", "49K%"). */
+/** A change in percent: "%142", or to the nearest thousand once it is huge ("%50bin", "50K%"). */
 export function growthPercent(value: number): string {
   return Math.abs(value) >= LARGE_PERCENT
-    ? m.percent_thousands({ n: number(Math.trunc(value / 1000)) })
+    ? m.percent_thousands({ n: number(Math.round(value / 1000)) })
     : percent(value)
 }
 
