@@ -7,7 +7,7 @@ const RADIUS = 1
 const REACH = 180
 /** How far a dot at the pointer is pushed away, in CSS px. */
 const PUSH = 7
-const BASE_ALPHA = 0.15
+const BASE_ALPHA = 0.12
 
 /**
  * The home hero's dot texture on a canvas: dots near the pointer grow, brighten into the rarity tint and

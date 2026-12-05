@@ -2366,11 +2366,11 @@
   position: absolute;
   inset: 0;
   background-image: radial-gradient(
-    color-mix(in srgb, var(--foreground) 15%, transparent) 1px,
+    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
     transparent 1.2px
   );
   background-size: 14px 14px;
-  mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
 }
 
 /* The profile foot's get-your-card band: the home hero's tier glow and dots, boxed in a band and tinted by the viewed card. */
@@ -2444,8 +2444,8 @@
   width: 100%;
   height: 100%;
   color: var(--foreground);
-  /* Full across the hero, card included, fading only near its foot. */
-  mask-image: linear-gradient(#000 70%, transparent);
+  /* Down past the card, fading gradually from the top. */
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
 }
 
 /*
