@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { cn } from "cn"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
@@ -47,7 +49,19 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
   // The other place, on the line at the foot.
   const second = languageLeads ? (
     <p style={step(3)} className="text-base text-(--ink-soft)">
-      {languagePlaceText({ name: slide.position, rank: slide.rank, country: slide.country })}
+      <Marked
+        text={languagePlaceText({ name: MARK, rank: slide.rank, country: slide.country })}
+        mark={
+          // The field as the site's role badge, in that role's own colour.
+          <span
+            lang="en"
+            data-role={slide.position}
+            className="season-story-role inline-flex h-6 items-center rounded-full px-2.5 align-middle text-sm font-semibold whitespace-nowrap"
+          >
+            {slide.position}
+          </span>
+        }
+      />
     </p>
   ) : language ? (
     <p style={step(3)} className="flex items-center gap-2 text-base text-(--ink-soft)">
@@ -97,8 +111,20 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
   )
 }
 
-/** Stands in for the language in the sentence, to be swapped for its logo and name. */
-const LANGUAGE_MARK = "\u0001"
+/** Stands in for a name in a sentence, to be swapped for a logo or a badge. */
+const MARK = "\u0001"
+
+/** A sentence with its marked name swapped for `mark`. */
+function Marked({ text, mark }: { text: string; mark: ReactNode }) {
+  const [before = "", after = ""] = text.split(MARK)
+  return (
+    <>
+      {before}
+      {mark}
+      {after}
+    </>
+  )
+}
 
 /** The leading language place's sentence, with the language's logo beside its name. */
 function LanguageLead({
@@ -106,21 +132,20 @@ function LanguageLead({
 }: {
   language: { name: string; total: number; country: CountryCode | null }
 }) {
-  const [before = "", after = ""] = languageLeadText({ ...language, name: LANGUAGE_MARK }).split(
-    LANGUAGE_MARK
-  )
   return (
-    <>
-      {before}
-      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
-        <LanguageIcon
-          name={language.name}
-          loading="eager"
-          className="size-[0.95em] translate-y-[0.12em] self-center"
-        />
-        {language.name}
-      </span>
-      {after}
-    </>
+    <Marked
+      text={languageLeadText({ ...language, name: MARK })}
+      mark={
+        <span className="whitespace-nowrap">
+          {/* Set like an emoji: centred on the letters rather than sitting on the baseline. */}
+          <LanguageIcon
+            name={language.name}
+            loading="eager"
+            className="mr-1.5 inline-block size-[0.9em] align-[-0.1em]"
+          />
+          {language.name}
+        </span>
+      }
+    />
   )
 }

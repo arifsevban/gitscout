@@ -1521,6 +1521,12 @@
   rotate: -2deg;
 }
 
+/* The field as a role badge on a story screen: the role's own hue, solid, so it reads over a flag too. */
+.season-story-role {
+  background-color: oklch(0.88 0.1 var(--role-h, 250));
+  color: oklch(0.32 0.12 var(--role-h, 250));
+}
+
 /* A scout note's panel: solid, so the dots behind never show through the words. */
 .season-story-note {
   background: #161616;
