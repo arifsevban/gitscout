@@ -13,7 +13,7 @@ import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { CountryLink } from "@/features/scout/components/CountryLink"
-import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
+import { DreamTeamPrompts, DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
 import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/scout/components/OwnerNudge"
@@ -260,16 +260,21 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       <div className="mt-4 flex flex-col gap-6">
         <SimilarPlayers login={player.login} players={player.similar} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
-        {/* The badge serves the profile's owner, the band the visitor; side by side they close the page
-            at the full width, the band last as the page's final action. */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {/* The badge serves the profile's owner; the side column the visitor: their own card first, then the
+            smaller ways to stay (a dream team, a friend league). */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <ReadmeBadgeSection
             id={README_BADGE_ID}
             player={player}
             size="lg"
             className="w-full scroll-mt-20 p-5"
           />
-          <ProfileCta player={player} />
+          <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
+            <div className="sm:max-lg:col-span-2">
+              <ProfileCta player={player} />
+            </div>
+            <DreamTeamPrompts owner={player} hasDreamTeam={player.dreamTeam.length > 0} />
+          </div>
         </div>
         <RemoveCardLink />
       </div>

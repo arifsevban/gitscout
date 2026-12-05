@@ -1120,5 +1120,6 @@
   "special_cards_hall_of_fame_title": "Hall of Fame",
   "special_cards_hall_of_fame_lead": "Signature cards dedicated to standout creators, maintainers, and contributors.",
   "cta_band_count": "{total} developers already have a card. Your turn.",
-  "similar_duel_short": "Duel"
+  "similar_duel_short": "Duel",
+  "dream_team_prompt_visitor": "Pick up to five developers who inspire you; they show on your own profile."
 }

@@ -1085,5 +1085,6 @@
   "special_cards_hall_of_fame_title": "Hall of Fame",
   "special_cards_hall_of_fame_lead": "Öne çıkan isimlere ve katkı verenlere özel tasarlanmış imzalı kartlar.",
   "cta_band_count": "{total} geliştiricinin kartı hazır. Sıra sende.",
-  "similar_duel_short": "Kapış"
+  "similar_duel_short": "Kapış",
+  "dream_team_prompt_visitor": "İlham aldığın en fazla beş geliştiriciyi seç, kendi profilinde görünsün."
 }

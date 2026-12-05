@@ -2056,12 +2056,12 @@
   --tier: #e9bf55;
   background:
     radial-gradient(
-      70% 55% at 50% 90%,
+      60% 70% at 90% 10%,
       color-mix(in srgb, var(--tier) 22%, transparent),
       transparent 75%
     ),
     radial-gradient(
-      60% 45% at 0% 0%,
+      50% 60% at 0% 100%,
       color-mix(in srgb, var(--tier) 12%, transparent),
       transparent 80%
     ),
@@ -2090,10 +2090,10 @@
     transparent 1.2px
   );
   background-size: 16px 16px;
-  mask-image: radial-gradient(80% 60% at 50% 90%, #000, transparent);
+  mask-image: radial-gradient(70% 80% at 90% 10%, #000, transparent);
 }
 
-/* Four unrevealed cards fanned out from a common bottom point; they open up a little on hover. */
+/* Four small unrevealed cards fanned out from a common bottom point; they open up a little on hover. */
 .cta-fan-card {
   transform-origin: 50% 140%;
   translate: -50% 0;
