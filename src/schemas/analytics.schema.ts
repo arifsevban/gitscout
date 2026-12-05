@@ -52,7 +52,7 @@ export const CARD_FAILURE_REASONS = [
 
 /**
  * Where a card was asked for: the home page's hero, the call at the foot of a profile or a duel, a profile
- * that wasn't found, the duel picker, or swapping a side on a duel.
+ * that wasn't found, the duel picker, swapping a side on a duel, or the recap's home page.
  */
 export const CARD_REQUEST_SOURCES = [
   "home",
@@ -60,7 +60,8 @@ export const CARD_REQUEST_SOURCES = [
   "duel",
   "not_found",
   "duel_picker",
-  "duel_swap"
+  "duel_swap",
+  "recap"
 ] as const
 
 export type CardRequestSource = (typeof CARD_REQUEST_SOURCES)[number]

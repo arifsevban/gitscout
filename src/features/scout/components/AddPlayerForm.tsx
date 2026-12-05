@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input"
 import { ScoutingProgress } from "@/features/scout/components/ScoutingProgress"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
+import { useRecapStorySource } from "@/features/scout/hooks/use-recap-story-source"
 import { addPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { AddPlayerInput } from "@/features/scout/schemas/player.schema"
 import type { ScoutingProfile, ScoutingStage } from "@/features/scout/types/add-player.types"
@@ -41,15 +42,22 @@ type AddPlayerFormProps = {
   compact?: boolean
   /** `command`: ana sayfa hero'su; `github.com/` önekli tek parça çubuk, buton alanın içinde. */
   variant?: "default" | "command"
+  /** Where the found or new card leads: its card page, or its recap with the story already playing. */
+  destination?: "card" | "recap"
+  /** The button's text; the card page's wording by default. */
+  submitLabel?: string
 }
 
 export function AddPlayerForm({
   source,
   defaultUsername = "",
   compact = false,
-  variant = "default"
+  variant = "default",
+  destination = "card",
+  submitLabel = m.add_submit()
 }: AddPlayerFormProps) {
   const navigate = useNavigate()
+  const storySource = useRecapStorySource()
   const [progress, setProgress] = useState<Progress>({ step: 0, profile: null })
   // Stages only arrive while a new card is being scouted; an existing card comes back without any.
   const isNewCard = useRef(false)
@@ -74,6 +82,16 @@ export function AddPlayerForm({
     try {
       const player = await addPlayer.mutateAsync(values.username)
       form.reset()
+      if (destination === "recap") {
+        // A story source in the history state plays the story at once instead of showing the cover first.
+        await navigate({
+          to: "/{-$lang}/u/$username/recap",
+          params: { lang: getLangParam(), username: player.login },
+          search: {},
+          state: { recapFrom: storySource }
+        })
+        return
+      }
       await navigate({
         to: "/{-$lang}/u/$username",
         params: { lang: getLangParam(), username: player.login },
@@ -149,7 +167,7 @@ export function AddPlayerForm({
                     </>
                   ) : (
                     <>
-                      {m.add_submit()}
+                      {submitLabel}
                       <kbd
                         aria-hidden
                         className="hidden size-5 place-items-center rounded-sm bg-primary-foreground/10 sm:grid"
@@ -226,7 +244,7 @@ export function AddPlayerForm({
               {m.add_preparing()}
             </>
           ) : (
-            m.add_submit()
+            submitLabel
           )}
         </Button>
       </div>

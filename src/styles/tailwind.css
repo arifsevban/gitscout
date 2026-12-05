@@ -3067,3 +3067,210 @@
     --duel-t: 10;
   }
 }
+
+/* The recap page's "what's in it" cards: each drawing plays once, staggered by `--i`, when the row first comes
+   on screen (`data-seen`). Without motion the drawings simply stand finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .recap-peek-pop,
+  .recap-peek-light,
+  .recap-peek-fill,
+  .recap-peek-draw,
+  .recap-peek-tilt {
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--i, 0) * 45ms + 150ms);
+    animation-play-state: paused;
+  }
+
+  .recap-peek[data-seen]
+    :is(.recap-peek-pop, .recap-peek-light, .recap-peek-fill, .recap-peek-draw, .recap-peek-tilt) {
+    animation-play-state: running;
+  }
+
+  .recap-peek-pop {
+    animation-name: recap-peek-pop;
+  }
+
+  /* The mentors' faces arrive slower and softer than the grid's small cells. */
+  .recap-peek-avatar {
+    animation-duration: 800ms;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+
+  /* The language bar, the line and the card ease in and out, so they never land with a thud. */
+  .recap-peek-fill,
+  .recap-peek-draw,
+  .recap-peek-tilt {
+    animation-timing-function: cubic-bezier(0.37, 0, 0.23, 1);
+  }
+
+  .recap-peek-light {
+    animation-name: recap-peek-light;
+    animation-delay: calc(var(--i, 0) * 80ms + 150ms);
+  }
+
+  .recap-peek-fill {
+    animation-name: season-story-fill-x;
+    animation-duration: 700ms;
+    transform-origin: left;
+  }
+
+  /* Revealed left to right by a clip: dashes would be measured on screen here, since the stroke doesn't scale. */
+  .recap-peek-draw {
+    animation-name: recap-peek-draw;
+    animation-duration: 1300ms;
+  }
+
+  .recap-peek-tilt {
+    animation-name: recap-peek-tilt;
+    animation-duration: 1000ms;
+  }
+
+  /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */
+  .recap-peek-blink,
+  .recap-peek-wave,
+  .recap-peek-flicker,
+  .recap-peek-sheen,
+  .recap-peek-bob,
+  .recap-peek-float {
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-delay: 1.6s;
+    animation-play-state: paused;
+  }
+
+  .recap-peek[data-seen]
+    ul:not([data-paused])
+    :is(
+      .recap-peek-blink,
+      .recap-peek-wave,
+      .recap-peek-flicker,
+      .recap-peek-sheen,
+      .recap-peek-bob,
+      .recap-peek-float
+    ) {
+    animation-play-state: running;
+  }
+
+  .recap-peek-blink {
+    opacity: 0;
+    animation-name: recap-peek-blink;
+    animation-duration: 2s;
+  }
+
+  /* Each face a beat after the one before, so the three sway as a wave. */
+  .recap-peek-wave {
+    display: block;
+    animation-name: recap-peek-bob;
+    animation-duration: 3s;
+    animation-delay: calc(1.6s + var(--i, 0) * 300ms);
+  }
+
+  .recap-peek-flicker {
+    transform-origin: bottom center;
+    animation-name: recap-peek-flicker;
+    animation-duration: 1.4s;
+  }
+
+  .recap-peek-sheen {
+    left: -25%;
+    animation-name: recap-peek-sheen;
+    animation-duration: 4s;
+  }
+
+  /* Across the contribution grid: fainter and slower than on the language bar. */
+  .recap-peek-sheen-slow {
+    animation-duration: 7s;
+    animation-delay: 2.4s;
+  }
+
+  .recap-peek-bob {
+    animation-name: recap-peek-bob;
+    animation-duration: 2.4s;
+  }
+
+  .recap-peek-float {
+    animation-name: recap-peek-float;
+    animation-duration: 5s;
+  }
+}
+
+@keyframes recap-peek-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes recap-peek-light {
+  from {
+    opacity: 0.12;
+  }
+}
+
+@keyframes recap-peek-draw {
+  from {
+    clip-path: inset(-25% 100% -25% 0);
+  }
+  to {
+    clip-path: inset(-25% 0 -25% 0);
+  }
+}
+
+@keyframes recap-peek-blink {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes recap-peek-flicker {
+  30% {
+    scale: 1.1 0.94;
+    rotate: -4deg;
+  }
+  60% {
+    scale: 0.96 1.08;
+    rotate: 3deg;
+  }
+}
+
+/* Crosses once in the first third, then waits, so the light passes every few seconds rather than without end. */
+@keyframes recap-peek-sheen {
+  0% {
+    translate: 0;
+  }
+  35%,
+  100% {
+    translate: 500%;
+  }
+}
+
+@keyframes recap-peek-bob {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+/* Rises and leans a touch one way, then the other, like a card held up to the light. */
+@keyframes recap-peek-float {
+  25% {
+    translate: 0 -2px;
+    rotate: 1.5deg;
+  }
+  50% {
+    translate: 0 -3px;
+    rotate: 0deg;
+  }
+  75% {
+    translate: 0 -2px;
+    rotate: -1.5deg;
+  }
+}
+
+@keyframes recap-peek-tilt {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
