@@ -1,6 +1,12 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { growthText, number, percent, strengthText } from "@/features/scout/helpers/player-text"
+import {
+  growthText,
+  number,
+  percent,
+  percentFigure,
+  strengthText
+} from "@/features/scout/helpers/player-text"
 import type { SeasonFieldRank } from "@/features/scout/helpers/season-highlight"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import {
@@ -88,7 +94,7 @@ export function careerTitle(slide: Extract<Slide, { kind: "career" }>, own: bool
     return own ? m.season_story_career_record_own() : m.season_story_career_record_other()
   }
   return slide.growth !== null && slide.growth > 0
-    ? m.season_story_career_up({ pct: slide.growth })
+    ? m.season_story_career_up({ pct: percentFigure(slide.growth) })
     : m.season_story_career_nth({ nth: slide.nth })
 }
 

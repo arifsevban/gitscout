@@ -1,5 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "number_thousands": "{n}K",
+  "percent_thousands": "{n}K%",
   "site_description": "Turn any GitHub profile into a collectible card and see where it ranks.",
   "go_home": "Back to home",
   "not_found_title": "This page isn't on the list",

@@ -19,7 +19,7 @@ import {
   SEASON_SHARE_TIER
 } from "@/features/scout/constants/season-share.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number } from "@/features/scout/helpers/player-text"
 import { seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
 import { capitalize, monthName, weekdayName } from "@/features/scout/helpers/season-summary-text"
@@ -84,6 +84,8 @@ export function RecapBentoStill({
   const place = fact("place")
   // A fall shows as plainly as a rise, so the picture tells how the year went against the last one.
   const growth = seasonGrowth(season)
+  // A long change ("+%49bin", "+%1.420") a step smaller, so it stays inside its third-width cell.
+  const growthText = growth === null ? "" : `${growth > 0 ? "+" : ""}${growthPercent(growth)}`
   // A row shares its width among the cells it has, so a missing one (no rank, no best month) leaves no hole:
   // the rank and stars row and the rhythm row.
   const standingSpan = ROW_SPANS[(place ? 1 : 0) + 1]
@@ -209,7 +211,10 @@ export function RecapBentoStill({
               label={m.recap_cover_growth()}
               className={cn("col-span-2", FIRST_ROW)}
             >
-              <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
+              <Value
+                text={growthText}
+                size={growthText.length > 6 ? "text-[24px]" : "text-[30px]"}
+              />
               <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
                 {year - 1}: {number(season.previous)}
               </span>

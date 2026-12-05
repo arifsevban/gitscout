@@ -1,5 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+  "number_thousands": "{n}bin",
+  "percent_thousands": "%{n}bin",
   "site_description": "GitHub profilini koleksiyon kartına çevir, liderlik tablosunda yerini gör.",
   "go_home": "Ana sayfaya dön",
   "not_found_title": "Bu sayfa listede yok",

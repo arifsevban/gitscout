@@ -7,7 +7,7 @@ import { SeasonStoryFacts as Facts } from "@/features/scout/components/SeasonSto
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { SeasonStoryUnit as Unit } from "@/features/scout/components/SeasonStoryUnit"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { growthPercent, number } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import { dayMonth } from "@/features/scout/helpers/season-story-text"
@@ -112,7 +112,7 @@ function Growth({
         </span>
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
           {pct > 0 ? "+" : ""}
-          {percent(pct)}
+          {growthPercent(pct)}
         </span>
       </div>
       <ul className="flex w-[30cqw] max-w-36 flex-col gap-1.5 font-mono text-[11px] font-semibold">
