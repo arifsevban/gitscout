@@ -12,7 +12,8 @@ const PEOPLE = {
   erkamyaman: { login: "erkamyaman", name: "erKam", githubId: 88717125 },
   ozankonuskan: { login: "OzanKonuskan", name: "Ozan Konuşkan", githubId: 9309882 },
   f: { login: "f", name: "Fatih Kadir Akın", githubId: 196477 },
-  muhammetsk: { login: "muhammetsk", name: "Muhammet ŞIK", githubId: 22572902 }
+  muhammetsk: { login: "muhammetsk", name: "Muhammet ŞIK", githubId: 22572902 },
+  volkandgn: { login: "volkandgn", name: "Volkan Doğan", githubId: 24652493 }
 } as const satisfies Record<string, ThanksPerson>
 
 export type ThanksMilestoneId = "pr" | "issue" | "coffee" | "verified"
@@ -53,5 +54,6 @@ export const THANKS_IDEAS: { person: ThanksPerson; ideas: ThanksIdea[] }[] = [
 export const THANKS_SUPPORTERS: ThanksPerson[] = [
   PEOPLE.enderahmetyurt,
   PEOPLE.muhammetsk,
-  PEOPLE.ozankonuskan
+  PEOPLE.ozankonuskan,
+  PEOPLE.volkandgn
 ]
