@@ -1,7 +1,7 @@
 import type * as TanStackRouter from "@tanstack/react-router"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -66,6 +66,11 @@ vi.mock("@/lib/analytics", () => ({
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
+vi.mock("@/features/scout/components/HeroDotField", () => ({ HeroDotField: () => null }))
+// The upright summary draws the whole player card; the cover only needs its frame here.
+vi.mock("@/features/scout/components/SeasonStoryStill", () => ({
+  SeasonStoryStill: () => <div data-testid="story-still" />
+}))
 // Records what the page hands the story, so a test can check how it starts.
 const storyProps = vi.fn()
 vi.mock("@/features/scout/components/SeasonStory", () => ({
@@ -111,6 +116,15 @@ async function renderFromSite(state: TanStackRouter.HistoryState = { recapFrom: 
 }
 
 describe("SeasonPage", () => {
+  beforeAll(() => {
+    // jsdom has no ResizeObserver; the upright summary's scale isn't under test here.
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+
   beforeEach(() => {
     window.scrollTo = () => {}
     localStorage.clear()
@@ -123,11 +137,16 @@ describe("SeasonPage", () => {
   it("opens a bare address on the cover, with the summary picture and no story", async () => {
     renderPage()
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole("img", { name: /octocat/i })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).toHaveAttribute(
       "src",
       expect.stringContaining("/og/recap/octocat")
     )
     expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
+    expect(screen.getByRole("button", { name: "Download story" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Gold" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("rarity=gold")
+    )
     expect(screen.getByText("Stars")).toBeInTheDocument()
     expect(screen.getByText("1,200")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()

@@ -1107,10 +1107,12 @@
   "recap_cover_download_title_other": "Kartı indir",
   "recap_cover_summary_label": "Yılın özeti",
   "recap_cover_stars": "Yıldız",
-  "recap_cover_ovr": "{ovr} genel",
   "recap_cover_download_lead": "Kart ve yılın rakamları tek bir görselde. Hikâyeyi izlemeden indir; LinkedIn'de ya da X'te paylaş.",
-  "recap_cover_image_meta": "PNG · 1200 × 630 · bağlantı önizlemesiyle aynı görsel",
+  "recap_cover_image_meta": "PNG · 1200 × 630 · LinkedIn ve X için",
   "recap_cover_streak": "Seri",
   "recap_cover_month": "En iyi ay",
-  "recap_cover_days": "{days} gün"
+  "recap_cover_days": "{days} gün",
+  "recap_cover_download_story": "Story'yi indir",
+  "recap_cover_story_meta": "PNG · 1080 × 1920",
+  "recap_cover_story_alt": "{name} için {year} özetinin dikey story görseli"
 }
