@@ -1108,12 +1108,19 @@
   "recap_cover_summary_label": "Yılın özeti",
   "recap_cover_stars": "Yıldız",
   "recap_cover_download_lead": "Kart ve yılın rakamları tek bir görselde. Hikâyeyi izlemeden indir; LinkedIn'de ya da X'te paylaş.",
-  "recap_cover_image_meta": "PNG · 1200 × 630 · LinkedIn ve X için",
   "recap_cover_streak": "Seri",
   "recap_cover_month": "En iyi ay",
   "recap_cover_days": "{days} gün",
   "recap_cover_download_story": "Story'yi indir",
-  "recap_cover_story_meta": "PNG · 1080 × 1920",
   "recap_cover_story_alt": "{name} için {year} özetinin dikey story görseli",
-  "account_my_recap": "{year} özetim"
+  "account_my_recap": "{year} özetim",
+  "recap_cover_format_label": "Görsel biçimi",
+  "recap_cover_format_story": "Story",
+  "recap_cover_format_square": "Kare",
+  "recap_cover_format_wide": "Geniş",
+  "recap_cover_format_soon": "Yakında",
+  "recap_cover_format_story_hint": "1080 × 1920 · Instagram, WhatsApp ve TikTok hikâyeleri için",
+  "recap_cover_format_wide_hint": "1440 × 1080 · X, Facebook ve sunumlar için",
+  "recap_cover_format_square_hint": "1080 × 1080 · Instagram ve LinkedIn gönderileri için",
+  "recap_cover_image_meta": "PNG · 1200 × 630 · bağlantı önizlemesi ve LinkedIn için"
 }

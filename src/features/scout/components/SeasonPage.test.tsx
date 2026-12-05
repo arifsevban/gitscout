@@ -134,15 +134,9 @@ describe("SeasonPage", () => {
     canGoBack = false
   })
 
-  it("opens a bare address on the cover, with the summary picture and no story", async () => {
+  it("opens a bare address on the cover, with its numbers and no story", async () => {
     renderPage()
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).toHaveAttribute(
-      "src",
-      expect.stringContaining("/og/recap/octocat")
-    )
-    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
-    expect(screen.getAllByRole("button", { name: "Download story" })).toHaveLength(3)
     expect(screen.getByRole("link", { name: "Gold" })).toHaveAttribute(
       "href",
       expect.stringContaining("rarity=gold")
@@ -151,6 +145,24 @@ describe("SeasonPage", () => {
     expect(screen.getByText("1,200")).toBeInTheDocument()
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(trackRecapEventOnce).not.toHaveBeenCalled()
+  })
+
+  it("offers the formats as tabs, with the link preview's picture under them", async () => {
+    const user = userEvent.setup()
+    renderPage()
+    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(3)
+    expect(screen.getByText(/for Instagram, WhatsApp and TikTok stories/)).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).toHaveAttribute(
+      "src",
+      expect.stringContaining("/og/recap/octocat")
+    )
+    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
+
+    await user.click(screen.getByRole("tab", { name: /Square/ }))
+    expect(await screen.findByText("Soon")).toBeInTheDocument()
+    expect(screen.getByText(/for Instagram and LinkedIn posts/)).toBeInTheDocument()
+    // The link preview's picture stays whatever format is open.
+    expect(screen.getByRole("link", { name: "Download image" })).toBeInTheDocument()
   })
 
   it("plays the story with sound from the cover's button and records where it came from", async () => {

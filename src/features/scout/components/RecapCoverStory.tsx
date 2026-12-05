@@ -77,9 +77,6 @@ export function RecapCoverStory({ report, slides }: RecapCoverStoryProps) {
           <SeasonStoryStill report={report} slide={finale} voice="other" occasion={null} />
         </div>
       </div>
-      <figcaption className="font-mono text-[10px] text-muted-foreground sm:text-xs">
-        {m.recap_cover_story_meta()}
-      </figcaption>
       {/* Phones that share files get the sheet on a second tap: making the file outlasts the first one. */}
       {shareReady ? (
         <Button size="lg" className="w-full" onClick={() => void share()}>

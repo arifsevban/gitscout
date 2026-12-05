@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react"
+import { useState } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
 import { Download, IdCard, Play } from "lucide-react"
@@ -7,6 +8,7 @@ import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapCoverStory } from "@/features/scout/components/RecapCoverStory"
 import { RecapCoverTiles } from "@/features/scout/components/RecapCoverTiles"
@@ -114,13 +116,17 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
             {m.recap_cover_download_lead()}
           </p>
         </header>
-        {/* Upright story pictures in a row, then the landscape one under them. The three are copies of one
-            story screen for now, holding the places of the styles to come. */}
-        <div className="grid w-full max-w-3xl grid-cols-3 gap-3 sm:gap-6">
-          {STORY_SLOTS.map((slot) => (
-            <RecapCoverStory key={slot} report={report} slides={slides} />
-          ))}
-        </div>
+        {/* The three are copies of one story screen for now, holding the places of the styles to come. */}
+        <RecapFormats
+          story={
+            <div className="grid w-full max-w-3xl grid-cols-3 gap-3 sm:gap-6">
+              {STORY_SLOTS.map((slot) => (
+                <RecapCoverStory key={slot} report={report} slides={slides} />
+              ))}
+            </div>
+          }
+        />
+        {/* The link preview's own picture, under the formats whatever is open: the one shared most. */}
         <figure className="flex w-full max-w-3xl flex-col items-center gap-3">
           <div className="relative isolate w-full">
             {/* The card's colour glowing behind the picture, so it reads as the thing to take away. */}
@@ -198,5 +204,86 @@ function ProfileLine({ card }: { card: ListPlayer }) {
         {card.position}
       </Link>
     </p>
+  )
+}
+
+type RecapFormat = "story" | "square" | "wide"
+
+/** Each format's switch: its ratio beside the name, and what its pictures are for. */
+const FORMATS: readonly {
+  value: RecapFormat
+  ratio: string
+  label: () => string
+  hint: () => string
+}[] = [
+  {
+    value: "story",
+    ratio: "9:16",
+    label: m.recap_cover_format_story,
+    hint: m.recap_cover_format_story_hint
+  },
+  {
+    value: "square",
+    ratio: "1:1",
+    label: m.recap_cover_format_square,
+    hint: m.recap_cover_format_square_hint
+  },
+  {
+    value: "wide",
+    ratio: "4:3",
+    label: m.recap_cover_format_wide,
+    hint: m.recap_cover_format_wide_hint
+  }
+]
+
+/** A format whose pictures aren't drawn yet: an empty frame of its shape, saying so. */
+function ComingSoon({ ratio }: { ratio: string }) {
+  return (
+    <div
+      style={{ aspectRatio: ratio.replace(":", " / ") }}
+      className="grid w-full max-w-sm place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground"
+    >
+      {m.recap_cover_format_soon()}
+    </div>
+  )
+}
+
+/**
+ * The download section's formats as tabs, with a line under the switch saying what the open format is for.
+ * Only the upright stories are drawn so far; the square and 4:3 tabs open on an empty frame of their shape.
+ */
+function RecapFormats({ story }: { story: ReactNode }) {
+  const [format, setFormat] = useState<RecapFormat>("story")
+  const hint = FORMATS.find((item) => item.value === format)?.hint
+
+  return (
+    <Tabs
+      value={format}
+      onValueChange={(value: RecapFormat) => setFormat(value)}
+      className="w-full items-center gap-6"
+    >
+      <div className="flex flex-col items-center gap-2">
+        <TabsList aria-label={m.recap_cover_format_label()} className="h-10">
+          {FORMATS.map((item) => (
+            <TabsTrigger key={item.value} value={item.value} className="px-3">
+              {item.label()}
+              <span className="font-mono text-xs text-muted-foreground tabular-nums max-sm:hidden">
+                {item.ratio}
+              </span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {hint ? <p className="text-sm text-pretty text-muted-foreground">{hint()}</p> : null}
+      </div>
+      <TabsContent value="story" className="flex w-full justify-center">
+        {story}
+      </TabsContent>
+      <TabsContent value="square" className="flex w-full justify-center">
+        <ComingSoon ratio="1:1" />
+      </TabsContent>
+      <TabsContent value="wide" className="flex w-full justify-center">
+        <ComingSoon ratio="4:3" />
+      </TabsContent>
+    </Tabs>
   )
 }

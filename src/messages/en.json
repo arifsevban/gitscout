@@ -1143,12 +1143,19 @@
   "recap_cover_summary_label": "The year in short",
   "recap_cover_stars": "Stars",
   "recap_cover_download_lead": "The card and the year's numbers in one picture. Save it without watching the story; share it on LinkedIn or X.",
-  "recap_cover_image_meta": "PNG · 1200 × 630 · for LinkedIn and X",
   "recap_cover_streak": "Streak",
   "recap_cover_month": "Best month",
   "recap_cover_days": "{days} days",
   "recap_cover_download_story": "Download story",
-  "recap_cover_story_meta": "PNG · 1080 × 1920",
   "recap_cover_story_alt": "{name}'s {year} recap as an upright story picture",
-  "account_my_recap": "My {year} recap"
+  "account_my_recap": "My {year} recap",
+  "recap_cover_format_label": "Picture format",
+  "recap_cover_format_story": "Story",
+  "recap_cover_format_square": "Square",
+  "recap_cover_format_wide": "Wide",
+  "recap_cover_format_soon": "Soon",
+  "recap_cover_format_story_hint": "1080 × 1920 · for Instagram, WhatsApp and TikTok stories",
+  "recap_cover_format_wide_hint": "1440 × 1080 · for X, Facebook and slides",
+  "recap_cover_format_square_hint": "1080 × 1080 · for Instagram and LinkedIn posts",
+  "recap_cover_image_meta": "PNG · 1200 × 630 · for link previews and LinkedIn"
 }
