@@ -1,0 +1,56 @@
+import "@fontsource-variable/bricolage-grotesque/index.css"
+
+import { useEffect, useRef, useState } from "react"
+import type { ReactNode, Ref } from "react"
+
+type RecapCoverStillProps = {
+  /** The picture's own size; it is drawn at that size and scaled to the box's width. */
+  frame: { width: number; height: number }
+  /** What the picture shows, for screen readers. */
+  label: string
+  /** The wrapper around the still, for a save that captures it. */
+  stillRef?: Ref<HTMLDivElement>
+  /** The picture itself, drawn at `frame`'s size. */
+  children: ReactNode
+}
+
+/**
+ * A recap picture drawn on the page rather than loaded as an image: drawn at its own size and scaled to the
+ * width it is given. The page pays for no image download, and a save can capture this same still.
+ */
+export function RecapCoverStill({ frame, label, stillRef, children }: RecapCoverStillProps) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  // Unknown until the box is measured; the still stays hidden until then rather than drawn at a wrong size.
+  const [scale, setScale] = useState<number | null>(null)
+
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(entry.contentRect.width / frame.width)
+    })
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [frame.width])
+
+  return (
+    <div
+      ref={boxRef}
+      role="img"
+      aria-label={label}
+      style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
+      className="relative w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-2xl ring-1 ring-border"
+    >
+      {/* The scale sits on this wrapper, never on the screen itself, so a capture sees it at full size. */}
+      <div
+        ref={stillRef}
+        aria-hidden
+        inert
+        style={{ transform: `scale(${scale ?? 1})`, opacity: scale === null ? 0 : 1 }}
+        className="pointer-events-none absolute top-0 left-0 origin-top-left"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}

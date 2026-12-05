@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router"
-import { History, IdCard, LogOut, Settings, Trophy } from "lucide-react"
+import { History, IdCard, LogOut, Settings, Snowflake, Trophy } from "lucide-react"
+
+import { RECAP_YEAR } from "@/constants/recap.constants"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -27,6 +29,15 @@ export function AccountMenuItems({ login }: { login: string }) {
         >
           <IdCard aria-hidden />
           {m.account_my_profile()}
+        </DropdownMenuItem>
+        {/* No `recapFrom` state: the recap opens on its cover, not straight into the story. */}
+        <DropdownMenuItem
+          render={
+            <Link to="/{-$lang}/u/$username/recap" params={{ lang, username: login }} search={{}} />
+          }
+        >
+          <Snowflake aria-hidden />
+          {m.account_my_recap({ year: RECAP_YEAR })}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link to="/{-$lang}/history" params={{ lang }} />}>
           <History aria-hidden />

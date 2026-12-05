@@ -1,0 +1,406 @@
+import type { CSSProperties, ReactNode } from "react"
+
+import { cn } from "cn"
+
+import { avatarSrc } from "@/helpers/avatar-src"
+
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
+import { SeasonStoryMark, SeasonStoryYear } from "@/features/scout/components/SeasonStoryBrand"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
+import {
+  LANGUAGE_ICONS,
+  LIGHT_LANGUAGE_ICONS
+} from "@/features/scout/constants/language-icons.constants"
+import type { RecapTheme } from "@/features/scout/constants/recap-theme.constants"
+import { DEFAULT_RECAP_THEME } from "@/features/scout/constants/recap-theme.constants"
+import {
+  SEASON_SHARE_ACCENT,
+  SEASON_SHARE_TIER
+} from "@/features/scout/constants/season-share.constants"
+import { countryName } from "@/features/scout/helpers/player-country"
+import { number, percent } from "@/features/scout/helpers/player-text"
+import { seasonGrowth } from "@/features/scout/helpers/season"
+import type { SeasonStorySlide, SummaryFact } from "@/features/scout/helpers/season-story"
+import {
+  capitalize,
+  monthName,
+  summaryLabel,
+  weekdayName
+} from "@/features/scout/helpers/season-summary-text"
+import { sparklinePaths } from "@/features/scout/helpers/sparkline"
+import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
+import type { Rarity } from "@/features/scout/types/player.types"
+import type { SeasonReport } from "@/features/scout/types/season.types"
+import * as m from "@/paraglide/messages.js"
+
+const SPARK = { width: 300, height: 64 }
+
+/** Columns each cell takes when a row of the six-column grid holds one, two or three of them. */
+const ROW_SPANS: Record<number, string> = {
+  1: "col-span-6",
+  2: "col-span-3",
+  3: "col-span-2"
+}
+
+/** The first row's height under the name, so the bento ends where the other pictures' content does. */
+const FIRST_ROW = "h-[131px] min-h-0"
+
+/** Room under the weekly line, so its quiet weeks sit above the cell's floor with the fill running under them. */
+const SPARK_FLOOR = 14
+
+type RecapBentoStillProps = {
+  /** The colour choice the picture is drawn in; the card's own colours by default. */
+  theme?: RecapTheme
+  report: SeasonReport
+  slides: readonly SeasonStorySlide[]
+}
+
+/**
+ * The recap's summary as an upright story picture without the player card: the
+ * person's photo and card line, then the year's numbers as a bento of small cards from their own deck (the
+ * card's metal, face and finish): the year's count beside its growth, the rhythm, the standing, languages and
+ * repos side by side. Drawn at the story's 540×960 so it saves the same way.
+ */
+export function RecapBentoStill({
+  report,
+  slides,
+  theme = DEFAULT_RECAP_THEME
+}: RecapBentoStillProps) {
+  const { card, season } = report
+  const year = season.year
+  const facts = slides.find((slide) => slide.kind === "finale")?.facts ?? []
+  const fact = <TKind extends SummaryFact["kind"]>(kind: TKind) =>
+    facts.find((item): item is Extract<SummaryFact, { kind: TKind }> => item.kind === kind)
+  const contributions = fact("contributions")
+  const streak = fact("streak")
+  const month = fact("month")
+  const weekday = fact("weekday")
+  const languages = fact("languages")
+  const place = fact("place")
+  // A fall shows as plainly as a rise, so the picture tells how the year went against the last one.
+  const growth = seasonGrowth(season)
+  // A row shares its width among the cells it has, so a missing one (no rank, no best month) leaves no hole:
+  // the rank and stars row and the rhythm row.
+  const standingSpan = ROW_SPANS[(place ? 1 : 0) + 1]
+  const rhythmSpan = ROW_SPANS[[streak, month, weekday].filter(Boolean).length]
+  // The report keeps up to five; the story's own summary shows three, this taller cell all of them.
+  const repos = report.repos
+  // A white logo vanishes on a light metal face; the Icon card's face and the plain dark cells keep it as drawn.
+  const darkLogo = (name: string) => {
+    const icon = LANGUAGE_ICONS[name]
+    return (
+      theme.tiles === "metal" &&
+      card.rarity !== "icon" &&
+      icon !== undefined &&
+      LIGHT_LANGUAGE_ICONS.has(icon)
+    )
+  }
+  const spark = contributions ? sparklinePaths(contributions.weeks, SPARK) : null
+  const style = {
+    width: STORY_FRAME.width,
+    height: STORY_FRAME.height,
+    "--tier": theme.accent ?? SEASON_SHARE_TIER[card.rarity],
+    "--accent": SEASON_SHARE_ACCENT,
+    // The story frame's ink, which the brand row reads.
+    "--ink": "#fff",
+    "--ink-soft": "rgb(255 255 255 / 0.84)"
+  } as CSSProperties
+
+  return (
+    <div
+      style={style}
+      data-ground={theme.ground}
+      data-tiles={theme.tiles}
+      className="season-share relative flex flex-col overflow-hidden text-white"
+    >
+      {/*
+        A fixed top rather than centred: with fewer languages or repos the cells get shorter, and the versions
+        should still start at the same height, leaving any spare room at the foot.
+      */}
+      <div className="flex min-h-0 flex-1 flex-col gap-6 px-8 pt-[124px] pb-4">
+        {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
+          the numbers, the heading only says whose they are. */}
+        <div className="flex h-24 items-center gap-5">
+          <img
+            src={avatarSrc(card.avatarUrl, 192)}
+            alt=""
+            crossOrigin="anonymous"
+            width={96}
+            height={96}
+            className="size-24 shrink-0 rounded-3xl object-cover ring-2 ring-(--tier) ring-offset-4 ring-offset-neutral-950"
+          />
+          <div className="flex min-w-0 flex-col">
+            <p
+              // The headline style sets line-height 1 outside the utility layers; a little more room keeps
+              // accents and descenders from being clipped, a little less keeps the line under it close.
+              style={{ lineHeight: 1.2 }}
+              className="season-share-headline shrink-0 truncate text-[40px]"
+            >
+              {card.name}
+            </p>
+            <p className="truncate font-mono text-base text-white/85">
+              @{card.login} · {m.recap_card_title({ year })}
+            </p>
+          </div>
+        </div>
+        {/*
+          Read down: how much (with the change against last year), where it stands (the rank, which other
+          recaps don't have, and the stars), the rhythm (streak, best month, busiest day), then what it was
+          spent on. `order` places each cell.
+        */}
+        <div className="grid grid-cols-6 gap-3">
+          {contributions ? (
+            <Tile
+              rarity={card.rarity}
+              label={summaryLabel(contributions)}
+              list
+              className={cn("order-1", FIRST_ROW, growth !== null ? "col-span-4" : "col-span-6")}
+            >
+              <Value text={number(contributions.value)} size="-mt-1 text-[44px]" />
+              {spark ? (
+                <svg
+                  aria-hidden
+                  viewBox={`0 0 ${SPARK.width} ${SPARK.height + SPARK_FLOOR}`}
+                  preserveAspectRatio="none"
+                  // Bled to the cell's edges and pinned along its foot, under the number: the inner face's
+                  // padding is taken back on the sides and the foot.
+                  className="scout-card-accent absolute -inset-x-4 -bottom-3.5 h-10 w-[calc(100%+2rem)] max-w-none"
+                >
+                  {/* The fill reaches the foot of the drawing, below the line's own floor. */}
+                  <path
+                    d={`${spark.line}L${SPARK.width} ${SPARK.height + SPARK_FLOOR}L0 ${SPARK.height + SPARK_FLOOR}Z`}
+                    fill="currentColor"
+                    opacity={0.18}
+                  />
+                  <path
+                    d={spark.line}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              ) : null}
+            </Tile>
+          ) : null}
+          {growth !== null && season.previous ? (
+            <Tile
+              rarity={card.rarity}
+              label={m.recap_cover_growth()}
+              className={cn("order-2 col-span-2", FIRST_ROW)}
+            >
+              <Value text={`${growth > 0 ? "+" : ""}${percent(growth)}`} size="text-[30px]" />
+              <span className="mt-1 font-mono text-xs font-semibold tabular-nums opacity-70">
+                {year - 1}: {number(season.previous)}
+              </span>
+            </Tile>
+          ) : null}
+          {streak ? (
+            <Tile
+              rarity={card.rarity}
+              label={m.recap_cover_streak()}
+              className={cn(rhythmSpan, "order-5")}
+            >
+              <Value
+                text={number(streak.value)}
+                unit={m.recap_cover_day_unit()}
+                size="text-[30px]"
+              />
+            </Tile>
+          ) : null}
+          {month ? (
+            <Tile
+              rarity={card.rarity}
+              label={m.recap_cover_month()}
+              className={cn(rhythmSpan, "order-6")}
+            >
+              <Value text={capitalize(monthName(month.month, year))} size="text-[26px]" />
+            </Tile>
+          ) : null}
+          {weekday ? (
+            <Tile
+              rarity={card.rarity}
+              label={summaryLabel(weekday)}
+              className={cn(rhythmSpan, "order-7")}
+            >
+              <Value text={capitalize(weekdayName(weekday.day, "long"))} size="text-[26px]" />
+            </Tile>
+          ) : null}
+          {place ? (
+            <Tile
+              rarity={card.rarity}
+              // The place says where it is counted: in the player's country when it has enough players, else
+              // everywhere, so a rank among a country's few never reads as a world one.
+              label={`${place.position} · ${place.country ? countryName(place.country) : m.recap_cover_world()}`}
+              className={cn("order-3", standingSpan)}
+              bigLabel
+            >
+              <span className="flex items-center gap-2.5">
+                <Value text={`#${number(place.rank)}`} size="text-[34px]" />
+                {place.country ? (
+                  <FlagImage
+                    src={COUNTRY_FLAG_URLS[place.country]}
+                    label={countryName(place.country)}
+                    loading="eager"
+                    className="h-6 w-auto rounded-xs"
+                  />
+                ) : null}
+              </span>
+            </Tile>
+          ) : null}
+          <Tile
+            rarity={card.rarity}
+            label={m.recap_cover_stars()}
+            className={cn("order-4", standingSpan)}
+          >
+            <Value text={number(report.player.career.stars)} size="text-[30px]" />
+          </Tile>
+          {languages && languages.names.length > 0 ? (
+            <Tile
+              rarity={card.rarity}
+              label={summaryLabel(languages)}
+              className={"order-8 col-span-3"}
+              list
+            >
+              <ul className="flex flex-col gap-1.5">
+                {languages.names.map((name) => (
+                  <li key={name} className="flex items-center gap-1.5 text-sm font-bold">
+                    <LanguageIcon
+                      name={name}
+                      loading="eager"
+                      className={cn("size-4.5 text-[10px]", darkLogo(name) && "brightness-0")}
+                    />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </Tile>
+          ) : null}
+          {repos.length > 0 ? (
+            <Tile
+              rarity={card.rarity}
+              label={m.recap_cover_repos()}
+              className={"order-9 col-span-3"}
+              list
+            >
+              {/* Most worked on first; the order is the ranking, so no share is shown. */}
+              <ol className="flex flex-col gap-1 font-mono text-sm font-bold">
+                {repos.map((name, index) => (
+                  <li key={name} className="flex min-w-0 items-baseline gap-2">
+                    <span className="scout-card-accent tabular-nums">{index + 1}</span>
+                    <span className="truncate">{fitRepoName(name)}</span>
+                  </li>
+                ))}
+              </ol>
+            </Tile>
+          ) : null}
+        </div>
+      </div>
+      {/* Out of the flow, so the bento is centred in the whole picture rather than in the room above this row. */}
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-8 pb-6">
+        <SeasonStoryMark />
+        <SeasonStoryYear year={year} />
+      </div>
+    </div>
+  )
+}
+
+/** Longest repo name a half-width cell holds on one line beside its number. */
+const REPO_NAME_FIT = 20
+
+/**
+ * A repo as the cell fits it: an organisation's repo keeps its owner ("virastack/start") while that fits,
+ * and drops to the repo's own name ("virastack.com") when it would run past the cell.
+ */
+function fitRepoName(name: string): string {
+  const slash = name.indexOf("/")
+  return name.length > REPO_NAME_FIT && slash >= 0 ? name.slice(slash + 1) : name
+}
+
+/** A number set like the card's rating, a unit beside it set smaller. */
+function Value({
+  text,
+  unit,
+  size = "text-[44px]"
+}: {
+  text: string
+  unit?: string
+  size?: string
+}) {
+  return (
+    <span className="flex items-baseline gap-1">
+      <span
+        className={cn(
+          "scout-card-accent font-mono leading-none font-bold tracking-tighter tabular-nums",
+          size
+        )}
+      >
+        {text}
+      </span>
+      {unit ? <span className="text-base font-bold">{unit}</span> : null}
+    </span>
+  )
+}
+
+/**
+ * One cell of the bento as a small card from the person's deck: the player card's metal frame, face, dot
+ * texture and finish, the label along the top. `bigLabel` sets the label a step larger for a wide cell.
+ */
+function Tile({
+  rarity,
+  label,
+  className,
+  bigLabel,
+  list,
+  children
+}: {
+  rarity: Rarity
+  label: string
+  className?: string
+  bigLabel?: boolean
+  list?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      data-rarity={rarity}
+      className={cn("scout-card relative flex overflow-hidden rounded-[18px] p-1", className)}
+    >
+      <div
+        aria-hidden
+        className="scout-card-foil pointer-events-none absolute inset-0 rounded-[18px]"
+      />
+      <div
+        className={cn(
+          "scout-card-inner relative flex min-h-0 flex-1 overflow-hidden rounded-[14px] px-4 py-3.5",
+          "min-h-28 flex-col gap-2"
+        )}
+      >
+        <div
+          aria-hidden
+          className="scout-card-texture pointer-events-none absolute inset-0 rounded-[14px]"
+        />
+        <div
+          aria-hidden
+          className="scout-card-finish pointer-events-none absolute inset-0 rounded-[14px]"
+        />
+        <p
+          className={cn(
+            "scout-card-muted relative font-mono font-semibold tracking-widest uppercase",
+            bigLabel ? "text-sm" : "text-[11px]"
+          )}
+        >
+          {label}
+        </p>
+        {/* Numbers sit at the foot of their cell; lists start right under the label. */}
+        <div
+          className={cn("relative flex", list ? "flex-1 flex-col" : "flex-1 flex-col justify-end")}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}

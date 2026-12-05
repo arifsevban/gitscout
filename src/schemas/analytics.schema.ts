@@ -93,10 +93,16 @@ export type RecapLandingEntry = (typeof RECAP_LANDING_ENTRIES)[number]
 
 /**
  * Where a recap story was opened from: the recap's home page, named by how it was reached (the menu, the
- * hero, or `landing` when opened some other way), the card page's banner, or its address opened directly
- * (a shared link, a bookmark).
+ * hero, or `landing` when opened some other way), the card page's banner, the recap's own cover (a shared
+ * link opens there first), or its address opened at a screen directly.
  */
-export const RECAP_STORY_SOURCES = [...RECAP_LANDING_ENTRIES, "landing", "profile", "link"] as const
+export const RECAP_STORY_SOURCES = [
+  ...RECAP_LANDING_ENTRIES,
+  "landing",
+  "profile",
+  "cover",
+  "link"
+] as const
 
 export type RecapStorySource = (typeof RECAP_STORY_SOURCES)[number]
 

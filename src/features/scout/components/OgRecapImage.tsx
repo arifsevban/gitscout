@@ -1,67 +1,90 @@
-import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY } from "@/lib/og-image"
+import { OG_DISPLAY_FONT_FAMILY, OG_FONT_FAMILY, OG_SIZE } from "@/lib/og-image"
 
-import { OgFlag } from "@/features/scout/components/OgFlag"
+import { OgFlag, ogFlagSrc } from "@/features/scout/components/OgFlag"
 import { OgPlayerCard } from "@/features/scout/components/OgPlayerCard"
+import { BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
-import { LANGUAGE_ICONS } from "@/features/scout/constants/language-icons.constants"
-import {
-  SEASON_SHARE_ACCENT,
-  SEASON_SHARE_TIER
-} from "@/features/scout/constants/season-share.constants"
-import { drawableName } from "@/features/scout/helpers/card-name"
-import { rarityLabel } from "@/features/scout/helpers/player-text"
-import { seasonAddress } from "@/features/scout/helpers/season-share-text"
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import { RECAP_VOLT } from "@/features/scout/constants/recap-theme.constants"
+import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
+import { number, percent } from "@/features/scout/helpers/player-text"
+import { seasonGrowth } from "@/features/scout/helpers/season"
+import { dailyCell, dailyLevels } from "@/features/scout/helpers/season-story"
 import type { SummaryFact } from "@/features/scout/helpers/season-story"
-import {
-  recapTitleLines,
-  summaryLabel,
-  summaryValue
-} from "@/features/scout/helpers/season-summary-text"
-import { sparklinePaths } from "@/features/scout/helpers/sparkline"
+import { capitalize, monthName } from "@/features/scout/helpers/season-summary-text"
 import { svgDataUri } from "@/features/scout/helpers/svg-data-uri"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { SeasonReport } from "@/features/scout/types/season.types"
+import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * The recap's link preview (1200×630): the story's summary screen laid on its side. The card on the left on
- * the rarity's glow, the summary's lines beside it, the recap's address at the foot. Drawn with Satori: flex
- * layout and inline styles only.
+ * The recap's link preview (1200×630), the page's wide picture drawn on the server: the card on the left, the
+ * year beside it in volt, the count huge, the whole year day by day and the rest on a ruled strip. Drawn with
+ * Satori: flex layout and inline styles only, so colours are mixed by hand and the calendar is laid out cell
+ * by cell.
  */
 
 // Embedded at build time: the server function has no `public/` folder to read from once deployed.
-const LANGUAGE_SVGS = import.meta.glob<string>("/public/icons/languages/*.svg", {
-  query: "?raw",
-  import: "default",
-  eager: true
-})
 const LOGO_SVG = Object.values(
   import.meta.glob<string>("/public/logo.svg", { query: "?raw", import: "default", eager: true })
 )[0]
 
+const PADDING_X = 60
+const GAP = 48
 /** Width of the column beside the card. */
-const COLUMN_WIDTH = 640
-/** Width of a half-width summary line. */
-const FACT_WIDTH = 268
-/** The contributions line's trend: the rest of the full-width line after the number. */
-const SPARK_WIDTH = FACT_WIDTH
-/** No taller than the count beside it, so this row keeps the same gap as the others. */
-const SPARK_HEIGHT = 48
-/** Average width of one of the title's characters, in ems, measured on Bricolage Bold. */
-const TITLE_CHAR_EM = 0.49
+const COLUMN_WIDTH = OG_SIZE.width - PADDING_X * 2 - PLAYER_CARD_SIZE.width - GAP
+/** The calendar's cell and the gap between cells, so its 53 weeks fill the column. */
+const CELL_GAP = 2
+const WEEKS = 53
+const CELL = Math.floor((COLUMN_WIDTH - (WEEKS - 1) * CELL_GAP) / WEEKS)
+/** How strong each calendar level is: a day without contributions faint, the busiest in full. */
+const CALENDAR_ALPHAS = [0.08, 0.32, 0.55, 0.78, 1] as const
 
-const INK_SOFT = "rgba(255,255,255,0.72)"
-const TRACK = "rgba(255,255,255,0.22)"
+const INK_SOFT = "rgba(255,255,255,0.7)"
+const RULE = "rgba(255,255,255,0.25)"
+
+/** One of the year's numbers on the strip, with the place's flag beside its rank. */
+type StripItem = { key: string; label: string; value: string; country?: CountryCode | null }
 
 type OgRecapImageProps = {
-  card: ListPlayer
+  report: SeasonReport
   avatar: string | null
-  year: number
   facts: SummaryFact[]
 }
 
-export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
-  const tier = SEASON_SHARE_TIER[card.rarity]
-  const name = drawableName(card.name, card.login)
-  const title = recapTitle(name, year)
+export function OgRecapImage({ report, avatar, facts }: OgRecapImageProps) {
+  const { card, season } = report
+  const year = season.year
+  const fact = <TKind extends SummaryFact["kind"]>(kind: TKind) =>
+    facts.find((item): item is Extract<SummaryFact, { kind: TKind }> => item.kind === kind)
+  const contributions = fact("contributions")
+  const streak = fact("streak")
+  const month = fact("month")
+  const place = fact("place")
+  const growth = season.previous ? seasonGrowth(season) : null
+  // The flag under the position, as on the story's card and the README badge.
+  const country = playerCountry(card)
+  const flag = country ? ogFlagSrc(country) : undefined
+
+  const strip: StripItem[] = [
+    streak && {
+      key: "streak",
+      label: m.recap_cover_streak(),
+      value: m.recap_cover_days({ days: number(streak.value) })
+    },
+    month && {
+      key: "month",
+      label: m.recap_cover_month(),
+      value: capitalize(monthName(month.month, year))
+    },
+    place && {
+      key: "place",
+      label: `${place.position} · ${place.country ? countryName(place.country) : m.recap_cover_world()}`,
+      value: `#${number(place.rank)}`,
+      country: place.country
+    },
+    { key: "stars", label: m.recap_cover_stars(), value: number(report.player.career.stars) }
+  ].filter((item) => item !== undefined)
 
   return (
     <div
@@ -71,191 +94,184 @@ export function OgRecapImage({ card, avatar, year, facts }: OgRecapImageProps) {
         height: "100%",
         display: "flex",
         alignItems: "center",
-        gap: 64,
-        padding: "0 80px 0 96px",
-        backgroundColor: "#0a0a0a",
-        backgroundImage: [
-          `radial-gradient(circle at 256px 315px, ${tier}66, transparent 400px)`,
-          `radial-gradient(circle at 1200px 0px, ${tier}33, transparent 520px)`
-        ].join(", "),
+        gap: GAP,
+        padding: `0 ${PADDING_X}px 40px`,
+        backgroundColor: "#070707",
+        backgroundImage:
+          "radial-gradient(ellipse 110% 50% at 50% 0%, rgba(255,255,255,0.035), transparent 80%)",
         color: "#fff",
         fontFamily: OG_FONT_FAMILY
       }}
     >
-      {/* The story's dot texture, faint so it never competes with the text. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          backgroundImage: "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1.4px)",
-          backgroundSize: "16px 16px"
-        }}
-      />
-
       <div style={{ display: "flex", filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.7))" }}>
-        <OgPlayerCard player={card} avatar={avatar} />
+        {/* The year's picture shows the card by its rarity: a Hall of Fame face could stop being true. */}
+        <OgPlayerCard player={card} avatar={avatar} flag={flag} plain />
       </div>
 
-      {/* As tall as the card: the heading meets its top edge and the address its bottom edge. */}
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: COLUMN_WIDTH,
-          height: PLAYER_CARD_SIZE.height
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{ display: "flex", fontSize: 22, fontWeight: 700, color: SEASON_SHARE_ACCENT }}
-          >
-            {rarityLabel(card.rarity)} · {card.ovr}
+      <div style={{ display: "flex", flexDirection: "column", gap: 22, width: COLUMN_WIDTH }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ display: "flex", fontSize: 18, fontWeight: 700, color: RECAP_VOLT }}>
+            @{card.login} · GitHub
           </div>
           <div
             style={{
               display: "flex",
-              marginTop: 6,
               fontFamily: OG_DISPLAY_FONT_FAMILY,
-              flexDirection: "column",
-              fontSize: title.size,
+              fontSize: 48,
               fontWeight: 700,
-              lineHeight: 1.02,
-              letterSpacing: -1.5
+              lineHeight: 1.1,
+              letterSpacing: -1.6
             }}
           >
-            {title.lines.map((line) => (
-              <div key={line} style={{ display: "flex" }}>
-                {line}
-              </div>
-            ))}
+            {m.recap_card_title({ year })}
           </div>
         </div>
 
-        {facts.length > 0 ? (
-          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 36, rowGap: 20 }}>
-            {facts.flatMap((fact) => [
+        {contributions ? (
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 24 }}>
+            <div
+              style={{
+                display: "flex",
+                fontFamily: OG_DISPLAY_FONT_FAMILY,
+                fontSize: 112,
+                fontWeight: 700,
+                lineHeight: 0.85,
+                letterSpacing: -4,
+                color: RECAP_VOLT
+              }}
+            >
+              {number(contributions.value)}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, paddingBottom: 6 }}>
               <div
-                key={fact.kind}
                 style={{
                   display: "flex",
-                  flexDirection: "column",
-                  width: FACT_WIDTH,
-                  gap: 4
+                  fontSize: 15,
+                  fontWeight: 700,
+                  letterSpacing: 3,
+                  color: INK_SOFT
                 }}
               >
-                <div style={{ display: "flex", fontSize: 16, color: INK_SOFT }}>
-                  {summaryLabel(fact)}
+                {m.season_summary_contributions().toLocaleUpperCase(getLocale())}
+              </div>
+              {growth !== null ? (
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <TrendIcon up={growth >= 0} />
+                  <div
+                    style={{
+                      display: "flex",
+                      fontFamily: OG_DISPLAY_FONT_FAMILY,
+                      fontSize: 22,
+                      fontWeight: 700
+                    }}
+                  >
+                    {percent(Math.abs(growth))}
+                  </div>
+                  <div style={{ display: "flex", fontSize: 15, color: INK_SOFT }}>
+                    {m.recap_cover_growth()}
+                  </div>
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    height: fact.kind === "repos" ? undefined : 30,
-                    fontFamily: OG_DISPLAY_FONT_FAMILY,
-                    fontSize: 28,
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    letterSpacing: -0.8
-                  }}
-                >
-                  {fact.kind === "languages" ? (
-                    <Logos names={fact.names} />
-                  ) : fact.kind === "repos" ? (
-                    <Repos names={fact.names} />
-                  ) : (
-                    summaryValue(fact, year)
-                  )}
-                  {fact.kind === "place" && fact.country ? (
-                    <OgFlag country={fact.country} height={24} />
-                  ) : null}
-                </div>
-              </div>,
-              // The year's shape beside its count, filling the second column.
-              ...(fact.kind === "contributions"
-                ? [
-                    <div
-                      key="trend"
-                      style={{ display: "flex", alignItems: "flex-end", width: FACT_WIDTH }}
-                    >
-                      <Sparkline weeks={fact.weeks} />
-                    </div>
-                  ]
-                : [])
-            ])}
+              ) : null}
+            </div>
           </div>
         ) : null}
+
+        <YearCalendar daily={season.daily} year={year} />
 
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 12,
-            fontSize: 22,
-            fontWeight: 700,
-            color: SEASON_SHARE_ACCENT
+            borderTop: `1px solid ${RULE}`,
+            borderBottom: `1px solid ${RULE}`
           }}
         >
-          {LOGO_SVG ? <img src={svgDataUri(LOGO_SVG)} width={30} height={30} /> : null}
-          {seasonAddress(card.login)}
+          {strip.map((item, index) => (
+            <div
+              key={item.key}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+                flex: 1,
+                minWidth: 0,
+                paddingTop: 12,
+                paddingBottom: 12,
+                paddingLeft: index === 0 ? 0 : 14,
+                paddingRight: index === strip.length - 1 ? 0 : 14,
+                borderLeft: index === 0 ? "none" : `1px solid ${RULE}`
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontFamily: OG_DISPLAY_FONT_FAMILY,
+                  fontSize: 26,
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap"
+                }}
+              >
+                {item.value}
+                {item.country ? <OgFlag country={item.country} height={18} /> : null}
+              </div>
+              <div
+                style={{
+                  display: "block",
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  color: INK_SOFT,
+                  overflow: "hidden",
+                  whiteSpace: "nowrap",
+                  textOverflow: "ellipsis"
+                }}
+              >
+                {item.label.toLocaleUpperCase(getLocale())}
+              </div>
+            </div>
+          ))}
         </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: PADDING_X,
+          width: OG_SIZE.width - PADDING_X * 2,
+          // Satori drops `bottom` and `right` on this row, so it is placed by its top and width: 30px above the foot.
+          top: OG_SIZE.height - 30 - 22,
+          height: 22,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          fontSize: 15,
+          fontWeight: 700
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {LOGO_SVG ? <img src={svgDataUri(LOGO_SVG)} width={20} height={20} /> : null}
+          {BADGE_SIGNATURE}
+        </div>
+        <div style={{ display: "flex", color: INK_SOFT }}>{year}</div>
       </div>
     </div>
   )
 }
 
-/** The summary's languages as logos, as on the story; a language without one shows its initial. */
-function Logos({ names }: { names: string[] }) {
+/** The change against last year's arrow, lucide's trend lines drawn by hand. */
+function TrendIcon({ up }: { up: boolean }) {
+  const color = up ? RECAP_VOLT : INK_SOFT
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      {names.map((name) => {
-        const icon = LANGUAGE_ICONS[name]
-        const svg = icon ? LANGUAGE_SVGS[`/public/icons/languages/${icon}.svg`] : undefined
-        return svg ? (
-          <img
-            key={name}
-            src={svgDataUri(svg)}
-            width={32}
-            height={32}
-            style={{ objectFit: "contain" }}
-          />
-        ) : (
-          <div
-            key={name}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 32,
-              height: 32,
-              borderRadius: 6,
-              backgroundColor: TRACK,
-              fontFamily: OG_FONT_FAMILY,
-              fontSize: 18
-            }}
-          >
-            {name.charAt(0)}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-/** The year's weekly contributions as the leaderboard's trend line. */
-function Sparkline({ weeks }: { weeks: readonly number[] }) {
-  const paths = sparklinePaths(weeks, { width: SPARK_WIDTH, height: SPARK_HEIGHT })
-  if (!paths) return null
-  return (
-    <svg width={SPARK_WIDTH} height={SPARK_HEIGHT} viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}>
-      <path d={paths.area} fill={SEASON_SHARE_ACCENT} fillOpacity={0.2} />
-      <path
-        d={paths.line}
-        fill="none"
-        stroke={SEASON_SHARE_ACCENT}
-        strokeWidth={2.5}
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2}>
+      <polyline
+        points={up ? "22 7 13.5 15.5 8.5 10.5 2 17" : "22 17 13.5 8.5 8.5 13.5 2 7"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <polyline
+        points={up ? "16 7 22 7 22 13" : "16 17 22 17 22 11"}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -263,49 +279,49 @@ function Sparkline({ weeks }: { weeks: readonly number[] }) {
   )
 }
 
-/** The most worked-on repos stacked, most first; the order is the ranking. */
-function Repos({ names }: { names: string[] }) {
+/** Volt at one of the calendar's strengths, mixed by hand: Satori has no `color-mix`. */
+function volt(alpha: number): string {
+  const value = Number.parseInt(RECAP_VOLT.slice(1), 16)
+  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha})`
+}
+
+/**
+ * The whole year day by day, a column a week, Monday on top, as on the page: each day in volt by how busy it
+ * was, the days still to come left faint and the days before 1 January left out.
+ */
+function YearCalendar({ daily, year }: { daily: readonly number[]; year: number }) {
+  const levels = dailyLevels(daily)
+  const days = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1 ? 366 : 365
+  const columns: (number | null | undefined)[][] = Array.from({ length: WEEKS }, () =>
+    Array.from({ length: 7 }, () => null)
+  )
+  for (let day = 0; day < days; day += 1) {
+    const cell = dailyCell(day, year)
+    const column = columns[cell.column]
+    if (column) column[cell.row] = levels[day]
+  }
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-        fontFamily: OG_FONT_FAMILY,
-        fontSize: 18,
-        letterSpacing: 0,
-        lineHeight: 1.15
-      }}
-    >
-      {names.map((name) => (
-        <div
-          key={name}
-          style={{
-            display: "block",
-            width: FACT_WIDTH,
-            overflow: "hidden",
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis"
-          }}
-        >
-          {name}
+    <div style={{ display: "flex", gap: CELL_GAP }}>
+      {columns.map((column, x) => (
+        <div key={x} style={{ display: "flex", flexDirection: "column", gap: CELL_GAP }}>
+          {column.map((level, y) => (
+            <div
+              key={y}
+              style={{
+                width: CELL,
+                height: CELL,
+                borderRadius: 2,
+                backgroundColor:
+                  level === null
+                    ? "transparent"
+                    : level === undefined
+                      ? "rgba(255,255,255,0.04)"
+                      : volt(CALENDAR_ALPHAS[level] ?? 1)
+              }}
+            />
+          ))}
         </div>
       ))}
     </div>
   )
-}
-
-const TITLE_MIN = 40
-const TITLE_MAX = 52
-
-const fitSize = (text: string) => Math.floor(COLUMN_WIDTH / (TITLE_CHAR_EM * text.length))
-
-/**
- * "Name · year recap" on one line where it fits; otherwise the name and the year on lines of their own,
- * so the separator never opens a line.
- */
-function recapTitle(name: string, year: number): { lines: string[]; size: number } {
-  const lines = recapTitleLines(name, year)
-  const [first = name] = lines
-  return { lines, size: Math.max(TITLE_MIN, Math.min(TITLE_MAX, fitSize(first))) }
 }

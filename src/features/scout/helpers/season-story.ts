@@ -116,6 +116,9 @@ export type SummaryFact =
 /** Repos the summary lists: as many as one half-width line holds stacked. */
 const MAX_SUMMARY_REPOS = 3
 
+/** Repos a report carries; the summary shows the first few, roomier pictures more. */
+const MAX_SEASON_REPOS = 5
+
 /**
  * The public repos with the most commits over the last year, most first. The player's own repos go by
  * their short name, an organisation's or someone else's keep the owner ("virastack/start"). The order says
@@ -129,7 +132,7 @@ export function seasonRepos(
   return repoCommits
     .filter((item) => item.commits > 0)
     .sort((a, b) => b.commits - a.commits)
-    .slice(0, MAX_SUMMARY_REPOS)
+    .slice(0, MAX_SEASON_REPOS)
     .map((item) =>
       item.repo.toLowerCase().startsWith(own) ? item.repo.slice(own.length) : item.repo
     )
@@ -304,17 +307,17 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   slides.push({
     kind: "finale",
-    facts: summaryFacts(slides, report.repos)
+    facts: summaryFacts(slides, report.repos.slice(0, MAX_SUMMARY_REPOS))
   })
   return slides
 }
 
 /**
  * Room the summary keeps around the card: the top bar, the summary's lines and the buttons in
- * the live story (no title there), the title, the address and the logo instead of the buttons in a still copy.
+ * the live story (no title there); the season, a one-line name and the brand in a still copy.
  */
 export const STORY_FINALE_CHROME = 500
-export const STORY_STILL_FINALE_CHROME = 630
+export const STORY_STILL_FINALE_CHROME = 590
 /** On a landscape frame the card has the right half to itself, less the top bars and the padding. */
 export const STORY_WIDE_FINALE_CHROME = 250
 export const STORY_WIDE_CARD_SHARE = 0.5

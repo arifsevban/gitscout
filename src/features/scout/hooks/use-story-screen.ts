@@ -44,7 +44,10 @@ function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
   return fontEmbedCSS
 }
 
-/** Draws one still story screen (540×960 on the page) as a 1080×1920 canvas. */
+/**
+ * Draws one still screen at twice its size on the page: a story screen (540×960) as 1080×1920, a square or
+ * 4:3 recap picture at its own size doubled.
+ */
 async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
   // A hidden tab never finishes drawing a screen; stop at once instead of waiting forever.
   assertVisible()
@@ -54,8 +57,8 @@ async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement
   try {
     return await toCanvas(screen, {
       pixelRatio: STORY_IMAGE_SIZE.width / STORY_FRAME.width,
-      width: STORY_FRAME.width,
-      height: STORY_FRAME.height,
+      width: screen.offsetWidth,
+      height: screen.offsetHeight,
       fontEmbedCSS: await storyFontEmbedCSS(screen),
       // The avatars are already in the browser's cache from the page's <img>, fetched without CORS; a fresh
       // address makes the capture fetch them again with CORS, or the canvas could not read them.
@@ -79,6 +82,13 @@ type StoryScreenOptions = {
   current: number
   /** Called once a screen has been shared or downloaded. */
   onSaved?: (kind: SeasonStoryKind) => void
+  /**
+   * Whether phones get the two-step share sheet; false downloads at once everywhere, for a button that
+   * should only ever do what it says.
+   */
+  shareOnPhones?: boolean
+  /** The picture's part of the file name, in place of the screen's ("summary-square"). */
+  fileName?: string
 }
 
 type ReadyScreen = { index: number; kind: SeasonStoryKind; file: File }
@@ -89,7 +99,14 @@ type ReadyScreen = { index: number; kind: SeasonStoryKind; file: File }
  * the share sheet then refuses to open: first the file is made, then a "share" button opens the sheet
  * with a new tap. Everywhere else the file downloads at once.
  */
-export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOptions) {
+export function useStoryScreen({
+  login,
+  year,
+  current,
+  onSaved,
+  shareOnPhones = true,
+  fileName
+}: StoryScreenOptions) {
   // The screen being captured; its still copy is on the page only while this is set.
   const [capturing, setCapturing] = useState<number | null>(null)
   const [failedAt, setFailedAt] = useState<number | null>(null)
@@ -115,12 +132,16 @@ export function useStoryScreen({ login, year, current, onSaved }: StoryScreenOpt
       await document.fonts.ready
       await imagesReady(root)
       const png = await canvasToPng(await captureStoryFrame(root))
-      const file = new File([png], storyScreenFileName(login, year, storyScreenName(kind)), {
-        type: "image/png"
-      })
+      const file = new File(
+        [png],
+        storyScreenFileName(login, year, fileName ?? storyScreenName(kind)),
+        {
+          type: "image/png"
+        }
+      )
       const coarse = matchMedia("(pointer: coarse)").matches
       const canShareFile = "canShare" in navigator && navigator.canShare({ files: [file] })
-      if (shouldShareScreen(canShareFile, coarse)) {
+      if (shareOnPhones && shouldShareScreen(canShareFile, coarse)) {
         setReady({ index, kind, file })
         return
       }

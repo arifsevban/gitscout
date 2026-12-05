@@ -70,3 +70,21 @@ export const LANGUAGE_ICONS: Record<string, string> = {
   PLpgSQL: "postgresql",
   TSQL: "sqlserver"
 }
+
+/**
+ * Logos drawn white or near white for the site's dark pages; on a light surface (a gold, silver or bronze card)
+ * they vanish, so they are shown dark there.
+ */
+export const LIGHT_LANGUAGE_ICONS: ReadonlySet<string> = new Set([
+  "coffeescript",
+  "crystal",
+  "go",
+  "markdown",
+  "nim",
+  "php",
+  "r",
+  "rust",
+  "shell",
+  "solidity",
+  "unity"
+])
