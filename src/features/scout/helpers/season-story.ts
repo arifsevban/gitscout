@@ -83,6 +83,8 @@ export type SeasonStorySlide =
       kind: "mentors"
       /** A gold card's weak stat the people are picked for; null when they are simply further along. */
       focus: StatKey | null
+      /** The card's own score in that stat, which the screen names as the reason. */
+      focusValue: number | null
       mentors: SeasonMentor[]
     }
   | {
@@ -337,7 +339,13 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   // Then people to follow, after the note has said what to work on: further along for bronze and silver,
   // strong in a gold card's clear gap.
   if (report.mentors.list.length > 0) {
-    slides.push({ kind: "mentors", focus: report.mentors.focus, mentors: report.mentors.list })
+    const { focus, list } = report.mentors
+    slides.push({
+      kind: "mentors",
+      focus,
+      focusValue: focus ? report.card.stats[focus].value : null,
+      mentors: list
+    })
   }
 
   slides.push({

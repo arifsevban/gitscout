@@ -56,10 +56,17 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
           />
         </div>
         <p style={step(2)} className="max-w-[34ch] text-base text-pretty text-(--ink-soft)">
+          {/* Why these names: the card is strong, this one stat isn't; so people good at it, in the same languages. */}
           {slide.focus
             ? own
-              ? m.season_story_mentors_focus_text_own({ stat: statLabel(slide.focus) })
-              : m.season_story_mentors_focus_text_other({ stat: statLabel(slide.focus) })
+              ? m.season_story_mentors_focus_text_own({
+                  stat: statLabel(slide.focus),
+                  value: slide.focusValue ?? 0
+                })
+              : m.season_story_mentors_focus_text_other({
+                  stat: statLabel(slide.focus),
+                  value: slide.focusValue ?? 0
+                })
             : own
               ? m.season_story_mentors_text_own()
               : m.season_story_mentors_text_other()}
