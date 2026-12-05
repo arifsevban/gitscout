@@ -52,10 +52,12 @@ export function SeasonStorySlide(props: SeasonStorySlideProps) {
 }
 
 /**
- * Screens drawn as an upright column on a landscape frame. The year's count, the opening and the languages
- * keep a layout of their own there.
+ * Screens drawn as an upright column on a landscape frame; only the opening keeps a layout of its own, its
+ * dots and year filling the whole screen.
  */
 const COLUMN_ON_WIDE: ReadonlySet<SeasonStoryKind> = new Set([
+  "volume",
+  "languages",
   "month",
   "weekday",
   "rhythm",
