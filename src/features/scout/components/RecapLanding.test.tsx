@@ -21,15 +21,16 @@ vi.mock("@tanstack/react-query", async (original) => ({
   ...(await original<Record<string, unknown>>()),
   useSuspenseQuery: () => ({ data: LANDING })
 }))
-vi.mock("@/hooks/use-viewer", () => ({
-  useStartGithubLogin: () => ({ mutate: vi.fn(), isPending: false, isError: false })
-}))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/SnowyCard", () => ({
   SnowyCard: ({ player }: { player: ListPlayer }) => <p data-testid="card">{player.name}</p>
 }))
-vi.mock("@/features/scout/components/PlayerCombobox", () => ({
-  PlayerCombobox: ({ id }: { id: string }) => <input id={id} />
+vi.mock("@/features/scout/components/AddPlayerForm", () => ({
+  AddPlayerForm: (props: { source: string; destination: string; submitLabel: string }) => (
+    <form data-testid="form" data-source={props.source} data-destination={props.destination}>
+      <button type="submit">{props.submitLabel}</button>
+    </form>
+  )
 }))
 
 function renderLanding(entry: Parameters<typeof RecapLanding>[0]["entry"]) {
@@ -40,12 +41,14 @@ function renderLanding(entry: Parameters<typeof RecapLanding>[0]["entry"]) {
 }
 
 describe("RecapLanding", () => {
-  it("signed out: offers the GitHub sign-in and shows the card of the hour", async () => {
+  it("signed out: the username box leads to the recap, beside the card of the hour", async () => {
     renderLanding(null)
-    expect(await screen.findByRole("button", { name: /Sign in with GitHub/ })).toBeInTheDocument()
+    const form = await screen.findByTestId("form")
+    expect(form).toHaveAttribute("data-destination", "recap")
+    expect(form).toHaveAttribute("data-source", "recap")
+    expect(screen.getByRole("button", { name: "Watch the recap" })).toBeInTheDocument()
     expect(screen.getByTestId("card")).toHaveTextContent("Card Of The Hour")
-    expect(screen.getByText("No card yet?")).toBeInTheDocument()
-    expect(screen.getByLabelText("Find your card")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
   })
 
   it("signed in with a card: their own card first and a button that plays their recap", async () => {
@@ -53,19 +56,16 @@ describe("RecapLanding", () => {
     const watch = await screen.findByRole("link", { name: "Watch my recap" })
     expect(watch).toHaveAttribute("href", "/u/octocat/recap")
     expect(screen.getByTestId("card")).toHaveTextContent("The Octocat")
-    expect(screen.queryByRole("button", { name: /Sign in with GitHub/ })).toBeNull()
-    expect(screen.getByLabelText("Find someone else's recap")).toBeInTheDocument()
+    expect(screen.getByTestId("form")).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your 2026 recap is ready")
     // The featured card is still one "Another card" away, without the person's own card twice.
     expect(screen.getByRole("button", { name: /Another card/ })).toBeInTheDocument()
   })
 
-  it("signed in without a card: one action that leads to making it", async () => {
+  it("signed in without a card: the same box makes the card on the way", async () => {
     renderLanding({ login: "newdev", card: null })
-    const create = await screen.findByRole("link", { name: "Create your card" })
-    expect(create).toHaveAttribute("href", "/")
-    expect(screen.queryByRole("button", { name: /Sign in with GitHub/ })).toBeNull()
-    expect(screen.queryByText("No card yet?")).toBeNull()
+    expect(await screen.findByTestId("form")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
     expect(screen.getByTestId("card")).toHaveTextContent("Card Of The Hour")
   })
 })

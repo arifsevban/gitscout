@@ -1,22 +1,19 @@
 import { useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
-import { ArrowRight, Play, Plus, Shuffle } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { Play, Shuffle } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { useStartGithubLogin } from "@/hooks/use-viewer"
-
-import { GithubMark } from "@/components/shared/GithubMark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import type { RecapLandingData } from "@/features/scout/api/recap-landing.functions"
 import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
+import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
-import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
 import { SnowyCard } from "@/features/scout/components/SnowyCard"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
@@ -32,19 +29,14 @@ import { getLocale } from "@/paraglide/runtime.js"
 /** Snow as on the recap page, a little lighter: the search should stay the calmest thing on the page. */
 const SNOW_FLAKES = 160
 
-const SEARCH_ID = "recap-search"
-
 /**
- * The recap's home page: a large title, a search among the cards that exist, the main action beside it, how many
- * recaps are ready, and a New Year card that opens its recap. Signed out, the action is the GitHub sign-in and
- * the card is the card of the hour; signed in with a card, the action plays the person's own recap and their
- * card comes first; signed in without one, the action makes the card. Making a card stays on the home page.
+ * The recap's home page: a large title, the home page's username box, how many recaps are ready, and a New Year
+ * card that opens its recap. The box works as on the home page, finding the card or making it, but leads to the
+ * recap with its story playing instead of the card page; anyone's name works. Signed in with a card, a button
+ * plays the person's own recap and their card comes first; otherwise the card is the card of the hour.
  */
 export function RecapLanding({ entry }: { entry: SeasonEntry }) {
   const { data } = useSuspenseQuery(recapLandingQueryOptions())
-  const navigate = useNavigate()
-  const lang = getLangParam()
-  const storySource = useRecapStorySource()
   const own = entry?.card ?? null
   const featured = data.featured[getLocale() === "tr" ? "tr" : "world"]
   // The person's own card leads; "Another card" still walks through the featured ones and back to it.
@@ -72,73 +64,14 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
             {m.recap_landing_lead()}
           </p>
 
-          {/* Side by side on wide screens, equal height; stacked on phones. */}
-          <div className="grid max-w-2xl items-start gap-3 sm:grid-cols-2">
-            <div className="flex flex-col">
-              <label htmlFor={SEARCH_ID} className="sr-only">
-                {own ? m.recap_landing_search_label_other() : m.recap_landing_search_label()}
-              </label>
-              <PlayerCombobox
-                id={SEARCH_ID}
-                value={null}
-                onChange={(player) => {
-                  if (!player) return
-                  void navigate({
-                    to: "/{-$lang}/u/$username/recap",
-                    params: { lang, username: player.login },
-                    search: {},
-                    state: { recapFrom: storySource }
-                  })
-                }}
-                placeholder={m.recap_landing_search_placeholder()}
-                inputClassName="h-12 w-full text-base"
-                noMatch={
-                  <span className="flex flex-col items-center gap-1">
-                    {m.recap_landing_no_card()}
-                    <Link
-                      to="/{-$lang}"
-                      params={{ lang }}
-                      className="font-medium text-foreground underline underline-offset-4"
-                    >
-                      {m.recap_landing_create_now()}
-                    </Link>
-                  </span>
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              {own ? (
-                <WatchOwnRecap login={own.login} />
-              ) : entry ? (
-                <Link
-                  to="/{-$lang}"
-                  params={{ lang }}
-                  className={cn(buttonVariants({ size: "lg" }), "h-12")}
-                >
-                  <Plus aria-hidden />
-                  {m.recap_landing_create_card()}
-                </Link>
-              ) : (
-                <SignInButton />
-              )}
-            </div>
-          </div>
-
+          <AddPlayerForm
+            source="recap"
+            variant="command"
+            destination="recap"
+            submitLabel={m.recap_landing_submit()}
+          />
+          {own ? <WatchOwnRecap login={own.login} /> : null}
           <Proof data={data} />
-          {/* Only for someone who may not have a card; a signed-in person's action already says what to do. */}
-          {entry ? null : (
-            <p className="text-sm text-muted-foreground">
-              {m.recap_landing_no_card_cta()}{" "}
-              <Link
-                to="/{-$lang}"
-                params={{ lang }}
-                className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                {m.recap_landing_create_now()}
-                <ArrowRight aria-hidden className="size-3.5" />
-              </Link>
-            </p>
-          )}
         </section>
         <FeaturedRecapCard players={cards} />
       </div>
@@ -156,35 +89,11 @@ function WatchOwnRecap({ login }: { login: string }) {
       params={{ lang, username: login }}
       search={{}}
       state={{ recapFrom: storySource }}
-      className={cn(buttonVariants({ size: "lg" }), "h-12")}
+      className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11 self-start")}
     >
       <Play aria-hidden className="fill-current" />
       {m.recap_landing_watch_own()}
     </Link>
-  )
-}
-
-/** The GitHub sign-in, which comes back to the person's own recap. */
-function SignInButton() {
-  const signIn = useStartGithubLogin("season", "season")
-  return (
-    <>
-      <Button
-        size="lg"
-        className="h-12"
-        onClick={() => signIn.mutate()}
-        disabled={signIn.isPending}
-        aria-busy={signIn.isPending}
-      >
-        <GithubMark />
-        {m.login_continue_github()}
-      </Button>
-      {signIn.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {m.login_failed()}
-        </p>
-      ) : null}
-    </>
   )
 }
 

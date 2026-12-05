@@ -7,7 +7,7 @@ import {
   RouterProvider,
   useLoaderData
 } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -36,7 +36,7 @@ vi.mock("@tanstack/react-query", async (original) => ({
 }))
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/SnowyCard", () => ({ SnowyCard: () => null }))
-vi.mock("@/features/scout/components/PlayerCombobox", () => ({ PlayerCombobox: () => null }))
+vi.mock("@/features/scout/components/AddPlayerForm", () => ({ AddPlayerForm: () => null }))
 
 describe("RecapLanding after signing out", () => {
   it("refreshes the page's data in place, so the recap page turns to its signed-out version", async () => {
@@ -83,7 +83,6 @@ describe("RecapLanding after signing out", () => {
     expect(await screen.findByRole("link", { name: "Watch my recap" })).toBeInTheDocument()
     await userEvent.setup().click(screen.getByRole("button", { name: "Sign out" }))
 
-    expect(await screen.findByRole("button", { name: /Sign in with GitHub/ })).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull())
   })
 })
