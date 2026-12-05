@@ -34,9 +34,9 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       {fieldPlaceText(slide)}
     </p>
   )
-  // The flag drops in like a sticker, once the place has landed.
+  // The flag fades in once the place has landed.
   const flag = slide.country ? (
-    <span style={step(4)} data-enter="drop" className="self-start">
+    <span style={step(4)} data-enter="fade" className="self-start">
       {/* Eager: screens are captured while off screen, where a lazy flag may never load. */}
       <FlagImage
         src={COUNTRY_FLAG_URLS[slide.country]}

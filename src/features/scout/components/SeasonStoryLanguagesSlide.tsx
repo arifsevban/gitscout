@@ -21,23 +21,15 @@ type SeasonStoryLanguagesSlideProps = {
 
 export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLanguagesSlideProps) {
   const [first, ...rest] = slide.languages
-  // Portrait: the main language is the screen's fact in the words band, the others fill the visual band.
-  // A landscape screen keeps one narrow, centred column instead.
+  // Portrait: the main language in its own card fills the words band, so the list below starts where
+  // every screen's visual does with no gap above it. A landscape screen keeps one narrow, centred column.
   return (
     <Screen wide={false} free={wide} className={wide ? "mx-auto w-[min(100%,44rem)]" : undefined}>
       <Part kind="lead">
         <Eyebrow index={0}>
           {own ? m.season_story_languages_eyebrow_own() : m.season_story_languages_eyebrow_other()}
         </Eyebrow>
-        {first ? (
-          <div
-            style={step(1)}
-            data-enter="right"
-            className={cn("flex flex-col gap-3", wide && "mt-auto")}
-          >
-            <LanguageRow language={first} index={0} top />
-          </div>
-        ) : null}
+        {first ? <MainLanguage language={first} wide={wide} /> : null}
       </Part>
       <Part kind="visual" deep>
         <ol
@@ -57,6 +49,52 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
         </ol>
       </Part>
     </Screen>
+  )
+}
+
+/**
+ * The main language set apart in a card tinted with its own colour (the screen's colour): the place, the
+ * logo and the name on top, the share and its bar right under them, tilted a little like a card laid on
+ * the screen.
+ */
+function MainLanguage({
+  language,
+  wide
+}: {
+  language: { name: string; share: number }
+  wide: boolean
+}) {
+  const share = Math.round(language.share * 100)
+  return (
+    <div
+      style={step(1)}
+      data-enter="right"
+      className={cn(
+        "season-story-lead-card flex flex-col gap-3 rounded-3xl p-5",
+        wide && "mt-auto"
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <span className="season-share-headline flex min-w-0 items-center gap-3 text-[clamp(2.25rem,11cqw,4.5rem)]">
+          <LanguageIcon name={language.name} loading="eager" className="size-[0.75em]" />
+          <span className="truncate">{language.name}</span>
+        </span>
+        <span className="mt-1 shrink-0 rounded-full border border-current px-2.5 py-0.5 font-mono text-sm font-semibold text-(--ink-soft)">
+          #1
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="season-share-headline text-[clamp(3rem,16cqw,6rem)] tabular-nums">
+          {percent(share)}
+        </span>
+        <span className="h-3 overflow-hidden rounded-full bg-white/15">
+          <span
+            style={{ ...step(2), width: `${share}%` }}
+            className="season-story-fill-x block h-full rounded-full bg-(--screen)"
+          />
+        </span>
+      </div>
+    </div>
   )
 }
 
