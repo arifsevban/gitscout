@@ -43,7 +43,14 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
   )
   const field = (
     <p style={step(2)} className="max-w-[24ch] text-xl font-semibold text-balance">
-      {languageLeads ? <LanguageLead language={language} /> : fieldPlaceText(slide)}
+      {languageLeads ? (
+        <LanguageLead language={language} />
+      ) : (
+        <Marked
+          text={fieldPlaceText({ ...slide, position: MARK })}
+          mark={<RoleBadge position={slide.position} large />}
+        />
+      )}
     </p>
   )
   // The other place, on the line at the foot.
@@ -51,16 +58,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
     <p style={step(3)} className="text-base text-(--ink-soft)">
       <Marked
         text={languagePlaceText({ name: MARK, rank: slide.rank, country: slide.country })}
-        mark={
-          // The field as the site's role badge, in that role's own colour.
-          <span
-            lang="en"
-            data-role={slide.position}
-            className="season-story-role inline-flex h-6 items-center rounded-full px-2.5 align-middle text-sm font-semibold whitespace-nowrap"
-          >
-            {slide.position}
-          </span>
-        }
+        mark={<RoleBadge position={slide.position} />}
       />
     </p>
   ) : language ? (
@@ -113,6 +111,22 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
 
 /** Stands in for a name in a sentence, to be swapped for a logo or a badge. */
 const MARK = "\u0001"
+
+/** The field as the site's role badge, in that role's own colour; a step larger in the leading sentence. */
+function RoleBadge({ position, large }: { position: string; large?: boolean }) {
+  return (
+    <span
+      lang="en"
+      data-role={position}
+      className={cn(
+        "season-story-role inline-flex items-center rounded-full align-middle font-semibold whitespace-nowrap",
+        large ? "h-8 px-3 text-lg" : "h-6 px-2.5 text-sm"
+      )}
+    >
+      {position}
+    </span>
+  )
+}
 
 /** A sentence with its marked name swapped for `mark`. */
 function Marked({ text, mark }: { text: string; mark: ReactNode }) {
