@@ -171,8 +171,7 @@ export function RecapBentoStill({ report, slides }: RecapBentoStillProps) {
           ) : null}
           {place ? (
             <Tile rarity={card.rarity} label={summaryLabel(place)} className="col-span-4" bigLabel>
-              {/* The label at the top left, the place at the foot on the right. */}
-              <span className="flex items-center gap-2.5 self-end">
+              <span className="flex items-center gap-2.5">
                 <Value text={`#${number(place.rank)}`} size="text-[34px]" />
                 {place.country ? (
                   <FlagImage
