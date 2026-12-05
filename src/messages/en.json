@@ -823,6 +823,8 @@
   "season_story_career_caption": "Every year from {from} to {to}",
   "season_story_place_eyebrow": "Ranked by rating, right now",
   "season_story_place_eyebrow_final": "Ranked by rating",
+  "season_story_place_language_lead_country": "among the {total} developers in {country} who write {language}",
+  "season_story_place_language_lead_world": "among the {total} developers on Gitscout who write {language}",
   "season_story_place_world": "among {total} {position} developers on Gitscout",
   "season_story_place_language_country": "#{rank} among {language} developers in {country}",
   "season_story_place_language_world": "#{rank} among {language} developers on Gitscout",

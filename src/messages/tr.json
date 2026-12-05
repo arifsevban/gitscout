@@ -802,6 +802,8 @@
   "season_story_career_caption": "{from}–{to} arası her yıl",
   "season_story_place_eyebrow": "Puana göre sıralama, şu an",
   "season_story_place_eyebrow_final": "Puana göre sıralama",
+  "season_story_place_language_lead_country": "{language} yazan {countryIn} {total} geliştirici arasında",
+  "season_story_place_language_lead_world": "{language} yazan Gitscout'taki {total} geliştirici arasında",
   "season_story_place_world": "Gitscout'taki {total} {position} geliştiricisi arasında",
   "season_story_place_language_country": "{countryIn} {language} geliştiricileri arasında #{rank}",
   "season_story_place_language_world": "Gitscout'taki {language} geliştiricileri arasında #{rank}",

@@ -43,6 +43,29 @@ export function fieldPlaceText(
     : m.season_story_place_world({ total: number(slide.total), position: slide.position })
 }
 
+/**
+ * The sentence under a language place that leads the screen, with the language placed by name rather than
+ * right after the count ("C yazan … 45 geliştirici", not "45 C", which reads as a temperature). `language`
+ * may be a marker the screen swaps for the logo and the name.
+ */
+export function languageLeadText(language: {
+  name: string
+  total: number
+  country: CountryCode | null
+}): string {
+  return language.country
+    ? m.season_story_place_language_lead_country({
+        total: number(language.total),
+        language: language.name,
+        country: countryName(language.country),
+        countryIn: turkishLocativeAdjective(countryName(language.country))
+      })
+    : m.season_story_place_language_lead_world({
+        total: number(language.total),
+        language: language.name
+      })
+}
+
 /** The language place under the field place, saying where it is counted just as the field place does. */
 export function languagePlaceText(language: {
   name: string

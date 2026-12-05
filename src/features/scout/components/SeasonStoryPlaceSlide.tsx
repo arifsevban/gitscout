@@ -8,10 +8,15 @@ import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/Seaso
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
+import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { number } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
-import { fieldPlaceText, languagePlaceText } from "@/features/scout/helpers/season-story-text"
+import {
+  fieldPlaceText,
+  languageLeadText,
+  languagePlaceText
+} from "@/features/scout/helpers/season-story-text"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -36,13 +41,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
   )
   const field = (
     <p style={step(2)} className="max-w-[24ch] text-xl font-semibold text-balance">
-      {languageLeads
-        ? fieldPlaceText({
-            total: language.total,
-            position: language.name,
-            country: language.country
-          })
-        : fieldPlaceText(slide)}
+      {languageLeads ? <LanguageLead language={language} /> : fieldPlaceText(slide)}
     </p>
   )
   // The other place, on the line at the foot.
@@ -95,5 +94,33 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         {second}
       </Part>
     </Screen>
+  )
+}
+
+/** Stands in for the language in the sentence, to be swapped for its logo and name. */
+const LANGUAGE_MARK = "\u0001"
+
+/** The leading language place's sentence, with the language's logo beside its name. */
+function LanguageLead({
+  language
+}: {
+  language: { name: string; total: number; country: CountryCode | null }
+}) {
+  const [before = "", after = ""] = languageLeadText({ ...language, name: LANGUAGE_MARK }).split(
+    LANGUAGE_MARK
+  )
+  return (
+    <>
+      {before}
+      <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+        <LanguageIcon
+          name={language.name}
+          loading="eager"
+          className="size-[0.95em] translate-y-[0.12em] self-center"
+        />
+        {language.name}
+      </span>
+      {after}
+    </>
   )
 }
