@@ -1149,5 +1149,6 @@
   "recap_cover_days": "{days} days",
   "recap_cover_download_story": "Download story",
   "recap_cover_story_meta": "PNG · 1080 × 1920",
-  "recap_cover_story_alt": "{name}'s {year} recap as an upright story picture"
+  "recap_cover_story_alt": "{name}'s {year} recap as an upright story picture",
+  "account_my_recap": "My {year} recap"
 }

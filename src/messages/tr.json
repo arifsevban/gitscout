@@ -1114,5 +1114,6 @@
   "recap_cover_days": "{days} gün",
   "recap_cover_download_story": "Story'yi indir",
   "recap_cover_story_meta": "PNG · 1080 × 1920",
-  "recap_cover_story_alt": "{name} için {year} özetinin dikey story görseli"
+  "recap_cover_story_alt": "{name} için {year} özetinin dikey story görseli",
+  "account_my_recap": "{year} özetim"
 }
