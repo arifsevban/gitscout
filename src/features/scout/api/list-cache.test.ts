@@ -20,6 +20,7 @@ const db = vi.hoisted(() => ({
   getRecentProfileViews: vi.fn(),
   getWeeklyTrends: vi.fn(),
   getRankBaseline: vi.fn(),
+  getRankBaselineTakenAt: vi.fn(),
   mergeListPlayers: vi.fn()
 }))
 
@@ -93,6 +94,27 @@ describe("cachedList", () => {
 
       await expect(cache.cachedList()).resolves.toMatchObject({ players: [ada] })
       expect(db.getListPlayers).toHaveBeenLastCalledWith()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("reads last week's ranks again only after a new snapshot", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      db.getRankBaselineTakenAt.mockResolvedValue("2026-12-01T00:00:00.000Z")
+      db.getRankBaseline.mockResolvedValue({ ada: 1 })
+      const cache = await freshListCache()
+      await cache.cachedRankBaseline()
+      vi.setSystemTime(Date.now() + 61 * 60_000)
+      await expect(cache.cachedRankBaseline()).resolves.toEqual({ ada: 1 })
+      expect(db.getRankBaseline).toHaveBeenCalledTimes(1)
+
+      db.getRankBaselineTakenAt.mockResolvedValue("2026-12-08T00:00:00.000Z")
+      db.getRankBaseline.mockResolvedValue({ ada: 2 })
+      vi.setSystemTime(Date.now() + 61 * 60_000)
+      await expect(cache.cachedRankBaseline()).resolves.toEqual({ ada: 2 })
+      expect(db.getRankBaselineTakenAt).toHaveBeenCalledTimes(3)
     } finally {
       vi.useRealTimers()
     }

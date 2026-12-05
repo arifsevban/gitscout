@@ -7,6 +7,7 @@ import {
   countRecentPlayers,
   getLatestAdditions,
   getRankBaseline,
+  getRankBaselineTakenAt,
   getRecentLogins,
   getRecentProfileViews,
   getRisesBetween,
@@ -43,10 +44,12 @@ const VIEWS_MS = 60 * 60_000
 const TRENDS_MS = 6 * 60 * 60_000
 
 /**
- * Last week's ranks and the risers come from the same weekly snapshot, so they are read together, hourly: a
- * new snapshot shows in both at about the same time.
+ * Last week's ranks and the risers only change with a weekly snapshot. Each hour a few-row read checks for a new
+ * one, and only then are they read again: a new snapshot shows within the hour, with no manual step.
  */
 const SNAPSHOT_MS = 60 * 60_000
+/** A safety net: read them whole once a week even if no check ever saw a change. */
+const WEEK_MS = 7 * 24 * 60 * 60_000
 
 /** Only the most viewed people weigh the ready-made duels. */
 const DUEL_VIEWS_LIMIT = 300
@@ -78,7 +81,13 @@ type Views = z.infer<typeof viewsSchema>
 
 const trendsSchema = z.record(z.string(), z.array(z.number()))
 
-const rankBaselineSchema = z.record(z.string(), z.number())
+const rankBaselineSchema = z.object({
+  /** The snapshot the ranks come from; null when none is old enough. */
+  takenAt: z.string().nullable(),
+  ranks: z.record(z.string(), z.number())
+})
+
+type RankBaseline = z.infer<typeof rankBaselineSchema>
 
 const storedRiseSchema = z.object({ login: z.string(), before: z.number(), after: z.number() })
 
@@ -113,6 +122,24 @@ const loadRises = async (): Promise<RisesData> => {
     rises: latest ? await getRisesBetween(latest) : []
   }
 }
+
+/** The risers again only when a newer snapshot came in; otherwise just the few-row list of weeks. */
+const updateRises = async (data: RisesData): Promise<RisesData> => {
+  const weeks = await getSnapshotWeeks()
+  if (weeks[0]?.takenAt.toISOString() !== data.weeks[0]?.takenAt) return loadRises()
+  return {
+    ...data,
+    weeks: weeks.map((week) => ({
+      takenAt: week.takenAt.toISOString(),
+      previousAt: week.previousAt.toISOString()
+    }))
+  }
+}
+
+const rankBaselineFrom = async (takenAt: string | null): Promise<RankBaseline> => ({
+  takenAt,
+  ranks: takenAt === null ? {} : await getRankBaseline()
+})
 
 /** Older weeks never change once the next snapshot is in, so each server keeps them once read. */
 const pastRises = new Map<string, Rises["rises"]>()
@@ -211,21 +238,24 @@ const trends = createSharedSnapshot<Record<string, number[]>>({
 })
 
 /** Like the trends: read whole, and only when someone turns the rank change column on. */
-const rankBaseline = createSharedSnapshot<Record<string, number>>({
+const rankBaseline = createSharedSnapshot<RankBaseline>({
   freshMs: SNAPSHOT_MS,
-  fullMs: SNAPSHOT_MS,
+  fullMs: WEEK_MS,
   ...sharedStore("rank-baseline", rankBaselineSchema),
-  loadFull: () => getRankBaseline(),
-  update: () => getRankBaseline()
+  loadFull: async () => rankBaselineFrom(await getRankBaselineTakenAt()),
+  update: async (data) => {
+    const takenAt = await getRankBaselineTakenAt()
+    return takenAt === data.takenAt ? data : rankBaselineFrom(takenAt)
+  }
 })
 
 const rises = createSharedSnapshot<RisesData>({
   freshMs: SNAPSHOT_MS,
-  fullMs: SNAPSHOT_MS,
+  fullMs: WEEK_MS,
   // A new key: copies kept under the old one have another shape.
   ...sharedStore("rises-weeks", risesSchema),
   loadFull: loadRises,
-  update: loadRises
+  update: updateRises
 })
 
 export async function cachedList(): Promise<ListData & { at: number; fullAt: number }> {
@@ -264,7 +294,7 @@ export async function cachedTrends(): Promise<Record<string, number[]>> {
 /** Last week's ranks by lowercase login; a failed read shows no change instead of failing the table. */
 export async function cachedRankBaseline(): Promise<Record<string, number>> {
   try {
-    return (await rankBaseline.get()).data
+    return (await rankBaseline.get()).data.ranks
   } catch (error) {
     console.error("Could not read the rank baseline", error)
     return {}

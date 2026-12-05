@@ -108,6 +108,24 @@ export async function getWeeklyTrends(weeks: number): Promise<Map<string, number
 }
 
 /**
+ * When the snapshot the rank change column compares with was taken; it moves when a new snapshot ages into the
+ * window, so this one-row read tells whether the ranks need reading again.
+ */
+export async function getRankBaselineTakenAt(): Promise<string | null> {
+  if (usesSampleData) return null
+  const sql = getDb()
+  const [row] = z.array(z.object({ taken_at: z.date().nullable() })).parse(
+    await sql`
+      select max(taken_at) as taken_at
+      from player_snapshots
+      where taken_at between now() - make_interval(days => ${RANK_CHANGE_DAYS.max})
+        and now() - make_interval(days => ${RANK_CHANGE_DAYS.min})
+    `
+  )
+  return row?.taken_at?.toISOString() ?? null
+}
+
+/**
  * The ranks the leaderboard's change column compares with, by lowercase login: the newest snapshot old enough to
  * show movement. Empty when there is none, or when it was scored by another formula.
  */
