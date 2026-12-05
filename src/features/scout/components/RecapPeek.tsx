@@ -1,8 +1,9 @@
-import type { CSSProperties, PointerEvent, ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { Flame, TrendingUp, UserRound } from "lucide-react"
 
-import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
+import { LANGUAGE_COLORS } from "@/features/scout/constants/language-colors.constants"
 import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
 import { useSeenOnce } from "@/features/scout/hooks/use-seen-once"
 import * as m from "@/paraglide/messages.js"
@@ -24,19 +25,18 @@ const MENTOR_TONES = [
 /** Days in the streak row; the run lights up from the left. */
 const STREAK_DAYS = 10
 
-/** The language bar's three shares, largest first. */
+/** The language bar's three shares, largest first, in GitHub's own colours for them. */
 const LANGUAGE_SHARES = [
-  { share: 58, className: "bg-sky-400" },
-  { share: 27, className: "bg-amber-400" },
-  { share: 15, className: "bg-violet-400" }
+  { name: "TypeScript", share: 58 },
+  { name: "JavaScript", share: 27 },
+  { name: "Go", share: 15 }
 ] as const
 
 /**
  * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the mentors
  * suggested to bronze and silver cards, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
  * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen; then
- * one small detail on most cards keeps moving, gently, while the row is on screen, and pointing at a card gives its
- * drawing a small move.
+ * one small detail on each card keeps moving, gently and without end, while the row is on screen.
  */
 export function RecapPeek() {
   const ref = useSeenOnce<HTMLElement>()
@@ -79,10 +79,7 @@ export function RecapPeek() {
 
 function PeekCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <li
-      onPointerEnter={nudge}
-      className="recap-peek-card flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
-    >
+    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
       {/* A drawing only; the title and line below say what it stands for. */}
       <div aria-hidden className="flex h-16 items-end">
         {children}
@@ -93,101 +90,6 @@ function PeekCard({ title, text, children }: { title: string; text: string; chil
       </div>
     </li>
   )
-}
-
-/** Every card's hover move ends this long after it starts, the contribution grid's pace, so none feels rushed. */
-const NUDGE_TOTAL = 850
-
-/** Eases in and out gently, so a move neither jumps at the start nor stops dead. */
-const SOFT = "cubic-bezier(0.37, 0, 0.23, 1)"
-
-/**
- * Each drawing's small hover move: from part of the way back to finished, so nothing vanishes and starts over.
- * `stagger` spaces the parts by their `--i`; each part's length is whatever is left of the total after its delay.
- */
-const NUDGES: {
-  selector: string
-  keyframes: Keyframe[]
-  stagger: number
-  easing: string
-  /** A longer total for a move that should feel slower than the rest. */
-  total?: number
-}[] = [
-  {
-    selector: ".recap-peek-pop:not(.recap-peek-avatar)",
-    keyframes: [
-      { opacity: 0.55, scale: "0.8" },
-      { opacity: 1, scale: "1" }
-    ],
-    stagger: 30,
-    easing: "cubic-bezier(0.22, 1, 0.36, 1)"
-  },
-  {
-    // Scale only: the middle face's lift is a translate, which an animated translate would undo.
-    selector: ".recap-peek-avatar",
-    keyframes: [
-      { opacity: 0.8, scale: "0.9" },
-      { opacity: 1, scale: "1" }
-    ],
-    stagger: 40,
-    easing: SOFT,
-    total: 1100
-  },
-  {
-    selector: ".recap-peek-light",
-    keyframes: [{ opacity: 0.35 }, { opacity: 1 }],
-    stagger: 40,
-    easing: "ease-out"
-  },
-  {
-    selector: ".recap-peek-fill",
-    keyframes: [{ transform: "scaleX(0.85)" }, { transform: "scaleX(1)" }],
-    stagger: 30,
-    easing: SOFT
-  },
-  {
-    selector: ".recap-peek-draw",
-    keyframes: [{ clipPath: "inset(-25% 45% -25% 0)" }, { clipPath: "inset(-25% 0 -25% 0)" }],
-    stagger: 0,
-    easing: SOFT
-  },
-  {
-    selector: ".recap-peek-tilt",
-    keyframes: [
-      { translate: "0 0.2rem", scale: "0.96" },
-      { translate: "0 0", scale: "1" }
-    ],
-    stagger: 0,
-    easing: SOFT
-  }
-]
-
-/**
- * A small move on the card's drawing when it is pointed at, starting part of the way back rather than from
- * nothing. It always plays to the end: pointing again while it runs does nothing, so hovering on and off never
- * rewinds it. Not before the row's own first play, and not for people who ask for reduced motion.
- */
-function nudge(event: PointerEvent<HTMLLIElement>) {
-  const card = event.currentTarget
-  if (card.dataset.nudging !== undefined || !card.closest("[data-seen]")) return
-  if (prefersReducedMotion()) return
-  const running = NUDGES.flatMap(({ selector, keyframes, stagger, easing, total = NUDGE_TOTAL }) =>
-    Array.from(card.querySelectorAll<HTMLElement>(selector), (element) => {
-      const index = Number(element.style.getPropertyValue("--i")) || 0
-      const delay = Math.min(index * stagger, total / 2)
-      return element.animate(keyframes, {
-        duration: total - delay,
-        delay,
-        easing,
-        fill: "backwards"
-      })
-    })
-  )
-  card.dataset.nudging = ""
-  // A cancelled animation rejects its promise; either way the card is free for the next pointing.
-  void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
-    delete card.dataset.nudging
-  })
 }
 
 /** A stagger index for the CSS animation delay. */
@@ -203,7 +105,7 @@ const LEVEL_CLASS = [
 
 function ContributionGrid() {
   return (
-    <div className="grid h-full w-full grid-flow-col grid-rows-7 gap-0.5">
+    <div className="relative grid h-full w-full grid-flow-col grid-rows-7 gap-0.5 overflow-hidden">
       {GRID_LEVELS.map((level, index) => (
         <span
           key={index}
@@ -216,6 +118,8 @@ function ContributionGrid() {
           ) : null}
         </span>
       ))}
+      {/* A faint light drifts across the year now and then. */}
+      <span className="recap-peek-sheen recap-peek-sheen-slow absolute inset-y-0 w-1/4 bg-linear-to-r from-transparent via-white/15 to-transparent" />
     </div>
   )
 }
@@ -225,12 +129,18 @@ function Mentors() {
     <div className="flex h-full w-full items-center justify-center">
       <div className="flex -space-x-2.5">
         {MENTOR_TONES.map((tone, index) => (
+          // The outer face sways in a slow wave, one after another; the inner one plays the entrance.
           <span
             key={tone}
-            style={step(index * 3)}
-            className={`recap-peek-pop recap-peek-avatar relative grid size-11 place-items-center rounded-full bg-linear-to-b ring-3 ring-card ${tone} ${index === 1 ? "z-10 -translate-y-1" : ""}`}
+            style={step(index)}
+            className={`recap-peek-wave ${index === 1 ? "z-10" : ""}`}
           >
-            <UserRound className="size-5 text-white/85" />
+            <span
+              style={step(index * 3)}
+              className={`recap-peek-pop recap-peek-avatar grid size-11 place-items-center rounded-full bg-linear-to-b ring-3 ring-card ${tone} ${index === 1 ? "-translate-y-1" : ""}`}
+            >
+              <UserRound className="size-5 text-white/85" />
+            </span>
           </span>
         ))}
       </div>
@@ -261,23 +171,28 @@ function LanguageBar() {
       <div className="relative flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
         {LANGUAGE_SHARES.map((part, index) => (
           <span
-            key={part.className}
-            style={{ ...step(index * 3), width: `${part.share}%` }}
-            className={`recap-peek-fill h-full ${part.className}`}
+            key={part.name}
+            style={{
+              ...step(index * 3),
+              width: `${part.share}%`,
+              background: LANGUAGE_COLORS[part.name]
+            }}
+            className="recap-peek-fill h-full"
           />
         ))}
         {/* A light that slides across the bar now and then. */}
         <span className="recap-peek-sheen absolute inset-y-0 w-1/4 bg-linear-to-r from-transparent via-white/45 to-transparent" />
       </div>
-      <div className="flex gap-3">
+      <div className="flex gap-2 overflow-hidden sm:gap-3">
         {LANGUAGE_SHARES.map((part, index) => (
           <span
-            key={part.className}
+            key={part.name}
             style={step(index * 3 + 4)}
-            className="recap-peek-pop flex items-center gap-1"
+            className="recap-peek-pop flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground"
           >
-            <span className={`size-2 rounded-full ${part.className}`} />
-            <span className="h-1.5 w-6 rounded-full bg-foreground/15" />
+            <LanguageIcon name={part.name} loading="eager" className="size-4" />
+            {/* Logos alone on narrow cards, where three names don't fit. */}
+            <span className="truncate max-sm:sr-only">{part.name}</span>
           </span>
         ))}
       </div>
