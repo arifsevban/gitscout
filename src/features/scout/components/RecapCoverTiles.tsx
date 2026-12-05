@@ -11,9 +11,10 @@ import * as m from "@/paraglide/messages.js"
 type TileData = { key: string; value: string; label: string; icon: ReactNode }
 
 /**
- * The year in four numbers: contributions, the longest streak, the stars the person's public repos hold and
- * the best month. The year's values come from the story's summary lines, so the page, the story and the
- * picture agree; stars are the card's career total, labelled as such.
+ * The year in four numbers: contributions, the longest streak, the card's stars and the best month. The year's
+ * values come from the story's summary lines, so the page, the story and the picture agree. Stars are the
+ * card's career total (the person's own repos plus their credited share of organisation repos), labelled as a
+ * total rather than as this year's.
  */
 export function RecapCoverTiles({
   report,
