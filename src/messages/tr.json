@@ -1105,5 +1105,9 @@
   "recap_cover_get_yours": "Kendi özetini gör",
   "recap_cover_download_title_own": "Kartını indir",
   "recap_cover_download_title_other": "Kartı indir",
-  "recap_cover_summary_label": "Yılın özeti"
+  "recap_cover_summary_label": "Yılın özeti",
+  "recap_cover_stars": "Toplam yıldız",
+  "recap_cover_ovr": "{ovr} genel",
+  "recap_cover_download_lead": "Kart ve yılın rakamları tek bir görselde. Hikâyeyi izlemeden indir; LinkedIn'de ya da X'te paylaş.",
+  "recap_cover_image_meta": "PNG · 1200 × 630 · bağlantı önizlemesiyle aynı görsel"
 }
