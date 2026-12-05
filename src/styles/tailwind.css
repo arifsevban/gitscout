@@ -1527,6 +1527,16 @@
   color: oklch(0.32 0.12 var(--role-h, 250));
 }
 
+/* An upright screen on a landscape frame: the phone layout in a centred column of a phone's proportions,
+   sized by its own width and height like the frame on a phone. */
+.season-story-column {
+  container-type: size;
+  /* Room at the foot for the arrows, which sit at the bottom centre of a landscape screen. */
+  height: calc(100% - 3.5rem);
+  width: min(100%, 56cqh);
+  margin-inline: auto;
+}
+
 /* A scout note's panel: solid, so the dots behind never show through the words. */
 .season-story-note {
   background: #161616;
@@ -2083,6 +2093,17 @@
   .season-story-marquee-row[data-row="1"] {
     animation-direction: reverse;
     animation-duration: 44s;
+  }
+
+  /* A wide screen shows the rows much larger, so the same pace would rush past: slower there. */
+  @media (min-width: 64rem) {
+    .season-story-marquee-row {
+      animation-duration: 80s;
+    }
+
+    .season-story-marquee-row[data-row="1"] {
+      animation-duration: 96s;
+    }
   }
 
   .season-story-dot {

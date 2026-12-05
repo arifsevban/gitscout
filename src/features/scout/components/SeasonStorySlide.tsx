@@ -10,7 +10,10 @@ import { SeasonStoryRivalSlide } from "@/features/scout/components/SeasonStoryRi
 import { SeasonStoryScoutSlide } from "@/features/scout/components/SeasonStoryScoutSlide"
 import { SeasonStoryVolumeSlide } from "@/features/scout/components/SeasonStoryVolumeSlide"
 import { SeasonStoryWeekdaySlide } from "@/features/scout/components/SeasonStoryWeekdaySlide"
-import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
+import type {
+  SeasonStoryKind,
+  SeasonStorySlide as Slide
+} from "@/features/scout/helpers/season-story"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { SeasonStoryActions } from "@/features/scout/types/season-story.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -35,7 +38,36 @@ type SeasonStorySlideProps = {
  * One full-frame screen of the season story. Each screen says one thing in large type, drawn from the card
  * or the season, with a small picture of the same data under it.
  */
-export function SeasonStorySlide({
+export function SeasonStorySlide(props: SeasonStorySlideProps) {
+  // On a landscape screen most screens keep their upright layout in a centred column, the title over the
+  // content as on a phone, so every screen's title, text and picture sit in the same place and size.
+  if (props.wide && COLUMN_ON_WIDE.has(props.slide.kind)) {
+    return (
+      <div className="season-story-column">
+        <SlideBody {...props} wide={false} />
+      </div>
+    )
+  }
+  return <SlideBody {...props} />
+}
+
+/**
+ * Screens drawn as an upright column on a landscape frame. The year's count, the opening and the languages
+ * keep a layout of their own there.
+ */
+const COLUMN_ON_WIDE: ReadonlySet<SeasonStoryKind> = new Set([
+  "month",
+  "weekday",
+  "rhythm",
+  "career",
+  "place",
+  "rival",
+  "mentors",
+  "scout",
+  "finale"
+])
+
+function SlideBody({
   slide,
   report,
   voice,
