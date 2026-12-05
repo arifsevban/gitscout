@@ -1154,8 +1154,6 @@
   "recap_cover_format_square": "Square",
   "recap_cover_format_wide": "Wide",
   "recap_cover_format_soon": "Soon",
-  "recap_cover_format_story_hint": "1080 × 1920 · for Instagram, WhatsApp and TikTok stories",
-  "recap_cover_format_wide_hint": "1440 × 1080 · for X, Facebook and slides",
-  "recap_cover_format_square_hint": "1080 × 1080 · for Instagram and LinkedIn posts",
-  "recap_cover_image_meta": "PNG · 1200 × 630 · for link previews and LinkedIn"
+  "recap_cover_image_meta": "PNG · 1200 × 630 · for link previews and LinkedIn",
+  "recap_cover_format_slides": "Slides"
 }

@@ -81,7 +81,7 @@ export function RecapCoverStory({ report, slides }: RecapCoverStoryProps) {
       {shareReady ? (
         <Button size="lg" className="w-full" onClick={() => void share()}>
           <Share2 aria-hidden />
-          <span className="max-sm:sr-only">{m.season_story_share_screen()}</span>
+          {m.season_story_share_screen()}
         </Button>
       ) : (
         <Button
@@ -99,14 +99,11 @@ export function RecapCoverStory({ report, slides }: RecapCoverStoryProps) {
           ) : (
             <Download aria-hidden />
           )}
-          {/* Three sit in a row on a phone too, where only the icon fits. */}
-          <span className="max-sm:sr-only">
-            {busy
-              ? m.season_story_save_screen_busy()
-              : failed
-                ? m.season_story_save_screen_failed()
-                : m.recap_cover_download_story()}
-          </span>
+          {busy
+            ? m.season_story_save_screen_busy()
+            : failed
+              ? m.season_story_save_screen_failed()
+              : m.recap_cover_download_story()}
         </Button>
       )}
     </figure>

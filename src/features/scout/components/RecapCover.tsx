@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
 import { Download, IdCard, Play } from "lucide-react"
+import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
@@ -27,8 +28,8 @@ import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
 
-/** Places for the upright story pictures; one style fills all three until the others exist. */
-const STORY_SLOTS = ["first", "second", "third"] as const
+/** Places for the upright story pictures; one style fills all four until the others exist. */
+const STORY_SLOTS = ["first", "second", "third", "fourth"] as const
 
 /** Lighter than the recap's home page: the numbers and the picture should stay the calmest things here. */
 const SNOW_FLAKES = 100
@@ -116,10 +117,10 @@ export function RecapCover({ report, own, onWatch, shareInput }: RecapCoverProps
             {m.recap_cover_download_lead()}
           </p>
         </header>
-        {/* The three are copies of one story screen for now, holding the places of the styles to come. */}
+        {/* The four are copies of one story screen for now, holding the places of the styles to come. */}
         <RecapFormats
           story={
-            <div className="grid w-full max-w-3xl grid-cols-3 gap-3 sm:gap-6">
+            <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
               {STORY_SLOTS.map((slot) => (
                 <RecapCoverStory key={slot} report={report} slides={slides} />
               ))}
@@ -209,52 +210,88 @@ function ProfileLine({ card }: { card: ListPlayer }) {
 
 type RecapFormat = "story" | "square" | "wide"
 
-/** Each format's switch: its ratio beside the name, and what its pictures are for. */
+/**
+ * Each format's switch: its ratio beside the name, then the line under the switch: the picture's size and the
+ * places it is made for, the platforms by their own names.
+ */
 const FORMATS: readonly {
   value: RecapFormat
   ratio: string
+  size: string
   label: () => string
-  hint: () => string
+  places: readonly (string | (() => string))[]
 }[] = [
   {
     value: "story",
     ratio: "9:16",
+    size: "1080 × 1920",
     label: m.recap_cover_format_story,
-    hint: m.recap_cover_format_story_hint
+    places: ["Instagram", "WhatsApp", "TikTok"]
   },
   {
     value: "square",
     ratio: "1:1",
+    size: "1080 × 1080",
     label: m.recap_cover_format_square,
-    hint: m.recap_cover_format_square_hint
+    places: ["Instagram", "LinkedIn"]
   },
   {
     value: "wide",
     ratio: "4:3",
+    size: "1440 × 1080",
     label: m.recap_cover_format_wide,
-    hint: m.recap_cover_format_wide_hint
+    places: ["X", "Facebook", m.recap_cover_format_slides]
   }
 ]
 
-/** A format whose pictures aren't drawn yet: an empty frame of its shape, saying so. */
-function ComingSoon({ ratio }: { ratio: string }) {
+/** Frames a format will fill, two by two, like the stories on a phone. */
+const SOON_SLOTS = ["first", "second", "third", "fourth"] as const
+
+/** A format whose pictures aren't drawn yet: four empty frames of its shape, two by two, saying so. */
+function ComingSoon({ ratio, className }: { ratio: string; className?: string }) {
   return (
-    <div
-      style={{ aspectRatio: ratio.replace(":", " / ") }}
-      className="grid w-full max-w-sm place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground"
-    >
-      {m.recap_cover_format_soon()}
+    <div className={cn("grid w-full grid-cols-2 gap-4", className)}>
+      {SOON_SLOTS.map((slot) => (
+        <div
+          key={slot}
+          style={{ aspectRatio: ratio.replace(":", " / ") }}
+          className="grid place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground"
+        >
+          {m.recap_cover_format_soon()}
+        </div>
+      ))}
     </div>
+  )
+}
+
+/** The open format's size and the platforms it is for, the names set apart so they read at a glance. */
+function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
+      <span className="font-mono text-xs tabular-nums">{format.size}</span>
+      <span aria-hidden>·</span>
+      {format.places.map((place) => {
+        const name = typeof place === "string" ? place : place()
+        return (
+          <span
+            key={name}
+            className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground"
+          >
+            {name}
+          </span>
+        )
+      })}
+    </p>
   )
 }
 
 /**
  * The download section's formats as tabs, with a line under the switch saying what the open format is for.
- * Only the upright stories are drawn so far; the square and 4:3 tabs open on an empty frame of their shape.
+ * Only the upright stories are drawn so far; the square and 4:3 tabs hold empty frames of their shape.
  */
 function RecapFormats({ story }: { story: ReactNode }) {
   const [format, setFormat] = useState<RecapFormat>("story")
-  const hint = FORMATS.find((item) => item.value === format)?.hint
+  const open = FORMATS.find((item) => item.value === format)
 
   return (
     <Tabs
@@ -273,16 +310,16 @@ function RecapFormats({ story }: { story: ReactNode }) {
             </TabsTrigger>
           ))}
         </TabsList>
-        {hint ? <p className="text-sm text-pretty text-muted-foreground">{hint()}</p> : null}
+        {open ? <FormatHint format={open} /> : null}
       </div>
       <TabsContent value="story" className="flex w-full justify-center">
         {story}
       </TabsContent>
       <TabsContent value="square" className="flex w-full justify-center">
-        <ComingSoon ratio="1:1" />
+        <ComingSoon ratio="1:1" className="max-w-md" />
       </TabsContent>
       <TabsContent value="wide" className="flex w-full justify-center">
-        <ComingSoon ratio="4:3" />
+        <ComingSoon ratio="4:3" className="max-w-2xl" />
       </TabsContent>
     </Tabs>
   )

@@ -150,8 +150,8 @@ describe("SeasonPage", () => {
   it("offers the formats as tabs, with the link preview's picture under them", async () => {
     const user = userEvent.setup()
     renderPage()
-    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(3)
-    expect(screen.getByText(/for Instagram, WhatsApp and TikTok stories/)).toBeInTheDocument()
+    expect(await screen.findAllByRole("button", { name: "Download story" })).toHaveLength(4)
+    expect(screen.getByText("TikTok")).toBeInTheDocument()
     expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).toHaveAttribute(
       "src",
       expect.stringContaining("/og/recap/octocat")
@@ -159,8 +159,8 @@ describe("SeasonPage", () => {
     expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute("download")
 
     await user.click(screen.getByRole("tab", { name: /Square/ }))
-    expect(await screen.findByText("Soon")).toBeInTheDocument()
-    expect(screen.getByText(/for Instagram and LinkedIn posts/)).toBeInTheDocument()
+    expect(await screen.findAllByText("Soon")).toHaveLength(4)
+    expect(screen.getByText("LinkedIn")).toBeInTheDocument()
     // The link preview's picture stays whatever format is open.
     expect(screen.getByRole("link", { name: "Download image" })).toBeInTheDocument()
   })
