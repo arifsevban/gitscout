@@ -2,7 +2,6 @@ import { cn } from "cn"
 
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
-import { SeasonStoryFacts as Facts } from "@/features/scout/components/SeasonStoryFacts"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import {
@@ -85,9 +84,10 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
                         className="season-story-fill-x block h-full rounded-full"
                       />
                     </span>
+                    {/* One width for every share, so all the bars end in one line. */}
                     <span
                       className={cn(
-                        "season-share-headline shrink-0 tabular-nums",
+                        "season-share-headline w-[min(6rem,22cqw)] shrink-0 text-right tabular-nums",
                         top
                           ? "text-[clamp(1.75rem,8cqw,2.75rem)]"
                           : "text-[clamp(1.25rem,6cqw,2rem)]"
@@ -100,9 +100,6 @@ export function SeasonStoryLanguagesSlide({ slide, own, wide }: SeasonStoryLangu
               )
             })}
           </ol>
-          <Facts index={slide.languages.length + 1}>
-            <li className="mt-6">{m.season_story_languages_caption()}</li>
-          </Facts>
         </div>
       </Part>
     </Screen>

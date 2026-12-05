@@ -18,7 +18,8 @@ export function SeasonStoryScreen({
     <div
       data-wide={wide || undefined}
       data-flipped={flipped || undefined}
-      className={cn("season-story-screen relative flex h-full flex-col gap-4", className)}
+      // Its own layer, so a background row (`-z-10`) sits behind the chart yet in front of the frame.
+      className={cn("season-story-screen relative isolate flex h-full flex-col gap-4", className)}
     >
       {children}
     </div>

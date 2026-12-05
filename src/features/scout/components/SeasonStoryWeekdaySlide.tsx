@@ -23,7 +23,11 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         <p
           style={step(1)}
           data-enter="left"
-          className="season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words"
+          className={cn(
+            "season-share-headline text-[clamp(3.5rem,19cqw,7rem)] break-words",
+            // The eyebrow keeps its place on top; the day and its bars sit together in the middle.
+            !wide && "mt-auto"
+          )}
         >
           {capitalize(weekdayName(slide.best, "long"))}
         </p>
@@ -39,7 +43,7 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         <ol
           aria-hidden
           data-enter="none"
-          className={cn("flex flex-col gap-2.5", !wide && "mt-auto")}
+          className={cn("flex flex-col gap-2.5", !wide && "mt-8 mb-auto")}
         >
           {slide.weekdays.map((count, day) => (
             <li
