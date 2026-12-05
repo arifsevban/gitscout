@@ -58,6 +58,7 @@ const REPORT = {
   fieldRank: { position: "Backend", rank: 900, total: 1000, country: null },
   rival: null,
   rivalLocal: false,
+  mentors: [],
   languageRank: null,
   repos: [],
   languages: []

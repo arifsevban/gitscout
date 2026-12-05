@@ -77,6 +77,7 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
           ? { color: tier, backdrop: COUNTRY_FLAG_URLS[slide.country], tone: "flag" }
           : { color: tier }
       case "rival":
+      case "mentors":
       case "scout":
       case "open":
       case "finale":

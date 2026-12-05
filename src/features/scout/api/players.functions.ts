@@ -24,6 +24,7 @@ import {
 import type { SeasonRival } from "@/features/scout/helpers/season-highlight"
 import { seasonLanguages } from "@/features/scout/helpers/season-languages"
 import type { LanguageShare } from "@/features/scout/helpers/season-languages"
+import { seasonMentors } from "@/features/scout/helpers/season-mentors"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
 import {
   similarCreators,
@@ -164,6 +165,14 @@ export const loadSeasonReport = createServerOnlyFn(
       standing: seasonStanding(self ?? player, all),
       fieldRank,
       ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
+      // Matched on the season's card, so a frozen bronze season keeps its mentors after the card moves up.
+      mentors: seasonMentors(
+        {
+          ...(self ?? toListPlayer(player)),
+          ...(frozen ? { rarity: frozen.card.rarity, ovrExact: frozen.card.ovrExact } : {})
+        },
+        all
+      ),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all, fieldRank.country),
       // A frozen season keeps the repos it was frozen with; the live window would drift into the next year.

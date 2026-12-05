@@ -1,6 +1,7 @@
 import { SeasonStoryCareerSlide } from "@/features/scout/components/SeasonStoryCareerSlide"
 import { SeasonStoryFinaleSlide } from "@/features/scout/components/SeasonStoryFinaleSlide"
 import { SeasonStoryLanguagesSlide } from "@/features/scout/components/SeasonStoryLanguagesSlide"
+import { SeasonStoryMentorsSlide } from "@/features/scout/components/SeasonStoryMentorsSlide"
 import { SeasonStoryMonthSlide } from "@/features/scout/components/SeasonStoryMonthSlide"
 import { SeasonStoryOpenSlide } from "@/features/scout/components/SeasonStoryOpenSlide"
 import { SeasonStoryPlaceSlide } from "@/features/scout/components/SeasonStoryPlaceSlide"
@@ -67,6 +68,8 @@ export function SeasonStorySlide({
       return (
         <SeasonStoryRivalSlide slide={slide} report={report} own={own} still={still} wide={wide} />
       )
+    case "mentors":
+      return <SeasonStoryMentorsSlide slide={slide} own={own} still={still} wide={wide} />
     case "scout":
       return <SeasonStoryScoutSlide slide={slide} report={report} own={own} wide={wide} />
     case "finale":

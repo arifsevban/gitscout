@@ -4,6 +4,7 @@ import type { CountryCode } from "@/features/scout/constants/player-country.cons
 import { seasonScoutNote } from "@/features/scout/helpers/archetype"
 import { CAREER_CHART_YEARS, careerRecord, seasonGrowth } from "@/features/scout/helpers/season"
 import type { SeasonSpan, SeasonWeek } from "@/features/scout/helpers/season"
+import type { SeasonMentor } from "@/features/scout/helpers/season-mentors"
 import type { ListPlayer, Position, StatKey } from "@/features/scout/types/player.types"
 import type { SeasonReport, YearlyTotal } from "@/features/scout/types/season.types"
 
@@ -78,6 +79,7 @@ export type SeasonStorySlide =
       nth: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
+  | { kind: "mentors"; mentors: SeasonMentor[] }
   | {
       kind: "scout"
       /** Strong stats, strongest first. */
@@ -213,7 +215,13 @@ function summaryFacts(
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
 const SLIDE_MS = 6000
 const READING_SLIDE_MS = 8000
-const READING_SLIDES: readonly SeasonStoryKind[] = ["languages", "place", "rival", "scout"]
+const READING_SLIDES: readonly SeasonStoryKind[] = [
+  "languages",
+  "place",
+  "rival",
+  "mentors",
+  "scout"
+]
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
   return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
@@ -315,6 +323,9 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   })
 
   if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
+
+  // Bronze and silver cards get a few people a step to well ahead to follow.
+  if (report.mentors.length > 0) slides.push({ kind: "mentors", mentors: report.mentors })
 
   // Gitscout's own word on the player before the card: what went well, what to work on.
   const note = seasonScoutNote(report.player.stats)

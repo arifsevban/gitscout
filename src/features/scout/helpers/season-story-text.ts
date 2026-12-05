@@ -110,6 +110,11 @@ export function seasonStorySlideTitle(
       return `#${number(slide.rank)} ${fieldPlaceText(slide)}`
     case "rival":
       return `${m.season_story_rival_eyebrow()}: ${slide.rival.name}`
+    case "mentors":
+      return [
+        m.season_story_mentors_eyebrow_own(),
+        ...slide.mentors.map((mentor) => `${mentor.player.name} (${mentor.player.ovr})`)
+      ].join(", ")
     case "scout":
       return [
         m.season_story_scout_eyebrow(),
