@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from "react"
+import type { CSSProperties, PointerEvent, ReactNode } from "react"
 
 import { Flame, TrendingUp } from "lucide-react"
 
+import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
 import { useSeenOnce } from "@/features/scout/hooks/use-seen-once"
 import * as m from "@/paraglide/messages.js"
 
@@ -29,10 +30,13 @@ const LANGUAGE_SHARES = [
 /**
  * What the recap holds, as six small animated cards under the recap page's hero: the contribution grid, the best
  * month, the longest streak, the languages, the rank and the summary card. The pictures are drawings, not anyone's
- * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen.
+ * numbers, so nothing is read from the database. Their animations wait until the row first comes on screen; then
+ * one small detail on each card keeps moving, gently, while the row is on screen, and pointing at a card plays its
+ * drawing again.
  */
 export function RecapPeek() {
   const ref = useSeenOnce<HTMLElement>()
+  const listRef = usePauseOffscreen<HTMLUListElement>()
   return (
     <section
       ref={ref}
@@ -45,7 +49,7 @@ export function RecapPeek() {
       >
         {m.recap_peek_title()}
       </h2>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <ul ref={listRef} className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <PeekCard title={m.season_summary_contributions()} text={m.recap_peek_contributions()}>
           <ContributionGrid />
         </PeekCard>
@@ -71,7 +75,10 @@ export function RecapPeek() {
 
 function PeekCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <li className="recap-peek-card flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border">
+    <li
+      onPointerEnter={replay}
+      className="recap-peek-card flex flex-col gap-3 rounded-2xl bg-card p-4 ring-1 ring-border"
+    >
       {/* A drawing only; the title and line below say what it stands for. */}
       <div aria-hidden className="flex h-16 items-end">
         {children}
@@ -82,6 +89,20 @@ function PeekCard({ title, text, children }: { title: string; text: string; chil
       </div>
     </li>
   )
+}
+
+/**
+ * Plays the card's one-off drawing again from the start; the endless details carry on as they are. A finished
+ * CSS animation can't be rewound from script, so its name is taken away for one layout and given back.
+ */
+function replay(event: PointerEvent<HTMLLIElement>) {
+  const card = event.currentTarget
+  // Before the row has been seen the drawing hasn't played yet, so there is nothing to replay.
+  if (!card.closest("[data-seen]")) return
+  card.setAttribute("data-replay", "")
+  // Reading the layout makes the browser drop the animations before they are given back.
+  void card.offsetWidth
+  card.removeAttribute("data-replay")
 }
 
 /** A stagger index for the CSS animation delay. */
@@ -103,7 +124,12 @@ function ContributionGrid() {
           key={index}
           style={step(Math.floor(index / 7))}
           className={`recap-peek-pop rounded-[2px] ${LEVEL_CLASS[level]}`}
-        />
+        >
+          {/* Today, the newest day, keeps blinking softly. */}
+          {index === GRID_LEVELS.length - 1 ? (
+            <span className="recap-peek-blink block size-full rounded-[2px] bg-sky-200" />
+          ) : null}
+        </span>
       ))}
     </div>
   )
@@ -116,8 +142,12 @@ function MonthBars() {
         <span
           key={index}
           style={{ ...step(index), height: `${height}%` }}
-          className={`recap-peek-grow flex-1 rounded-t-sm ${index === BEST_MONTH ? "bg-amber-400" : "bg-foreground/15"}`}
-        />
+          className={`recap-peek-grow relative flex-1 rounded-t-sm ${index === BEST_MONTH ? "bg-amber-400" : "bg-foreground/15"}`}
+        >
+          {index === BEST_MONTH ? (
+            <span className="recap-peek-glow absolute inset-0 rounded-t-sm" />
+          ) : null}
+        </span>
       ))}
     </div>
   )
@@ -133,10 +163,9 @@ function StreakRow() {
           className="recap-peek-light aspect-square flex-1 rounded-[3px] bg-orange-400"
         />
       ))}
-      <Flame
-        style={step(STREAK_DAYS)}
-        className="recap-peek-pop ms-1 size-6 shrink-0 fill-orange-400/30 text-orange-400"
-      />
+      <span style={step(STREAK_DAYS)} className="recap-peek-pop ms-1 shrink-0">
+        <Flame className="recap-peek-flicker size-6 fill-orange-400/30 text-orange-400" />
+      </span>
     </div>
   )
 }
@@ -144,7 +173,7 @@ function StreakRow() {
 function LanguageBar() {
   return (
     <div className="flex w-full flex-col gap-2.5">
-      <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
+      <div className="relative flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
         {LANGUAGE_SHARES.map((part, index) => (
           <span
             key={part.className}
@@ -152,6 +181,8 @@ function LanguageBar() {
             className={`recap-peek-fill h-full ${part.className}`}
           />
         ))}
+        {/* A light that slides across the bar now and then. */}
+        <span className="recap-peek-sheen absolute inset-y-0 w-1/4 bg-linear-to-r from-transparent via-white/45 to-transparent" />
       </div>
       <div className="flex gap-3">
         {LANGUAGE_SHARES.map((part, index) => (
@@ -190,7 +221,7 @@ function RankLine() {
         style={step(12)}
         className="recap-peek-pop absolute -top-1 right-0 grid size-6 place-items-center rounded-full bg-emerald-400/15 text-emerald-400"
       >
-        <TrendingUp className="size-3.5" />
+        <TrendingUp className="recap-peek-bob size-3.5" />
       </span>
     </div>
   )
@@ -199,14 +230,16 @@ function RankLine() {
 function MiniCard() {
   return (
     <div className="flex h-full w-full items-end justify-center">
-      <div className="recap-peek-tilt flex h-16 w-12 flex-col items-center gap-1 rounded-md bg-linear-to-b from-amber-200 to-amber-400 p-1.5 shadow-sm">
-        <span className="size-4 rounded-full bg-amber-900/25" />
-        <span className="h-1 w-7 rounded-full bg-amber-900/30" />
-        <span className="mt-auto grid w-full grid-cols-3 gap-0.5">
-          {Array.from({ length: 6 }, (_, index) => (
-            <span key={index} className="h-1 rounded-full bg-amber-900/25" />
-          ))}
-        </span>
+      <div className="recap-peek-tilt">
+        <div className="recap-peek-float flex h-16 w-12 flex-col items-center gap-1 rounded-md bg-linear-to-b from-amber-200 to-amber-400 p-1.5 shadow-sm">
+          <span className="size-4 rounded-full bg-amber-900/25" />
+          <span className="h-1 w-7 rounded-full bg-amber-900/30" />
+          <span className="mt-auto grid w-full grid-cols-3 gap-0.5">
+            {Array.from({ length: 6 }, (_, index) => (
+              <span key={index} className="h-1 rounded-full bg-amber-900/25" />
+            ))}
+          </span>
+        </div>
       </div>
     </div>
   )

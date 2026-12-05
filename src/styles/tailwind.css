@@ -2889,6 +2889,78 @@
     animation-duration: 900ms;
   }
 
+  /* Pointing at a card takes its drawings away for one layout, so they start over (see RecapPeek). */
+  .recap-peek-card[data-replay]
+    :is(
+      .recap-peek-pop,
+      .recap-peek-grow,
+      .recap-peek-light,
+      .recap-peek-fill,
+      .recap-peek-draw,
+      .recap-peek-tilt
+    ) {
+    animation-name: none;
+  }
+
+  /* One small detail per card, after the drawings have played: endless, slow, and stopped off screen. */
+  .recap-peek-blink,
+  .recap-peek-glow,
+  .recap-peek-flicker,
+  .recap-peek-sheen,
+  .recap-peek-bob,
+  .recap-peek-float {
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-delay: 1.6s;
+    animation-play-state: paused;
+  }
+
+  .recap-peek[data-seen]
+    ul:not([data-paused])
+    :is(
+      .recap-peek-blink,
+      .recap-peek-glow,
+      .recap-peek-flicker,
+      .recap-peek-sheen,
+      .recap-peek-bob,
+      .recap-peek-float
+    ) {
+    animation-play-state: running;
+  }
+
+  .recap-peek-blink {
+    opacity: 0;
+    animation-name: recap-peek-blink;
+    animation-duration: 2s;
+  }
+
+  .recap-peek-glow {
+    animation-name: recap-peek-glow;
+    animation-duration: 2.6s;
+  }
+
+  .recap-peek-flicker {
+    transform-origin: bottom center;
+    animation-name: recap-peek-flicker;
+    animation-duration: 1.4s;
+  }
+
+  .recap-peek-sheen {
+    left: -25%;
+    animation-name: recap-peek-sheen;
+    animation-duration: 4s;
+  }
+
+  .recap-peek-bob {
+    animation-name: recap-peek-bob;
+    animation-duration: 2.4s;
+  }
+
+  .recap-peek-float {
+    animation-name: recap-peek-float;
+    animation-duration: 4s;
+  }
+
   .recap-peek-card {
     transition:
       translate 200ms ease,
@@ -2921,6 +2993,53 @@
   }
   to {
     clip-path: inset(-25% 0 -25% 0);
+  }
+}
+
+@keyframes recap-peek-blink {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes recap-peek-glow {
+  50% {
+    box-shadow: 0 0 12px 1px rgb(251 191 36 / 0.55);
+  }
+}
+
+@keyframes recap-peek-flicker {
+  30% {
+    scale: 1.1 0.94;
+    rotate: -4deg;
+  }
+  60% {
+    scale: 0.96 1.08;
+    rotate: 3deg;
+  }
+}
+
+/* Crosses once in the first third, then waits, so the light passes every few seconds rather than without end. */
+@keyframes recap-peek-sheen {
+  0% {
+    translate: 0;
+  }
+  35%,
+  100% {
+    translate: 500%;
+  }
+}
+
+@keyframes recap-peek-bob {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+@keyframes recap-peek-float {
+  50% {
+    translate: 0 -3px;
+    rotate: 2deg;
   }
 }
 
