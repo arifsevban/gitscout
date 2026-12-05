@@ -2955,7 +2955,7 @@
 
   .recap-peek-float {
     animation-name: recap-peek-float;
-    animation-duration: 4s;
+    animation-duration: 5s;
   }
 }
 
@@ -3015,9 +3015,19 @@
   }
 }
 
+/* Rises and leans a touch one way, then the other, like a card held up to the light. */
 @keyframes recap-peek-float {
+  25% {
+    translate: 0 -2px;
+    rotate: 1.5deg;
+  }
   50% {
     translate: 0 -3px;
+    rotate: 0deg;
+  }
+  75% {
+    translate: 0 -2px;
+    rotate: -1.5deg;
   }
 }
 

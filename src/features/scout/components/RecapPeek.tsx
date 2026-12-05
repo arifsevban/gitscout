@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from "react"
 import { Flame, TrendingUp, UserRound } from "lucide-react"
 
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
-import { LANGUAGE_COLORS } from "@/features/scout/constants/language-colors.constants"
 import { usePauseOffscreen } from "@/features/scout/hooks/use-pause-offscreen"
 import { useSeenOnce } from "@/features/scout/hooks/use-seen-once"
 import * as m from "@/paraglide/messages.js"
@@ -25,11 +24,15 @@ const MENTOR_TONES = [
 /** Days in the streak row; the run lights up from the left. */
 const STREAK_DAYS = 10
 
-/** The language bar's three shares, largest first, in GitHub's own colours for them. */
+/**
+ * The language bar's three shares, largest first: blue, yellow and red, so no two look alike. Each share is wide
+ * enough for its logo and name to sit under its own part of the bar. Ruby's colour is its logo's red, since
+ * GitHub's darker one sinks into the dark card.
+ */
 const LANGUAGE_SHARES = [
-  { name: "TypeScript", share: 58 },
-  { name: "JavaScript", share: 27 },
-  { name: "Go", share: 15 }
+  { name: "TypeScript", share: 46, color: "#3178c6" },
+  { name: "JavaScript", share: 34, color: "#f1e05a" },
+  { name: "Ruby", share: 20, color: "#cc342d" }
 ] as const
 
 /**
@@ -97,10 +100,10 @@ const step = (index: number) => ({ "--i": index }) as CSSProperties
 
 const LEVEL_CLASS = [
   "bg-foreground/8",
-  "bg-sky-400/30",
-  "bg-sky-400/50",
-  "bg-sky-400/75",
-  "bg-sky-400"
+  "bg-emerald-400/30",
+  "bg-emerald-400/50",
+  "bg-emerald-400/75",
+  "bg-emerald-400"
 ] as const
 
 function ContributionGrid() {
@@ -114,7 +117,7 @@ function ContributionGrid() {
         >
           {/* Today, the newest day, keeps blinking softly. */}
           {index === GRID_LEVELS.length - 1 ? (
-            <span className="recap-peek-blink block size-full rounded-[2px] bg-sky-200" />
+            <span className="recap-peek-blink block size-full rounded-[2px] bg-emerald-200" />
           ) : null}
         </span>
       ))}
@@ -155,11 +158,11 @@ function StreakRow() {
         <span
           key={index}
           style={step(index)}
-          className="recap-peek-light aspect-square flex-1 rounded-[3px] bg-orange-400"
+          className="recap-peek-light aspect-square flex-1 rounded-[3px] bg-red-500"
         />
       ))}
       <span style={step(STREAK_DAYS)} className="recap-peek-pop ms-1 shrink-0">
-        <Flame className="recap-peek-flicker size-6 fill-orange-400/30 text-orange-400" />
+        <Flame className="recap-peek-flicker size-6 fill-red-500/30 text-red-500" />
       </span>
     </div>
   )
@@ -167,35 +170,32 @@ function StreakRow() {
 
 function LanguageBar() {
   return (
-    <div className="flex w-full flex-col gap-2.5">
-      <div className="relative flex h-3 w-full gap-0.5 overflow-hidden rounded-full">
-        {LANGUAGE_SHARES.map((part, index) => (
+    <div className="relative flex w-full gap-0.5">
+      {LANGUAGE_SHARES.map((part, index) => (
+        // Each language is a column as wide as its share: its part of the bar, and its logo under where it starts.
+        <div
+          key={part.name}
+          style={{ flexGrow: part.share, flexBasis: 0 }}
+          className="flex min-w-0 flex-col gap-2.5"
+        >
           <span
-            key={part.name}
-            style={{
-              ...step(index * 3),
-              width: `${part.share}%`,
-              background: LANGUAGE_COLORS[part.name]
-            }}
-            className="recap-peek-fill h-full"
+            style={{ ...step(index * 3), background: part.color }}
+            className={`recap-peek-fill h-3 ${index === 0 ? "rounded-s-full" : ""} ${index === LANGUAGE_SHARES.length - 1 ? "rounded-e-full" : ""}`}
           />
-        ))}
-        {/* A light that slides across the bar now and then. */}
-        <span className="recap-peek-sheen absolute inset-y-0 w-1/4 bg-linear-to-r from-transparent via-white/45 to-transparent" />
-      </div>
-      <div className="flex gap-2 overflow-hidden sm:gap-3">
-        {LANGUAGE_SHARES.map((part, index) => (
           <span
-            key={part.name}
             style={step(index * 3 + 4)}
             className="recap-peek-pop flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground"
           >
             <LanguageIcon name={part.name} loading="eager" className="size-4" />
-            {/* Logos alone on narrow cards, where three names don't fit. */}
+            {/* Logos alone on narrow cards, where the names don't fit. */}
             <span className="truncate max-sm:sr-only">{part.name}</span>
           </span>
-        ))}
-      </div>
+        </div>
+      ))}
+      {/* A light that slides across the bar now and then. */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-3 overflow-hidden rounded-full">
+        <span className="recap-peek-sheen absolute inset-y-0 w-1/4 bg-linear-to-r from-transparent via-white/45 to-transparent" />
+      </span>
     </div>
   )
 }
@@ -210,7 +210,7 @@ function RankLine() {
       >
         <polyline
           points="2,40 18,36 34,38 50,28 66,30 82,18 100,12"
-          className="fill-none stroke-emerald-400"
+          className="fill-none stroke-sky-400"
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -219,7 +219,7 @@ function RankLine() {
       </svg>
       <span
         style={step(12)}
-        className="recap-peek-pop absolute -top-1 right-0 grid size-6 place-items-center rounded-full bg-emerald-400/15 text-emerald-400"
+        className="recap-peek-pop absolute -top-1 right-0 grid size-6 place-items-center rounded-full bg-sky-400/15 text-sky-400"
       >
         <TrendingUp className="recap-peek-bob size-3.5" />
       </span>
