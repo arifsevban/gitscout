@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db"
 import { keyOf } from "@/features/scout/api/player-store-shared"
 import {
   sampleAdditions,
+  sampleListPlayers,
   sampleRankBaseline,
   sampleRisers,
   sampleTrends
@@ -32,6 +33,16 @@ export async function getLatestAdditions(
     .array(z.object({ login: z.string(), created_at: z.date() }))
     .parse(await sql`select login, created_at from players order by created_at desc limit ${limit}`)
   return rows.map((row) => ({ login: row.login, addedAt: row.created_at.toISOString() }))
+}
+
+/** Every stored player; the list compares it with its own count to notice deletions. */
+export async function countPlayers(): Promise<number> {
+  if (usesSampleData) return sampleListPlayers().length
+  const sql = getDb()
+  const [row] = z
+    .array(z.object({ count: z.coerce.number() }))
+    .parse(await sql`select count(*) as count from players`)
+  return row?.count ?? 0
 }
 
 /** Son `hours` saatte eklenen oyuncu sayısı. Saatlik sayım kişisel veri tutmadan toplu eklemeyi sınırlar; günlük sayım ana sayfada gösterilir. */

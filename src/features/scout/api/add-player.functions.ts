@@ -5,12 +5,13 @@ import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
 import { GithubError } from "@/features/scout/api/get-github-data.api"
-import { markListStale } from "@/features/scout/api/list-cache"
+import { cachedList, markListStale } from "@/features/scout/api/list-cache"
 import { createLookupGuard } from "@/features/scout/api/lookup-guard"
 import type { LookupFailure } from "@/features/scout/api/lookup-guard"
 import { countRecentPlayers } from "@/features/scout/api/player-activity-store"
 import { getScoredPlayer } from "@/features/scout/api/player-store"
 import { insertPlayer, takeLookup } from "@/features/scout/api/player-write-store"
+import { cachedProfile } from "@/features/scout/api/profile-cache"
 import {
   NEW_LOOKUPS_PER_IP,
   NEW_PLAYERS_PER_HOUR,
@@ -67,6 +68,20 @@ function requestIpBucket(): string {
 }
 
 /**
+ * A listed player comes from the cached profile, as on the profile page; the database is asked only for names
+ * the list doesn't have yet, which may have been added in the last few minutes.
+ */
+async function findPlayer(username: string): Promise<ScoredPlayer | null> {
+  const list = await cachedList()
+  const key = username.toLowerCase()
+  if (list.players.some((player) => player.login.toLowerCase() === key)) {
+    const profile = await cachedProfile(username, list)
+    if (profile) return profile.player
+  }
+  return await getScoredPlayer(username)
+}
+
+/**
  * Oyuncu kayıtlıysa GitHub'a gitmeden döner. Değilse bir kez çekilip kaydedilir;
  * kayıtlı veri sonradan değiştirilemez. Saatlik sınıra başarısız sorgular da sayılır: yoksa var olmayan
  * adlarla GitHub kotası sınırsızca harcanabilir ve yeni kartlar da yenileme de durur.
@@ -76,7 +91,7 @@ async function createPlayer(
   lookupBucket: string,
   onStage?: (stage: ScoutingStage) => void
 ): Promise<ScoredPlayer> {
-  const existing = await getScoredPlayer(username)
+  const existing = await findPlayer(username)
   if (existing) return existing
   if (usesSampleData) throw new Error("sample:read-only")
 

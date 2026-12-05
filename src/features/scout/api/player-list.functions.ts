@@ -5,7 +5,8 @@ import {
   cachedList,
   cachedPlayers,
   cachedRankBaseline,
-  cachedTrends
+  cachedTrends,
+  cachedViews
 } from "@/features/scout/api/list-cache"
 import { SPECIAL_CARDS_SAMPLE_LOGIN } from "@/features/scout/constants/profile.constants"
 import { dailyBest } from "@/features/scout/helpers/daily-best"
@@ -62,7 +63,9 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
       facets: LeaderboardFacets
       dailyBest: { world: DailyBestSlot[]; tr: DailyBestSlot[] }
     }> => {
-      const { players, recentLogins, columnViews } = await cachedList()
+      const { players, recentLogins } = await cachedList()
+      // Read after the list: queries share one connection.
+      const { columnViews } = await cachedViews()
       const viewed = players.map((player) => ({
         ...player,
         views: columnViews[player.login.toLowerCase()] ?? 0
@@ -174,7 +177,8 @@ const POPULAR_PRESETS = 6
 export const getDuelPresets = createServerFn({ method: "GET" })
   .validator(z.object({ seed: z.number().int().nonnegative().optional() }))
   .handler(async ({ data }): Promise<{ seed: number; tr: DuelPreset[]; world: DuelPreset[] }> => {
-    const { players, profileViews } = await cachedList()
+    const { players } = await cachedList()
+    const { profileViews } = await cachedViews()
     const seed = data.seed ?? Math.floor(Date.now() / HOUR_MS)
     const turkish = players.filter((player) => playerCountry(player) === "TR")
     return {

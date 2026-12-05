@@ -15,6 +15,7 @@ const db = vi.hoisted(() => ({
   getListPlayers: vi.fn(),
   getLatestAdditions: vi.fn(),
   getRecentLogins: vi.fn(),
+  countPlayers: vi.fn(),
   countRecentPlayers: vi.fn(),
   getRecentProfileViews: vi.fn(),
   getWeeklyTrends: vi.fn(),
@@ -51,6 +52,7 @@ describe("cachedList", () => {
     db.getLatestAdditions.mockResolvedValue([])
     db.getRecentLogins.mockResolvedValue([])
     db.countRecentPlayers.mockResolvedValue(0)
+    db.countPlayers.mockResolvedValue(0)
     db.getRecentProfileViews.mockResolvedValue({})
   })
 
@@ -62,11 +64,42 @@ describe("cachedList", () => {
     await (await freshListCache()).cachedList()
     await (await freshListCache()).cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
-    expect([...store.keys()]).toEqual([`list:${SCORE_VERSION}.1`])
+    expect([...store.keys()]).toEqual([`list:${SCORE_VERSION}.2`])
+  })
+
+  it("leaves views out of the list and reads them on their own", async () => {
+    db.getRecentProfileViews.mockResolvedValue({ ada: 3 })
+    const cache = await freshListCache()
+    await cache.cachedList()
+    expect(db.getRecentProfileViews).not.toHaveBeenCalled()
+    await expect(cache.cachedViews()).resolves.toEqual({
+      profileViews: { ada: 3 },
+      columnViews: { ada: 3 }
+    })
+    expect(db.getRecentProfileViews).toHaveBeenCalledTimes(2)
+  })
+
+  it("reads everything again once a player was deleted", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      const ada = { login: "Ada" }
+      db.getListPlayers.mockResolvedValue({ players: [ada, { login: "Bob" }], changedAt: {} })
+      db.mergeListPlayers.mockImplementation((players: unknown[]) => players)
+      db.countPlayers.mockResolvedValue(1)
+      const cache = await freshListCache()
+      await cache.cachedList()
+      db.getListPlayers.mockResolvedValue({ players: [ada], changedAt: {} })
+      vi.setSystemTime(Date.now() + 6 * 60_000)
+
+      await expect(cache.cachedList()).resolves.toMatchObject({ players: [ada] })
+      expect(db.getListPlayers).toHaveBeenLastCalledWith()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("reads everything again when the shared copy is unreadable", async () => {
-    store.set(`list:${SCORE_VERSION}.1`, "not a stored list")
+    store.set(`list:${SCORE_VERSION}.2`, "not a stored list")
     await expect((await freshListCache()).cachedList()).resolves.toMatchObject({ players: [] })
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
   })
@@ -79,17 +112,17 @@ describe("cachedList", () => {
     }))
     await (await freshListCache()).cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(2)
-    expect(store.has(`list:${SCORE_VERSION + 1}.1`)).toBe(true)
+    expect(store.has(`list:${SCORE_VERSION + 1}.2`)).toBe(true)
   })
 
   it("keeps sample lists out of the shared copy", async () => {
     env.usesSampleData = true
-    store.set(`list:${SCORE_VERSION}.1`, "a copy a real deployment stored")
+    store.set(`list:${SCORE_VERSION}.2`, "a copy a real deployment stored")
     const cache = await freshListCache()
     await cache.cachedList()
     await cache.cachedList()
     expect(db.getListPlayers).toHaveBeenCalledTimes(1)
-    expect(store.get(`list:${SCORE_VERSION}.1`)).toBe("a copy a real deployment stored")
+    expect(store.get(`list:${SCORE_VERSION}.2`)).toBe("a copy a real deployment stored")
     expect(store.size).toBe(1)
   })
 })

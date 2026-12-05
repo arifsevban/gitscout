@@ -3,6 +3,7 @@ import { z } from "zod"
 import { readShared, writeShared } from "@/lib/shared-cache"
 
 import {
+  countPlayers,
   countRecentPlayers,
   getLatestAdditions,
   getRankBaseline,
@@ -27,12 +28,25 @@ const LATEST_LIMIT = 12
 const LIST_CACHE_MS = 5 * 60_000
 
 /**
- * The whole list is ~1.2 MB, so it is read once an hour for all servers together; in between only the changed
- * players are. Rank-only columns such as views, and edits made directly in the database, wait for the full read.
+ * The whole list is over 1 MB and grows with every card, so it is read once a day for all servers together; in
+ * between only the changed players are. Every write to a player row, hand edits included, marks it changed; a
+ * player deleted by hand shows as a smaller count and brings the full read forward.
  */
-const FULL_LIST_MS = 60 * 60_000
-/** Longer than the oldest full copy any server accepts. */
-const SHARED_TTL_SECONDS = 3 * 60 * 60
+const FULL_LIST_MS = 24 * 60 * 60_000
+/** Longer than the oldest full copy any server accepts (1.5 × `FULL_LIST_MS`). */
+const SHARED_TTL_SECONDS = 48 * 60 * 60
+
+/** Views move with every visit but only weigh rankings and duel picks, so they are read once an hour. */
+const VIEWS_MS = 60 * 60_000
+
+/** Trend lines follow the weekly card refreshes spread over the week; a few hours late is fine. */
+const TRENDS_MS = 6 * 60 * 60_000
+
+/**
+ * Last week's ranks and the risers come from the same weekly snapshot, so they are read together, hourly: a
+ * new snapshot shows in both at about the same time.
+ */
+const SNAPSHOT_MS = 60 * 60_000
 
 /** Only the most viewed people weigh the ready-made duels. */
 const DUEL_VIEWS_LIMIT = 300
@@ -48,13 +62,19 @@ const listDataSchema = z.object({
   changedAt: z.record(z.string(), z.number()),
   recentLogins: z.array(z.string()),
   latest: z.array(z.object({ login: z.string(), addedAt: z.string() })),
-  lastDayCount: z.number(),
+  lastDayCount: z.number()
+})
+
+type ListData = z.infer<typeof listDataSchema>
+
+const viewsSchema = z.object({
+  /** The most viewed people's views over the last week, for the ready-made duels. */
   profileViews: z.record(z.string(), z.number()),
   /** Everyone's views for the leaderboard column. */
   columnViews: z.record(z.string(), z.number())
 })
 
-type ListData = z.infer<typeof listDataSchema>
+type Views = z.infer<typeof viewsSchema>
 
 const trendsSchema = z.record(z.string(), z.array(z.number()))
 
@@ -103,7 +123,7 @@ const pastRises = new Map<string, Rises["rises"]>()
  * projection, or a constant that decides the content (`TREND_WEEKS`, the views limits, `LANGUAGE_MIN_SHARE`,
  * the Gitscout badges). Older deployments still running write the same key, so they must agree on it.
  */
-const FORMAT = 1
+const FORMAT = 2
 const sharedKey = (name: string) => `${name}:${SCORE_VERSION}.${FORMAT}`
 
 /**
@@ -126,22 +146,29 @@ const list = createSharedSnapshot<ListData>({
   freshMs: LIST_CACHE_MS,
   fullMs: FULL_LIST_MS,
   ...sharedStore("list", listDataSchema),
-  loadFull: async (previous) => {
+  loadFull: async () => {
     // Son eklenenler listeden önce okunur: arada eklenen kişi şeritte olup listede eksik kalmasın.
     const latest = await getLatestAdditions(LATEST_LIMIT)
     const { players, changedAt } = await getListPlayers()
     const recentLogins = await getRecentLogins()
     const lastDayCount = await countRecentPlayers(24)
-    const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
-    const readViews = await getRecentProfileViews(VIEWS_COLUMN_DAYS, null)
-    // A failed read comes back empty; the last known counts are better than a column of zeros.
-    const columnViews =
-      Object.keys(readViews).length > 0 ? readViews : (previous?.columnViews ?? readViews)
-    return { players, changedAt, recentLogins, latest, lastDayCount, profileViews, columnViews }
+    return { players, changedAt, recentLogins, latest, lastDayCount }
   },
   update: async (data, since) => {
     const latest = await getLatestAdditions(LATEST_LIMIT)
     const changed = await getListPlayers(since)
+    const known = mergeListPlayers(data.players, changed.players).length
+    // Fewer rows than the list knows means someone was deleted, which no change read can show.
+    if ((await countPlayers()) < known) {
+      const { players, changedAt } = await getListPlayers()
+      return {
+        players,
+        changedAt,
+        latest,
+        recentLogins: await getRecentLogins(),
+        lastDayCount: await countRecentPlayers(24)
+      }
+    }
     return {
       ...data,
       players: mergeListPlayers(data.players, changed.players),
@@ -153,13 +180,31 @@ const list = createSharedSnapshot<ListData>({
   }
 })
 
+const loadViews = async (previous: Views | null): Promise<Views> => {
+  const profileViews = await getRecentProfileViews(7, DUEL_VIEWS_LIMIT)
+  const readViews = await getRecentProfileViews(VIEWS_COLUMN_DAYS, null)
+  // A failed read comes back empty; the last known counts are better than a column of zeros.
+  const columnViews =
+    Object.keys(readViews).length > 0 ? readViews : (previous?.columnViews ?? readViews)
+  return { profileViews, columnViews }
+}
+
+/** Kept apart from the list, so the list's change reads every few minutes never carry them. */
+const views = createSharedSnapshot<Views>({
+  freshMs: VIEWS_MS,
+  fullMs: VIEWS_MS,
+  ...sharedStore("views", viewsSchema),
+  loadFull: loadViews,
+  update: (data) => loadViews(data)
+})
+
 /**
  * Kept apart from the list, which every page loads: only the leaderboard and the home page draw the trend. The
  * lines hold full weeks, so they are only ever read whole.
  */
 const trends = createSharedSnapshot<Record<string, number[]>>({
-  freshMs: FULL_LIST_MS,
-  fullMs: FULL_LIST_MS,
+  freshMs: TRENDS_MS,
+  fullMs: TRENDS_MS,
   ...sharedStore("trends", trendsSchema),
   loadFull: async () => Object.fromEntries(await getWeeklyTrends(TREND_WEEKS)),
   update: async () => Object.fromEntries(await getWeeklyTrends(TREND_WEEKS))
@@ -167,17 +212,16 @@ const trends = createSharedSnapshot<Record<string, number[]>>({
 
 /** Like the trends: read whole, and only when someone turns the rank change column on. */
 const rankBaseline = createSharedSnapshot<Record<string, number>>({
-  freshMs: FULL_LIST_MS,
-  fullMs: FULL_LIST_MS,
+  freshMs: SNAPSHOT_MS,
+  fullMs: SNAPSHOT_MS,
   ...sharedStore("rank-baseline", rankBaselineSchema),
   loadFull: () => getRankBaseline(),
   update: () => getRankBaseline()
 })
 
-/** The weekly risers change once a week; an hourly read picks up a new snapshot soon enough. */
 const rises = createSharedSnapshot<RisesData>({
-  freshMs: FULL_LIST_MS,
-  fullMs: FULL_LIST_MS,
+  freshMs: SNAPSHOT_MS,
+  fullMs: SNAPSHOT_MS,
   // A new key: copies kept under the old one have another shape.
   ...sharedStore("rises-weeks", risesSchema),
   loadFull: loadRises,
@@ -196,6 +240,16 @@ export async function cachedPlayers(): Promise<ListPlayer[]> {
 
 /** Call after writing something the list shows. */
 export const markListStale = () => list.markStale()
+
+/** Views by lowercase login; a failed read shows none instead of failing the page. */
+export async function cachedViews(): Promise<Views> {
+  try {
+    return (await views.get()).data
+  } catch (error) {
+    console.error("Could not read profile views", error)
+    return { profileViews: {}, columnViews: {} }
+  }
+}
 
 /** Weekly lines by lowercase login; a failed read shows none instead of failing the table. */
 export async function cachedTrends(): Promise<Record<string, number[]>> {

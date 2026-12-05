@@ -20,6 +20,8 @@ const DAY_MS = 24 * 60 * 60_000
 const HOUR_MS = 60 * 60_000
 /** Keeps the longest life under `CHANGED_HOURS`, so no change is forgotten while a group still lives. */
 const SPREAD_MS = 4 * HOUR_MS
+/** How long the list reports a change (`CHANGED_HOURS` in the player store); a shared changed profile lives as long. */
+const CHANGED_TTL_SECONDS = 30 * 60 * 60
 /** The list's clock is the database's, a group's is the server's; changes this close to a read count as missed. */
 const CLOCK_MARGIN_MS = 2 * 60_000
 
@@ -104,18 +106,29 @@ async function cachedGroup(index: number, players: ListPlayer[]): Promise<Group>
   return group
 }
 
+const keptSchema = z.object({ at: z.number(), stored: groupSchema.shape.profiles.valueType })
+
 /**
- * A player the group is too old for, read on its own and kept until the list reports another change. One read
- * per change instead of one per view. A card waiting to be rescored is remembered as missing for a minute, so it
- * costs one such read a minute while each view still reads it live.
+ * A player the group is too old for, read on its own and kept until the list reports another change. The read
+ * is shared too, keyed by the change: servers start cold often, and each would otherwise read the same changed
+ * card from the database again. One read per change instead of one per view or per server. A card waiting to
+ * be rescored is remembered as missing for a minute, so it costs one such read a minute while each view still
+ * reads it live.
  */
 const changedProfile = (key: string, changedAt: number) =>
   changed.get(key, String(changedAt), async () => {
+    const sharedKey = `profile:${SCORE_VERSION}.${FORMAT}:${key}:${changedAt}`
+    const shared = await readShared(sharedKey, keptSchema)
+    if (shared) return shared
     // Taken before the query, like a group's.
     const at = Date.now()
     const { profiles } = await getCacheableProfiles([key])
     const stored = profiles[key]
-    return stored ? { at, stored } : null
+    if (!stored) return null
+    const kept = { at, stored }
+    // A newer change gets a new key, so this one only has to outlive the window the list reports changes in.
+    await writeShared(sharedKey, kept, CHANGED_TTL_SECONDS)
+    return kept
   })
 
 /**
