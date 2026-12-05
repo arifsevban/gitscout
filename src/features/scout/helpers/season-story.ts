@@ -116,6 +116,9 @@ export type SummaryFact =
 /** Repos the summary lists: as many as one half-width line holds stacked. */
 const MAX_SUMMARY_REPOS = 3
 
+/** Repos a report carries; the summary shows the first few, roomier pictures more. */
+const MAX_SEASON_REPOS = 5
+
 /**
  * The public repos with the most commits over the last year, most first. The player's own repos go by
  * their short name, an organisation's or someone else's keep the owner ("virastack/start"). The order says
@@ -129,7 +132,7 @@ export function seasonRepos(
   return repoCommits
     .filter((item) => item.commits > 0)
     .sort((a, b) => b.commits - a.commits)
-    .slice(0, MAX_SUMMARY_REPOS)
+    .slice(0, MAX_SEASON_REPOS)
     .map((item) =>
       item.repo.toLowerCase().startsWith(own) ? item.repo.slice(own.length) : item.repo
     )
@@ -304,7 +307,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   slides.push({
     kind: "finale",
-    facts: summaryFacts(slides, report.repos)
+    facts: summaryFacts(slides, report.repos.slice(0, MAX_SUMMARY_REPOS))
   })
   return slides
 }

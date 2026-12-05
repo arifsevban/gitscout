@@ -11,7 +11,6 @@ import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonS
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
-import { seasonAddress } from "@/features/scout/helpers/season-share-text"
 import type { SeasonStorySlide as Slide, SummaryFact } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import {
@@ -173,15 +172,7 @@ export function SeasonStoryFinaleSlide({
           >
             {actions.share}
           </div>
-        ) : (
-          <p
-            style={step(3)}
-            className="mt-auto flex items-center gap-2 font-mono text-base font-bold text-(--accent)"
-          >
-            <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
-            {seasonAddress(card.login)}
-          </p>
-        )}
+        ) : null}
       </Part>
     </Screen>
   )

@@ -250,7 +250,7 @@ describe("storyFigureSize", () => {
 })
 
 describe("seasonRepos", () => {
-  it("keeps the three most committed repos, the player's own by short name and others with the owner", () => {
+  it("keeps the most committed repos, the player's own by short name and others with the owner", () => {
     expect(
       seasonRepos(
         [
@@ -262,7 +262,15 @@ describe("seasonRepos", () => {
         ],
         "omergulcicek"
       )
-    ).toEqual(["site", "virastack/virastack.com", "virastack/start"])
+    ).toEqual(["site", "virastack/virastack.com", "virastack/start", "other/tool"])
+  })
+
+  it("keeps five at most", () => {
+    const many = Array.from({ length: 8 }, (_, index) => ({
+      repo: `omergulcicek/repo${index}`,
+      commits: 100 - index
+    }))
+    expect(seasonRepos(many, "omergulcicek")).toHaveLength(5)
   })
 })
 
@@ -279,6 +287,11 @@ describe("summary", () => {
       "repos"
     ])
     expect(storyScreenName("finale")).toBe("summary")
+    // The report may carry five repos; the summary line holds three.
+    const many = seasonStorySlides({ ...report(), repos: ["a", "b", "c", "d", "e"] }).at(-1)
+    const repos =
+      many?.kind === "finale" ? many.facts.find((fact) => fact.kind === "repos") : undefined
+    expect(repos?.kind === "repos" ? repos.names : []).toEqual(["a", "b", "c"])
     expect(storyScreenName("place")).toBe("place")
   })
 })
