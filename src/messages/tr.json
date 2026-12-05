@@ -961,14 +961,7 @@
   "thanks_first_verified": "İlk onaylı profil",
   "thanks_code_title": "Katkıda bulunanlar",
   "thanks_code_description": "PR'ı Gitscout'a kabul edilen herkes.",
-  "thanks_pr_count": {
-    "declarations": ["input count", "local countPlural = count: plural"],
-    "selectors": ["countPlural"],
-    "match": {
-      "countPlural=one": "{count}\u00a0PR",
-      "countPlural=other": "{count}\u00a0PR"
-    }
-  },
+  "thanks_pr_link": "PR'lar",
   "thanks_ideas_title": "Fikirler",
   "thanks_ideas_description": "Siteye özellik olarak giren fikirler.",
   "thanks_idea_readme_badge": "README rozeti",

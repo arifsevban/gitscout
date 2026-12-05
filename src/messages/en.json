@@ -989,14 +989,7 @@
   "thanks_first_verified": "First verified profile",
   "thanks_code_title": "Code contributors",
   "thanks_code_description": "Everyone whose pull request was merged into Gitscout.",
-  "thanks_pr_count": {
-    "declarations": ["input count", "local countPlural = count: plural"],
-    "selectors": ["countPlural"],
-    "match": {
-      "countPlural=one": "{count}\u00a0PR",
-      "countPlural=other": "{count}\u00a0PRs"
-    }
-  },
+  "thanks_pr_link": "PRs",
   "thanks_ideas_title": "Ideas",
   "thanks_ideas_description": "Ideas that turned into features on the site.",
   "thanks_idea_readme_badge": "README badge",

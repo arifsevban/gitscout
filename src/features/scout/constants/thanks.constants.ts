@@ -28,10 +28,10 @@ export const THANKS_MILESTONES: { id: ThanksMilestoneId; person: ThanksPerson; d
   { id: "coffee", person: PEOPLE.enderahmetyurt }
 ]
 
-/** Merged pull requests per contributor, most first. Update by hand when a new PR is merged. */
-export const THANKS_CONTRIBUTORS: { person: ThanksPerson; prs: number }[] = [
-  { person: PEOPLE.enderahmetyurt, prs: 5 },
-  { person: PEOPLE.ohualtex, prs: 4 }
+/** People with a merged pull request. Counts are not shown: the link opens their live list on GitHub. */
+export const THANKS_CONTRIBUTORS: { person: ThanksPerson }[] = [
+  { person: PEOPLE.enderahmetyurt },
+  { person: PEOPLE.ohualtex }
 ]
 
 export type ThanksIdeaId = "readme-badge" | "og-images" | "github-login" | "player-form"

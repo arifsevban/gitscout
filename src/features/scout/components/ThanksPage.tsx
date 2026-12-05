@@ -147,16 +147,16 @@ export function ThanksPage() {
         description={m.thanks_code_description()}
       >
         <ul className="surface divide-y">
-          {THANKS_CONTRIBUTORS.map(({ person, prs }) => (
+          {THANKS_CONTRIBUTORS.map(({ person }) => (
             <li key={person.login} className="flex items-center justify-between gap-3 px-4 py-3">
               <PersonLink person={person} />
               <a
                 href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground tabular-nums underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+                className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
               >
-                {m.thanks_pr_count({ count: prs })}
+                {m.thanks_pr_link()}
                 <ExternalLink aria-hidden className="size-3.5" />
                 <span className="sr-only">{m.new_tab()}</span>
               </a>
