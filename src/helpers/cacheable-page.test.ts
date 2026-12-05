@@ -15,6 +15,8 @@ describe("isCacheablePage", () => {
     "/special-cards",
     "/hall-of-fame",
     "/tr/hall-of-fame",
+    "/github-stars",
+    "/tr/github-stars",
     "/about",
     "/u/torvalds/recap",
     "/tr/u/torvalds/recap",

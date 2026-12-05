@@ -4,7 +4,7 @@
  * browser. `/recap` (a redirect to each person's own report) and profiles stay out.
  */
 const CACHEABLE =
-  /^(?:\/tr)?(?:\/|\/leaderboard|\/top(?:\/[^/]+)?|\/vs(?:\/[^/]+\/[^/]+)?|\/special-cards|\/hall-of-fame|\/about|\/u\/[^/]+\/recap)?\/?$/
+  /^(?:\/tr)?(?:\/|\/leaderboard|\/top(?:\/[^/]+)?|\/vs(?:\/[^/]+\/[^/]+)?|\/special-cards|\/hall-of-fame|\/github-stars|\/about|\/u\/[^/]+\/recap)?\/?$/
 
 export function isCacheablePage(pathname: string): boolean {
   return CACHEABLE.test(pathname)

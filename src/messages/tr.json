@@ -1082,5 +1082,11 @@
   "hall_of_fame_creator_of": "{work} yaratıcısı",
   "hall_of_fame_card": "{name} — {work}",
   "special_cards_hall_of_fame_title": "Onur Listesi",
-  "special_cards_hall_of_fame_lead": "Öne çıkan isimlere ve katkı verenlere özel tasarlanmış imzalı kartlar."
+  "special_cards_hall_of_fame_lead": "Öne çıkan isimlere ve katkı verenlere özel tasarlanmış imzalı kartlar.",
+  "nav_github_stars": "GitHub Stars",
+  "meta_github_stars": "GitHub Stars · Gitscout",
+  "meta_github_stars_description": "GitHub Stars programındaki tüm geliştiricilerin Gitscout kartları.",
+  "github_stars_title": "GitHub Stars",
+  "github_stars_lead": "GitHub'ın bilgi paylaşımı ve topluluğa katkıları için Stars programıyla tanıdığı geliştiricilerin kartları.",
+  "github_stars_on_leaderboard": "Liderlik tablosunda gör"
 }

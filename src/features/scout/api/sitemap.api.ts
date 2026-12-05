@@ -13,6 +13,7 @@ const PATHS = [
   "/vs",
   "/special-cards",
   "/hall-of-fame",
+  "/github-stars",
   "/about",
   "/thanks"
 ]

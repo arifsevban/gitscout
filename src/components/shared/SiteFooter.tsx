@@ -77,6 +77,11 @@ export function SiteFooter() {
                     {m.nav_hall_of_fame()}
                   </Link>
                 </li>
+                <li>
+                  <Link to="/{-$lang}/github-stars" params={{ lang }} className={navLinkClass}>
+                    {m.nav_github_stars()}
+                  </Link>
+                </li>
               </ul>
             </div>
             <div className="flex flex-col gap-3">

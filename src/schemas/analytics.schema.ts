@@ -11,6 +11,7 @@ const FIXED_PAGES = [
   "about",
   "special-cards",
   "hall-of-fame",
+  "github-stars",
   "recap",
   "history",
   "risers",

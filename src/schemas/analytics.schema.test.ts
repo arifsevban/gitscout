@@ -11,6 +11,8 @@ describe("pagePathSchema", () => {
       "/special-cards",
       "/hall-of-fame",
       "/tr/hall-of-fame",
+      "/github-stars",
+      "/tr/github-stars",
       "/recap",
       "/history",
       "/tr/risers",
