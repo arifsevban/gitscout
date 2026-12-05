@@ -71,7 +71,8 @@ function MainLanguage({
       data-enter="right"
       className={cn(
         "season-story-lead-card flex flex-col gap-3 rounded-3xl p-5",
-        wide && "mt-auto"
+        // A little further from the label on a portrait screen, so the tilted card doesn't crowd it.
+        wide ? "mt-auto" : "mt-4"
       )}
     >
       <div className="flex items-start justify-between gap-3">
