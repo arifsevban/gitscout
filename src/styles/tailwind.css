@@ -1432,12 +1432,27 @@
   color: var(--ink);
 }
 
+/* Moving between screens, the ground and the type colour blend into the next screen's over a short beat
+   instead of switching at once; only the colours are kept as longhands above, so they can transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .season-story-live {
+    transition:
+      background-color 450ms ease-out,
+      color 450ms ease-out;
+  }
+
+  /* The flag fades up behind the rank screen rather than appearing in one frame. */
+  .season-story-backdrop {
+    animation: season-story-fade 600ms ease-out both;
+  }
+}
+
 /* The dark screens keep the share image's ground: no glow in the screen's or the card's colour, only a faint
    neutral light from the top, as on the home and recap heroes. The screen's colour stays on its type, cards
    and bars; the filled and flag screens below keep their own backgrounds. */
 .season-story-frame:is([data-tone="top"], [data-tone="bottom"], [data-tone="center"]) {
-  background:
-    radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%), #0a0a0a;
+  background-image: radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%);
+  background-color: #0a0a0a;
 }
 
 /* The two big-number screens fill the frame with their colour and set the type dark, or light over a dark
@@ -1447,9 +1462,8 @@
   --ink-soft: rgb(10 10 10 / 0.8);
   --mark: #0a0a0a;
   --track: rgb(10 10 10 / 0.22);
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%),
-    var(--screen, var(--tier));
+  background-image: radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%);
+  background-color: var(--screen, var(--tier));
 }
 
 .season-story-frame[data-tone="fill"]::before {
@@ -1484,7 +1498,8 @@
 
 /* Two sides of a duel: the plain dark frame, so the two faces carry the screen. */
 .season-story-frame[data-tone="duel"] {
-  background: #0a0a0a;
+  background-image: none;
+  background-color: #0a0a0a;
 }
 
 /* The contributions screen's change against last year: a dark card on the green, tilted like the
@@ -1569,7 +1584,8 @@
 
 /* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
 .season-story-frame[data-tone="plain"] {
-  background: #070707;
+  background-image: none;
+  background-color: #070707;
 }
 
 .season-story-frame[data-tone="plain"]::before {
@@ -1609,7 +1625,8 @@
   /* The green label disappears on a red or green flag, so it turns white here. */
   --mark: #fff;
   --track: rgb(255 255 255 / 0.28);
-  background: #0a0a0a;
+  background-image: none;
+  background-color: #0a0a0a;
 }
 
 .season-story-backdrop {
