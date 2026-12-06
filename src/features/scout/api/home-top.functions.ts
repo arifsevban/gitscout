@@ -7,6 +7,7 @@ import {
   cachedPlayers,
   cachedRiserWeeks,
   cachedRises,
+  cachedSnapshotRatings,
   cachedTrends,
   cachedWeekRises
 } from "@/features/scout/api/list-cache"
@@ -28,6 +29,7 @@ import {
 } from "@/features/scout/helpers/country-pages"
 import { countrySummary } from "@/features/scout/helpers/country-summary"
 import { featuredOrder } from "@/features/scout/helpers/featured-players"
+import { liveRisers } from "@/features/scout/helpers/live-risers"
 import { countPlayerCountries, playerCountry } from "@/features/scout/helpers/player-country"
 import { languageFromSlug, playersByLanguage } from "@/features/scout/helpers/player-language"
 import { weekId } from "@/features/scout/helpers/riser-weeks"
@@ -125,12 +127,18 @@ export const getRisers = createServerFn({ method: "GET" })
     const [players, weeks] = await Promise.all([cachedPlayers(), cachedRiserWeeks()])
     const options = weeks.map((week) => ({ id: weekId(week.takenAt), ...week }))
     const newest = weeklyRisers(await cachedRises(), players)
+    const baseline = await cachedSnapshotRatings()
+    const live = {
+      entries: liveRisers(players, baseline.ratings),
+      since: baseline.takenAt
+    }
     const page = (risers: WeeklyRisers, week: string | null, fallback: boolean) => ({
       ...risers,
       nextAt: newest.nextAt,
       weeks: options,
       week,
-      fallback
+      fallback,
+      live
     })
 
     const asked = data.week ? weeks.find((week) => weekId(week.takenAt) === data.week) : undefined

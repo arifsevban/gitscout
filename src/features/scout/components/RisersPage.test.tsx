@@ -45,7 +45,8 @@ describe("RisersPage", () => {
       nextAt: "2026-12-07T00:00:00Z",
       weeks: [],
       week: null,
-      fallback: false
+      fallback: false,
+      live: { entries: [], since: null }
     }
     mockGetRisers.mockResolvedValue(empty)
 
@@ -75,7 +76,8 @@ describe("RisersPage", () => {
         { id: "2026-11-30", takenAt: "2026-11-30T00:00:00Z", previousAt: "2026-11-23T00:00:00Z" }
       ],
       week: "2026-11-30",
-      fallback: false
+      fallback: false,
+      live: { entries: [], since: null }
     }
     mockGetRisers.mockResolvedValue(data)
 
@@ -96,5 +98,42 @@ describe("RisersPage", () => {
     expect(screen.getByText("79 → 91")).toBeInTheDocument()
     expect(screen.getByText("84 → 89")).toBeInTheDocument()
     expect(screen.getByText("84 → 85")).toBeInTheDocument()
+  })
+  it("shows verified owners' gains so far next to the newest week", async () => {
+    const data: RisersPageData = {
+      entries: [{ player: makePlayer("ada", "Ada Dev", 91), before: 79, after: 91 }],
+      total: 1,
+      previousAt: "2026-11-23T00:00:00Z",
+      takenAt: "2026-11-30T00:00:00Z",
+      nextAt: "2026-12-07T00:00:00Z",
+      weeks: [
+        { id: "2026-11-30", takenAt: "2026-11-30T00:00:00Z", previousAt: "2026-11-23T00:00:00Z" }
+      ],
+      week: "2026-11-30",
+      fallback: false,
+      live: {
+        entries: [
+          {
+            player: { ...makePlayer("grace", "Grace Dev", 86), verified: true },
+            before: 85,
+            after: 86
+          }
+        ],
+        since: "2026-11-30T00:00:00Z"
+      }
+    }
+    mockGetRisers.mockResolvedValue(data)
+
+    renderRisers()
+
+    expect(
+      await screen.findByRole("heading", { name: "Verified accounts · this week" })
+    ).toBeInTheDocument()
+    expect(screen.getByText(/rose since the November 30 update/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Get your card verified" })).toBeInTheDocument()
+    expect(screen.getByText("85 → 86")).toBeInTheDocument()
+    // Only the verified card wears the check in its corner.
+    expect(screen.getAllByRole("img", { name: "Verified account" })).toHaveLength(1)
+    expect(screen.getByRole("heading", { level: 2, name: "+10 or more" })).toBeInTheDocument()
   })
 })

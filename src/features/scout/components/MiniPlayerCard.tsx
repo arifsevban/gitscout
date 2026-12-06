@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Star } from "lucide-react"
+import { BadgeCheck, Star } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -18,6 +18,9 @@ import { countryName, playerCountry } from "@/features/scout/helpers/player-coun
 import { CreatorIcon } from "@/features/scout/icons/CreatorIcon"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+
+const CORNER_BADGE_CLASS =
+  "flex size-4 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/30"
 
 type MiniPlayerCardProps = {
   player: ListPlayer
@@ -40,7 +43,7 @@ export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps)
       className="scout-card card-lift flex rounded-xl p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="scout-card-inner relative flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-3">
-        {/* Avatar ortada durur; bayrak sol üst, GitHub Star yıldızı sağ üst köşedeki boşluğa yerleşir, akışı itmez. */}
+        {/* Avatar ortada durur; bayrak sol üst, onay işareti ve GitHub Star yıldızı sağ üst köşedeki boşluğa yerleşir, akışı itmez. */}
         {country ? (
           <FlagImage
             src={COUNTRY_FLAG_URLS[country]}
@@ -49,23 +52,38 @@ export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps)
             className={cn(FLAG_CLASS, "absolute top-2 left-2 h-3")}
           />
         ) : null}
-        {creator ? (
-          <span
-            role="img"
-            aria-label={creatorHonorWish(creator)}
-            title={creatorHonorWish(creator)}
-            className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/30"
-          >
-            <CreatorIcon creator={creator} size={10} />
-          </span>
-        ) : isGithubStar(player.login) ? (
-          <span
-            role="img"
-            aria-label={m.github_star()}
-            title={m.github_star()}
-            className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/30"
-          >
-            <Star aria-hidden className="size-2.5 fill-github-star text-github-star" />
+        {/* Verified sits left of the creator or GitHub Star badge, so neither hides the other. */}
+        {player.verified || creator || isGithubStar(player.login) ? (
+          <span className="absolute top-1.5 right-1.5 flex gap-0.5">
+            {player.verified ? (
+              <span
+                role="img"
+                aria-label={m.verified_label()}
+                title={m.verified_label()}
+                className="flex size-4 items-center justify-center"
+              >
+                <BadgeCheck aria-hidden className="size-4 text-verified" />
+              </span>
+            ) : null}
+            {creator ? (
+              <span
+                role="img"
+                aria-label={creatorHonorWish(creator)}
+                title={creatorHonorWish(creator)}
+                className={CORNER_BADGE_CLASS}
+              >
+                <CreatorIcon creator={creator} size={10} />
+              </span>
+            ) : isGithubStar(player.login) ? (
+              <span
+                role="img"
+                aria-label={m.github_star()}
+                title={m.github_star()}
+                className={CORNER_BADGE_CLASS}
+              >
+                <Star aria-hidden className="size-2.5 fill-github-star text-github-star" />
+              </span>
+            ) : null}
           </span>
         ) : null}
         <img

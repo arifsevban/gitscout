@@ -1,5 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { getRouteApi } from "@tanstack/react-router"
+import { getRouteApi, Link } from "@tanstack/react-router"
+import { BadgeCheck } from "lucide-react"
+
+import { getLangParam } from "@/helpers/localized-url"
 
 import {
   Select,
@@ -41,6 +44,8 @@ export function RisersPage() {
   const locale = getLocale()
   const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
   const [newest] = data.weeks
+  // The verified owners' daily gains sit with the newest week only; an older week picked from the list stands alone.
+  const liveSince = !newest || data.week === newest.id ? data.live.since : null
   // The picker names the shown week, even when there is only one, so the line below leaves its dates out.
   const showPicker = items.length > 0 && data.week !== null
   // The week the next snapshot closes, shown first but not selectable until it is in.
@@ -111,6 +116,47 @@ export function RisersPage() {
           <p className="text-sm text-muted-foreground">{m.risers_fallback()}</p>
         ) : null}
       </PageHeader>
+
+      {liveSince ? (
+        // A side note to the weekly list, not a list of its own: the weekly list counts everyone.
+        <section
+          className="flex flex-col gap-4 rounded-xl border bg-muted/40 p-4"
+          aria-labelledby="risers-live"
+        >
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <BadgeCheck aria-hidden className="size-4 shrink-0 text-verified" />
+              <h2 id="risers-live" className="text-sm font-semibold">
+                {m.risers_live_title()}
+              </h2>
+              {data.live.entries.length > 0 ? (
+                <span className="text-sm text-muted-foreground">
+                  {m.risers_group_count({ count: number(data.live.entries.length) })}
+                </span>
+              ) : null}
+            </div>
+            <p className="text-sm text-balance text-muted-foreground">
+              {m.risers_live_lead({ date: snapshotDate(liveSince, locale) })}{" "}
+              <Link
+                to="/{-$lang}/login"
+                params={{ lang: getLangParam() }}
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                {m.risers_live_cta()}
+              </Link>
+            </p>
+          </div>
+          {data.live.entries.length > 0 ? (
+            <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
+              {data.live.entries.map((entry) => (
+                <li key={entry.player.login} className="flex flex-col gap-1.5">
+                  <RiserItem {...entry} />
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </section>
+      ) : null}
 
       {data.entries.length === 0 ? (
         <p className="text-muted-foreground">{m.risers_empty()}</p>

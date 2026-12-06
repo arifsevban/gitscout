@@ -406,6 +406,15 @@ export type RisersPageData = WeeklyRisers & {
   week: string | null
   /** True when nobody rose in the newest week, so the newest week someone did is shown instead. */
   fallback: boolean
+  /** Cards that rose since the newest snapshot, before the next one turns them into a week. */
+  live: LiveRisers
+}
+
+/** This week's risers so far, measured against the newest snapshot. */
+export type LiveRisers = {
+  entries: RiserEntry[]
+  /** The snapshot they are measured against; null before the first one. */
+  since: string | null
 }
 
 /** The weekly risers: cards whose score rose between the last two snapshots, biggest gain first. */
