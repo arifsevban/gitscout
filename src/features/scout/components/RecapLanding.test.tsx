@@ -13,6 +13,7 @@ const FEATURED = [card("hourcard", "Card Of The Hour"), card("octocat", "The Oct
 
 const LANDING: RecapLandingData = {
   featured: { world: FEATURED, tr: FEATURED },
+  examples: [card("verifieddev", "Verified Dev")],
   total: 1700,
   countries: { top: [], total: 0 }
 }
@@ -49,6 +50,13 @@ describe("RecapLanding", () => {
     expect(screen.getByRole("button", { name: "Watch the recap" })).toBeInTheDocument()
     expect(screen.getByTestId("card")).toHaveTextContent("Card Of The Hour")
     expect(screen.queryByRole("link", { name: "Watch my recap" })).toBeNull()
+  })
+
+  it("lets visitors try a verified account's recap and points to the GitHub repo", async () => {
+    renderLanding(null)
+    const example = await screen.findByRole("link", { name: "Open the recap of Verified Dev" })
+    expect(example).toHaveAttribute("href", "/u/verifieddev/recap")
+    expect(screen.getByRole("link", { name: /GitHub/ })).toBeInTheDocument()
   })
 
   it("signed in with a card: their own card first and a button that plays their recap", async () => {

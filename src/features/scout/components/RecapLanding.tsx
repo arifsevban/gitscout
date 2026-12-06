@@ -8,11 +8,13 @@ import { cn } from "cn"
 import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { recapLandingQueryOptions } from "@/features/scout/api/players.queries"
 import type { RecapLandingData } from "@/features/scout/api/recap-landing.functions"
 import type { SeasonEntry } from "@/features/scout/api/season-entry.functions"
 import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
+import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FlagImage } from "@/features/scout/components/FlagImage"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapPeek } from "@/features/scout/components/RecapPeek"
@@ -32,8 +34,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 const SNOW_FLAKES = 80
 
 /**
- * The recap's home page: a large title, the home page's username box, how many recaps are ready, and a New Year
- * card that opens its recap. The box works as on the home page, finding the card or making it, but leads to the
+ * The recap's home page: a large title, the home page's username box, verified accounts to try, how many recaps
+ * are ready, and a New Year card that opens its recap. The box works as on the home page, finding the card or making it, but leads to the
  * recap with its story playing instead of the card page; anyone's name works. Signed in with a card, a button
  * plays the person's own recap and their card comes first; otherwise the card is the card of the hour.
  */
@@ -58,7 +60,8 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
         <div aria-hidden className="home-hero-bg">
           <HeroDotField />
         </div>
-        <section className="flex max-w-2xl flex-col gap-5 pt-4 sm:pt-8">
+        {/* Pinned to the top on wide screens, so the title and the box sit where the home page's do, under its pill. */}
+        <section className="flex max-w-2xl flex-col gap-5 pt-2 sm:pt-4 lg:self-start lg:pt-20">
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {own ? m.recap_landing_title_own({ year: SEASON_YEAR }) : m.recap_landing_title()}
           </h1>
@@ -73,7 +76,9 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
             submitLabel={m.recap_landing_submit()}
           />
           {own ? <WatchOwnRecap login={own.login} /> : null}
+          <ExamplePlayers players={data.examples} destination="recap" />
           <Proof data={data} />
+          <GithubStarLink placement="recap" className="self-start" />
         </section>
         <FeaturedRecapCard players={cards} />
       </div>

@@ -50,10 +50,7 @@ export function RecapPeek() {
       aria-labelledby="recap-peek-title"
       className="recap-peek flex flex-col gap-4"
     >
-      <h2
-        id="recap-peek-title"
-        className="font-mono text-xs tracking-widest text-muted-foreground uppercase"
-      >
+      <h2 id="recap-peek-title" className="text-xl font-semibold text-balance">
         {m.recap_peek_title()}
       </h2>
       <ul ref={listRef} className="grid grid-cols-2 gap-3 md:grid-cols-3">
