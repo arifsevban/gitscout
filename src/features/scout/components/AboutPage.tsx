@@ -3,7 +3,6 @@ import type { ComponentType, ReactNode } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 import {
-  ArrowDownRight,
   Bot,
   Building2,
   Calculator,
@@ -31,48 +30,70 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
+import { AboutPrivacyTable } from "@/features/scout/components/AboutPrivacyTable"
+import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { PageHeader } from "@/features/scout/components/PageHeader"
-import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
   ACT,
+  ACTIVE_REPOS,
   COM,
+  CON,
   FULL_STACK_MIN_SHARE,
   IMP,
+  RARITY_THRESHOLDS,
   REFRESH,
   REP,
+  SNAPSHOT_SCHEDULE,
   STAT_ORDER,
   STAT_WEIGHTS
 } from "@/features/scout/constants/scoring.constants"
 import { number, percent, statLabel } from "@/features/scout/helpers/player-text"
+import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
 import type { StatKey } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 const STAT_DESCRIPTIONS: Record<StatKey, () => string> = {
   act: m.about_stat_act,
   imp: m.about_stat_imp,
   com: m.about_stat_com,
   rep: m.about_stat_rep,
-  con: m.about_stat_con,
+  con: () => m.about_stat_con({ years: CON.years.span }),
   exp: m.about_stat_exp
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Name of the weekday ratings are recorded on, read from the snapshot schedule so the copy can't drift. */
+function snapshotWeekday(): string {
+  const locale = getLocale()
+  // 1 January 2023 was a Sunday, so adding `weekday` days lands on the scheduled day (0 = Sunday).
+  const day = new Date(Date.UTC(2023, 0, 1) + SNAPSHOT_SCHEDULE.weekday * DAY_MS)
+  const name = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(day)
+  // Turkish writes weekday names in lower case mid-sentence; English keeps the capital.
+  return locale === "tr" ? name.toLocaleLowerCase(locale) : name
+}
+
+const iconMin = () => RARITY_THRESHOLDS.find((threshold) => threshold.rarity === "icon")?.min ?? 0
 
 /** Sayılar sabitlerden okunur; mesajlar render sırasında çağrıldığı için dil değişince güncellenir. */
 function faqItems() {
   // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
   return [
-    { id: "low", icon: TrendingDown, question: m.about_faq_low_q(), answer: m.about_faq_low_a() },
     {
-      id: "drop",
-      icon: ArrowDownRight,
-      question: m.about_faq_drop_q(),
-      answer: m.about_faq_drop_a()
+      id: "low",
+      icon: TrendingDown,
+      question: m.about_faq_low_q(),
+      answer: m.about_faq_low_a({ years: CON.years.span })
     },
     {
       id: "org",
       icon: Building2,
       question: m.about_faq_org_q(),
       answer: m.about_faq_org_a({
+        minCommits: number(ACTIVE_REPOS.contributedMinCommits),
+        maxRepos: number(ACTIVE_REPOS.max),
         share: percent(IMP.maintainerShare * 100),
         weight: percent(REP.ownOrgPrWeight * 100)
       })
@@ -90,7 +111,7 @@ function faqItems() {
       id: "refresh",
       icon: RefreshCw,
       question: m.about_faq_refresh_q(),
-      answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays })
+      answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays, weekday: snapshotWeekday() })
     },
     {
       id: "role",
@@ -162,9 +183,10 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
-        <p className={bodyClass}>
-          <RichInlineText text={m.about_score_intro()} />
-        </p>
+        <RichText
+          className={bodyClass}
+          text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
+        />
         <dl className="surface divide-y">
           {STAT_ORDER.map((key) => (
             <div
@@ -182,9 +204,14 @@ export function AboutPage() {
           ))}
         </dl>
         <p className={bodyClass}>
-          <RichInlineText text={m.about_score_note({ followers: number(COM.followers.fullAt) })} />
+          <RichInlineText
+            text={m.about_score_note({
+              followers: number(COM.followers.fullAt),
+              icon: iconMin()
+            })}
+          />
         </p>
-        <RarityLegend />
+        <AboutRarityLegend />
       </Section>
 
       <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
@@ -223,7 +250,11 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
-        <RichText className={bodyClass} text={m.about_privacy_body()} />
+        <p className={bodyClass}>{m.about_privacy_intro()}</p>
+        <AboutPrivacyTable />
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_privacy_processors()} />
+        </p>
         {/* "Kartının kaldırılmasını mı istiyorsun?" bağlantıları buraya iner; aynı kırmızıyla eşleşir. */}
         <div id="remove-card" className="flex scroll-mt-24 flex-col gap-1">
           <h3 className="text-sm font-semibold text-destructive">{m.remove_card_link()}</h3>
