@@ -48,10 +48,10 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
           <h2 id="scout-report-heading" className="text-xl font-semibold">
             {m.scout_report_title()}
           </h2>
-          {ovr === null ? null : <BandChip ovr={ovr} />}
+          {ovr === null || scoutBand(ovr) === "starter" ? null : <BandChip ovr={ovr} />}
         </div>
         {/* Says who the "top %" figures are measured against, only when one is shown. */}
-        {hasShare ? (
+        {hasShare && !quiet ? (
           <p className="text-xs text-pretty text-muted-foreground">
             {pool.position
               ? m.compare_title_position({ count: number(pool.total - 1), position: pool.position })
@@ -62,7 +62,7 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
 
       {/* A profile with nothing public yet would get four cards of zeros; the note's first steps say enough. */}
       {quiet ? null : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           <ActivityCard player={player} commitsTop={share("commits")} />
           <ConsistencyCard
             player={player}
@@ -182,6 +182,12 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
   const { summary } = player.stats.act
   const contributions = summary.key === "act" ? summary.contributions : 0
   const weekly = player.year.weeklyTotals
+  const weekSum = (weekly ?? []).reduce((sum, value) => sum + value, 0)
+  const privateCount = player.workStyle?.private ?? 0
+  const privatePct =
+    weekSum > 0 && privateCount > 0
+      ? Math.min(100, Math.round((privateCount / weekSum) * 100))
+      : null
   const tempo = personalNotes(player.login, weekly ?? [], undefined).find(
     (note) => note.kind === "tempo"
   )
@@ -189,7 +195,7 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
     <TraitCard icon={Activity} title={m.trait_activity()}>
       <Figure value={number(contributions)} label={m.trait_activity_value()} />
       {weekly ? (
-        <div className="flex h-16">
+        <div className="flex h-16 [&_svg]:absolute [&_svg]:inset-0">
           <WeeklyLine totals={weekly} />
         </div>
       ) : null}
@@ -214,10 +220,8 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
           </li>
         ) : null}
         <Row label={m.compare_commits()} value={number(player.year.commits)} top={commitsTop} />
-        {/* Counted only when the player shares them; explains a big total beside few public commits. */}
-        {player.workStyle && player.workStyle.private > 0 ? (
-          <Row label={m.trait_activity_private()} value={number(player.workStyle.private)} />
-        ) : null}
+        {/* A share, as in the personal notes: the raw private count isn't on the same scale as the total. */}
+        {privatePct ? <Row label={m.trait_activity_private()} value={percent(privatePct)} /> : null}
       </ul>
     </TraitCard>
   )
@@ -289,7 +293,7 @@ function TeamCard({ player }: { player: PlayerDetail }) {
             <span>{m.trait_team_own_repos({ pct: percent(split.ownPct) })}</span>
             <span>{m.trait_team_other_repos({ pct: percent(100 - split.ownPct) })}</span>
           </p>
-          <p className="sr-only">{m.trait_team_split_caption()}</p>
+          <p className="text-[11px] text-muted-foreground">{m.trait_team_split_caption()}</p>
         </div>
       ) : null}
       <div className="flex flex-col gap-1">

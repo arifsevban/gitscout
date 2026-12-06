@@ -75,7 +75,7 @@ export function PlayerDetailSkeleton() {
                 <Skeleton className="h-6 w-36" />
                 <Skeleton className="h-6 w-28 rounded-full" />
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                 {[0, 1, 2, 3].map((item) => (
                   <Block key={item} className="gap-3">
                     <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export function PlayerDetailSkeleton() {
               </div>
               <Block className="gap-3">
                 <Skeleton className="h-4 w-24" />
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                   {[0, 1].map((item) => (
                     <div key={item} className="flex flex-col gap-2">
                       <Skeleton className="h-3 w-20" />

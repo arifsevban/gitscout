@@ -169,7 +169,7 @@ export function ScoutNote({
   return (
     <div className="surface flex flex-col gap-5 p-4">
       <h3 className="text-sm font-medium">{m.archetype_note()}</h3>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         {hasStrengths ? (
           <NoteSection title={m.scout_strengths_title()}>
             {strong ? (
@@ -259,21 +259,23 @@ export function ScoutNote({
         ) : null}
 
         {band === "starter" ? (
-          <div className={hasStrengths ? undefined : "md:col-span-2"}>
+          <div className={hasStrengths ? undefined : "sm:col-span-2 md:col-span-1 lg:col-span-2"}>
             <StepsSection title={m.scout_starter_title()} steps={steps} />
           </div>
         ) : null}
 
         {coached ? (
           <>
-            <GoalsCard
-              short={{ goals: shortGoals, overall: shortOverall }}
-              medium={{ goals, overall }}
-            />
-            {tier || peers ? (
+            {shortGoals.length > 0 || goals.length > 0 ? (
+              <GoalsCard
+                short={{ goals: shortGoals, overall: shortOverall }}
+                medium={{ goals, overall }}
+              />
+            ) : null}
+            {tier || (peers && !mostlyPrivate) ? (
               <div className="flex flex-col gap-6">
                 {tier ? <TierPathsCard tier={tier} /> : null}
-                {peers ? <PeersCard peers={peers} /> : null}
+                {peers && !mostlyPrivate ? <PeersCard peers={peers} /> : null}
               </div>
             ) : null}
           </>
@@ -397,13 +399,9 @@ type GoalGroup = {
 }
 
 function GoalsCard({ short, medium }: { short: GoalGroup; medium: GoalGroup }) {
-  const empty = short.goals.length === 0 && medium.goals.length === 0
   return (
     <section className="flex flex-col gap-3 text-sm">
       <h3 className="font-medium">{m.scout_note_goals_title()}</h3>
-      {empty ? (
-        <p className="text-pretty text-muted-foreground">{m.scout_note_goals_empty()}</p>
-      ) : null}
       <div className="flex flex-col gap-4 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:pt-4">
         {short.goals.length > 0 ? (
           <GoalList title={m.scout_note_goals_short()} group={short} />
