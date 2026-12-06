@@ -55,7 +55,7 @@ import type {
   HideableColumn,
   LeaderboardSearch
 } from "@/features/scout/schemas/leaderboard-search.schema"
-import type { ListPlayer, RankedPlayer } from "@/features/scout/types/player.types"
+import type { ListPlayer, RankChange, RankedPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 const features = tableFeatures({
@@ -75,7 +75,8 @@ const statColumns = STAT_ORDER.map((key) =>
     meta: { align: "center", label: () => statLabel(key) },
     cell: (info) => {
       const value = info.getValue()
-      return <span className={cn("font-medium", STAT_TIER_TEXT[statTier(value)])}>{value}</span>
+      // Regular weight: the colors compare rows, the rating chip stays the loudest number in the row.
+      return <span className={STAT_TIER_TEXT[statTier(value)]}>{value}</span>
     }
   })
 )
@@ -101,9 +102,7 @@ const columns = helper.columns([
   // Beside the rank it is about.
   helper.display({
     id: "change",
-    header: () => (
-      <AbbreviatedHeader short={extraColumnShort("change")} label={extraColumnLabel("change")} />
-    ),
+    header: () => <AbbreviatedHeader short={m.col_change()} label={m.col_change_label()} />,
     enableSorting: false,
     meta: { align: "center" },
     cell: ({ row }) => <RankChangeBadge change={row.original.change} />
@@ -195,11 +194,31 @@ function isSortKey(id: string): id is LeaderboardSearch["sort"] {
  */
 const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" } as const
 
-function RankCell({ rank, medals }: { rank: number; medals: boolean }) {
+type RankCellProps = {
+  rank: number
+  medals: boolean
+  /** The change shown under the rank on phones, where its own column would push the rating off screen. */
+  change?: RankChange
+}
+
+function RankCell({ rank, medals, change }: RankCellProps) {
   const medal = medals && (rank === 1 || rank === 2 || rank === 3) ? MEDALS[rank] : undefined
   // Madalyasız sıralar da madalya genişliğinde bir kutuda ortalanır; rakamlar tek bir dikey eksende hizalanır.
-  if (!medal) return <span className="inline-grid h-7 min-w-7 place-items-center">{rank}</span>
-  return <RankMedal rank={rank} medal={medal} />
+  const place = medal ? (
+    <RankMedal rank={rank} medal={medal} />
+  ) : (
+    <span className="inline-grid h-7 min-w-7 place-items-center">{rank}</span>
+  )
+  if (typeof change !== "number" || change === 0) return place
+  return (
+    // Hung below the rank so rows with and without a change keep the same height.
+    <span className="relative inline-grid max-sm:-translate-y-1.5">
+      {place}
+      <span className="absolute top-full left-1/2 -translate-x-1/2 sm:hidden">
+        <RankChangeBadge change={change} compact />
+      </span>
+    </span>
+  )
 }
 
 /** Kurdeleli, üzerinde sıra yazan madalya; renkler kartlarla aynı nadirlik değişkenlerinden gelir. */
@@ -331,7 +350,9 @@ export function LeaderboardTable({
   const full = statsShown && extraColumns.length === MAX_EXTRA_COLUMNS
   // Every column at once: narrower padding too, so the names keep a readable width.
   const tight = full && languageShown
+  const changeShown = !hiddenColumns.includes("change")
   const columnVisibility: ColumnVisibilityState = Object.fromEntries([
+    ["change", changeShown],
     ["position", !hiddenColumns.includes("role")],
     ["language", languageShown],
     ...STAT_ORDER.map((stat) => [stat, statsShown]),
@@ -391,6 +412,8 @@ export function LeaderboardTable({
                       sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
                     }
                     className={cn(
+                      // On phones the change sits under the rank instead.
+                      header.column.id === "change" && "max-sm:hidden",
                       // Yapışan başlığın altından satırlar geçer; zemin opak olmalı. Köşeler kutuyla aynı yuvarlaklıkta.
                       "border-b bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] first:rounded-tl-xl last:rounded-tr-xl",
                       align === "center"
@@ -453,6 +476,7 @@ export function LeaderboardTable({
                     <td
                       key={cell.id}
                       className={cn(
+                        cell.column.id === "change" && "max-sm:hidden",
                         isRank
                           ? cn(
                               "w-12 py-3 font-mono text-muted-foreground tabular-nums",
@@ -468,7 +492,8 @@ export function LeaderboardTable({
                         // alanı hücreye bağlı: eski WebKit `tr` üzerindeki `relative`i yok sayar, satıra bağlı alan
                         // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
                         // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
-                        cell.column.id === "name" && "relative isolate max-w-64",
+                        // On phones the rating must fit beside the name before the table scrolls.
+                        cell.column.id === "name" && "relative isolate max-w-64 max-sm:max-w-52",
                         // With many columns on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           statsShown &&
@@ -485,6 +510,7 @@ export function LeaderboardTable({
                         <RankCell
                           rank={manualSorting ? row.original.rank : rowIndex + 1}
                           medals={medals}
+                          change={changeShown ? row.original.change : undefined}
                         />
                       ) : cell.column.id === "language" ? (
                         <PlayerLanguages player={row.original} filtered={language} />

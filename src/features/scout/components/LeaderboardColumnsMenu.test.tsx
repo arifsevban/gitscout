@@ -66,7 +66,7 @@ describe("LeaderboardColumnsMenu", () => {
 
   it("shows custom count badge and disables unselected extra columns at MAX_EXTRA_COLUMNS", async () => {
     const user = userEvent.setup()
-    const { toggleColumn } = setupColumns(["stars", "followers", "change"])
+    const { toggleColumn } = setupColumns(["stars", "followers", "trend"])
 
     renderWithProviders(<LeaderboardColumnsMenu />)
 

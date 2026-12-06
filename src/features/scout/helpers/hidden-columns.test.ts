@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   hideableColumnOf,
   parseHiddenColumns,
-  serializeHiddenColumns
+  serializeHiddenColumns,
+  showsChange
 } from "@/features/scout/helpers/hidden-columns"
 
 describe("parseHiddenColumns", () => {
@@ -26,6 +27,18 @@ describe("parseHiddenColumns", () => {
     expect(parseHiddenColumns({ hide: "role,stats", sort: "act" })).toEqual(["role"])
     expect(parseHiddenColumns({ hide: "role,stats", sort: "position" })).toEqual(["stats"])
     expect(parseHiddenColumns({ hide: "role,stats", sort: "followers" })).toEqual(["role", "stats"])
+  })
+})
+
+describe("showsChange", () => {
+  it("is on until the reader hides it", () => {
+    expect(showsChange(undefined)).toBe(true)
+    expect(showsChange("role")).toBe(true)
+    expect(showsChange("change,stats")).toBe(false)
+  })
+
+  it("is hidden with the others in their fixed order", () => {
+    expect(parseHiddenColumns({ hide: "stats,change", sort: "ovr" })).toEqual(["change", "stats"])
   })
 })
 
