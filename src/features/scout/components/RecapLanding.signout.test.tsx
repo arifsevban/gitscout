@@ -26,6 +26,7 @@ vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), trackFeatureOnce: vi.fn
 const OWN = { login: "octocat", name: "The Octocat", rarity: "gold" } as ListPlayer
 const LANDING: RecapLandingData = {
   featured: { world: [OWN], tr: [OWN] },
+  examples: [],
   total: 1,
   countries: { top: [], total: 0 }
 }
