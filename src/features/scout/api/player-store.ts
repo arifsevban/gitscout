@@ -20,6 +20,7 @@ import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { listLanguages } from "@/features/scout/helpers/player-language"
+import type { RepoCheckInput } from "@/features/scout/helpers/repo-checks"
 import { specialDayFlags } from "@/features/scout/helpers/special-days"
 import type { DayInputs } from "@/features/scout/helpers/special-days"
 import {
@@ -152,6 +153,16 @@ function resolveCardFace(
   return undefined
 }
 
+const workStyleSchema = z.object({
+  commits: z.number(),
+  own: z.number(),
+  repos: z.number(),
+  top: z.string().nullable(),
+  topCommits: z.number(),
+  private: z.number(),
+  capped: z.boolean()
+})
+
 const profileRowSchema = summaryRowSchema.extend(accountColumnsSchema.shape).extend({
   birth_month_day: z.string().nullable(),
   utc_offset_minutes: z.number().nullable(),
@@ -159,6 +170,7 @@ const profileRowSchema = summaryRowSchema.extend(accountColumnsSchema.shape).ext
   card_face: z.enum(CARD_FACES).nullable().catch(null),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   social_links: socialLinksSchema.nullable(),
+  work_style: workStyleSchema.nullable().catch(null),
   dream_team: z.array(z.string()),
   seasons: z.array(z.number())
 })
@@ -180,6 +192,29 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
         p.facts -> 'socialLinks' as social_links,
+        -- A few numbers from the last year's public commits per repo, and the private contributions GitHub
+        -- counts when the player lets it, for the scout note's notes on how the player works; the repo list
+        -- itself never leaves the database. The profile README and .github repos
+        -- hold no code, so they're left out, as everywhere else.
+        (
+          select jsonb_build_object(
+            'commits', coalesce(sum(c.commits), 0),
+            'own', coalesce(sum(c.commits) filter (where lower(c.owner) = p.login), 0),
+            'repos', count(*),
+            'top', (array_agg(c.repo order by c.commits desc))[1],
+            'topCommits', coalesce(max(c.commits), 0),
+            'private', coalesce((p.facts -> 'lastYear' ->> 'restricted')::int, 0),
+            -- GitHub lists at most 50 repos (maxRepositories in the GitHub query): a full list means "at least".
+            'capped', jsonb_array_length(coalesce(p.facts -> 'repoCommits', '[]')) >= 50
+          )
+          from (
+            select r ->> 'repo' as repo, split_part(r ->> 'repo', '/', 1) as owner,
+              (r ->> 'commits')::int as commits
+            from jsonb_array_elements(coalesce(p.facts -> 'repoCommits', '[]')) as r
+            where lower(split_part(r ->> 'repo', '/', 2)) not in (p.login, '.github')
+              and (r ->> 'commits')::int > 0
+          ) c
+        ) as work_style,
         -- Ham veri yalnızca doğum tarihi girilmişse ve yalnızca bu alan için okunur.
         case when a.eligible and a.birth_date is not null
           then (p.facts ->> 'utcOffsetMinutes')::int end as utc_offset_minutes,
@@ -217,7 +252,10 @@ function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
     player: {
       ...withAccount(scored, row),
       ...(cardFace ? { cardFace } : {}),
-      ...(row.social_links ? { socialLinks: row.social_links } : {})
+      ...(row.social_links ? { socialLinks: row.social_links } : {}),
+      ...(row.work_style && (row.work_style.commits > 0 || row.work_style.private > 0)
+        ? { workStyle: row.work_style }
+        : {})
     },
     dreamTeam: row.dream_team,
     seasons: row.seasons
@@ -274,4 +312,39 @@ export async function getCacheableProfiles(
 
 export async function getScoredPlayer(login: string): Promise<ScoredPlayer | null> {
   return (await getProfile(login))?.player ?? null
+}
+
+const repoCheckRowSchema = z.object({
+  name: z.string(),
+  stars: z.number(),
+  isArchived: z.boolean(),
+  hasDescription: z.boolean(),
+  hasHomepage: z.boolean(),
+  topicCount: z.number(),
+  license: z.string().nullable(),
+  readmeBytes: z.number()
+})
+
+/** The fields of a player's owned repos the repo checklist reads; nothing else of the raw data leaves the row. */
+export async function getOwnedRepoFields(login: string): Promise<RepoCheckInput[]> {
+  if (usesSampleData) return []
+  const sql = getDb()
+  const rows = await sql`
+    select coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'name', r ->> 'name',
+        'stars', (r ->> 'stars')::int,
+        'isArchived', (r ->> 'isArchived')::boolean,
+        'hasDescription', (r ->> 'hasDescription')::boolean,
+        'hasHomepage', (r ->> 'hasHomepage')::boolean,
+        'topicCount', (r ->> 'topicCount')::int,
+        'license', r ->> 'license',
+        'readmeBytes', (r ->> 'readmeBytes')::int
+      ))
+      from jsonb_array_elements(p.facts -> 'ownedRepos') as r
+    ), '[]') as repos
+    from players p
+    where p.login = ${keyOf(login)}
+  `
+  return z.array(repoCheckRowSchema).parse(rows[0]?.repos ?? [])
 }

@@ -304,50 +304,70 @@ function compact(value: number, locale: Locale): string {
   }).format(Math.round(value))
 }
 
-/** Güçlü yan cümlesi; stat özetindeki sayılarla somutlaşır. */
-/** One strength of the scout note, with the figure behind it. */
-export function strengthText(summary: Stat["summary"], locale: Locale = getLocale()): string {
-  const options = { locale }
+/** The figures a scout note line quotes, formatted for the locale. */
+function noteFigures(summary: Stat["summary"], locale: Locale) {
   switch (summary.key) {
     case "act":
-      return m.archetype_strength_act(
-        { contributions: compact(summary.contributions, locale) },
-        options
-      )
+      return { key: summary.key, contributions: compact(summary.contributions, locale) }
     case "imp":
-      return m.archetype_strength_imp({ stars: compact(summary.stars, locale) }, options)
+      return { key: summary.key, stars: compact(summary.stars, locale) }
     case "com":
-      return m.archetype_strength_com({ followers: compact(summary.followers, locale) }, options)
+      return { key: summary.key, followers: compact(summary.followers, locale) }
     case "rep":
-      return m.archetype_strength_rep({ prs: compact(summary.prs, locale) }, options)
+      return { key: summary.key, prs: compact(summary.prs, locale) }
     case "con":
-      return m.archetype_strength_con(
-        { days: number(summary.days, locale), streak: number(summary.streak, locale) },
-        options
-      )
+      return {
+        key: summary.key,
+        days: number(summary.days, locale),
+        streak: number(summary.streak, locale)
+      }
     case "exp":
-      return m.archetype_strength_exp(
-        {
-          years: number(summary.years, locale),
-          contributions: compact(summary.contributions, locale)
-        },
-        options
-      )
+      return {
+        key: summary.key,
+        years: number(summary.years, locale),
+        contributions: compact(summary.contributions, locale)
+      }
   }
 }
 
-const ARCHETYPE_GROWTH = {
-  act: m.archetype_growth_act,
-  imp: m.archetype_growth_imp,
-  com: m.archetype_growth_com,
-  rep: m.archetype_growth_rep,
-  con: m.archetype_growth_con,
-  exp: m.archetype_growth_exp
-} as const satisfies Record<StatKey, LocalizedMessage>
+/** One strength of the scout note, with the figure behind it. */
+export function strengthText(summary: Stat["summary"], locale: Locale = getLocale()): string {
+  const options = { locale }
+  const figures = noteFigures(summary, locale)
+  switch (figures.key) {
+    case "act":
+      return m.archetype_strength_act(figures, options)
+    case "imp":
+      return m.archetype_strength_imp(figures, options)
+    case "com":
+      return m.archetype_strength_com(figures, options)
+    case "rep":
+      return m.archetype_strength_rep(figures, options)
+    case "con":
+      return m.archetype_strength_con(figures, options)
+    case "exp":
+      return m.archetype_strength_exp(figures, options)
+  }
+}
 
-/** One piece of the scout note's advice, for a weak stat. */
-export function growthText(key: StatKey, locale: Locale = getLocale()): string {
-  return ARCHETYPE_GROWTH[key]({}, { locale })
+/** One piece of the scout note's advice for a weak stat, led by the player's own figure. */
+export function growthText(summary: Stat["summary"], locale: Locale = getLocale()): string {
+  const options = { locale }
+  const figures = noteFigures(summary, locale)
+  switch (figures.key) {
+    case "act":
+      return m.archetype_growth_act(figures, options)
+    case "imp":
+      return m.archetype_growth_imp(figures, options)
+    case "com":
+      return m.archetype_growth_com(figures, options)
+    case "rep":
+      return m.archetype_growth_rep(figures, options)
+    case "con":
+      return m.archetype_growth_con(figures, options)
+    case "exp":
+      return m.archetype_growth_exp(figures, options)
+  }
 }
 
 /** Scout notu: güçlü yanlar sayılarıyla, ardından tavsiyeler; toplam üç madde. */
@@ -360,6 +380,6 @@ export function archetypeNote(
   const growth = archetype.growth ?? (archetype.weakness ? [archetype.weakness] : [])
   return {
     strengths: archetype.strengths.map((key) => strengthText(stats[key].summary, locale)),
-    growth: growth.map((key) => ARCHETYPE_GROWTH[key]({}, { locale }))
+    growth: growth.map((key) => growthText(stats[key].summary, locale))
   }
 }

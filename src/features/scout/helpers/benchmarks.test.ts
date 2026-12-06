@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { computeBenchmarks } from "@/features/scout/helpers/benchmarks"
-import type { ScoredPlayer } from "@/features/scout/types/player.types"
+import { benchmarkPool, computeBenchmarks } from "@/features/scout/helpers/benchmarks"
+import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 const player = (login: string, commits: number): ScoredPlayer =>
   ({
@@ -28,5 +28,27 @@ describe("computeBenchmarks", () => {
   it("kıyaslanacak kimse yoksa pay boş kalır", () => {
     const only = player("a", 5)
     expect(commitsOf(only, [only])?.aheadShare).toBeNull()
+  })
+})
+
+describe("benchmarkPool", () => {
+  const many = (position: string, count: number) =>
+    Array.from(
+      { length: count },
+      (_, index) => ({ login: `${position}${index}`, position }) as ListPlayer
+    )
+
+  it("compares within the position once it is large enough", () => {
+    const all = [...many("Frontend", 150), ...many("Backend", 20)]
+    const pool = benchmarkPool({ position: "Frontend" }, all)
+    expect(pool.position).toBe("Frontend")
+    expect(pool.players).toHaveLength(150)
+  })
+
+  it("falls back to everyone for a small position", () => {
+    const all = [...many("Frontend", 150), ...many("DevOps", 20)]
+    const pool = benchmarkPool({ position: "DevOps" }, all)
+    expect(pool.position).toBeNull()
+    expect(pool.players).toHaveLength(170)
   })
 })

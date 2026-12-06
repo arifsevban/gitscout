@@ -258,16 +258,24 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
                 <StatRadar stats={player.stats} />
                 <TopRepos login={player.login} repos={player.topRepos} />
               </div>
-              <div className="surface flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-                <ScoutNote
-                  archetype={player.archetype}
-                  stats={player.stats}
-                  strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
-                />
-                <YearSummary year={player.year} />
-              </div>
+              <ScoutNote
+                login={player.login}
+                ovr={showScoreNotes ? player.ovr : null}
+                isOwner={isOwner && !revealing}
+                archetype={player.archetype}
+                stats={player.stats}
+                strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
+                peers={player.tierPeers}
+                weeklyTotals={player.year.weeklyTotals ?? []}
+                workStyle={player.workStyle}
+                aside={<YearSummary year={player.year} />}
+              />
               <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
-              <Benchmarks benchmarks={player.benchmarks} total={player.ranking.total} />
+              <Benchmarks
+                benchmarks={player.benchmarks}
+                total={player.benchmarkPool.total}
+                position={player.benchmarkPool.position}
+              />
             </div>
           </section>
 

@@ -1,3 +1,4 @@
+import { DOCUMENTED_README_BYTES } from "@/features/scout/constants/scoring.constants"
 import {
   activeWeeks,
   automatedCommits,
@@ -14,7 +15,6 @@ import type { Badge, PlayerFacts } from "@/features/scout/types/player.types"
 const percent = (value: number) => Math.round(value * 100)
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000
 const TEAM_MIN_COMMITS = 10
-const DOCUMENTED_README_BYTES = 1000
 
 type LocalTime = { hour: number; weekday: number }
 

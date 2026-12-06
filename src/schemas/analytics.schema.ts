@@ -224,6 +224,7 @@ export const FEATURES = [
   "duel_presets_view",
   "duel_presets_shuffle",
   "badges_expand",
+  "scout_note_expand",
   "card_occasion",
   "team_card_pick",
   "snow_toggle",
