@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
@@ -110,7 +110,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     : player
   // Right after creation the card flips in, its score counts up and gold or better gets confetti.
   const revealing = useCardReveal()
-  const { data: viewer, isPending: isViewerPending } = useViewer()
+  const viewerQuery = useViewer()
+  // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
+  // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
+  const hydrated = useHydrated()
+  const viewer = hydrated ? viewerQuery.data : undefined
+  const isViewerPending = !hydrated || viewerQuery.isPending
   // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
