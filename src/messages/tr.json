@@ -422,7 +422,7 @@
   "nav_about": "Hakkında",
   "meta_about": "Hakkında · Gitscout",
   "about_title": "Gitscout nasıl çalışır?",
-  "about_score_intro": "Her istatistik birkaç parçadan oluşur; parçaların toplamı o istatistiğin **ham puanıdır** (0–100). Genel puan şöyle çıkar:\n- Altı ham puan aşağıdaki paylarla **ağırlıklı toplanır**.\n- Toplam, FIFA ölçeğine yayan bir **eğriden** geçer: en düşük **{floor}**, en yüksek **{ceiling}** olur.\nKarttaki istatistikler de aynı eğriden geçer. Bu yüzden altı sayının ortalaması genel puanını _tam olarak vermez_; sıralama da ondalıklı genel puana göre yapılır.",
+  "about_score_intro": "Her istatistik birkaç parçadan oluşur; parçaların toplamı o istatistiğin **ham puanıdır** (0–100). Genel puan şöyle çıkar:\n- Altı ham puan aşağıdaki paylarla **ağırlıklı toplanır**.\n- Toplam, puanları kart ölçeğine yayan bir **eğriden** geçer: en düşük **{floor}**, en yüksek **{ceiling}** olur.\nKarttaki istatistikler de aynı eğriden geçer. Bu yüzden altı sayının ortalaması genel puanını _tam olarak vermez_; sıralama da ondalıklı genel puana göre yapılır.",
   "about_stat_act": "Son 1 yıldaki katkılar",
   "about_stat_imp": "Kendi repolarının yıldız ve fork'ları, organizasyon repolarında commit payın kadarı",
   "about_stat_com": "Takipçilerin",
