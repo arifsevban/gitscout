@@ -1245,7 +1245,7 @@
   "profile_mentors_strengths": "{stats} yönü güçlü",
   "profile_mentors_view": "{login} profilini incele",
   "suggestion_languages": "Ortak diller",
-  "suggestion_match": "{percent} eşleşme",
+  "suggestion_match": "eşleşme",
   "prompt_your_card_lead": "Ana sayfada GitHub kullanıcı adını yaz, liderlik tablosunda nereye düştüğünü gör.",
   "prompt_your_card_cta": "Kartını oluştur",
   "prompt_my_card_title": "Senin kartın",

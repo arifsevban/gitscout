@@ -89,12 +89,13 @@ export function SuggestionLanguages({ languages }: { languages: string[] }) {
   )
 }
 
-/** "%89 eşleşme" next to a card's button. */
+/** The match share next to a card's button, the share over its label so the button keeps the width. */
 export function SuggestionMatch({ match }: { match: number }) {
   const percent = new Intl.NumberFormat(getLocale(), { style: "percent" }).format(match)
   return (
-    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-      {m.suggestion_match({ percent })}
+    <span className="flex shrink-0 flex-col items-end leading-tight">
+      <span className="text-sm font-semibold tabular-nums">{percent}</span>
+      <span className="text-[11px] text-muted-foreground">{m.suggestion_match()}</span>
     </span>
   )
 }

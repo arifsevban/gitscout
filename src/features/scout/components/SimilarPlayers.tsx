@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router"
-import { Swords } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
 import {
   SUGGESTION_BUTTON,
   SUGGESTION_FOCUS_RING,
@@ -48,11 +48,12 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
                   aria-label={m.similar_duel({ name: player.name })}
                   className={cn(
                     SUGGESTION_BUTTON,
+                    "duel-trigger",
                     match !== null && "min-w-0 flex-1",
                     SUGGESTION_FOCUS_RING
                   )}
                 >
-                  <Swords aria-hidden className="size-4" />
+                  <DuelSwordsIcon />
                   {m.similar_duel_short()}
                 </Link>
                 {match !== null ? <SuggestionMatch match={match} /> : null}

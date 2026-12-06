@@ -1280,7 +1280,7 @@
   "profile_mentors_strengths": "Strong in {stats}",
   "profile_mentors_view": "View {login}'s profile",
   "suggestion_languages": "Shared languages",
-  "suggestion_match": "{percent} match",
+  "suggestion_match": "match",
   "prompt_your_card_lead": "Type your GitHub username on the home page and see where you land on the leaderboard.",
   "prompt_your_card_cta": "Create your card",
   "prompt_my_card_title": "Your card",
