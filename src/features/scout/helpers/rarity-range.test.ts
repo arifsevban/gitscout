@@ -7,6 +7,6 @@ describe("rarityRange", () => {
     expect(rarityRange("icon")).toBe("90+")
     expect(rarityRange("gold")).toBe("75–89")
     expect(rarityRange("silver")).toBe("65–74")
-    expect(rarityRange("bronze")).toBe("0–64")
+    expect(rarityRange("bronze")).toBe("30–64")
   })
 })
