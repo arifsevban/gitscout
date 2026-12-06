@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Download, FileText, Link2, Share2, Swords, Trophy } from "lucide-react"
-import { cn } from "cn"
+import { Download, FileText, Link2, Share2, Swords } from "lucide-react"
 import { toast } from "sonner"
 
 import type { CARD_SHARE_TARGETS } from "@/schemas/analytics.schema"
@@ -22,6 +21,7 @@ import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { ChallengeButton } from "@/features/scout/components/ChallengeButton"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { shareText } from "@/features/scout/helpers/share-text"
@@ -36,13 +36,16 @@ type CardActionsProps = {
   isDownloading: boolean
   /** Id of the README badge section further down the page. */
   readmeBadgeId: string
+  /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
+  isOwner: boolean
 }
 
 export function CardActions({
   player,
   onDownload,
   isDownloading,
-  readmeBadgeId
+  readmeBadgeId,
+  isOwner
 }: CardActionsProps) {
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
@@ -76,19 +79,6 @@ export function CardActions({
   const shareOnWhatsapp = () =>
     openUrl("whatsapp", whatsappShareUrl(shareText(player, "whatsapp", getLocale())))
 
-  // An invite to the duel picker with this card already in the home corner; the friend adds theirs.
-  const challenge = () => {
-    track("challenge")
-    const url = `${localizedUrl("/vs", getLocale())}?${new URLSearchParams({ left: player.login, challenge: "1" }).toString()}`
-    const message = m.challenge_share_text({ name: player.name })
-    navigator.clipboard
-      .writeText(`${message} ${url}`)
-      .then(() => toast.success(m.challenge_copied()))
-      .catch((error: unknown) =>
-        reportAndToast(error, m.duel_link_failed(), "Could not copy the challenge link")
-      )
-  }
-
   const copyLink = () => {
     track("link")
     navigator.clipboard
@@ -107,12 +97,12 @@ export function CardActions({
 
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      {/* Download and share read from their icons alone, which leaves room for the labelled links. */}
+      {/* Download reads from its icon alone, so share and the duel or challenge keep their labels. */}
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
-              variant="default"
+              variant="outline"
               size="icon"
               className="size-8"
               onClick={handleDownload}
@@ -126,25 +116,11 @@ export function CardActions({
         <TooltipContent>{isDownloading ? m.download_preparing() : m.download()}</TooltipContent>
       </Tooltip>
       <DropdownMenu>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <DropdownMenuTrigger
-                className={cn(buttonVariants({ variant: "outline", size: "icon" }), "size-8")}
-                aria-label={m.share()}
-              />
-            }
-          >
-            <Share2 aria-hidden />
-          </TooltipTrigger>
-          <TooltipContent>{m.share()}</TooltipContent>
-        </Tooltip>
+        <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
+          <Share2 aria-hidden />
+          {m.share()}
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="center" className="w-auto overscroll-contain whitespace-nowrap">
-          <DropdownMenuItem onClick={challenge}>
-            <Trophy aria-hidden />
-            {m.challenge_friend()}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={shareOnX}>
             <X aria-hidden className="dark:hidden" />
             <XDark aria-hidden className="hidden dark:block" />
@@ -169,15 +145,19 @@ export function CardActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Link
-        to="/{-$lang}/vs"
-        params={{ lang: getLangParam() }}
-        search={{ left: player.login }}
-        className={buttonVariants({ variant: "outline", size: "sm" })}
-      >
-        <Swords aria-hidden />
-        {m.duel_button()}
-      </Link>
+      {isOwner ? (
+        <ChallengeButton player={player} />
+      ) : (
+        <Link
+          to="/{-$lang}/vs"
+          params={{ lang: getLangParam() }}
+          search={{ left: player.login }}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Swords aria-hidden />
+          {m.duel_button()}
+        </Link>
+      )}
     </div>
   )
 }

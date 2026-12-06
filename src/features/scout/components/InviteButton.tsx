@@ -6,6 +6,7 @@ import { reportAndToast } from "@/lib/report-error"
 import { localizedUrl } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
+import { canShareNatively } from "@/features/scout/helpers/can-share-natively"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -22,7 +23,7 @@ export function InviteButton({ name, slug, variant = "outline" }: InviteButtonPr
   const invite = () => {
     const url = localizedUrl(`/top/${slug}`, getLocale())
     const text = m.top_invite_text({ name })
-    if (typeof navigator.share === "function") {
+    if (canShareNatively()) {
       navigator
         .share({ text, url })
         .then(() => trackEvent({ name: "invite_shared", kind: "top", via: "native" }))

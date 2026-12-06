@@ -25,6 +25,7 @@ import {
   InputGroupInput
 } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
+import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -59,7 +60,7 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
   const messageId = useId()
   const link = useCopy(m.league_invite_copied, () => trackInvite("copy_link"))
   const text = useCopy(m.league_invite_message_copied, () => trackInvite("copy_message"))
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
+  const canShare = useCanShareNatively()
 
   const share = () => {
     navigator

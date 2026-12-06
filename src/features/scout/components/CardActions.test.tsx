@@ -20,7 +20,7 @@ function mockReducedMotion(matches: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({ matches })
 }
 
-function renderActions(readmeBadgeId = "readme-badge") {
+function renderActions(readmeBadgeId = "readme-badge", isOwner = false) {
   return renderWithProviders(
     <TooltipProvider>
       <CardActions
@@ -28,6 +28,7 @@ function renderActions(readmeBadgeId = "readme-badge") {
         onDownload={vi.fn().mockResolvedValue(undefined)}
         isDownloading={false}
         readmeBadgeId={readmeBadgeId}
+        isOwner={isOwner}
       />
       <div id={readmeBadgeId} />
     </TooltipProvider>,
@@ -77,5 +78,28 @@ describe("CardActions", () => {
       behavior: "auto",
       block: "start"
     })
+  })
+
+  it("shows a stranger the duel link and keeps the challenge out of the share menu", async () => {
+    const user = userEvent.setup()
+    mockReducedMotion(false)
+    renderActions()
+
+    expect(await screen.findByRole("link", { name: "Duel" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Challenge" })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Share" }))
+    expect(await screen.findByRole("menuitem", { name: "README badge" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: /challenge/i })).not.toBeInTheDocument()
+  })
+
+  it("gives the owner a challenge that opens the site's own menu on desktop", async () => {
+    const user = userEvent.setup()
+    mockReducedMotion(false)
+    renderActions("readme-badge", true)
+
+    expect(screen.queryByRole("link", { name: "Duel" })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole("button", { name: "Challenge" }))
+    expect(await screen.findByRole("menuitem", { name: "Share on WhatsApp" })).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument()
   })
 })
