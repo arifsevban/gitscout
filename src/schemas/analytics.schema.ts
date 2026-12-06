@@ -78,7 +78,14 @@ const RECAP_SHARE_TARGETS = ["native", "x", "linkedin", "whatsapp"] as const
 const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const
 
 /** Where a GitHub sign-in was started from. */
-const SIGN_IN_PLACEMENTS = ["login", "settings", "league", "league_invite", "card_reveal"] as const
+const SIGN_IN_PLACEMENTS = [
+  "login",
+  "settings",
+  "league",
+  "league_invite",
+  "card_reveal",
+  "company_league"
+] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
@@ -122,7 +129,15 @@ export const DUEL_START_VIAS = [
 export type DuelStartVia = (typeof DUEL_START_VIAS)[number]
 
 /** A change to a friend league, as seen by the person making it. */
-export const LEAGUE_ACTIONS = ["created", "joined", "left", "deleted"] as const
+export const LEAGUE_ACTIONS = [
+  "created",
+  "joined",
+  "left",
+  "deleted",
+  "company_requested",
+  "company_left",
+  "company_answered"
+] as const
 
 export type LeagueAction = (typeof LEAGUE_ACTIONS)[number]
 
@@ -199,6 +214,7 @@ export const CTA_PLACEMENTS = [
   "profile_my_card",
   "profile_dream_team",
   "profile_league",
+  "profile_company_league",
   "profile_duel",
   "profile_birthday",
   "profile_email"

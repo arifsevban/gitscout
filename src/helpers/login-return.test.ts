@@ -20,6 +20,14 @@ describe("loginReturnPath", () => {
     expect(loginReturnPath("league://example.com")).toBeUndefined()
   })
 
+  it("returns to a company league only for a well-formed slug", () => {
+    expect(loginReturnPath("company:trendyol")).toBe("/league/c/trendyol")
+    expect(loginReturnPath("company:red-hat")).toBe("/league/c/red-hat")
+    expect(loginReturnPath("company:../settings")).toBeUndefined()
+    expect(loginReturnPath("company:Trendyol")).toBeUndefined()
+    expect(loginReturnPath("company:")).toBeUndefined()
+  })
+
   it("ignores anything outside the fixed list", () => {
     expect(loginReturnPath(undefined)).toBeUndefined()
     expect(loginReturnPath("/season")).toBeUndefined()

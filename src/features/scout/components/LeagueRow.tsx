@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { BadgeCheck } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -41,6 +42,14 @@ export function LeagueRow({ member, max, isViewer }: LeagueRowProps) {
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
           <span className="flex items-baseline gap-2">
             <span className="truncate text-sm font-medium">{player.name}</span>
+            {/* A company league mixes people who joined with people only their GitHub profile put in. */}
+            {player.verified ? (
+              <BadgeCheck
+                role="img"
+                aria-label={m.league_verified_member()}
+                className="size-3.5 shrink-0 self-center text-verified"
+              />
+            ) : null}
             {isViewer ? (
               <span className="shrink-0 text-xs text-muted-foreground">{m.league_you()}</span>
             ) : null}

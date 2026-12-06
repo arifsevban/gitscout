@@ -149,6 +149,7 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
     .array(
       z.object({
         code: z.string(),
+        board_key: z.string(),
         name: z.string(),
         members: z.coerce.number(),
         faces: z.array(z.object({ login: z.string(), avatar_url: z.string() }))
@@ -157,6 +158,7 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
     .parse(
       await sql`
         select l.code, l.name,
+          left(encode(sha256(convert_to(l.code, 'UTF8')), 'hex'), 12) as board_key,
           (select count(*) from league_members x where x.code = l.code) as members,
           coalesce((
             select jsonb_agg(jsonb_build_object('login', f.login, 'avatar_url', f.avatar_url) order by f.joined_at)
@@ -173,8 +175,9 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
         order by m.joined_at
       `
     )
-  return rows.map(({ faces, ...league }) => ({
+  return rows.map(({ faces, board_key, ...league }) => ({
     ...league,
+    boardKey: board_key,
     faces: faces.map((face) => ({ login: face.login, avatarUrl: face.avatar_url }))
   }))
 }

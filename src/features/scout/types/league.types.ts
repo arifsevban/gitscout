@@ -25,12 +25,72 @@ export type League = {
 }
 
 /** A member's face in the league list. */
-type LeagueFace = { login: string; avatarUrl: string }
+export type LeagueFace = { login: string; avatarUrl: string }
 
 export type MyLeague = {
   code: string
+  /** Matches the league's row in the public ranking. */
+  boardKey: string
   name: string
   members: number
   /** The first members to join, oldest first; at most `LEAGUE_FACES`. */
   faces: LeagueFace[]
+}
+
+/** One row of the public league ranking. */
+export type LeagueBoardEntry = {
+  kind: "company" | "friend"
+  /** The company's slug, or for a friend league a key that only its members' own list can match. */
+  id: string
+  name: string
+  members: number
+  /** Members with a verified account: how many people are really taking part. */
+  verified: number
+  /** The average of the best `LEAGUE_SCORE_TOP` members' points this month. */
+  score: number
+  rank: number
+  /** The top members' faces. */
+  faces: LeagueFace[]
+}
+
+export type LeagueBoard = {
+  month: string
+  daysLeft: number
+  entries: LeagueBoardEntry[]
+}
+
+export type CompanyLeagueMember = LeagueMember & {
+  /** In because their GitHub profile names the company, rather than let in by a member. */
+  viaGithub: boolean
+}
+
+/** A company's league as anyone sees it. */
+export type CompanyLeague = {
+  slug: string
+  name: string
+  month: string
+  daysLeft: number
+  verified: number
+  members: CompanyLeagueMember[]
+}
+
+/** Where the signed-in person stands in one company's league; never cached between people. */
+export type CompanyMembership = {
+  /**
+   * `github`: their GitHub profile names the company. `member`: a member let them in. `pending`: waiting for
+   * one. `left`: GitHub puts them in but they asked to be left out. `none`: none of these.
+   */
+  state: "github" | "member" | "pending" | "left" | "none"
+  /** A verified member can let people in. */
+  canApprove: boolean
+  /** Requests waiting, only for someone who can approve them. */
+  requests: LeagueFace[]
+}
+
+/** The company league a player's GitHub profile puts them in, for their profile. */
+export type PlayerCompanyLeague = {
+  slug: string
+  name: string
+  rank: number
+  members: number
 }

@@ -19,8 +19,8 @@ export const LOGIN_LOCALE_COOKIE = {
  */
 export const LOGIN_RETURNS = { season: "/recap", league: "/league" } as const
 
-/** A fixed page, or an invite to one league, whose code is checked before a path is built from it. */
-export type LoginReturn = keyof typeof LOGIN_RETURNS | `league:${string}`
+/** A fixed page, one company league, or an invite to one league, whose code is checked before a path is built from it. */
+export type LoginReturn = keyof typeof LOGIN_RETURNS | `league:${string}` | `company:${string}`
 
 /** The page to return to after sign-in, carried through the GitHub round trip like the locale. */
 export const LOGIN_RETURN_COOKIE = {
