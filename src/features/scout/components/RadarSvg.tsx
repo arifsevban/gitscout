@@ -35,8 +35,8 @@ type RadarSvgProps = {
    */
   axes?: readonly { name: string; description: string }[]
   /**
-   * "pointer" keeps the tooltip inside the chart beside the pointer. "outside" opens it beside the chart, on
-   * the side of the hovered axis, so it never covers the shape; below the chart when neither side has room.
+   * "pointer" keeps the tooltip inside the chart beside the pointer. "outside" opens it right after the hovered
+   * axis's label, level with it, so it never covers the shape; below the chart when neither side has room.
    */
   tooltipPlacement?: "pointer" | "outside"
   className?: string
@@ -48,8 +48,10 @@ const RINGS = 4
 const LABEL_GAP = 8
 /** Distance between the pointer and the tooltip. */
 const TOOLTIP_OFFSET = 10
-/** Gap between the chart and a tooltip opened beside it, and the least room kept to the window's edge. */
+/** Gap below the chart for a tooltip that has no room at the side, and the least room kept to the window's edge. */
 const OUTSIDE_GAP = 12
+/** Gap between an axis label and the tooltip that opens right after it. */
+const LABEL_TOOLTIP_GAP = 10
 const WINDOW_EDGE = 8
 /** Side of the focusable axis buttons: the WCAG 2.5.8 minimum target. */
 const AXIS_BUTTON = 24
@@ -162,7 +164,18 @@ export function RadarSvg({
     if (tooltipPlacement === "outside") {
       const angle = axisAngle(shownIndex, count)
       const level = cy - (radius + LABEL_GAP) * Math.sin(angle)
-      ;({ x, y } = placeOutside(box, tip, Math.cos(angle) >= -1e-6, level))
+      // Past the outermost label on its side, so a tall tooltip never reaches a neighbouring label.
+      const labelRects = [...box.querySelectorAll("svg text")].map((text) =>
+        text.getBoundingClientRect()
+      )
+      const ends =
+        labelRects.length > 0
+          ? {
+              left: Math.min(...labelRects.map((r) => r.left)),
+              right: Math.max(...labelRects.map((r) => r.right))
+            }
+          : null
+      ;({ x, y } = placeOutside(box, tip, ends, Math.cos(angle) >= -1e-6, level))
       // Beside the chart there's nothing to glide over: a slide between sides would cross the shape.
       tip.style.transition = "none"
       tip.style.transform = `translate(${x}px, ${y}px)`
@@ -291,13 +304,15 @@ export function RadarSvg({
 }
 
 /**
- * A tooltip beside the chart, in the box's coordinates: right of it for the axes on the right half (and the
- * vertical ones), left of it for the left half, its middle level with the axis's end. When that side runs past
- * the window it tries the other side, and below the chart when neither fits, as on a phone.
+ * A tooltip hugging the chart's labels, level with its axis, in the box's coordinates: past the rightmost label
+ * for the axes on the right half (and the vertical ones), before the leftmost for the left half, so it never
+ * covers the shape or a label. When that side runs past the window it tries the other side, and
+ * below the chart when neither fits, as on a phone.
  */
 function placeOutside(
   box: HTMLElement,
   tip: HTMLElement,
+  ends: { left: number; right: number } | null,
   preferRight: boolean,
   level: number
 ): { x: number; y: number } {
@@ -305,10 +320,13 @@ function placeOutside(
   const viewport = document.documentElement.clientWidth
   const width = tip.offsetWidth
   const height = tip.offsetHeight
-  const right = rect.width + OUTSIDE_GAP
-  const left = -OUTSIDE_GAP - width
-  const fitsRight = rect.right + OUTSIDE_GAP + width <= viewport - WINDOW_EDGE
-  const fitsLeft = rect.left - OUTSIDE_GAP - width >= WINDOW_EDGE
+  // The label's ends in viewport pixels; without a label, the box's own edges.
+  const labelRight = ends ? ends.right : rect.right
+  const labelLeft = ends ? ends.left : rect.left
+  const right = labelRight + LABEL_TOOLTIP_GAP - rect.left
+  const left = labelLeft - LABEL_TOOLTIP_GAP - width - rect.left
+  const fitsRight = labelRight + LABEL_TOOLTIP_GAP + width <= viewport - WINDOW_EDGE
+  const fitsLeft = labelLeft - LABEL_TOOLTIP_GAP - width >= WINDOW_EDGE
   const first = preferRight ? (fitsRight ? right : null) : fitsLeft ? left : null
   const side = first ?? (fitsRight ? right : fitsLeft ? left : null)
   if (side === null) {
@@ -319,7 +337,7 @@ function placeOutside(
     )
     return { x, y: rect.height + OUTSIDE_GAP }
   }
-  // Level with the axis's end, kept inside the window's height.
+  // Level with the label, kept inside the window's height.
   const y = Math.min(
     Math.max(level - height / 2, WINDOW_EDGE - rect.top),
     window.innerHeight - WINDOW_EDGE - rect.top - height
