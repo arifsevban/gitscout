@@ -444,7 +444,7 @@
   "about_unit_followers": "{n} takipçi",
   "about_unit_prs": "{n} PR",
   "about_unit_reviews": "{n} inceleme",
-  "about_parts_note": "**Nasıl okunur:** Örneğin **yaklaşık {half} yıldızın** varsa Yıldız'dan {max} puanın yarısını, yani **{halfPoints} puan** alırsın; **{full} yıldızda** {max} puanın tamamını. Aradaki her değer bu iki nokta arasında logaritmik artar, bu yüzden yarısına tamamından çok daha önce ulaşılır.\n**Katkı**, GitHub katkı takviminde sayılan commit, PR, issue ve kod incelemesi gibi işlerin toplamıdır; yalnızca commit değil.",
+  "about_parts_note": "**Örnek:** Yıldız'da tavan {max} puandır. **{full} yıldız** bu puanın tamamını, **yaklaşık {half} yıldız** yarısını ({halfPoints} puan) getirir. Puanlar logaritmik artar; yarısına tamamından çok daha önce ulaşılır.\n**Katkı:** GitHub katkı takviminde sayılan commit, PR, issue ve kod incelemesi gibi işlerin toplamı.",
   "about_story_title": "Fikir",
   "about_story_1": "GitHub'daki katkılarını, yıldızlarını ve PR'larını **eğlenceli bir kart oyununa** çeviriyoruz: kendi **kartını oluştur**, bir arkadaşınla **kapıştır**, **liderlik tablosunda** yerini gör.\nPuanlar yalnızca görünen işi ölçer; _asıl keyif kıyaslamakta._",
   "about_score_note": "İlk puanlar çabuk gelir, **zirve zorlaşır**: tam puan için uç değerler gerekir (örneğin _{followers} takipçi_). Aktif geliştiricilerin çoğu **Gümüş** ya da **Altın** kart alır, **{icon} ve üstü** en iyilere kalır.",

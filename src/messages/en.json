@@ -465,7 +465,7 @@
   "about_unit_followers": "{n} followers",
   "about_unit_prs": "{n} PRs",
   "about_unit_reviews": "{n} reviews",
-  "about_parts_note": "**How to read it:** for example, with **about {half} stars** you get half of Stars' {max} points, that is **{halfPoints} points**; with **{full} stars** you get all {max}. Values in between grow logarithmically, so half comes much sooner than full.\nA **contribution** is anything GitHub counts on your contribution calendar: commits, PRs, issues, code reviews and the like, not only commits.",
+  "about_parts_note": "**Example:** Stars are worth up to {max} points. **{full} stars** earn all of them, **about {half} stars** half ({halfPoints} points). Points grow logarithmically, so half comes much sooner than full.\n**Contribution:** anything GitHub counts on your contribution calendar, such as commits, PRs, issues and code reviews.",
   "about_story_title": "The idea",
   "about_story_1": "We turn your GitHub contributions, stars and PRs into **a collectible card game**: **get your card**, **duel** a friend, see where you land on **the leaderboard**.\nRatings only measure visible work; _the real fun is in the comparing._",
   "about_score_note": "The first points come quickly and **the top gets harder**: full marks take extreme values (for example _{followers} followers_). Most active developers get **Silver** or **Gold**; **{icon}+** is for the very best.",

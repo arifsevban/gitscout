@@ -1,3 +1,5 @@
+import { cn } from "cn"
+
 import { CON, IMP, STAT_ORDER, STAT_WEIGHTS } from "@/features/scout/constants/scoring.constants"
 import {
   number,
@@ -62,7 +64,7 @@ const valueCell =
 
 /**
  * The six stats with their weights and, under each, the parts that make up its raw score: the most points a
- * part can add, how much of it earns half of those points and how much earns all of them.
+ * part can add, how much earns all of them and how much earns half.
  */
 export function AboutStatsTable() {
   return (
@@ -78,10 +80,10 @@ export function AboutStatsTable() {
               {m.about_parts_col_max()}
             </th>
             <th scope="col" className="px-1.5 py-2 text-end font-normal sm:px-2">
-              {m.about_parts_col_half()}
+              {m.about_parts_col_full()}
             </th>
             <th scope="col" className="py-2 ps-1.5 pe-3 text-end font-normal sm:ps-2 sm:pe-4">
-              {m.about_parts_col_full()}
+              {m.about_parts_col_half()}
             </th>
           </tr>
         </thead>
@@ -124,9 +126,17 @@ export function AboutStatsTable() {
                 >
                   {partLabel(part.id)}
                 </th>
-                <td className={valueCell}>{m.about_points({ n: number(part.max) })}</td>
-                <td className={valueCell}>{partValue(part.half, part, part.approximate)}</td>
-                <td className={`${valueCell} pe-3 sm:pe-4`}>{partValue(part.full, part, false)}</td>
+                {/* The ceiling and the value that reaches it read as a pair, so they lead and stand out;
+                    the halfway value is a softer signpost after them. */}
+                <td className={cn(valueCell, "font-semibold text-foreground")}>
+                  {m.about_points({ n: number(part.max) })}
+                </td>
+                <td className={cn(valueCell, "font-semibold text-foreground")}>
+                  {partValue(part.full, part, false)}
+                </td>
+                <td className={cn(valueCell, "pe-3 text-muted-foreground sm:pe-4")}>
+                  {partValue(part.half, part, part.approximate)}
+                </td>
               </tr>
             ))}
           </tbody>
