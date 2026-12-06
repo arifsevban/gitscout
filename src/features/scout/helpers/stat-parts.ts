@@ -1,8 +1,9 @@
 import { ACT, COM, CON, EXP, IMP, REP } from "@/features/scout/constants/scoring.constants"
 import type { StatKey, StatPartId } from "@/features/scout/types/player.types"
 
-/** What a part counts, so the page can add "days" or "years" where a bare number would be unclear. */
-export type PartUnit = "count" | "days" | "years"
+/** What a part counts, so the page can write "706 stars" instead of a bare number. */
+export type PartUnit =
+  "contributions" | "stars" | "forks" | "followers" | "prs" | "reviews" | "days" | "years"
 
 export type PartLimit = {
   id: StatPartId
@@ -23,7 +24,7 @@ export type PartLimit = {
  */
 const logHalf = (fullAt: number, soft = 1) => soft * (Math.sqrt(1 + fullAt / soft) - 1)
 
-const log = (id: StatPartId, max: number, fullAt: number, soft = 1, unit: PartUnit = "count") => ({
+const log = (id: StatPartId, max: number, fullAt: number, unit: PartUnit, soft = 1) => ({
   id,
   max,
   half: logHalf(fullAt, soft),
@@ -48,25 +49,28 @@ export const STAT_PARTS: Record<StatKey, PartLimit[]> = {
       "act_contributions",
       ACT.contributions.max,
       ACT.contributions.fullAt,
+      "contributions",
       ACT.contributions.soft
     )
   ],
   imp: [
-    log("imp_stars", IMP.stars.max, IMP.stars.fullAt),
-    log("imp_forks", IMP.forks.max, IMP.forks.fullAt)
+    log("imp_stars", IMP.stars.max, IMP.stars.fullAt, "stars"),
+    log("imp_forks", IMP.forks.max, IMP.forks.fullAt, "forks")
   ],
-  com: [log("com_followers", COM.followers.max, COM.followers.fullAt, COM.followers.soft)],
+  com: [
+    log("com_followers", COM.followers.max, COM.followers.fullAt, "followers", COM.followers.soft)
+  ],
   rep: [
-    log("rep_prs", REP.externalPrs.max, REP.externalPrs.fullAt),
-    log("rep_reviews", REP.reviews.max, REP.reviews.fullAt)
+    log("rep_prs", REP.externalPrs.max, REP.externalPrs.fullAt, "prs"),
+    log("rep_reviews", REP.reviews.max, REP.reviews.fullAt, "reviews")
   ],
   con: [
     linear("con_days", CON.activeDays.max, CON.activeDays.fullAt, "days"),
-    log("con_streak", CON.streak.max, CON.streak.fullAt, 1, "days"),
+    log("con_streak", CON.streak.max, CON.streak.fullAt, "days"),
     linear("con_years", CON.years.max, CON.years.span, "years")
   ],
   exp: [
-    log("exp_lifetime", EXP.lifetime.max, EXP.lifetime.fullAt, EXP.lifetime.soft),
+    log("exp_lifetime", EXP.lifetime.max, EXP.lifetime.fullAt, "contributions", EXP.lifetime.soft),
     linear("exp_years", EXP.activeYears.max, EXP.activeYears.fullAt, "years")
   ]
 }

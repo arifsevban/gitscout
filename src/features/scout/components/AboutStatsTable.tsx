@@ -1,7 +1,13 @@
-import { CON, STAT_ORDER, STAT_WEIGHTS } from "@/features/scout/constants/scoring.constants"
-import { number, partLabel, percent, statLabel } from "@/features/scout/helpers/player-text"
+import { CON, IMP, STAT_ORDER, STAT_WEIGHTS } from "@/features/scout/constants/scoring.constants"
+import {
+  number,
+  partLabel,
+  percent,
+  statLabel,
+  statShort
+} from "@/features/scout/helpers/player-text"
 import { STAT_PARTS } from "@/features/scout/helpers/stat-parts"
-import type { PartLimit } from "@/features/scout/helpers/stat-parts"
+import type { PartLimit, PartUnit } from "@/features/scout/helpers/stat-parts"
 import type { StatKey } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -15,27 +21,48 @@ const STAT_DESCRIPTIONS: Record<StatKey, () => string> = {
   exp: m.about_stat_exp
 }
 
-/** A part's value with its unit: counts stay bare (the part's name says what they are), days and years say so. */
+const UNITS: Record<PartUnit, (inputs: { n: string }) => string> = {
+  contributions: m.about_unit_contributions,
+  stars: m.about_unit_stars,
+  forks: m.about_unit_forks,
+  followers: m.about_unit_followers,
+  prs: m.about_unit_prs,
+  reviews: m.about_unit_reviews,
+  days: m.about_unit_days,
+  years: m.about_unit_years
+}
+
+/** A part's value with what it counts ("~706 stars"); only years keep a decimal (half of 5 years is 2.5). */
 function partValue(value: number, part: PartLimit, approximate: boolean): string {
-  // Only years keep a decimal (half of 5 years is 2.5); counts and days are whole.
   const text =
-    part.unit !== "years" || approximate
-      ? number(value)
-      : new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
-  const withUnit =
-    part.unit === "days"
-      ? m.about_unit_days({ n: text })
-      : part.unit === "years"
-        ? m.about_unit_years({ n: text })
-        : text
+    part.unit === "years" && !approximate
+      ? new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
+      : number(value)
+  const withUnit = UNITS[part.unit]({ n: text })
   return approximate ? m.about_parts_approx({ value: withUnit }) : withUnit
 }
 
-const numberCell = "px-1.5 py-1.5 sm:px-2 text-end font-mono whitespace-nowrap tabular-nums"
+/** The stat's three-letter code on a small gold card, like the stats on a player card. */
+function StatCode({ statKey }: { statKey: StatKey }) {
+  return (
+    <span
+      aria-hidden
+      data-rarity="gold"
+      className="scout-card inline-flex shrink-0 rounded-md p-0.5"
+    >
+      <span className="scout-card-inner flex h-7 min-w-10 items-center justify-center rounded-[5px] px-1.5 font-mono text-xs font-bold text-(--card-ink)!">
+        {statShort(statKey)}
+      </span>
+    </span>
+  )
+}
+
+const valueCell =
+  "px-1.5 py-1.5 text-end font-mono text-xs text-pretty tabular-nums sm:px-2 sm:text-sm"
 
 /**
  * The six stats with their weights and, under each, the parts that make up its raw score: the most points a
- * part can add, the value that earns half of them and the value that earns all of them.
+ * part can add, how much of it earns half of those points and how much earns all of them.
  */
 export function AboutStatsTable() {
   return (
@@ -66,14 +93,19 @@ export function AboutStatsTable() {
                 colSpan={4}
                 className="px-3 pt-3 pb-1 text-start font-normal sm:px-4"
               >
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className="font-medium">{statLabel(key)}</span>
-                  <span className="font-mono text-muted-foreground tabular-nums">
-                    {percent(STAT_WEIGHTS[key] * 100)}
+                <span className="flex items-center gap-3">
+                  <StatCode statKey={key} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="font-medium">{statLabel(key)}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {m.about_stat_weight({ weight: percent(STAT_WEIGHTS[key] * 100) })}
+                      </span>
+                    </span>
+                    <span className="text-xs text-pretty text-muted-foreground">
+                      {STAT_DESCRIPTIONS[key]()}
+                    </span>
                   </span>
-                </span>
-                <span className="block text-pretty text-muted-foreground">
-                  {STAT_DESCRIPTIONS[key]()}
                 </span>
               </th>
             </tr>
@@ -82,21 +114,19 @@ export function AboutStatsTable() {
                 key={part.id}
                 className={
                   index === parts.length - 1
-                    ? "text-foreground/80 [&>td]:pb-3"
+                    ? "text-foreground/80 [&>*]:pb-3"
                     : "text-foreground/80"
                 }
               >
                 <th
                   scope="row"
-                  className="py-1.5 ps-4 pe-1.5 text-start font-normal text-balance sm:ps-6 sm:pe-2"
+                  className="py-1.5 ps-3 pe-1.5 text-start font-normal text-balance sm:ps-16 sm:pe-2"
                 >
                   {partLabel(part.id)}
                 </th>
-                <td className={numberCell}>{number(part.max)}</td>
-                <td className={numberCell}>{partValue(part.half, part, part.approximate)}</td>
-                <td className={`${numberCell} pe-3 sm:pe-4`}>
-                  {partValue(part.full, part, false)}
-                </td>
+                <td className={valueCell}>{m.about_points({ n: number(part.max) })}</td>
+                <td className={valueCell}>{partValue(part.half, part, part.approximate)}</td>
+                <td className={`${valueCell} pe-3 sm:pe-4`}>{partValue(part.full, part, false)}</td>
               </tr>
             ))}
           </tbody>
@@ -104,4 +134,17 @@ export function AboutStatsTable() {
       </table>
     </div>
   )
+}
+
+/** The worked example under the table, with Stars' real numbers. */
+export function aboutPartsExample(): string {
+  const stars = STAT_PARTS.imp.find((part) => part.id === "imp_stars")
+  return m.about_parts_note({
+    half: number(stars?.half ?? 0),
+    full: number(stars?.full ?? IMP.stars.fullAt),
+    max: number(stars?.max ?? IMP.stars.max),
+    halfPoints: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(
+      (stars?.max ?? IMP.stars.max) / 2
+    )
+  })
 }

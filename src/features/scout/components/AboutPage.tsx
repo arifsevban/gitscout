@@ -28,7 +28,7 @@ import {
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
-import { AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
+import { aboutPartsExample, AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
@@ -164,9 +164,7 @@ export function AboutPage() {
           text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
         />
         <AboutStatsTable />
-        <p className={bodyClass}>
-          <RichInlineText text={m.about_parts_note()} />
-        </p>
+        <RichText className={bodyClass} text={aboutPartsExample()} />
         <p className={bodyClass}>
           <RichInlineText
             text={m.about_score_note({
