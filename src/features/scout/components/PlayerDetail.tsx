@@ -10,7 +10,6 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
 import { BadgeList } from "@/features/scout/components/BadgeList"
-import { Benchmarks } from "@/features/scout/components/Benchmarks"
 import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
@@ -31,14 +30,13 @@ import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSecti
 import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
 import { RemoveCardLink } from "@/features/scout/components/RemoveCardLink"
 import { RevealConfetti } from "@/features/scout/components/RevealConfetti"
-import { ScoutNote } from "@/features/scout/components/ScoutNote"
+import { ScoutReport } from "@/features/scout/components/ScoutReport"
 import { SeasonLinks } from "@/features/scout/components/SeasonLinks"
 import { SimilarPlayers } from "@/features/scout/components/SimilarPlayers"
 import { SocialLinks } from "@/features/scout/components/SocialLinks"
 import { StatRadar } from "@/features/scout/components/StatRadar"
 import { TopRepos } from "@/features/scout/components/TopRepos"
 import { WeeklyRiseBadge } from "@/features/scout/components/WeeklyRiseBadge"
-import { YearSummary } from "@/features/scout/components/YearSummary"
 import { CREATOR_CARD_BY_ID } from "@/features/scout/constants/creator-cards.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
@@ -252,34 +250,22 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             <h2 id="stats-heading" className="sr-only">
               {m.stats_heading()}
             </h2>
-            {/* Üstte radar ve repolar eşit yükseklikte; altındakiler tam genişlikte, içerik kadar uzar. */}
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-6 lg:grid-cols-2">
-                <StatRadar stats={player.stats} />
-                <TopRepos login={player.login} repos={player.topRepos} />
-              </div>
-              <ScoutNote
-                login={player.login}
-                ovr={showScoreNotes ? player.ovr : null}
-                isOwner={isOwner && !revealing}
-                archetype={player.archetype}
-                stats={player.stats}
-                strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
-                peers={player.tierPeers}
-                weeklyTotals={player.year.weeklyTotals ?? []}
-                workStyle={player.workStyle}
-                aside={<YearSummary year={player.year} />}
-              />
-              <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
-              <Benchmarks
-                benchmarks={player.benchmarks}
-                total={player.benchmarkPool.total}
-                position={player.benchmarkPool.position}
-              />
+            {/* Radar and repos side by side at equal height. */}
+            <div className="grid gap-6 lg:grid-cols-2">
+              <StatRadar stats={player.stats} />
+              <TopRepos login={player.login} repos={player.topRepos} />
             </div>
           </section>
 
+          {/* The scouting report leads the analysis; badges back it up, the role breakdown closes it. */}
+          <ScoutReport
+            player={player}
+            ovr={showScoreNotes ? player.ovr : null}
+            strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
+            isOwner={isOwner && !revealing}
+          />
           <BadgeList badges={player.badges} />
+          <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
         </div>
       </div>
 

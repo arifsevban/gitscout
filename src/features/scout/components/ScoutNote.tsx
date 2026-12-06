@@ -1,12 +1,21 @@
-import { useState } from "react"
 import type { ReactNode } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight, Check, Fingerprint, Sparkles } from "lucide-react"
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  Fingerprint,
+  FolderGit2,
+  GitBranch,
+  Heart,
+  Sparkles,
+  Star,
+  Trophy
+} from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
-import { trackFeatureOnce } from "@/lib/analytics"
-
-import { Button } from "@/components/ui/button"
 import { repoChecksQueryOptions } from "@/features/scout/api/repo-checks.queries"
 import { RichInlineText } from "@/features/scout/components/RichText"
 import { personalNotes } from "@/features/scout/helpers/personal-notes"
@@ -22,9 +31,22 @@ import {
 import type { RepoCheckId, RepoReport } from "@/features/scout/helpers/repo-checks"
 import { goalsOverall, statGoals, tierPaths } from "@/features/scout/helpers/scout-goals"
 import type { LeverId, StatGoal, TierPaths } from "@/features/scout/helpers/scout-goals"
+import {
+  bestOwnRepo,
+  peerGaps,
+  scoutBand,
+  starterSteps
+} from "@/features/scout/helpers/scout-report"
+import type { StarterStep } from "@/features/scout/helpers/scout-report"
 import type { StrongStat } from "@/features/scout/helpers/strong-stat"
 import type { PeerMetric, TierPeers } from "@/features/scout/helpers/tier-peers"
-import type { Archetype, Stat, StatKey, WorkStyle } from "@/features/scout/types/player.types"
+import type {
+  Archetype,
+  Stat,
+  StatKey,
+  TopRepo,
+  WorkStyle
+} from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -32,19 +54,20 @@ type ScoutNoteProps = {
   login: string
   archetype: Archetype
   stats: Record<StatKey, Stat>
-  /** A bronze or silver card's stat that plays in a higher tier; leads the note in that tier's colour. */
+  /** A bronze or silver card's stat that plays in a higher tier; leads the strengths in that tier's colour. */
   strong?: StrongStat | null
-  /** The card's real rating, for the goals; null while it must stay hidden (reveal, special faces). */
+  /** The card's real rating, for the level and the goals; null while it must stay hidden (reveal, special faces). */
   ovr: number | null
   /** The repo checklist is asked for only on the owner's own profile. */
   isOwner: boolean
   /** The last 52 weeks' contributions and the public commits boiled down, for the notes on how they work. */
   weeklyTotals: number[]
   workStyle?: WorkStyle
-  /** Last year beside the next tier's median card; fills the right column when no tier is near. */
+  /** Last year beside the average card a few points above. */
   peers: TierPeers | null
-  /** Sits beside the note's three lines; the opened part spans the panel's full width under both. */
-  aside: ReactNode
+  topRepos: TopRepo[]
+  /** Owned repos with code; zero means the player has no public repo with code yet. */
+  repoCount: number
 }
 
 const PEER_LABELS: Record<PeerMetric, () => string> = {
@@ -74,10 +97,15 @@ const REPO_CHECK_LABELS: Record<RepoCheckId, () => string> = {
 
 const leverText = (lever: LeverId, about: number) => LEVER_TEXT[lever]({ count: number(about) })
 
+/** The notes on how they work that the report's cards don't already show (tempo and own/team are there). */
+const NOTE_KINDS = new Set<PersonalNote["kind"]>(["private", "focus", "spread"])
+/** The most gap lines the note lists: the weakest stats first, then where near rivals are ahead. */
+const MAX_GAPS = 3
+
 /**
- * The radar's written summary: three lines, strengths with their figures, then advice. "Show all" opens, under
- * the whole panel, the ways to the next tier, a target per weak stat from the card's own formula and, for the
- * owner, what their repos lack.
+ * The scout's written note, always open and dosed by the card's level: strengths for everyone; a top card gets
+ * praise and nothing to fix; gold, silver and bronze get their gaps, goals and the near-rivals table; a card
+ * under 50 gets a beginner's checklist instead of rankings. The owner also sees what their repos lack.
  */
 export function ScoutNote({
   login,
@@ -89,117 +117,223 @@ export function ScoutNote({
   peers,
   weeklyTotals,
   workStyle,
-  aside
+  topRepos,
+  repoCount
 }: ScoutNoteProps) {
-  const [expanded, setExpanded] = useState(false)
+  const band = ovr === null ? null : scoutBand(ovr)
   const note = archetypeNote(archetype, stats)
-  // The most telling note on how they work leads the closed note; the rest wait under "Show all".
-  const [leadNote, ...moreNotes] = personalNotes(login, weeklyTotals, workStyle)
-  // With a personal note the closed note keeps three lines in all: two of the archetype's, at least one advice.
-  const strengths = leadNote
-    ? note.strengths.slice(0, note.growth.length > 0 ? 1 : 2)
-    : note.strengths
-  const growth = leadNote ? note.growth.slice(0, 2 - strengths.length) : note.growth
-  const hasNote = Boolean(strong) || strengths.length > 0 || growth.length > 0 || Boolean(leadNote)
+  const styleNotes = personalNotes(login, weeklyTotals, workStyle).filter((item) =>
+    NOTE_KINDS.has(item.kind)
+  )
+  const coached = band === "gold" || band === "silver" || band === "bronze"
 
-  const tier = ovr === null ? null : tierPaths(stats, ovr)
-  const shortGoals = ovr === null ? [] : statGoals(stats, "short")
-  const mediumGoals = ovr === null ? [] : statGoals(stats, "medium")
-  const shortOverall = ovr === null ? null : goalsOverall(stats, ovr, shortGoals)
-  const overall = ovr === null ? null : goalsOverall(stats, ovr, mediumGoals)
+  const growth = coached ? note.growth.slice(0, 2) : []
+  // Near rivals are compared on public counts; for someone working mostly in private repos that gap isn't real.
+  const mostlyPrivate = styleNotes.some((item) => item.kind === "private")
+  const gaps =
+    coached && !mostlyPrivate
+      ? peerGaps(peers, (band === "bronze" ? MAX_GAPS - 1 : MAX_GAPS) - growth.length)
+      : []
+  const tier = coached && ovr !== null ? tierPaths(stats, ovr) : null
+  const shortGoals = coached ? statGoals(stats, "short") : []
+  const mediumGoals = coached ? statGoals(stats, "medium") : []
+  const shortOverall = coached && ovr !== null ? goalsOverall(stats, ovr, shortGoals) : null
+  const overall = coached && ovr !== null ? goalsOverall(stats, ovr, mediumGoals) : null
   // A medium-term goal the short term already asks for in full isn't repeated; it still counts in the total.
   const goals = mediumGoals.filter(
     (goal) => !shortGoals.some((item) => item.stat === goal.stat && item.about === goal.about)
   )
-  // Asked for as soon as the owner's profile opens, so the list is there when the note opens, without a jump.
+  const { summary: rep } = stats.rep
+  const { summary: con } = stats.con
+  const steps =
+    band === "starter" || band === "bronze"
+      ? starterSteps({
+          repoCount,
+          activeDays: con.key === "con" ? con.days : 0,
+          externalPrs: rep.key === "rep" ? rep.prs : 0
+        }).filter(
+          (step) => band === "starter" || step.kind === "commits" || step.kind === "community"
+        )
+      : []
+  const best = band === "top" ? bestOwnRepo(topRepos) : null
+  // Asked for as soon as the owner's profile opens, so the list is there without a jump.
   const repoChecks = useQuery({ ...repoChecksQueryOptions(login), enabled: isOwner })
-  // The right column: the ways to the next tier when one is near, else the next tier's typical card.
-  const side = tier ? "tier" : peers ? "peers" : null
-  const extraCount = moreNotes.length + shortGoals.length + goals.length + (side ? 1 : 0)
-  const canExpand = hasNote && ovr !== null
+  const showChecks =
+    isOwner &&
+    repoChecks.data &&
+    (repoChecks.data.repos.length > 0 || repoChecks.data.documenterNeed !== null)
+
+  const hasStrengths = Boolean(strong) || archetype.strengths.length > 0 || styleNotes.length > 0
+  const hasGaps = growth.length > 0 || gaps.length > 0
 
   return (
-    <div className="surface flex flex-col gap-4 p-4">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-        {hasNote ? (
-          <div className="flex min-w-0 flex-col gap-3 text-sm">
-            <h2 className="shrink-0 text-sm font-medium">{m.archetype_note()}</h2>
-            <ul className="flex flex-col gap-1.5">
-              {strong ? (
-                <li data-rarity={strong.rarity} className="flex items-start gap-2 font-medium">
-                  <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-(--frame-2)" />
-                  <span>
-                    {strongStatText(strong)}:{" "}
-                    <span className="font-mono tabular-nums">{strong.value}</span>
+    <div className="surface flex flex-col gap-5 p-4">
+      <h3 className="text-sm font-medium">{m.archetype_note()}</h3>
+      <div className="grid gap-6 md:grid-cols-2">
+        {hasStrengths ? (
+          <NoteSection title={m.scout_strengths_title()}>
+            {strong ? (
+              <li data-rarity={strong.rarity} className="flex items-start gap-2 font-medium">
+                <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-(--frame-2)" />
+                <span>
+                  {strongStatText(strong)}:{" "}
+                  <span className="font-mono tabular-nums">{strong.value}</span>
+                </span>
+              </li>
+            ) : null}
+            {/* The cards above already give the figures; here the strong stats are named with their score. */}
+            {archetype.strengths.length > 0 ? (
+              <li className="flex flex-wrap gap-1.5">
+                {archetype.strengths.map((key) => (
+                  <span
+                    key={key}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-chart-home/10 px-2 py-1 text-xs font-medium text-chart-home"
+                  >
+                    <Check aria-hidden className="size-3.5" />
+                    {statLabel(key)}
+                    <span className="font-mono tabular-nums">{stats[key].value}</span>
                   </span>
-                </li>
-              ) : null}
-              {leadNote ? (
-                <li className="flex items-start gap-2">
-                  <Fingerprint aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
-                  {personalText(leadNote)}
-                </li>
-              ) : null}
-              {strengths.map((text) => (
-                <li key={text} className="flex items-start gap-2">
-                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
-                  {text}
-                </li>
-              ))}
-              {growth.map((text) => (
-                <li key={text} className="flex items-start gap-2 text-muted-foreground">
-                  <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0" />
-                  {text}
-                </li>
-              ))}
-            </ul>
-            {canExpand ? (
-              <Button
-                variant="link"
-                size="sm"
-                className="h-auto self-start p-0 text-xs text-muted-foreground"
-                aria-expanded={expanded}
-                aria-controls="scout-note-more"
-                onClick={() => {
-                  trackFeatureOnce("scout_note_expand")
-                  setExpanded((value) => !value)
-                }}
-              >
-                {expanded
-                  ? m.scout_note_show_less()
-                  : m.scout_note_show_all({ count: Math.max(extraCount, 1) })}
-              </Button>
+                ))}
+              </li>
+            ) : null}
+            {styleNotes.map((item) => (
+              <li key={item.kind} className="flex items-start gap-2">
+                <Fingerprint aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+                {personalText(item)}
+              </li>
+            ))}
+          </NoteSection>
+        ) : null}
+
+        {band === "top" ? (
+          <NoteSection title={m.scout_praise_title()}>
+            <li className="flex items-start gap-2">
+              <Trophy aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+              {m.scout_praise_top()}
+            </li>
+            {best ? (
+              <li className="flex items-start gap-2 [&_strong]:font-medium">
+                <Star aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+                <span>
+                  <RichInlineText
+                    text={m.scout_praise_repo({
+                      repo: best.fullName.split("/")[1] ?? best.fullName,
+                      stars: number(best.stars)
+                    })}
+                  />
+                </span>
+              </li>
+            ) : null}
+          </NoteSection>
+        ) : null}
+
+        {coached && (hasGaps || steps.length > 0) ? (
+          <div className="flex flex-col gap-5">
+            {hasGaps ? (
+              <NoteSection title={m.scout_gaps_title()}>
+                {growth.map((text) => (
+                  <li key={text} className="flex items-start gap-2">
+                    <ArrowUpRight aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+                    {text}
+                  </li>
+                ))}
+                {gaps.map((row) => (
+                  <li key={row.key} className="flex items-start gap-2">
+                    <ArrowDownRight
+                      aria-hidden
+                      className="mt-0.5 size-4 shrink-0 text-destructive"
+                    />
+                    {m.scout_gap_peer({
+                      label: PEER_LABELS[row.key](),
+                      value: number(row.value),
+                      average: number(row.average)
+                    })}
+                  </li>
+                ))}
+              </NoteSection>
+            ) : null}
+            {steps.length > 0 ? (
+              <StepsSection title={m.scout_habits_title()} steps={steps} />
             ) : null}
           </div>
         ) : null}
-        {aside}
-      </div>
-      {expanded ? (
-        <div
-          id="scout-note-more"
-          className={`grid gap-6 border-t pt-4 ${side || isOwner ? "md:grid-cols-2" : ""}`}
-        >
-          <div className="flex flex-col gap-6">
-            {moreNotes.length > 0 ? <PersonalNotesCard notes={moreNotes} /> : null}
+
+        {band === "starter" ? (
+          <div className={hasStrengths ? undefined : "md:col-span-2"}>
+            <StepsSection title={m.scout_starter_title()} steps={steps} />
+          </div>
+        ) : null}
+
+        {coached ? (
+          <>
             <GoalsCard
               short={{ goals: shortGoals, overall: shortOverall }}
               medium={{ goals, overall }}
             />
-          </div>
-          {side || isOwner ? (
-            <div className="flex flex-col gap-6">
-              {side === "tier" && tier ? <TierPathsCard tier={tier} /> : null}
-              {side === "peers" && peers ? <PeersCard peers={peers} /> : null}
-              {isOwner &&
-              repoChecks.data &&
-              (repoChecks.data.repos.length > 0 || repoChecks.data.documenterNeed !== null) ? (
-                <RepoChecklist report={repoChecks.data} />
-              ) : null}
-            </div>
-          ) : null}
+            {tier || peers ? (
+              <div className="flex flex-col gap-6">
+                {tier ? <TierPathsCard tier={tier} /> : null}
+                {peers ? <PeersCard peers={peers} /> : null}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      {showChecks ? (
+        <div className="border-t pt-4">
+          <RepoChecklist report={repoChecks.data} />
         </div>
       ) : null}
     </div>
+  )
+}
+
+function NoteSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 text-sm">
+      <h4 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</h4>
+      <ul className="flex flex-col gap-1.5 text-pretty">{children}</ul>
+    </section>
+  )
+}
+
+const STEP_ICONS: Record<StarterStep["kind"], LucideIcon> = {
+  repo: FolderGit2,
+  commits: GitBranch,
+  regular: CalendarDays,
+  community: Heart
+}
+
+function stepText(step: StarterStep): string {
+  switch (step.kind) {
+    case "repo":
+      return step.none ? m.starter_repo_none() : m.starter_repo_more()
+    case "commits":
+      return m.starter_commits()
+    case "regular":
+      return step.days === 0
+        ? m.starter_regular_none()
+        : m.starter_regular({ days: number(step.days) })
+    case "community":
+      return step.none ? m.starter_community_none() : m.starter_community()
+  }
+}
+
+function StepsSection({ title, steps }: { title: string; steps: StarterStep[] }) {
+  return (
+    <NoteSection title={title}>
+      {steps.map((step) => {
+        const Icon = STEP_ICONS[step.kind]
+        return (
+          <li key={step.kind} className="flex items-start gap-2 [&_strong]:font-medium">
+            <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
+            <span>
+              <RichInlineText text={stepText(step)} />
+            </span>
+          </li>
+        )
+      })}
+    </NoteSection>
   )
 }
 
@@ -227,22 +361,6 @@ function personalText(note: PersonalNote): string {
     case "team":
       return note.pct >= 100 ? m.personal_team_all() : m.personal_team({ pct: percent(note.pct) })
   }
-}
-
-function PersonalNotesCard({ notes }: { notes: PersonalNote[] }) {
-  return (
-    <section className="flex flex-col gap-2 text-sm">
-      <h3 className="font-medium">{m.personal_title()}</h3>
-      <ul className="flex flex-col gap-1.5">
-        {notes.map((note) => (
-          <li key={note.kind} className="flex items-start gap-2 text-pretty">
-            <Fingerprint aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
-            {personalText(note)}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
 }
 
 function TierPathsCard({ tier }: { tier: TierPaths }) {

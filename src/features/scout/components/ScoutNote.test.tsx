@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
@@ -36,24 +36,26 @@ const stats: Record<StatKey, Stat> = {
   exp: scored({ key: "exp", years: 8, contributions: 3880 }, "act_contributions", 3880)
 }
 
+const base = {
+  login: "ada",
+  stats,
+  isOwner: false,
+  peers: null,
+  weeklyTotals: [],
+  topRepos: [{ fullName: "ada/engine", stars: 210, forks: 40, language: "C", isOrg: false }],
+  repoCount: 4
+}
+
 describe("ScoutNote", () => {
-  it("keeps three lines and opens short and medium-term goals from the card's formula", () => {
+  it("opens a silver card's gaps, goals and tier path without a click", () => {
     const ovr = computeOvr(stats)
     renderWithProviders(
-      <ScoutNote
-        login="ada"
-        archetype={computeArchetype(stats, "silver")}
-        stats={stats}
-        ovr={ovr}
-        isOwner={false}
-        peers={null}
-        weeklyTotals={[]}
-        aside={<p>Last year</p>}
-      />
+      <ScoutNote {...base} archetype={computeArchetype(stats, "silver")} ovr={ovr} />
     )
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(3)
-    fireEvent.click(screen.getByRole("button", { name: /Show all/ }))
+    expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Strengths" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "To work on" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
     expect(screen.getByText("Gold card: 73 → 75")).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Short term" })).toBeInTheDocument()
@@ -64,9 +66,26 @@ describe("ScoutNote", () => {
       .map((item) => item.parentElement?.textContent)
     expect(steps).toHaveLength(2)
     expect(steps[0]).not.toBe(steps[1])
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute(
-      "aria-expanded",
-      "true"
+  })
+
+  it("only praises a top card", () => {
+    renderWithProviders(
+      <ScoutNote {...base} archetype={computeArchetype(stats, "gold")} ovr={88} />
     )
+
+    expect(screen.getByRole("heading", { name: "Scout's take" })).toBeInTheDocument()
+    expect(screen.getByText("engine")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "To work on" })).not.toBeInTheDocument()
+  })
+
+  it("gives a card under 50 first steps instead of goals", () => {
+    renderWithProviders(
+      <ScoutNote {...base} repoCount={0} archetype={computeArchetype(stats, "bronze")} ovr={45} />
+    )
+
+    expect(screen.getByRole("heading", { name: "First steps" })).toBeInTheDocument()
+    expect(screen.getByText(/No public repo with code yet/)).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
   })
 })
