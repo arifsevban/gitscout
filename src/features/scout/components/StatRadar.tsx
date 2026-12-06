@@ -4,6 +4,7 @@ import { RADAR_ORDER } from "@/features/scout/constants/scoring.constants"
 import { partLabel, statLabel, statSummary } from "@/features/scout/helpers/player-text"
 import type { ScoredPlayer, Stat } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 /** Same layout the Recharts version had: 220px tall, radius 70% inside 36/8px margins. */
 const GEOMETRY: RadarGeometry = {
@@ -28,6 +29,7 @@ export function StatRadar({ stats }: StatRadarProps) {
       name: m.radar_axis_name({ label: statLabel(key), value: stat.value }),
       description: [
         statSummary(stat.summary),
+        m.radar_raw_to_card({ raw: oneDecimal(stat.raw), value: stat.value }),
         ...stat.parts.map((part) =>
           m.radar_axis_part({
             label: partLabel(part.id),
@@ -65,6 +67,10 @@ export function StatRadar({ stats }: StatRadarProps) {
   )
 }
 
+/** One decimal in the reader's locale, for the raw score. */
+const oneDecimal = (value: number) =>
+  new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
+
 /** Puanın nereden geldiği: tek cümlelik özet ve her parçanın katkısı. */
 function StatTooltip({ stat }: { stat: Stat }) {
   return (
@@ -92,6 +98,13 @@ function StatTooltip({ stat }: { stat: Stat }) {
           </li>
         ))}
       </ul>
+      {/* The parts add up to the raw score; the card shows it after the curve, which is why the two differ. */}
+      <p className="flex items-baseline justify-between gap-2 border-t pt-2 text-muted-foreground">
+        <span>{m.radar_raw_label()}</span>
+        <span className="font-mono">
+          {m.radar_raw_to_card({ raw: oneDecimal(stat.raw), value: stat.value })}
+        </span>
+      </p>
     </div>
   )
 }
