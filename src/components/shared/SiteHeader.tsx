@@ -32,7 +32,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label={m.nav_label()}
-          className="flex items-center gap-3 min-[360px]:gap-4 lg:gap-5"
+          className="relative z-10 flex items-center gap-3 min-[360px]:gap-4 lg:gap-5"
         >
           {/* The season leads while it runs, in the same colour as the rest; on phones it shrinks to its snowflake so the bar never overflows. */}
           <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
