@@ -148,17 +148,24 @@ export async function countUnsettledScores(): Promise<number> {
 }
 
 /**
- * Bütün oyuncuların puanını ve sırasını tek turda, aynı anla yazar; yazılan satır sayısını döner.
+ * Writes every player's score, rank and six stats in one round with the same moment; returns the rows written.
  * Sıra liderlik tablosuyla aynı: yuvarlanmamış puana, eşitlikte kullanıcı adına göre. Sayımdan sonra
  * puanı başka bir sürümle yazılan oyuncu çıkarsa tur yazılmaz (0 döner).
  */
 export async function insertSnapshot(takenAt: Date): Promise<number> {
   const sql = getRefreshDb()
   const result = await sql`
-    insert into player_snapshots (login, taken_at, ovr, rank, score_version)
+    insert into player_snapshots (login, taken_at, ovr, rank, score_version, act, imp, com, rep, con, exp)
     select login, ${takenAt}, ovr,
       row_number() over (order by coalesce((scored ->> 'ovrExact')::float8, ovr) desc, login),
-      score_version
+      score_version,
+      -- The six stats as shown on the card, so a week's change can be told per stat.
+      (scored #>> '{stats,act,value}')::smallint,
+      (scored #>> '{stats,imp,value}')::smallint,
+      (scored #>> '{stats,com,value}')::smallint,
+      (scored #>> '{stats,rep,value}')::smallint,
+      (scored #>> '{stats,con,value}')::smallint,
+      (scored #>> '{stats,exp,value}')::smallint
     from players
     where not exists (select 1 from players where score_version <> ${SCORE_VERSION})
   `
