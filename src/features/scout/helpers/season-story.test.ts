@@ -263,7 +263,7 @@ describe("seasonStorySlides", () => {
 
 describe("seasonStorySlideMs", () => {
   it("gives screens with a sentence to read more time than a single number", () => {
-    expect(seasonStorySlideMs("volume")).toBe(5000)
+    expect(seasonStorySlideMs("volume")).toBe(5500)
     expect(seasonStorySlideMs("rhythm")).toBe(3500)
     expect(seasonStorySlideMs("languages")).toBe(5250)
     expect(seasonStorySlideMs("place")).toBe(5000)

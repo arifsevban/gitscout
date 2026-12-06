@@ -240,7 +240,7 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
 
 /** Screens tuned by eye: the volume screen ends on two cards, the languages list is long, the duel reads fast. */
 const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
-  volume: 5000,
+  volume: 5500,
   languages: 5250,
   rival: 4750
 }
