@@ -77,7 +77,7 @@ function privacyRows(): PrivacyRow[] {
  * What Gitscout keeps, one row per kind of data. A list of small description lists rather than a table:
  * the four columns don't fit a phone, and each row still reads as "data, then why / who / how long".
  */
-export function AboutPrivacyTable() {
+export function PrivacyTable() {
   return (
     <ul className="surface divide-y">
       {privacyRows().map((row) => (

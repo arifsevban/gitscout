@@ -1,14 +1,12 @@
-import { useEffect } from "react"
 import type { ComponentType, ReactNode } from "react"
 
-import { useLocation } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import {
   Bot,
   Building2,
   Calculator,
   CircleHelp,
   Coffee,
-  ExternalLink,
   FileBadge,
   Flag,
   Lightbulb,
@@ -18,9 +16,7 @@ import {
   TrendingDown
 } from "lucide-react"
 
-import { siteConfig } from "@/config/site.config"
-
-import { trackEvent } from "@/lib/analytics"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
 import {
@@ -30,7 +26,6 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
-import { AboutPrivacyTable } from "@/features/scout/components/AboutPrivacyTable"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
@@ -154,18 +149,6 @@ function Section({ id, title, icon: Icon, children }: SectionProps) {
 const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 
 export function AboutPage() {
-  const hash = useLocation({ select: (location) => location.hash })
-
-  // Oyuncu sayfasındaki "kartını kaldır" bağlantısı ilgili maddeye iner. Yönlendirici sayfa geçişinden
-  // sonra kaydırmayı sıfırladığı için kaydırma bir sonraki turda yapılır.
-  useEffect(() => {
-    if (!hash) return
-    const timer = setTimeout(() => {
-      document.getElementById(hash)?.scrollIntoView({ block: "start" })
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [hash])
-
   return (
     <main
       id="main-content"
@@ -250,33 +233,16 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
-        <p className={bodyClass}>{m.about_privacy_intro()}</p>
-        <AboutPrivacyTable />
         <p className={bodyClass}>
-          <RichInlineText text={m.about_privacy_processors()} />
+          {m.about_privacy_summary()}{" "}
+          <Link
+            to="/{-$lang}/privacy"
+            params={{ lang: getLangParam() }}
+            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          >
+            {m.about_privacy_link()}
+          </Link>
         </p>
-        {/* "Kartının kaldırılmasını mı istiyorsun?" bağlantıları buraya iner; aynı kırmızıyla eşleşir. */}
-        <div id="remove-card" className="flex scroll-mt-24 flex-col gap-1">
-          <h3 className="text-sm font-semibold text-balance text-destructive">
-            {m.remove_card_link()}
-          </h3>
-          <p className={bodyClass}>
-            <RichInlineText text={m.about_privacy_removal()} />{" "}
-            <a
-              href={`${siteConfig.links.github}/issues/new`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() =>
-                trackEvent({ name: "outbound_clicked", target: "github_issue", placement: "about" })
-              }
-              className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:no-underline"
-            >
-              {m.about_privacy_issue()}
-              <ExternalLink aria-hidden className="size-3.5" />
-              <span className="sr-only">{m.new_tab()}</span>
-            </a>
-          </p>
-        </div>
       </Section>
     </main>
   )

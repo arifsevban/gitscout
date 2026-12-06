@@ -169,6 +169,7 @@ export const OUTBOUND_PLACEMENTS = [
   "profile",
   "settings",
   "about",
+  "privacy",
   "thanks",
   "special_cards",
   "github_stars",

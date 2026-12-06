@@ -18,6 +18,8 @@ describe("isCacheablePage", () => {
     "/github-stars",
     "/tr/github-stars",
     "/about",
+    "/privacy",
+    "/tr/privacy",
     "/u/torvalds/recap",
     "/tr/u/torvalds/recap",
     "/u/torvalds/recap/"
