@@ -15,7 +15,7 @@ export function useRivals(login: string | undefined) {
     enabled: login !== undefined,
     select: (player) => {
       if (player.similarCreators.length > 0) return player.similarCreators
-      return isTurkish ? player.similarTr : player.similar
+      return (isTurkish ? player.similarTr : player.similar).map((match) => match.player)
     }
   })
 }

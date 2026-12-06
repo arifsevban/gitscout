@@ -11,6 +11,8 @@ export type SeasonMentor = {
   shared: string[]
   /** The stats both are strongest in, the player's order; for bronze and silver cards. */
   sharedStrengths: StatKey[]
+  /** How well they match, 0 to 1: the score the list is ranked by, the local bonus included and capped. */
+  match: number
 }
 
 /**
@@ -110,7 +112,7 @@ export function cleanMix(mix: LanguageMix, position: Position): Map<string, numb
   return new Map(total > 0 ? top.map(([name, share]) => [name, share / total]) : [])
 }
 
-type LanguageFit = {
+export type LanguageFit = {
   overlap: number
   /** Languages shared enough to show, the most shared first. */
   shared: string[]
@@ -126,7 +128,7 @@ type LanguageFit = {
  * player's main language is in the candidate's top two, the candidate's top two are both in the player's
  * mix, and the candidate writes little the player doesn't.
  */
-function languageFit(mine: Map<string, number>, theirs: Map<string, number>): LanguageFit {
+export function languageFit(mine: Map<string, number>, theirs: Map<string, number>): LanguageFit {
   let overlap = 0
   let foreign = 0
   const common: [string, number][] = []
@@ -165,7 +167,7 @@ export function cardGaps(player: ListPlayer): StatKey[] {
 }
 
 /** How alike two cards' workable stats are in shape, whatever their level: 0 to 1. */
-function shapeMatch(a: ListPlayer, b: ListPlayer): number {
+export function shapeMatch(a: ListPlayer, b: ListPlayer): number {
   const centred = (player: ListPlayer) => {
     const values = WORKABLE.map((key) => player.stats[key].value)
     const mean = values.reduce((sum, value) => sum + value, 0) / values.length
@@ -293,10 +295,11 @@ export function seasonMentors(
 
   return {
     gaps,
-    list: picks.map(({ player: mentor, fit }) => ({
+    list: picks.map(({ player: mentor, fit, score }) => ({
       player: mentor,
       shared: fit.shared.slice(0, MAX_CHIPS),
-      sharedStrengths: mineTop.filter((key) => topStats(mentor).includes(key)).slice(0, 2)
+      sharedStrengths: mineTop.filter((key) => topStats(mentor).includes(key)).slice(0, 2),
+      match: Math.round(clamp01(score) * 100) / 100
     }))
   }
 }
