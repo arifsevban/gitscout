@@ -247,6 +247,7 @@ const RECAP_IMAGES = [
   "rhythm",
   "career",
   "languages",
+  "repos",
   "place",
   "rival",
   "mentors",

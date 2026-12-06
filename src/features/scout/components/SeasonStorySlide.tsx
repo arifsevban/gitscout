@@ -5,6 +5,7 @@ import { SeasonStoryMentorsSlide } from "@/features/scout/components/SeasonStory
 import { SeasonStoryMonthSlide } from "@/features/scout/components/SeasonStoryMonthSlide"
 import { SeasonStoryOpenSlide } from "@/features/scout/components/SeasonStoryOpenSlide"
 import { SeasonStoryPlaceSlide } from "@/features/scout/components/SeasonStoryPlaceSlide"
+import { SeasonStoryReposSlide } from "@/features/scout/components/SeasonStoryReposSlide"
 import { SeasonStoryRhythmSlide } from "@/features/scout/components/SeasonStoryRhythmSlide"
 import { SeasonStoryRivalSlide } from "@/features/scout/components/SeasonStoryRivalSlide"
 import { SeasonStoryScoutSlide } from "@/features/scout/components/SeasonStoryScoutSlide"
@@ -59,6 +60,7 @@ export function SeasonStorySlide(props: SeasonStorySlideProps) {
 const COLUMN_ON_WIDE: ReadonlySet<SeasonStoryKind> = new Set([
   "volume",
   "languages",
+  "repos",
   "month",
   "weekday",
   "rhythm",
@@ -98,6 +100,8 @@ function SlideBody({
       return <SeasonStoryCareerSlide slide={slide} report={report} own={own} wide={wide} />
     case "languages":
       return <SeasonStoryLanguagesSlide slide={slide} own={own} wide={wide} />
+    case "repos":
+      return <SeasonStoryReposSlide slide={slide} own={own} />
     case "place":
       return <SeasonStoryPlaceSlide slide={slide} report={report} still={still} wide={wide} />
     case "rival":

@@ -104,11 +104,22 @@ describe("seasonStorySlides", () => {
       "rhythm",
       "career",
       "languages",
+      "repos",
       "place",
       "rival",
       "scout",
       "finale"
     ])
+  })
+
+  it("lists the repos worked on most after the languages, and leaves the screen out without any", () => {
+    expect(seasonStorySlides(report()).find((slide) => slide.kind === "repos")).toEqual({
+      kind: "repos",
+      repos: ["gitscout", "virastack/start"]
+    })
+    expect(seasonStorySlides(report({ repos: [] })).some((slide) => slide.kind === "repos")).toBe(
+      false
+    )
   })
 
   it("picks the busiest month and weekday, and every language of the code", () => {
@@ -250,6 +261,7 @@ describe("seasonStorySlides", () => {
       career: [{ year: 2026, total: 0 }],
       rival: null,
       languageRank: null,
+      repos: [],
       languages: []
     })
     expect(seasonStorySlides(empty).map((slide) => slide.kind)).toEqual([
@@ -266,6 +278,7 @@ describe("seasonStorySlideMs", () => {
     expect(seasonStorySlideMs("volume")).toBe(5000)
     expect(seasonStorySlideMs("rhythm")).toBe(3500)
     expect(seasonStorySlideMs("languages")).toBe(5250)
+    expect(seasonStorySlideMs("repos")).toBe(5000)
     expect(seasonStorySlideMs("place")).toBe(5000)
     expect(seasonStorySlideMs("rival")).toBe(4750)
   })

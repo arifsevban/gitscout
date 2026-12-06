@@ -136,6 +136,8 @@ export function seasonStorySlideTitle(
       return slide.languages
         .map((language) => `${language.name} ${percent(Math.round(language.share * 100))}`)
         .join(", ")
+    case "repos":
+      return `${own ? m.season_story_repos_eyebrow_own() : m.season_story_repos_eyebrow_other()}: ${slide.repos.join(", ")}`
     case "place":
       return `#${number(slide.rank)} ${fieldPlaceText(slide)}`
     case "rival":
