@@ -8,6 +8,15 @@ const FEATURED_RARITIES = new Set<ListPlayer["rarity"]>(["icon", "gold"])
 /** A strong Silver card joins the showcase too, so it isn't always gold; Bronze never does. */
 const FEATURED_SILVER_MIN = 70
 
+/**
+ * Never shown as the card of the hour or in its "Another card" queue: matched on both the hand-set country
+ * and the one derived from the GitHub location, so either alone is enough to leave a card out.
+ */
+const EXCLUDED_COUNTRY = "IL"
+
+const isExcluded = (player: ListPlayer) =>
+  player.claimedCountry === EXCLUDED_COUNTRY || player.country === EXCLUDED_COUNTRY
+
 const isFeatured = (player: ListPlayer) =>
   FEATURED_RARITIES.has(player.rarity) ||
   (player.rarity === "silver" && player.ovr >= FEATURED_SILVER_MIN)
@@ -33,8 +42,9 @@ export function featuredOrder(
   seed: number,
   country?: CountryCode
 ): ListPlayer[] {
-  const elite = players.filter(isFeatured)
-  const ranked = elite.length > 0 ? elite : players
+  const eligible = players.filter((player) => !isExcluded(player))
+  const elite = eligible.filter(isFeatured)
+  const ranked = elite.length > 0 ? elite : eligible
   const local = country ? ranked.filter((player) => playerCountry(player) === country) : []
   const pool = local.length > 0 ? local : ranked
   const random = seededRandom(seed)

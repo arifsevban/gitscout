@@ -89,4 +89,17 @@ describe("vitrin sırası", () => {
     const mixed = [player("tr-gumus", "silver", "TR"), player("de-altin", "gold", "DE")]
     expect(logins(featuredOrder(mixed, new Set(), 5, "TR"))).toEqual(["de-altin"])
   })
+
+  it("never queues an Israeli card, by GitHub location or by the hand-set country", () => {
+    const pool = [
+      player("ikon-il", "icon", "IL"),
+      { ...player("altin-il", "gold", "TR"), claimedCountry: "IL" } as ListPlayer,
+      { ...player("altin-tr", "gold", "IL"), claimedCountry: "TR" } as ListPlayer,
+      player("altin", "gold")
+    ]
+    for (let seed = 0; seed < 50; seed += 1) {
+      expect(logins(featuredOrder(pool, new Set(), seed)).sort()).toEqual(["altin"])
+      expect(logins(featuredOrder(pool, new Set(), seed, "IL")).sort()).toEqual(["altin"])
+    }
+  })
 })
