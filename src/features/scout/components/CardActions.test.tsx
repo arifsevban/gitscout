@@ -20,7 +20,7 @@ function mockReducedMotion(matches: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({ matches })
 }
 
-function renderActions(readmeBadgeId = "readme-badge", isOwner = false) {
+function renderActions(readmeBadgeId = "readme-badge", isOwner = false, isOwnerPending = false) {
   return renderWithProviders(
     <TooltipProvider>
       <CardActions
@@ -29,6 +29,7 @@ function renderActions(readmeBadgeId = "readme-badge", isOwner = false) {
         isDownloading={false}
         readmeBadgeId={readmeBadgeId}
         isOwner={isOwner}
+        isOwnerPending={isOwnerPending}
       />
       <div id={readmeBadgeId} />
     </TooltipProvider>,
@@ -101,5 +102,14 @@ describe("CardActions", () => {
     await user.click(await screen.findByRole("button", { name: "Challenge" }))
     expect(await screen.findByRole("menuitem", { name: "Share on WhatsApp" })).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "Copy message" })).toBeInTheDocument()
+  })
+
+  it("keeps the duel slot empty for a hinted signed-in visitor until ownership is known", async () => {
+    mockReducedMotion(false)
+    renderActions("readme-badge", false, true)
+
+    expect(await screen.findByRole("link", { name: "Duel" })).toHaveClass(
+      "in-data-signed-in:invisible"
+    )
   })
 })

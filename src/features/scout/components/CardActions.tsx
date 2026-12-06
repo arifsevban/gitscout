@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { Download, FileText, Link2, Share2, Swords } from "lucide-react"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import type { CARD_SHARE_TARGETS } from "@/schemas/analytics.schema"
@@ -22,6 +23,7 @@ import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ChallengeButton } from "@/features/scout/components/ChallengeButton"
+import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { shareText } from "@/features/scout/helpers/share-text"
@@ -38,6 +40,11 @@ type CardActionsProps = {
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
   isOwner: boolean
+  /**
+   * Ownership isn't known yet (the session is still loading). A visitor whose last visit ended signed in keeps
+   * the slot empty meanwhile, so the duel link doesn't flash before turning into the challenge.
+   */
+  isOwnerPending: boolean
 }
 
 export function CardActions({
@@ -45,7 +52,8 @@ export function CardActions({
   onDownload,
   isDownloading,
   readmeBadgeId,
-  isOwner
+  isOwner,
+  isOwnerPending
 }: CardActionsProps) {
   const track = (target: (typeof CARD_SHARE_TARGETS)[number]) =>
     trackEvent({ name: "card_shared", login: player.login, target })
@@ -152,7 +160,11 @@ export function CardActions({
           to="/{-$lang}/vs"
           params={{ lang: getLangParam() }}
           search={{ left: player.login }}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            DUEL_SLOT_CLASS,
+            isOwnerPending && "in-data-signed-in:invisible"
+          )}
         >
           <Swords aria-hidden />
           {m.duel_button()}
