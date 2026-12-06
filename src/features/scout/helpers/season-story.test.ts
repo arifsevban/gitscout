@@ -286,7 +286,7 @@ describe("seasonStorySlideMs", () => {
     expect(seasonStorySlideMs("month")).toBe(3500)
     expect(seasonStorySlideMs("rhythm")).toBe(4750)
     expect(seasonStorySlideMs("languages")).toBe(5250)
-    expect(seasonStorySlideMs("repos")).toBe(5000)
+    expect(seasonStorySlideMs("repos")).toBe(4750)
     expect(seasonStorySlideMs("place")).toBe(5500)
     expect(seasonStorySlideMs("rival")).toBe(4750)
     expect(seasonStorySlideMs("scout")).toBe(5250)

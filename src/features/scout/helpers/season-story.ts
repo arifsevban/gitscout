@@ -265,6 +265,7 @@ const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
   weekday: 4750,
   rhythm: 4750,
   languages: 5250,
+  repos: 4750,
   place: 5500,
   rival: 4750,
   scout: 5250

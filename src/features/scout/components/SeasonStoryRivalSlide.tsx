@@ -107,22 +107,25 @@ export function SeasonStoryRivalSlide({
         {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
             stays a surprise. */}
         {slide.match !== null ? (
-          <TiltCard idle="pulse" className="season-story-match mt-auto mb-2 self-center py-2">
-            {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
-            <span className="flex items-center gap-3">
-              <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
-                {percent(Math.round(slide.match * 100))}
-              </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
-                  {m.suggestion_match()}
+          // Centred in the room between the faces and the duel button below.
+          <div data-enter="none" className="flex min-h-0 flex-1 items-center justify-center py-2">
+            <TiltCard idle="pulse" className="season-story-match self-center py-2">
+              {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
+              <span className="flex items-center gap-3">
+                <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+                  {percent(Math.round(slide.match * 100))}
                 </span>
-                <span className="font-mono text-[11px] font-semibold text-white/60">
-                  {m.season_story_rival_match_text()}
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+                    {m.suggestion_match()}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-white/60">
+                    {m.season_story_rival_match_text()}
+                  </span>
                 </span>
               </span>
-            </span>
-          </TiltCard>
+            </TiltCard>
+          </div>
         ) : null}
         {wide ? duel : null}
       </Part>
