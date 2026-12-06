@@ -1432,37 +1432,12 @@
   color: var(--ink);
 }
 
-/* Each screen moves its colour's glow, so a run of screens has a rhythm instead of one backdrop. The
-   colour comes from what the screen is about (`--screen`), the card's rarity colour otherwise, and stays
-   faint, as on the share image. */
-.season-story-frame[data-tone="top"] {
+/* The dark screens keep the share image's ground: no glow in the screen's or the card's colour, only a faint
+   neutral light from the top, as on the home and recap heroes. The screen's colour stays on its type, cards
+   and bars; the filled and flag screens below keep their own backgrounds. */
+.season-story-frame:is([data-tone="top"], [data-tone="bottom"], [data-tone="center"]) {
   background:
-    radial-gradient(
-      130% 60% at 50% 0%,
-      color-mix(in srgb, var(--screen, var(--tier)) 15%, transparent),
-      transparent 75%
-    ),
-    #0a0a0a;
-}
-
-.season-story-frame[data-tone="bottom"] {
-  background:
-    radial-gradient(
-      130% 60% at 50% 100%,
-      color-mix(in srgb, var(--screen, var(--tier)) 15%, transparent),
-      transparent 75%
-    ),
-    #0a0a0a;
-}
-
-.season-story-frame[data-tone="center"] {
-  background:
-    radial-gradient(
-      90% 55% at 50% 50%,
-      color-mix(in srgb, var(--screen, var(--tier)) 14%, transparent),
-      transparent 80%
-    ),
-    #0a0a0a;
+    radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%), #0a0a0a;
 }
 
 /* The two big-number screens fill the frame with their colour and set the type dark, or light over a dark

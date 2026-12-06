@@ -243,11 +243,15 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
   "scout"
 ]
 
-/** Screens tuned by eye: the volume screen ends on two cards, the languages list is long, the duel reads fast. */
+/**
+ * Screens tuned by eye: the volume screen ends on two cards, the languages and the scout note are long
+ * lists, the duel reads fast.
+ */
 const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
   volume: 5500,
   languages: 5250,
-  rival: 4750
+  rival: 4750,
+  scout: 5250
 }
 
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
