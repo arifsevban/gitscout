@@ -1,0 +1,63 @@
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+
+import { siteConfig } from "@/config/site.config"
+
+import { ReadmeBadgeTeaser } from "@/features/scout/components/ReadmeBadgeTeaser"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+import { renderWithProviders } from "@/test/render"
+
+const stat = (key: string, value: number) => ({ key, value })
+
+const player = {
+  login: "octocat",
+  name: "The Octocat",
+  avatarUrl: "",
+  club: null,
+  position: "Backend",
+  ovr: 82,
+  rarity: "gold",
+  title: { stat: "act", rarity: "gold", variant: 0 },
+  stats: {
+    act: stat("act", 80),
+    imp: stat("imp", 81),
+    com: stat("com", 82),
+    rep: stat("rep", 83),
+    con: stat("con", 84),
+    exp: stat("exp", 85)
+  },
+  badges: []
+} as unknown as ListPlayer
+
+describe("ReadmeBadgeTeaser", () => {
+  it("README örneğinde kişinin kendi kartını gösterir", async () => {
+    renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
+
+    expect(await screen.findByText("octocat / README.md")).toBeInTheDocument()
+    expect(screen.getByRole("img", { name: /octocat/ })).toBeInTheDocument()
+  })
+
+  it("yapay zekâ komutunu orta boy kart için kopyalar", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
+
+    await user.click(await screen.findByRole("button", { name: "Copy AI prompt" }))
+
+    await waitFor(async () => {
+      const text = await navigator.clipboard.readText()
+      expect(text).toContain(`${siteConfig.url}/llms.txt`)
+      expect(text).toContain("octocat")
+      expect(text).toContain("medium")
+    })
+  })
+
+  it("bütün seçenekler için profildeki rozet bölümüne bağlanır", async () => {
+    renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
+
+    expect(await screen.findByRole("link", { name: /Sizes and languages/ })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/u\/octocat#readme-badge$/)
+    )
+  })
+})

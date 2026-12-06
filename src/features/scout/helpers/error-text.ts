@@ -10,7 +10,6 @@ const ERROR_MESSAGES = {
   "sample:read-only": m.error_sample_read_only,
   "account:signed-out": m.error_signed_out,
   "account:not-eligible": m.owner_not_eligible,
-  "account:birth-date-locked": m.birth_date_locked,
   "league:not-found": m.error_league_not_found,
   "league:full": m.error_league_full,
   "league:too-many": m.error_league_too_many,

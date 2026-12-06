@@ -30,8 +30,8 @@ type BirthDateFieldProps = {
   value: string
   onChange: (value: string) => void
   disabled: boolean
-  /** Alanın altındaki kural metninin kimliği. */
-  describedBy: string
+  /** Id of a hint under the field, if there is one. */
+  describedBy?: string
 }
 
 /**

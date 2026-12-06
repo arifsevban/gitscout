@@ -1,29 +1,26 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 
-import { ChevronDown, Globe, Lock } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, Globe } from "lucide-react"
 import { useViraMask } from "@virastack/mask"
+import { cn } from "cn"
 import { Controller, useFormState, useWatch } from "react-hook-form"
 import type { UseFormReturn } from "react-hook-form"
 import { toast } from "sonner"
 
 import { GENDERS } from "@/constants/account.constants"
-import { TEAMS } from "@/constants/team.constants"
+import { TEAM_NAMES, TEAMS } from "@/constants/team.constants"
 import type { ProfileField } from "@/schemas/analytics.schema"
 
 import { trackEvent } from "@/lib/analytics"
 import { reportError } from "@/lib/report-error"
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from "@/components/ui/alert-dialog"
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger
+} from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -50,6 +47,8 @@ import type { CountryCode } from "@/features/scout/constants/player-country.cons
 import { DREAM_TEAM_SIZE } from "@/features/scout/constants/profile.constants"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { countryName } from "@/features/scout/helpers/player-country"
+import { profileCompletion } from "@/features/scout/helpers/profile-completion"
+import { withRateLimitRetry } from "@/features/scout/helpers/rate-limit-retry"
 import { PROFILE_MASKS } from "@/features/scout/hooks/use-profile-form"
 import { useUpdateBirthDate } from "@/features/scout/hooks/use-update-birth-date"
 import { useUpdateProfileCountry } from "@/features/scout/hooks/use-update-profile-country"
@@ -98,17 +97,35 @@ const PINNED_COUNTRY: CountryCode = "TR"
 /** Yan yana iki alan: dar ekranda alt alta, genişte iki eşit sütun. */
 const PAIR_CLASS = "grid items-start gap-x-6 gap-y-5 sm:grid-cols-2"
 
-/** Bölüm başlığı: alan etiketlerinden küçük, büyük harfli; formu gruplara ayırır. */
-const SECTION_HEADING_CLASS = "text-xs font-medium tracking-wide text-muted-foreground uppercase"
+/** The steps, in the order the profile setup asks too: the team first, as it changes the card at once. */
+const STEPS = ["team", "place", "about", "dream"] as const
+
+type Step = (typeof STEPS)[number]
+
+/** Which step holds each field, to open the step of a field that failed validation. */
+const FIELD_STEPS = {
+  favoriteTeam: "team",
+  cardFace: "team",
+  country: "place",
+  city: "place",
+  gender: "about",
+  birthDate: "about",
+  dreamTeam: "dream"
+} as const satisfies Record<keyof ProfileFormValues, Step>
+
+const STEP_TITLES = {
+  team: m.setup_team_title,
+  place: m.setup_place_title,
+  about: m.setup_personal_title,
+  dream: m.dream_team_label
+} as const satisfies Record<Step, () => string>
 
 type ProfileFormProps = {
   form: UseFormReturn<ProfileFormInput, unknown, ProfileFormValues>
   /** Kişinin kendi kullanıcı adı; rüya takımına kendini ekleyemez. */
   login: string
-  /** Kayıtlı doğum tarihi (YYYY-AA-GG). */
-  birthDate: string | null
-  /** Kalan doğum tarihi kayıt hakkı: ilk kayıt ve bir düzeltme. */
-  birthDateChangesLeft: number
+  /** The country the saved card shows, read from the GitHub location when none was chosen. */
+  cardCountry?: CountryCode
   /** Kart önizlemesinin gösterdiği özel kart; `null` gerçek kart. */
   cardPreview?: CardOccasion | null
   /** Kadın seçimi kalkınca Kadınlar Günü önizlemesinden gerçek karta dönmek için. */
@@ -118,15 +135,14 @@ type ProfileFormProps = {
 }
 
 /**
- * Bütün profil bilgileri tek "Kaydet" ile kaydedilir; yalnızca değişen alanlar gönderilir. Doğum tarihi
- * en fazla iki kez kaydedilebildiği için o alan değiştiyse önce onay istenir. Her kural sunucuda yeniden
- * doğrulanır; buradaki `min`, `max` ve maske yalnızca yanlış girişi baştan önler.
+ * The profile as four short steps, each with what's filled shown on its row; the first unfilled one opens.
+ * Every field still saves through one `persist`, sending only what changed, from a step's button or the
+ * Save bar. Each rule is checked again on the server; `min`, `max` and the mask only stop wrong input early.
  */
 export function ProfileForm({
   form,
   login,
-  birthDate,
-  birthDateChangesLeft,
+  cardCountry,
   cardPreview = null,
   onCardPreviewChange,
   footerStart
@@ -135,16 +151,32 @@ export function ProfileForm({
   const updateBirthDate = useUpdateBirthDate()
   const updateDetails = useUpdateProfileDetails()
   const masks = useViraMask(form, PROFILE_MASKS)
-  const { isDirty, isSubmitting, errors } = useFormState({ control: form.control })
-  const [confirming, setConfirming] = useState(false)
-
-  const birthLocked = birthDateChangesLeft === 0
-  const lastChance = birthDate !== null && birthDateChangesLeft === 1
+  const { isDirty, isSubmitting, errors, defaultValues } = useFormState({ control: form.control })
   // Kalıcı kart seçimi formdaki (henüz kaydedilmemiş) favori takımı bilir.
   const draft = useWatch({ control: form.control })
 
-  /** Değişen alanları sırayla kaydeder; başarısız adımda durur. */
-  const persist = async (values: ProfileFormValues) => {
+  // The meter and the ticks follow what is saved, so an unsaved pick never reads as done.
+  const saved = {
+    favoriteTeam: defaultValues?.favoriteTeam ?? null,
+    country: defaultValues?.country ?? cardCountry ?? null,
+    city: defaultValues?.city ?? "",
+    birthDate: defaultValues?.birthDate ?? "",
+    dreamTeam: (defaultValues?.dreamTeam ?? []).filter((entry) => entry !== undefined)
+  }
+  const completion = profileCompletion(saved)
+  const stepDone: Record<Step, boolean> = {
+    team: saved.favoriteTeam !== null,
+    place: !completion.missing.includes("country") && !completion.missing.includes("city"),
+    about: saved.birthDate !== "",
+    dream: saved.dreamTeam.length > 0
+  }
+  const [openSteps, setOpenSteps] = useState<Step[]>(() => {
+    const first = STEPS.find((step) => !stepDone[step])
+    return first ? [first] : []
+  })
+
+  /** Değişen alanları sırayla kaydeder; başarısız adımda durur. `true` hepsi kaydedildiyse. */
+  const persist = async (values: ProfileFormValues): Promise<boolean> => {
     const defaults = form.formState.defaultValues ?? {}
     const changed = <TKey extends keyof ProfileFormValues>(key: TKey) =>
       !sameValue(values[key], defaults[key])
@@ -186,33 +218,246 @@ export function ProfileForm({
 
     for (const step of steps) {
       try {
-        await step.run()
+        // Steps save one after another, so a quick second save can meet the server's three-second limit.
+        await withRateLimitRetry(step.run)
       } catch (error) {
         reportError(error, "Could not save the profile")
         // Hata formda gösterilir. Ondan önce kaydedilen adımlar artık "değişmemiş" sayılır.
         form.setError("root.server", { message: step.error })
-        setConfirming(false)
-        return
+        return false
       }
       for (const field of step.fields) {
         form.resetField(field, { defaultValue: values[field] })
         trackEvent({ name: "profile_updated", field: FIELD_EVENTS[field], from: "settings" })
       }
     }
-    setConfirming(false)
     toast.success(m.owner_saved())
+    return true
   }
 
-  // Doğum tarihi değiştiyse kayıt onay penceresinden yapılır.
+  // A field that fails validation may sit in a closed step; its step opens so the error is seen.
+  const openInvalid = (invalid: Partial<Record<keyof ProfileFormValues, unknown>>) => {
+    const field = (Object.keys(invalid) as (keyof ProfileFormValues)[]).find(
+      (key) => key in FIELD_STEPS
+    )
+    if (field) setOpenSteps([FIELD_STEPS[field]])
+  }
+
   const onSubmit = form.handleSubmit(async (values) => {
-    if (values.birthDate !== "" && values.birthDate !== (birthDate ?? "")) {
-      setConfirming(true)
-      return
-    }
     await persist(values)
-  })
-  const onConfirm = form.handleSubmit(persist)
-  const draftBirthDate = form.getValues("birthDate")
+  }, openInvalid)
+
+  /** Saves what changed, if anything, then opens the next step; the last one closes. */
+  const continueFrom = (step: Step) =>
+    form.handleSubmit(async (values) => {
+      if (form.formState.isDirty && !(await persist(values))) return
+      const next = STEPS[STEPS.indexOf(step) + 1]
+      setOpenSteps(next ? [next] : [])
+    }, openInvalid)()
+
+  const summaries: Record<Step, string | null> = {
+    team: draft.favoriteTeam
+      ? draft.cardFace === "team"
+        ? m.card_face_team({ team: TEAM_NAMES[draft.favoriteTeam] })
+        : TEAM_NAMES[draft.favoriteTeam]
+      : null,
+    place:
+      [draft.country ? countryName(draft.country) : null, draft.city?.trim() || null]
+        .filter(Boolean)
+        .join(" · ") || null,
+    about:
+      [
+        draft.gender ? GENDER_LABELS[draft.gender]() : null,
+        draft.birthDate ? formatDate(draft.birthDate) : null
+      ]
+        .filter(Boolean)
+        .join(" · ") || null,
+    dream:
+      draft.dreamTeam && draft.dreamTeam.length > 0
+        ? m.settings_dream_team_summary({ count: draft.dreamTeam.length, size: DREAM_TEAM_SIZE })
+        : null
+  }
+
+  const stepFields: Record<Step, ReactNode> = {
+    team: (
+      <div className={PAIR_CLASS}>
+        <div className="flex flex-col gap-2">
+          <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
+          <Controller
+            name="favoriteTeam"
+            control={form.control}
+            render={({ field }) => (
+              <FavoriteTeamField
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next)
+                  // Takım kartı önizleniyorsa yeni takımın kartına geçilir; takım kalkınca gerçek karta dönülür.
+                  if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
+                    onCardPreviewChange?.(next)
+                  }
+                  // Takım kaldırılınca kalıcı takım kartı seçimi de gerçek karta döner.
+                  if (!next && form.getValues("cardFace") === "team") {
+                    form.setValue("cardFace", null, { shouldDirty: true })
+                  }
+                }}
+                disabled={isSubmitting}
+              />
+            )}
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <FieldHeading
+            id="card-face-label"
+            label={m.card_face_label()}
+            info={m.card_face_hint()}
+          />
+          <Controller
+            name="cardFace"
+            control={form.control}
+            render={({ field }) => (
+              <CardFaceField
+                value={field.value}
+                team={draft.favoriteTeam ?? null}
+                githubStar={isGithubStar(login)}
+                onChange={(next) => {
+                  field.onChange(next)
+                  // Seçilen kalıcı yüz soldaki önizlemede hemen görünür.
+                  const preview = next === "team" ? (draft.favoriteTeam ?? null) : next
+                  onCardPreviewChange?.(preview)
+                }}
+                disabled={isSubmitting}
+              />
+            )}
+          />
+        </div>
+      </div>
+    ),
+    place: (
+      <div className={PAIR_CLASS}>
+        <div className="flex flex-col gap-2">
+          <FieldHeading
+            id="country-label"
+            label={m.owner_country_label()}
+            info={m.owner_country_hint()}
+          />
+          <Controller
+            name="country"
+            control={form.control}
+            render={({ field }) => (
+              <CountryField value={field.value} onChange={field.onChange} disabled={isSubmitting} />
+            )}
+          />
+        </div>
+
+        <Field data-invalid={errors.city ? true : undefined} className="gap-2">
+          <FieldHeading
+            id="city-label"
+            htmlFor="profile-city"
+            label={m.city_label()}
+            info={m.city_hint()}
+            isPrivate
+          />
+          <Input
+            {...masks.city}
+            id="profile-city"
+            placeholder={m.city_placeholder()}
+            disabled={isSubmitting}
+            aria-invalid={errors.city ? true : undefined}
+            aria-describedby={errors.city ? "profile-city-error" : undefined}
+          />
+          {errors.city ? <FieldError id="profile-city-error" errors={[errors.city]} /> : null}
+        </Field>
+      </div>
+    ),
+    about: (
+      <div className={PAIR_CLASS}>
+        <Controller
+          name="gender"
+          control={form.control}
+          render={({ field }) => (
+            <div className="flex flex-col gap-2">
+              <FieldHeading
+                id="gender-label"
+                label={m.gender_label()}
+                info={m.gender_hint()}
+                isPrivate
+              />
+              <RadioGroup
+                aria-labelledby="gender-label"
+                value={field.value ?? NONE}
+                onValueChange={(value) => {
+                  const next = GENDERS.find((gender) => gender === value) ?? null
+                  field.onChange(next)
+                  // Kadınlar Günü kartı yalnızca kadın seçiliyken önizlenir; seçim değişince gerçek karta dönülür.
+                  if (next !== "female" && cardPreview === "womens-day") {
+                    onCardPreviewChange?.(null)
+                  }
+                }}
+                disabled={isSubmitting}
+                className="flex min-h-9 w-auto flex-wrap items-center gap-x-5 gap-y-2"
+              >
+                {GENDERS.map((gender) => (
+                  <Label key={gender} className="flex items-center gap-2 text-sm font-normal">
+                    <RadioGroupItem value={gender} />
+                    {GENDER_LABELS[gender]()}
+                  </Label>
+                ))}
+                <Label className="flex items-center gap-2 text-sm font-normal">
+                  <RadioGroupItem value={NONE} />
+                  {m.gender_unset()}
+                </Label>
+              </RadioGroup>
+            </div>
+          )}
+        />
+
+        <div className="flex flex-col gap-2">
+          <FieldHeading
+            id="birth-label"
+            label={m.birth_date_label()}
+            info={m.birth_date_hint()}
+            isPrivate
+          />
+          <Controller
+            name="birthDate"
+            control={form.control}
+            render={({ field }) => (
+              <BirthDateField
+                value={field.value}
+                onChange={field.onChange}
+                disabled={isSubmitting}
+              />
+            )}
+          />
+        </div>
+      </div>
+    ),
+    dream: (
+      <Controller
+        name="dreamTeam"
+        control={form.control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-xs text-balance text-muted-foreground">
+                {m.dream_team_hint({ size: DREAM_TEAM_SIZE })}
+              </p>
+              <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                {m.dream_team_count({ count: field.value.length, size: DREAM_TEAM_SIZE })}
+              </span>
+            </div>
+            <DreamTeamField
+              value={field.value}
+              onChange={field.onChange}
+              ownLogin={login}
+              disabled={isSubmitting}
+            />
+          </div>
+        )}
+      />
+    )
+  }
 
   return (
     <form
@@ -220,258 +465,118 @@ export function ProfileForm({
       onSubmit={onSubmit}
       aria-labelledby="profile-heading"
       // Dar ekranda alt boşluğu yapışık çubuk verir; form da verirse butonların altı üstünden geniş kalır.
-      className="surface flex flex-col gap-6 p-4 max-md:pb-0"
+      className="surface flex flex-col"
     >
-      <h2 id="profile-heading" className="text-sm font-medium">
-        {m.settings_profile_title()}
-      </h2>
-
-      {/* Açıklamalar etiketin yanındaki bilgi simgesinde; ekranda yalnızca etiket, gizlilik işareti ve
-          sonucu olan kısa uyarı (doğum tarihi hakkı) kalır. */}
-      <section aria-labelledby="personal-heading" className="flex flex-col gap-5">
-        <h3 id="personal-heading" className={SECTION_HEADING_CLASS}>
-          {m.settings_section_personal()}
-        </h3>
-        <div className={PAIR_CLASS}>
-          <div className="flex flex-col gap-2">
-            <FieldHeading
-              id="country-label"
-              label={m.owner_country_label()}
-              info={m.owner_country_hint()}
-            />
-            <Controller
-              name="country"
-              control={form.control}
-              render={({ field }) => (
-                <CountryField
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={isSubmitting}
-                />
-              )}
-            />
-          </div>
-
-          <Field data-invalid={errors.city ? true : undefined} className="gap-2">
-            <FieldHeading
-              id="city-label"
-              htmlFor="profile-city"
-              label={m.city_label()}
-              info={m.city_hint()}
-              isPrivate
-            />
-            <Input
-              {...masks.city}
-              id="profile-city"
-              placeholder={m.city_placeholder()}
-              disabled={isSubmitting}
-              aria-invalid={errors.city ? true : undefined}
-              aria-describedby={errors.city ? "profile-city-error" : undefined}
-            />
-            {errors.city ? <FieldError id="profile-city-error" errors={[errors.city]} /> : null}
-          </Field>
+      <div className="flex flex-col gap-3 p-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="profile-heading" className="text-base font-semibold">
+            {completion.percent === 100
+              ? m.settings_completion_done()
+              : m.settings_completion({ percent: completion.percent })}
+          </h2>
+          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+            {m.settings_completion_count({ done: completion.done, total: completion.total })}
+          </span>
         </div>
-
-        <div className={PAIR_CLASS}>
-          <Controller
-            name="gender"
-            control={form.control}
-            render={({ field }) => (
-              <div className="flex flex-col gap-2">
-                <FieldHeading
-                  id="gender-label"
-                  label={m.gender_label()}
-                  info={m.gender_hint()}
-                  isPrivate
-                />
-                <RadioGroup
-                  aria-labelledby="gender-label"
-                  value={field.value ?? NONE}
-                  onValueChange={(value) => {
-                    const next = GENDERS.find((gender) => gender === value) ?? null
-                    field.onChange(next)
-                    // Kadınlar Günü kartı yalnızca kadın seçiliyken önizlenir; seçim değişince gerçek karta dönülür.
-                    if (next !== "female" && cardPreview === "womens-day") {
-                      onCardPreviewChange?.(null)
-                    }
-                  }}
-                  disabled={isSubmitting}
-                  className="flex min-h-9 w-auto flex-wrap items-center gap-x-5 gap-y-2"
-                >
-                  {GENDERS.map((gender) => (
-                    <Label key={gender} className="flex items-center gap-2 text-sm font-normal">
-                      <RadioGroupItem value={gender} />
-                      {GENDER_LABELS[gender]()}
-                    </Label>
-                  ))}
-                  <Label className="flex items-center gap-2 text-sm font-normal">
-                    <RadioGroupItem value={NONE} />
-                    {m.gender_unset()}
-                  </Label>
-                </RadioGroup>
-              </div>
+        <div
+          role="progressbar"
+          aria-labelledby="profile-heading"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={completion.percent}
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
+        >
+          <div
+            className={cn(
+              "h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none",
+              completion.percent === 100 ? "bg-success" : "bg-primary"
             )}
+            style={{ width: `${completion.percent}%` }}
           />
+        </div>
+      </div>
 
-          <div className="flex flex-col gap-2">
-            <FieldHeading
-              id="birth-label"
-              label={m.birth_date_label()}
-              info={m.birth_date_hint()}
-              isPrivate
-            />
-            {birthLocked && birthDate ? (
-              <p className="flex min-h-9 items-center gap-2 text-sm">
-                <Lock aria-hidden className="size-4 text-muted-foreground" />
-                {formatDate(birthDate)}
-                <span className="text-xs text-muted-foreground">{m.birth_date_locked()}</span>
-              </p>
-            ) : (
-              <>
-                <Controller
-                  name="birthDate"
-                  control={form.control}
-                  render={({ field }) => (
-                    <BirthDateField
-                      value={field.value}
-                      onChange={field.onChange}
-                      disabled={isSubmitting}
-                      describedBy="birth-rule"
-                    />
+      <Accordion
+        value={openSteps}
+        onValueChange={(value) =>
+          setOpenSteps(value.filter((step): step is Step => STEPS.includes(step)))
+        }
+        className="border-t"
+      >
+        {STEPS.map((step, index) => {
+          const done = stepDone[step]
+          const last = index === STEPS.length - 1
+          return (
+            <AccordionItem key={step} value={step} className="border-b last:border-b-0">
+              <AccordionTrigger className="items-center gap-3 rounded-none px-4 py-3.5 hover:bg-muted/40 hover:no-underline focus-visible:ring-inset">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs",
+                    done ? "border-success/40 bg-success/15 text-success" : "text-muted-foreground"
                   )}
-                />
-                <p id="birth-rule" className="text-xs text-muted-foreground">
-                  {lastChance ? m.birth_date_rule_last() : m.birth_date_rule_first()}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="card-heading" className="flex flex-col gap-5 pt-2">
-        <h3 id="card-heading" className={SECTION_HEADING_CLASS}>
-          {m.settings_section_card()}
-        </h3>
-        <div className={PAIR_CLASS}>
-          <div className="flex flex-col gap-2">
-            <FieldHeading id="team-label" label={m.team_label()} info={m.team_hint()} />
-            <Controller
-              name="favoriteTeam"
-              control={form.control}
-              render={({ field }) => (
-                <FavoriteTeamField
-                  value={field.value}
-                  onChange={(next) => {
-                    field.onChange(next)
-                    // Takım kartı önizleniyorsa yeni takımın kartına geçilir; takım kalkınca gerçek karta dönülür.
-                    if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
-                      onCardPreviewChange?.(next)
-                    }
-                    // Takım kaldırılınca kalıcı takım kartı seçimi de gerçek karta döner.
-                    if (!next && form.getValues("cardFace") === "team") {
-                      form.setValue("cardFace", null, { shouldDirty: true })
-                    }
-                  }}
-                  disabled={isSubmitting}
-                />
-              )}
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <FieldHeading
-              id="card-face-label"
-              label={m.card_face_label()}
-              info={m.card_face_hint()}
-            />
-            <Controller
-              name="cardFace"
-              control={form.control}
-              render={({ field }) => (
-                <CardFaceField
-                  value={field.value}
-                  team={draft.favoriteTeam ?? null}
-                  githubStar={isGithubStar(login)}
-                  onChange={(next) => {
-                    field.onChange(next)
-                    // Seçilen kalıcı yüz soldaki önizlemede hemen görünür.
-                    const preview = next === "team" ? (draft.favoriteTeam ?? null) : next
-                    onCardPreviewChange?.(preview)
-                  }}
-                  disabled={isSubmitting}
-                />
-              )}
-            />
-          </div>
-        </div>
-      </section>
-
-      <Controller
-        name="dreamTeam"
-        control={form.control}
-        render={({ field }) => (
-          <section aria-labelledby="dream-team-label" className="flex flex-col gap-2 pt-2">
-            <FieldHeading
-              id="dream-team-label"
-              label={m.dream_team_label()}
-              aside={
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {m.dream_team_count({ count: field.value.length, size: DREAM_TEAM_SIZE })}
+                >
+                  {done ? <Check className="size-3.5" /> : index + 1}
                 </span>
-              }
-            />
-            <p className="-mt-1 text-xs text-balance text-muted-foreground">
-              {m.dream_team_hint({ size: DREAM_TEAM_SIZE })}
-            </p>
-            <DreamTeamField
-              value={field.value}
-              onChange={field.onChange}
-              ownLogin={login}
-              disabled={isSubmitting}
-            />
-          </section>
-        )}
-      />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-sm font-medium">{STEP_TITLES[step]()}</span>
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    {summaries[step] ?? m.settings_step_empty()}
+                  </span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="flex flex-col gap-5 px-4 pt-1 pb-4">
+                {stepFields[step]}
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isDirty ? "default" : "outline"}
+                    disabled={isSubmitting}
+                    onClick={() => void continueFrom(step)}
+                  >
+                    {isDirty
+                      ? last
+                        ? m.settings_step_save_finish()
+                        : m.settings_step_save_next()
+                      : last
+                        ? m.settings_step_close()
+                        : m.settings_step_next()}
+                    {!last ? <ArrowRight aria-hidden /> : null}
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          )
+        })}
+      </Accordion>
 
       {errors.root?.server ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="px-4 pt-4 text-sm text-destructive">
           {errors.root.server.message}
         </p>
       ) : null}
 
-      {/* Dar ekranda çubuk ekranın altına yapışır: form uzunken Kaydet ve kart önizlemesi hep elde. */}
-      <div className="-mx-4 flex items-center justify-end gap-2 border-t px-4 pt-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:rounded-b-xl max-md:bg-card max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {footerStart ? <div className="me-auto">{footerStart}</div> : null}
-        {isDirty && !isSubmitting ? (
-          <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>
-            {m.settings_cancel()}
+      {/* Dar ekranda çubuk ekranın altına yapışır: form uzunken Kaydet ve kart önizlemesi hep elde. Genişte
+          yalnızca kaydedilmemiş değişiklik varken çıkar; adımların kendi butonu da kaydeder. */}
+      {isDirty || footerStart ? (
+        <div
+          className={cn(
+            "flex items-center justify-end gap-2 border-t p-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:rounded-b-xl max-md:bg-card max-md:pb-[max(1rem,env(safe-area-inset-bottom))]",
+            !isDirty && "md:hidden"
+          )}
+        >
+          {footerStart ? <div className="me-auto">{footerStart}</div> : null}
+          {isDirty && !isSubmitting ? (
+            <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>
+              {m.settings_cancel()}
+            </Button>
+          ) : null}
+          <Button type="submit" size="sm" disabled={!isDirty || isSubmitting}>
+            {isSubmitting ? m.settings_saving() : m.settings_save()}
           </Button>
-        ) : null}
-        <Button type="submit" size="sm" disabled={!isDirty || isSubmitting}>
-          {isSubmitting ? m.settings_saving() : m.settings_save()}
-        </Button>
-      </div>
-
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{m.birth_date_confirm_title()}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {draftBirthDate
-                ? m.birth_date_confirm_body({ date: formatDate(draftBirthDate) })
-                : null}{" "}
-              {lastChance ? m.birth_date_confirm_last() : m.birth_date_confirm_first()}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{m.settings_cancel()}</AlertDialogCancel>
-            <AlertDialogAction disabled={isSubmitting} onClick={() => void onConfirm()}>
-              {isSubmitting ? m.settings_saving() : m.settings_save()}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        </div>
+      ) : null}
     </form>
   )
 }
