@@ -6,13 +6,16 @@ import { cn } from "cn"
 
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { WeeklyLine } from "@/features/scout/components/WeeklyLine"
+import { nextRarity } from "@/features/scout/helpers/next-rarity"
 import { personalNotes } from "@/features/scout/helpers/personal-notes"
 import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
 import {
   activeWeeks,
   benchmarkOf,
   bestOwnRepo,
+  isMostlyPrivate,
   nextTier,
+  privateShare,
   scoutBand,
   teamSplit,
   topShare
@@ -48,7 +51,10 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
           <h2 id="scout-report-heading" className="text-xl font-semibold">
             {m.scout_report_title()}
           </h2>
-          {ovr === null || scoutBand(ovr) === "starter" ? null : <BandChip ovr={ovr} />}
+          {/* Under 50 there's no ranking; within 3 points the progress bar under the card already says it. */}
+          {ovr === null || scoutBand(ovr) === "starter" || nextRarity(ovr) ? null : (
+            <BandChip ovr={ovr} />
+          )}
         </div>
         {/* Says who the "top %" figures are measured against, only when one is shown. */}
         {hasShare && !quiet ? (
@@ -63,13 +69,14 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
       {/* A profile with nothing public yet would get four cards of zeros; the note's first steps say enough. */}
       {quiet ? null : (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+          {/* Paired by height in two columns: the two tall cards side by side, then the two short ones. */}
           <ActivityCard player={player} commitsTop={share("commits")} />
+          <TeamCard player={player} />
           <ConsistencyCard
             player={player}
             daysTop={share("activeDays")}
             streakTop={share("longestStreak")}
           />
-          <TeamCard player={player} />
           <ImpactCard player={player} starsTop={share("stars")} followersTop={share("followers")} />
         </div>
       )}
@@ -182,12 +189,7 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
   const { summary } = player.stats.act
   const contributions = summary.key === "act" ? summary.contributions : 0
   const weekly = player.year.weeklyTotals
-  const weekSum = (weekly ?? []).reduce((sum, value) => sum + value, 0)
-  const privateCount = player.workStyle?.private ?? 0
-  const privatePct =
-    weekSum > 0 && privateCount > 0
-      ? Math.min(100, Math.round((privateCount / weekSum) * 100))
-      : null
+  const privatePct = privateShare(weekly, player.workStyle)
   const tempo = personalNotes(player.login, weekly ?? [], undefined).find(
     (note) => note.kind === "tempo"
   )
@@ -309,6 +311,9 @@ function TeamCard({ player }: { player: PlayerDetail }) {
           ))}
         </dl>
       </div>
+      {isMostlyPrivate(privateShare(player.year.weeklyTotals, player.workStyle)) ? (
+        <p className="text-xs text-pretty text-muted-foreground">{m.trait_team_private_note()}</p>
+      ) : null}
       {summary.key === "rep" ? (
         <ul className="mt-auto flex flex-col gap-1.5">
           <Row label={m.trait_team_external()} value={number(summary.prs)} />

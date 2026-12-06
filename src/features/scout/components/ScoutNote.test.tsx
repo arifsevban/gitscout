@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { computeArchetype } from "@/features/scout/helpers/archetype"
@@ -8,6 +8,14 @@ import type { ScoredPartId } from "@/features/scout/helpers/compute-stats"
 import { computeOvr } from "@/features/scout/helpers/score-player"
 import type { Stat, StatKey } from "@/features/scout/types/player.types"
 import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/features/scout/api/repo-checks.functions", () => ({
+  getRepoChecks: () =>
+    Promise.resolve({
+      repos: [{ name: "engine", stars: 3, missing: ["license"] }],
+      documenterNeed: null
+    })
+}))
 
 /** A stat scored from its count by the real part scorer, as the card stores it. */
 function scored(summary: Stat["summary"], id: ScoredPartId, count: number): Stat {
@@ -87,5 +95,38 @@ describe("ScoutNote", () => {
     expect(screen.getByRole("heading", { name: "First steps" })).toBeInTheDocument()
     expect(screen.getByText(/No public repo with code yet/)).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+  })
+
+  it("renders nothing while the rating is hidden and there is nothing else to say", () => {
+    const { container } = renderWithProviders(
+      <ScoutNote {...base} archetype={{ rarity: "bronze", strengths: [], growth: [] }} ovr={null} />
+    )
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("names an organisation's repo as one the top card contributed to", () => {
+    renderWithProviders(
+      <ScoutNote
+        {...base}
+        topRepos={[
+          { fullName: "org/framework", stars: 9000, forks: 1, language: null, isOrg: true }
+        ]}
+        archetype={computeArchetype(stats, "gold")}
+        ovr={88}
+      />
+    )
+
+    expect(screen.getByText(/contributed to/)).toHaveTextContent("org/framework")
+  })
+
+  it("shows the owner what their repos lack", async () => {
+    renderWithProviders(
+      <ScoutNote {...base} isOwner archetype={computeArchetype(stats, "gold")} ovr={88} />
+    )
+
+    expect(
+      await screen.findByRole("heading", { name: "Missing from your repos" })
+    ).toBeInTheDocument()
   })
 })

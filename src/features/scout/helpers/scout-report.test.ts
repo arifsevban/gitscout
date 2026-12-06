@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest"
 import {
   activeWeeks,
   bestOwnRepo,
+  isMostlyPrivate,
   nextTier,
   peerGaps,
+  privateShare,
   scoutBand,
   teamSplit,
   topShare
@@ -94,5 +96,22 @@ describe("peerGaps", () => {
     }
     expect(peerGaps(peers).map((row) => row.key)).toEqual(["reviews", "prs"])
     expect(peerGaps(null)).toEqual([])
+  })
+})
+
+describe("privateShare", () => {
+  const style = { commits: 0, own: 0, repos: 0, top: null, topCommits: 0, capped: false }
+
+  it("is the private share of the year's weekly total, capped at 100", () => {
+    expect(privateShare([10, 30], { ...style, private: 10 })).toBe(25)
+    expect(privateShare([10], { ...style, private: 40 })).toBe(100)
+    expect(privateShare([10], { ...style, private: 0 })).toBeNull()
+    expect(privateShare(undefined, { ...style, private: 5 })).toBeNull()
+  })
+
+  it("reads half or more as mostly private", () => {
+    expect(isMostlyPrivate(50)).toBe(true)
+    expect(isMostlyPrivate(49)).toBe(false)
+    expect(isMostlyPrivate(null)).toBe(false)
   })
 })

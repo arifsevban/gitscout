@@ -320,7 +320,7 @@
   "scout_lever_followers": "**~{count}** takipçi daha",
   "scout_lever_contributions": "Son 1 yılda **~{count}** katkı daha",
   "scout_lever_days": "Son 365 günde **~{count}** aktif gün daha",
-  "scout_peers_title": "Rakiplerinle kıyas",
+  "scout_peers_title": "Yakın rakiplerle kıyas",
   "scout_peers_caption_position": "{position} alanındaki {min}–{max} puanlı kartların ortalamasıyla kıyaslanıyor (son 1 yıl)",
   "scout_peers_caption": "{min}–{max} puanlı kartların ortalamasıyla kıyaslanıyor (son 1 yıl)",
   "scout_peers_this": "Bu profil",
@@ -1392,7 +1392,7 @@
   "trait_impact": "Etki",
   "trait_impact_value": "projelerine yıldız",
   "trait_impact_forks": "Fork",
-  "trait_impact_repo": "En çok yıldızlı repo",
+  "trait_impact_repo": "En çok yıldızlı kendi reposu",
   "scout_strengths_title": "Güçlü yanlar",
   "scout_gaps_title": "Eksikler",
   "scout_gap_peer": "{label}: {value}, yakın rakiplerin ortalaması {average}",
@@ -1408,5 +1408,7 @@
   "starter_community_none": "Henüz başka bir repoda kabul edilen PR yok: beğendiğin projelere yıldız ver, issue açıp fikrini yaz, küçük bir düzeltmeyle ilk PR'ı gönder",
   "starter_community": "Beğendiğin projelere yıldız ver, issue açıp fikrini yaz, küçük düzeltmelerle PR gönder",
   "starter_regular_none": "GitHub'ı kod arşivi gibi kullan: haftada birkaç gün küçük bir şey göndermek seriyi başlatır",
-  "trait_activity_private": "Private katkı"
+  "trait_activity_private": "Private katkı",
+  "scout_praise_org_repo": "Katkı verdiği en çok yıldızlı proje **{repo}**: {stars} yıldız",
+  "trait_team_private_note": "Yılın çoğu private repolarda; buradaki sayılar yalnızca herkese açık işleri gösterir"
 }

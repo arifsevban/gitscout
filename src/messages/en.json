@@ -341,7 +341,7 @@
   "scout_lever_followers": "**~{count}** more followers",
   "scout_lever_contributions": "**~{count}** more contributions in the last year",
   "scout_lever_days": "**~{count}** more active days in the last 365",
-  "scout_peers_title": "You vs. your rivals",
+  "scout_peers_title": "Compared with near rivals",
   "scout_peers_caption_position": "Compared with the average {position} card rated {min}–{max} (last year)",
   "scout_peers_caption": "Compared with the average card rated {min}–{max} (last year)",
   "scout_peers_this": "This profile",
@@ -1434,7 +1434,7 @@
   "trait_impact": "Impact",
   "trait_impact_value": "stars on their projects",
   "trait_impact_forks": "Forks",
-  "trait_impact_repo": "Most-starred repo",
+  "trait_impact_repo": "Most-starred own repo",
   "scout_strengths_title": "Strengths",
   "scout_gaps_title": "To work on",
   "scout_gap_peer": "{label}: {value}, near rivals average {average}",
@@ -1450,5 +1450,7 @@
   "starter_community_none": "No PR merged in someone else's repo yet: star projects you like, open an issue with an idea, send a small fix as your first PR",
   "starter_community": "Star projects you like, open issues with ideas, send small fixes as PRs",
   "starter_regular_none": "Use GitHub as your code archive: sending something small a few days a week starts a streak",
-  "trait_activity_private": "Private contributions"
+  "trait_activity_private": "Private contributions",
+  "scout_praise_org_repo": "Most-starred project they contributed to: **{repo}**, {stars} stars",
+  "trait_team_private_note": "Most of the year is in private repos; these count only public work"
 }

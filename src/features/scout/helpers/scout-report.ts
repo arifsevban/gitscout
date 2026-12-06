@@ -117,3 +117,22 @@ export function starterSteps(input: {
     { kind: "community", none: input.externalPrs === 0 }
   ]
 }
+
+/** At least this share of the year private reads as "mostly private", as in the personal notes. */
+const MOSTLY_PRIVATE = 50
+
+/**
+ * The year's private contributions as a share of all, 0–100; null when none are reported. Same sum as the
+ * personal notes, so the card and the note never disagree.
+ */
+export function privateShare(
+  weeklyTotals: number[] | undefined,
+  style: WorkStyle | undefined
+): number | null {
+  const total = (weeklyTotals ?? []).reduce((sum, value) => sum + value, 0)
+  const count = style?.private ?? 0
+  if (total <= 0 || count <= 0) return null
+  return Math.min(100, Math.round((count / total) * 100))
+}
+
+export const isMostlyPrivate = (share: number | null) => share !== null && share >= MOSTLY_PRIVATE
