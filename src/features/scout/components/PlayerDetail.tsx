@@ -6,6 +6,8 @@ import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { useViewer } from "@/hooks/use-viewer"
+
 import { buttonVariants } from "@/components/ui/button"
 import { BadgeList } from "@/features/scout/components/BadgeList"
 import { Benchmarks } from "@/features/scout/components/Benchmarks"
@@ -44,6 +46,7 @@ import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { isProgrammersDay } from "@/features/scout/helpers/programmers-day"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import { computeRarity } from "@/features/scout/helpers/score-player"
 import { isHalloween, isNewYear, isRepublicDay } from "@/features/scout/helpers/special-days"
 import { strongStat } from "@/features/scout/helpers/strong-stat"
@@ -108,6 +111,9 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     : player
   // Right after creation the card flips in, its score counts up and gold or better gets confetti.
   const revealing = useCardReveal()
+  const { data: viewer } = useViewer()
+  // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
+  const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
   // Confetti waits for the real score to land, after the flip and the count.
   const revealDone = revealing && revealOvr === cardPlayer.ovr
@@ -209,6 +215,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             onDownload={download}
             isDownloading={isDownloading}
             readmeBadgeId={README_BADGE_ID}
+            isOwner={isOwner}
           />
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} placement="profile" />
