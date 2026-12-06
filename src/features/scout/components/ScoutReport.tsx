@@ -261,6 +261,7 @@ function TeamCard({ player }: { player: PlayerDetail }) {
   )
   return (
     <TraitCard icon={Users} title={m.trait_team()}>
+      {/* Same shape on every card: with too few public commits the bar stays empty and says why. */}
       {split ? (
         <div className="flex flex-col gap-1.5">
           <p className="text-sm font-medium text-balance">{LEAN_TEXT[split.lean]()}</p>
@@ -272,7 +273,17 @@ function TeamCard({ player }: { player: PlayerDetail }) {
             <span>{m.trait_team_other_repos({ pct: percent(100 - split.ownPct) })}</span>
           </p>
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-medium text-balance text-muted-foreground">
+            {m.trait_team_unknown()}
+          </p>
+          <div aria-hidden className="h-1.5 rounded-full bg-muted" />
+          <p className="text-xs text-balance text-muted-foreground">
+            {m.trait_team_unknown_hint()}
+          </p>
+        </div>
+      )}
       <div className="flex flex-col gap-1">
         <p className="text-xs text-muted-foreground">{m.year_title()}</p>
         <dl className="grid grid-cols-2 gap-x-4">

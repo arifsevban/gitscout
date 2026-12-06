@@ -56,6 +56,7 @@ export function StatRadar({ stats }: StatRadarProps) {
           ]}
           geometry={GEOMETRY}
           axes={axes}
+          tooltipPlacement="outside"
           className="mx-auto w-full"
           tooltip={(index) => {
             const key = RADAR_ORDER[index]

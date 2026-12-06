@@ -1429,5 +1429,7 @@
   "scout_praise_org_repo": "Most-starred project they contributed to: {repo}, {stars} stars",
   "trait_team_private_note": "Most of the year is in private repos; these numbers show public work only",
   "personal_tempo_steady": "Steady pace: about {to} contributions a week over the last 3 months, close to the rest of the year",
-  "personal_tempo_none": "No contributions in the last 3 months"
+  "personal_tempo_none": "No contributions in the last 3 months",
+  "trait_team_unknown": "Not enough data yet",
+  "trait_team_unknown_hint": "The split shows from 20 public commits in the last 12 months"
 }
