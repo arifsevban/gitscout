@@ -8,6 +8,7 @@ import {
   Flag,
   Lightbulb,
   Lock,
+  RefreshCw,
   ShieldHalf,
   Sparkles,
   Trophy,
@@ -202,6 +203,13 @@ export function SignInPanel({
       tint: "bg-verified/12 text-verified",
       title: m.login_benefit_verified_title(),
       text: m.login_benefit_verified()
+    },
+    {
+      id: "daily",
+      icon: RefreshCw,
+      tint: "bg-primary/12 text-primary",
+      title: m.login_benefit_daily_title(),
+      text: m.login_benefit_daily()
     },
     {
       id: "country",

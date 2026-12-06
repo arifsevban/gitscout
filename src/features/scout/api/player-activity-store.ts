@@ -209,6 +209,27 @@ export async function getSnapshotWeeks(): Promise<SnapshotWeek[]> {
   })
 }
 
+/** The newest snapshot's ratings by lowercase login, if it was scored by this formula. */
+export type SnapshotRatings = { takenAt: Date | null; ratings: Record<string, number> }
+
+/** Each card's rating in the newest snapshot: what this week's live risers are measured against. */
+export async function getLatestSnapshotRatings(): Promise<SnapshotRatings> {
+  if (usesSampleData) return { takenAt: null, ratings: {} }
+  const sql = getDb()
+  const rows = z.array(z.object({ login: z.string(), ovr: z.number(), taken_at: z.date() })).parse(
+    await sql`
+      select login, ovr, taken_at
+      from player_snapshots
+      where score_version = ${SCORE_VERSION}
+        and taken_at = (select max(taken_at) from player_snapshots)
+    `
+  )
+  return {
+    takenAt: rows[0]?.taken_at ?? null,
+    ratings: Object.fromEntries(rows.map((row) => [keyOf(row.login), row.ovr]))
+  }
+}
+
 /** Matches a snapshot time to the millisecond: the database keeps microseconds, a Date only milliseconds. */
 const MS = 1
 

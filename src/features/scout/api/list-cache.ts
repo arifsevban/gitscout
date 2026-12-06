@@ -7,6 +7,7 @@ import {
   countRecentPlayers,
   getLanguageMixes,
   getLatestAdditions,
+  getLatestSnapshotRatings,
   getRankBaseline,
   getRankBaselineTakenAt,
   getRecentLogins,
@@ -106,7 +107,9 @@ export type Rises = {
 /** Every week there is, newest first, with the newest week's rises. */
 const risesSchema = z.object({
   weeks: z.array(weekSchema),
-  rises: z.array(storedRiseSchema)
+  rises: z.array(storedRiseSchema),
+  /** The newest snapshot's ratings, which the live risers compare the list with until the next one. */
+  baseline: z.object({ takenAt: z.string().nullable(), ratings: z.record(z.string(), z.number()) })
 })
 
 type RisesData = z.infer<typeof risesSchema>
@@ -122,8 +125,14 @@ const loadRises = async (): Promise<RisesData> => {
       takenAt: week.takenAt.toISOString(),
       previousAt: week.previousAt.toISOString()
     })),
-    rises: latest ? await getRisesBetween(latest) : []
+    rises: latest ? await getRisesBetween(latest) : [],
+    baseline: await loadBaseline()
   }
+}
+
+const loadBaseline = async (): Promise<RisesData["baseline"]> => {
+  const { takenAt, ratings } = await getLatestSnapshotRatings()
+  return { takenAt: takenAt?.toISOString() ?? null, ratings }
 }
 
 /** The risers again only when a newer snapshot came in; otherwise just the few-row list of weeks. */
@@ -265,7 +274,7 @@ const rises = createSharedSnapshot<RisesData>({
   freshMs: SNAPSHOT_MS,
   fullMs: WEEK_MS,
   // A new key: copies kept under the old one have another shape.
-  ...sharedStore("rises-weeks", risesSchema),
+  ...sharedStore("rises-live", risesSchema),
   loadFull: loadRises,
   update: updateRises
 })
@@ -343,6 +352,16 @@ export async function cachedRises(): Promise<Rises> {
   } catch (error) {
     console.error("Could not read the weekly risers", error)
     return { rises: [], takenAt: null, previousAt: null }
+  }
+}
+
+/** The newest snapshot's ratings by lowercase login; a failed read shows no live risers instead of failing the page. */
+export async function cachedSnapshotRatings(): Promise<RisesData["baseline"]> {
+  try {
+    return (await rises.get()).data.baseline
+  } catch (error) {
+    console.error("Could not read the snapshot ratings", error)
+    return { takenAt: null, ratings: {} }
   }
 }
 

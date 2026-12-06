@@ -41,6 +41,10 @@ export function RisersPage() {
   const locale = getLocale()
   const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
   const [newest] = data.weeks
+  // This week so far belongs above the newest week only; an older week picked from the list stands alone.
+  const showLive =
+    data.live.entries.length > 0 && data.live.since !== null && (!newest || data.week === newest.id)
+  const GroupHeading = showLive ? "h3" : "h2"
   // The picker names the shown week, even when there is only one, so the line below leaves its dates out.
   const showPicker = items.length > 0 && data.week !== null
   // The week the next snapshot closes, shown first but not selectable until it is in.
@@ -75,6 +79,7 @@ export function RisersPage() {
               {m.risers_schedule({ date: snapshotDate(data.nextAt, locale, true) })}
             </p>
           ) : null}
+          <p className="text-balance">{m.risers_verified_daily()}</p>
         </div>
         {showPicker ? (
           <Select
@@ -112,6 +117,35 @@ export function RisersPage() {
         ) : null}
       </PageHeader>
 
+      {showLive && data.live.since ? (
+        <section className="flex flex-col gap-4" aria-labelledby="risers-live">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-baseline gap-3">
+              <h2 id="risers-live" className="font-mono text-xl font-bold">
+                {m.risers_live_title()}
+              </h2>
+              <span className="text-sm text-muted-foreground">
+                {m.risers_group_count({ count: number(data.live.entries.length) })}
+              </span>
+            </div>
+            <p className="text-sm text-pretty text-muted-foreground">
+              {m.risers_live_lead({ date: snapshotDate(data.live.since, locale) })}
+            </p>
+          </div>
+          <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
+            {data.live.entries.map((entry) => (
+              <li key={entry.player.login} className="flex flex-col gap-1.5">
+                <RiserItem {...entry} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {showLive ? (
+        <h2 className="-mb-4 font-mono text-xl font-bold">{m.risers_week_title()}</h2>
+      ) : null}
+
       {data.entries.length === 0 ? (
         <p className="text-muted-foreground">{m.risers_empty()}</p>
       ) : (
@@ -122,12 +156,12 @@ export function RisersPage() {
             aria-labelledby={`risers-${group.min}`}
           >
             <div className="flex items-baseline gap-3">
-              <h2
+              <GroupHeading
                 id={`risers-${group.min}`}
                 className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400"
               >
                 {groupTitle(group)}
-              </h2>
+              </GroupHeading>
               <span className="text-sm text-muted-foreground">
                 {m.risers_group_count({ count: number(group.entries.length) })}
               </span>
