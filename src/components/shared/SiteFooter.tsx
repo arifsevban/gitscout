@@ -3,6 +3,7 @@ import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
@@ -113,6 +114,7 @@ export function SiteFooter() {
                     href={siteConfig.links.github}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => trackEvent({ name: "github_star_clicked", placement: "footer" })}
                     className={linkClass}
                   >
                     GitHub
@@ -124,6 +126,13 @@ export function SiteFooter() {
                     href={siteConfig.links.x}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        name: "outbound_clicked",
+                        target: "gitscout_x",
+                        placement: "footer"
+                      })
+                    }
                     className={linkClass}
                   >
                     X (Twitter)
@@ -131,7 +140,7 @@ export function SiteFooter() {
                   </a>
                 </li>
                 <li className="pt-1">
-                  <BuyMeACoffeeButton size="sm" />
+                  <BuyMeACoffeeButton placement="footer" size="sm" />
                 </li>
               </ul>
             </div>
@@ -144,6 +153,9 @@ export function SiteFooter() {
               href="https://omergulcicek.com"
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent({ name: "outbound_clicked", target: "author_site", placement: "footer" })
+              }
               className={linkClass}
             >
               Ömer Gülçiçek
@@ -153,7 +165,15 @@ export function SiteFooter() {
           {/* Dillerde sözcük sırası farklı: "Built with X" / "X ile geliştirildi". */}
           <p>
             {m.footer_built_before()}
-            <a href="https://virastack.com" target="_blank" rel="noreferrer" className={linkClass}>
+            <a
+              href="https://virastack.com"
+              target="_blank"
+              rel="noreferrer"
+              onClick={() =>
+                trackEvent({ name: "outbound_clicked", target: "virastack", placement: "footer" })
+              }
+              className={linkClass}
+            >
               <ViraStackMark />
               ViraStack Start
               <span className="sr-only"> {m.new_tab()}</span>

@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { Shuffle } from "lucide-react"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
@@ -46,7 +47,14 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
           {offset === 0 ? m.featured_label() : m.featured_label_next({ name: player.name })}
         </p>
         {players.length > 1 ? (
-          <Button variant="ghost" size="sm" onClick={() => setOffset((value) => value + 1)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              trackFeatureOnce("featured_next")
+              setOffset((value) => value + 1)
+            }}
+          >
             <Shuffle aria-hidden />
             {m.featured_next()}
           </Button>

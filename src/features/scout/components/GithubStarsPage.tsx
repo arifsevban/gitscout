@@ -2,6 +2,7 @@ import { useQueries } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Star } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -57,6 +58,13 @@ export function GithubStarsPage() {
               href={GITHUB_STARS_PROGRAM_URL}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent({
+                  name: "outbound_clicked",
+                  target: "github_stars_program",
+                  placement: "github_stars"
+                })
+              }
               className={buttonVariants({ variant: "link", className: "h-auto w-fit px-0" })}
             >
               {m.github_stars_program_link()}

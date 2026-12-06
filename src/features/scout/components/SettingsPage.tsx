@@ -252,7 +252,7 @@ function SettingsContent({
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
-        <PrivateContributionsTip login={login} className="max-w-none" />
+        <PrivateContributionsTip login={login} placement="settings" className="max-w-none" />
         {eligible ? (
           <ProfileForm
             form={form}

@@ -9,7 +9,9 @@ import { toast } from "sonner"
 
 import { GENDERS } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
+import type { ProfileField } from "@/schemas/analytics.schema"
 
+import { trackEvent } from "@/lib/analytics"
 import { reportError } from "@/lib/report-error"
 
 import {
@@ -76,6 +78,17 @@ const formatDate = (value: string) =>
 
 /** Tek istekte kaydedilen isteğe bağlı alanlar. */
 const DETAIL_FIELDS = ["city", "gender", "dreamTeam", "favoriteTeam", "cardFace"] as const
+
+/** Each form field's name in the profile analytics. */
+const FIELD_EVENTS = {
+  country: "country",
+  birthDate: "birth_date",
+  city: "city",
+  gender: "gender",
+  dreamTeam: "dream_team",
+  favoriteTeam: "favorite_team",
+  cardFace: "card_face"
+} as const satisfies Record<keyof ProfileFormValues, ProfileField>
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -183,6 +196,7 @@ export function ProfileForm({
       }
       for (const field of step.fields) {
         form.resetField(field, { defaultValue: values[field] })
+        trackEvent({ name: "profile_updated", field: FIELD_EVENTS[field], from: "settings" })
       }
     }
     setConfirming(false)

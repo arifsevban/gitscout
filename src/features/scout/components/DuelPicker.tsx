@@ -5,6 +5,8 @@ import { Dices, Swords } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
+import type { DuelStartVia } from "@/schemas/analytics.schema"
+
 import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
@@ -99,7 +101,8 @@ export function DuelPicker() {
     if (preselectedLogin !== undefined) focusSearch("right")
   }, [preselectedLogin])
 
-  const open = (nextLeft: ListPlayer | null, nextRight: ListPlayer | null) => {
+  /** `via` is how the pick that completes the pair was made. */
+  const open = (nextLeft: ListPlayer | null, nextRight: ListPlayer | null, via: DuelStartVia) => {
     setLeft(nextLeft)
     setRight(nextRight)
     if (!nextLeft || !nextRight || sameLogin(nextLeft.login, nextRight.login)) {
@@ -112,6 +115,7 @@ export function DuelPicker() {
     // Loading starts right away but the jump does not wait for it: the card turns, its stats stay
     // readable for a moment, then the page opens. A failed load opens too; that page shows the error.
     setIsOpening(true)
+    trackEvent({ name: "duel_started", left: nextLeft.login, right: nextRight.login, via })
     void router
       .preloadRoute(target)
       .catch((error: unknown) => console.error("Could not preload the duel", error))
@@ -126,7 +130,7 @@ export function DuelPicker() {
     return true
   }
 
-  const choose = (side: DuelSide, player: ListPlayer | null) => {
+  const choose = (side: DuelSide, player: ListPlayer | null, via: DuelStartVia) => {
     // A card being prepared or drawn lands on the sides as they were; a pick meanwhile would be lost.
     if (isOpening || addPlayer.isPending || randomPlayer.isPending) return
     if (player && sameLogin(player.login, (side === "left" ? right : left)?.login)) {
@@ -136,7 +140,7 @@ export function DuelPicker() {
     const nextLeft = side === "left" ? player : left
     const nextRight = side === "right" ? player : right
     if (player) prefetchPlayer(player.login)
-    if (open(nextLeft, nextRight)) return
+    if (open(nextLeft, nextRight, via)) return
     const missing = nextLeft ? (nextRight ? null : "right") : "left"
     if (player && missing) focusSearch(missing)
   }
@@ -145,7 +149,7 @@ export function DuelPicker() {
   const createAndChoose = (side: DuelSide, username: string) => {
     addPlayer.mutate(username, {
       onSuccess: (player) => {
-        choose(side, toListPlayer(player))
+        choose(side, toListPlayer(player), "new_card")
       },
       onError: (error) => toast.error(errorText(error))
     })
@@ -160,7 +164,7 @@ export function DuelPicker() {
     try {
       const nextLeft = left ?? (await draw(right))
       const nextRight = right ?? (await draw(nextLeft))
-      open(nextLeft, nextRight)
+      open(nextLeft, nextRight, "random")
     } catch (error) {
       reportAndToast(error, m.error_generic(), "Could not draw a random rival")
     }
@@ -175,7 +179,7 @@ export function DuelPicker() {
         label={side === "left" ? m.duel_home() : m.duel_away()}
         player={side === "left" ? left : right}
         exclude={other ? [other.login] : []}
-        onChange={(player) => choose(side, player)}
+        onChange={(player) => choose(side, player, "search")}
         onCreate={(username) => createAndChoose(side, username)}
         isCreating={addPlayer.isPending}
       />
@@ -189,7 +193,7 @@ export function DuelPicker() {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => choose(left ? "right" : "left", own)}
+          onClick={() => choose(left ? "right" : "left", own, "own")}
         >
           {m.duel_own_card()}
         </Button>
@@ -244,7 +248,7 @@ export function DuelPicker() {
             right={right}
             preselectedLogin={preselectedLogin}
             inputIds={INPUT_IDS}
-            onPick={choose}
+            onPick={(side, player) => choose(side, player, "rival")}
             action={actions()}
           />
         ) : null}

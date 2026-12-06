@@ -1,6 +1,7 @@
-import { getRouteApi, Link } from "@tanstack/react-router"
+import { getRouteApi, Link, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
@@ -39,6 +40,8 @@ const routeApi = getRouteApi("/{-$lang}/")
 export function ScoutHome() {
   const { data } = useHome()
   const { top } = routeApi.useSearch()
+  // A profile's "get your card" box sends visitors here, so the card they make counts as the profile's.
+  const cardSource = useLocation({ select: (location) => location.state.cardFrom ?? "home" })
 
   // Only the Turkish page has the Türkiye list, and it's the default there; English always shows everyone.
   const canSwitch = getLocale() === "tr" && data.totals.tr > 0
@@ -65,7 +68,7 @@ export function ScoutHome() {
           <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
             {m.home_lead()}
           </p>
-          <AddPlayerForm source="home" variant="command" />
+          <AddPlayerForm source={cardSource} variant="command" />
           <ExamplePlayers players={data.examples} />
           <HeroProof
             countries={data.countries}
@@ -98,6 +101,7 @@ export function ScoutHome() {
               to="/{-$lang}/leaderboard"
               params={{ lang: getLangParam() }}
               search={view === "tr" ? { country: "tr" } : {}}
+              onClick={() => trackEvent({ name: "cta_clicked", placement: "home_leaderboard" })}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               {view === "tr"

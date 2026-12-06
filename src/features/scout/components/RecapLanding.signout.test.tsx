@@ -21,7 +21,7 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 const { logout } = vi.hoisted(() => ({ logout: vi.fn() }))
 
 vi.mock("@/lib/auth.functions", () => ({ getViewer: vi.fn(), logout, startGithubLogin: vi.fn() }))
-vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn() }))
+vi.mock("@/lib/analytics", () => ({ trackEvent: vi.fn(), trackFeatureOnce: vi.fn() }))
 
 const OWN = { login: "octocat", name: "The Octocat", rarity: "gold" } as ListPlayer
 const LANDING: RecapLandingData = {

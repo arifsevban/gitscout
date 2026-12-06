@@ -1,5 +1,7 @@
 import { Languages } from "lucide-react"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
@@ -14,7 +16,10 @@ export function LanguageSwitcher() {
     <button
       type="button"
       lang={next}
-      onClick={() => void setLocale(next)}
+      onClick={() => {
+        trackFeatureOnce("language_switch")
+        void setLocale(next)
+      }}
       className="inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <Languages aria-hidden className="size-4" />

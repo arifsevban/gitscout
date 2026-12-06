@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
+import { trackEvent } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -154,6 +155,13 @@ export function ThanksPage() {
                 href={`${siteConfig.links.github}/pulls?q=is%3Apr+is%3Amerged+author%3A${person.login}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() =>
+                  trackEvent({
+                    name: "outbound_clicked",
+                    target: "github_pulls",
+                    placement: "thanks"
+                  })
+                }
                 className="inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
               >
                 {m.thanks_pr_link()}
@@ -185,6 +193,13 @@ export function ThanksPage() {
                         href={`${siteConfig.links.github}/issues/${idea.issue}`}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={() =>
+                          trackEvent({
+                            name: "outbound_clicked",
+                            target: "github_issue",
+                            placement: "thanks"
+                          })
+                        }
                         className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
                       >
                         {IDEA_LABELS[idea.id]()}
@@ -228,13 +243,16 @@ export function ThanksPage() {
             href={`${siteConfig.links.github}/issues/new`}
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              trackEvent({ name: "outbound_clicked", target: "github_issue", placement: "thanks" })
+            }
             className={externalLinkClass}
           >
             {m.thanks_join_issue()}
             <ExternalLink aria-hidden className="size-3.5" />
             <span className="sr-only">{m.new_tab()}</span>
           </a>
-          <BuyMeACoffeeButton size="sm" />
+          <BuyMeACoffeeButton placement="thanks" size="sm" />
         </div>
       </section>
     </main>

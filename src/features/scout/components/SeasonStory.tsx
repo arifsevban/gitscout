@@ -19,7 +19,7 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
-import { trackRecapEventOnce } from "@/lib/analytics"
+import { trackFeatureOnce, trackRecapEventOnce } from "@/lib/analytics"
 
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
@@ -452,7 +452,10 @@ export function SeasonStory({
               {music.available ? (
                 <button
                   type="button"
-                  onClick={music.toggle}
+                  onClick={() => {
+                    trackFeatureOnce("recap_music")
+                    music.toggle()
+                  }}
                   aria-label={
                     music.enabled ? m.season_story_music_off() : m.season_story_music_on()
                   }

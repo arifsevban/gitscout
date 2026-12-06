@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -28,6 +29,7 @@ export function HomeLeague() {
       <Link
         to="/{-$lang}/league"
         params={{ lang: getLangParam() }}
+        onClick={() => trackEvent({ name: "cta_clicked", placement: "home_league" })}
         className={buttonVariants({ size: "lg", className: "justify-self-center" })}
       >
         {m.home_league_cta()}

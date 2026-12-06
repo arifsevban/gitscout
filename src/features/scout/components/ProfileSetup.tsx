@@ -7,7 +7,9 @@ import { cn } from "cn"
 import type { Gender } from "@/constants/account.constants"
 import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team, TeamCountry } from "@/constants/team.constants"
+import type { ProfileField } from "@/schemas/analytics.schema"
 
+import { trackEvent } from "@/lib/analytics"
 import type { PublicViewer } from "@/lib/auth.functions"
 import { reportError } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
@@ -112,12 +114,13 @@ const formatDate = (value: string) =>
     new Date(`${value}T00:00:00Z`)
   )
 
-type Save = () => Promise<unknown>
+/** One save of a setup step, and the profile field it writes. */
+type Save = { field: ProfileField; run: () => Promise<unknown> }
 
 /** The server refuses profile saves closer than three seconds apart; a quick next step waits that out once. */
 const RATE_LIMIT_RETRY_MS = 3200
 
-async function withRateLimitRetry(save: Save): Promise<unknown> {
+async function withRateLimitRetry(save: Save["run"]): Promise<unknown> {
   try {
     return await save()
   } catch (error) {
@@ -200,6 +203,7 @@ export function ProfileSetup({
 
   // Skipping the team step drops the unsaved pick from the card too.
   const skip = () => {
+    if (!preview) trackEvent({ name: "profile_setup", step, action: "skipped" })
     if (step === "team") {
       setTeam(viewer?.favoriteTeam ?? null)
       onPreviewFace(null)
@@ -217,7 +221,11 @@ export function ProfileSetup({
     setError(null)
     try {
       if (!preview) {
-        for (const save of saves) await withRateLimitRetry(save)
+        for (const save of saves) {
+          await withRateLimitRetry(save.run)
+          trackEvent({ name: "profile_updated", field: save.field, from: "setup" })
+        }
+        trackEvent({ name: "profile_setup", step, action: "saved" })
       }
       next()
     } catch (saveError) {
@@ -226,6 +234,12 @@ export function ProfileSetup({
     } finally {
       setSaving(false)
     }
+  }
+
+  /** Closing counts where the box was left: mid-way, or from its last screen. */
+  const close = () => {
+    if (!preview) trackEvent({ name: "profile_setup", step, action: "closed" })
+    onClose()
   }
 
   const pickCountry = (picked: CountryCode | null) => {
@@ -244,13 +258,20 @@ export function ProfileSetup({
   }
 
   const saveTeam = () => {
-    if (!team) return next()
+    // Going on with no team picked is a skip in all but name.
+    if (!team) {
+      if (!preview) trackEvent({ name: "profile_setup", step, action: "skipped" })
+      return next()
+    }
     // The card face goes with the team when chosen: a team alone leaves the card as it was.
     return saveAndContinue([
-      () =>
-        updateDetails.mutateAsync(
-          teamCard ? { favoriteTeam: team, cardFace: "team" } : { favoriteTeam: team }
-        )
+      {
+        field: "favorite_team",
+        run: () =>
+          updateDetails.mutateAsync(
+            teamCard ? { favoriteTeam: team, cardFace: "team" } : { favoriteTeam: team }
+          )
+      }
     ])
   }
 
@@ -262,9 +283,11 @@ export function ProfileSetup({
     }
     setCityError(null)
     const saves: Save[] = []
-    if (country !== savedCountry) saves.push(() => updateCountry.mutateAsync(country))
+    if (country !== savedCountry) {
+      saves.push({ field: "country", run: () => updateCountry.mutateAsync(country) })
+    }
     if (parsed.data !== (viewer?.city ?? "")) {
-      saves.push(() => updateDetails.mutateAsync({ city: parsed.data }))
+      saves.push({ field: "city", run: () => updateDetails.mutateAsync({ city: parsed.data }) })
     }
     return saveAndContinue(saves)
   }
@@ -272,15 +295,19 @@ export function ProfileSetup({
   const savePersonal = () => {
     const saves: Save[] = []
     if (gender !== (viewer?.gender ?? null)) {
-      saves.push(() => updateDetails.mutateAsync({ gender }))
+      saves.push({ field: "gender", run: () => updateDetails.mutateAsync({ gender }) })
     }
-    if (birthDate !== "") saves.push(() => updateBirthDate.mutateAsync(birthDate))
+    if (birthDate !== "") {
+      saves.push({ field: "birth_date", run: () => updateBirthDate.mutateAsync(birthDate) })
+    }
     return saveAndContinue(saves)
   }
 
   const saveEmail = () => {
     const changed = emailValue.weekly !== savedEmail.weekly || emailValue.news !== savedEmail.news
-    return saveAndContinue(changed ? [() => updateEmail.mutateAsync(emailValue)] : [])
+    return saveAndContinue(
+      changed ? [{ field: "email", run: () => updateEmail.mutateAsync(emailValue) }] : []
+    )
   }
 
   const submit = () => {
@@ -311,7 +338,7 @@ export function ProfileSetup({
           variant="ghost"
           aria-label={m.setup_close()}
           title={m.setup_close()}
-          onClick={onClose}
+          onClick={close}
           className="-me-2 -mt-2 size-8 shrink-0"
         >
           <X aria-hidden />
@@ -512,13 +539,13 @@ export function ProfileSetup({
           <Link
             to="/{-$lang}/league"
             params={{ lang: getLangParam() }}
-            onClick={onClose}
+            onClick={close}
             className={buttonVariants({ size: "sm" })}
           >
             <Trophy aria-hidden />
             {m.setup_done_league()}
           </Link>
-          <Button type="button" size="sm" variant="outline" onClick={onClose}>
+          <Button type="button" size="sm" variant="outline" onClick={close}>
             {m.setup_done_close()}
           </Button>
         </div>

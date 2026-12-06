@@ -211,7 +211,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             readmeBadgeId={README_BADGE_ID}
           />
           {revealDone ? <OwnerNudge player={player} /> : null}
-          <PrivateContributionsTip login={player.login} />
+          <PrivateContributionsTip login={player.login} placement="profile" />
           <SeasonLinks login={player.login} seasons={player.seasons} />
         </aside>
 
@@ -247,7 +247,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             <div className="flex flex-col gap-6">
               <div className="grid gap-6 lg:grid-cols-2">
                 <StatRadar stats={player.stats} />
-                <TopRepos repos={player.topRepos} />
+                <TopRepos login={player.login} repos={player.topRepos} />
               </div>
               <div className="surface flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
                 <ScoutNote

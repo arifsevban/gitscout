@@ -3,6 +3,7 @@ import { History, IdCard, LogOut, Settings, Snowflake, Trophy } from "lucide-rea
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useLogout } from "@/hooks/use-viewer"
@@ -56,7 +57,10 @@ export function AccountMenuItems({ login }: { login: string }) {
       <DropdownMenuItem
         variant="destructive"
         disabled={logout.isPending}
-        onClick={() => logout.mutate()}
+        onClick={() => {
+          trackFeatureOnce("sign_out")
+          logout.mutate()
+        }}
       >
         <LogOut aria-hidden />
         {m.account_logout()}

@@ -7,6 +7,7 @@ import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
@@ -42,14 +43,24 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
         {/* With a team picked, the team itself is on the page above. */}
         {player.dreamTeam.length > 0 ? null : (
           <PromptCard icon={Users} title={m.dream_team_title()} text={m.dream_team_empty_own()}>
-            <Link to="/{-$lang}/settings" params={{ lang }} className={ACTION_CLASS}>
+            <Link
+              to="/{-$lang}/settings"
+              params={{ lang }}
+              onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_dream_team" })}
+              className={ACTION_CLASS}
+            >
               {m.dream_team_setup()}
               <ArrowRight aria-hidden />
             </Link>
           </PromptCard>
         )}
         <PromptCard icon={Trophy} title={m.league_title()} text={m.dream_team_league_lead()}>
-          <Link to="/{-$lang}/league" params={{ lang }} className={ACTION_CLASS}>
+          <Link
+            to="/{-$lang}/league"
+            params={{ lang }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_league" })}
+            className={ACTION_CLASS}
+          >
             {m.dream_team_league_cta()}
             <ArrowRight aria-hidden />
           </Link>
@@ -59,6 +70,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             to="/{-$lang}/vs"
             params={{ lang }}
             search={{ left: player.login }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
             className={ACTION_CLASS}
           >
             {m.home_duel_find_rival()}
@@ -82,6 +94,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
           <Link
             to="/{-$lang}/vs/$left/$right"
             params={{ lang, left: viewer.login, right: player.login }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
             className={ACTION_CLASS}
           >
             {m.similar_duel({ name: player.name })}
@@ -92,6 +105,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             to="/{-$lang}/vs"
             params={{ lang }}
             search={{ left: player.login }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
             className={ACTION_CLASS}
           >
             {m.similar_duel({ name: player.name })}
@@ -113,7 +127,12 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
   if (!hasBirthDate) {
     return (
       <PromptCard icon={Cake} title={m.birthday_card()} text={m.prompt_birthday_lead()}>
-        <Link to="/{-$lang}/settings" params={{ lang }} className={ACTION_CLASS}>
+        <Link
+          to="/{-$lang}/settings"
+          params={{ lang }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_birthday" })}
+          className={ACTION_CLASS}
+        >
           {m.prompt_birthday_cta()}
           <ArrowRight aria-hidden />
         </Link>
@@ -124,7 +143,13 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
   if (!prefs.weekly) {
     return (
       <PromptCard icon={Mail} title={m.settings_email_title()} text={m.prompt_email_lead()}>
-        <Link to="/{-$lang}/settings" params={{ lang }} hash="email-prefs" className={ACTION_CLASS}>
+        <Link
+          to="/{-$lang}/settings"
+          params={{ lang }}
+          hash="email-prefs"
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_email" })}
+          className={ACTION_CLASS}
+        >
           {m.prompt_email_cta()}
           <ArrowRight aria-hidden />
         </Link>
@@ -147,6 +172,9 @@ function SupportCard() {
         href={siteConfig.links.buyMeACoffee}
         target="_blank"
         rel="noreferrer"
+        onClick={() =>
+          trackEvent({ name: "outbound_clicked", target: "sponsor", placement: "profile" })
+        }
         className={ACTION_CLASS}
       >
         {m.footer_support()}

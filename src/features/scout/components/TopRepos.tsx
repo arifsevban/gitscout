@@ -1,16 +1,20 @@
 import { FolderGit2, GitFork, Star } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 type TopReposProps = {
+  /** The profile's player, for the repo click's analytics. */
+  login: string
   repos: ScoredPlayer["topRepos"]
 }
 
 /** En çok yıldız alan public repolar: kartın arkasındaki işleri gösterir. */
-export function TopRepos({ repos }: TopReposProps) {
+export function TopRepos({ login, repos }: TopReposProps) {
   const number = new Intl.NumberFormat(getLocale(), {
     notation: "compact",
     maximumFractionDigits: 1
@@ -35,6 +39,13 @@ export function TopRepos({ repos }: TopReposProps) {
             href="https://github.com/new"
             target="_blank"
             rel="noreferrer"
+            onClick={() =>
+              trackEvent({
+                name: "outbound_clicked",
+                target: "github_new_repo",
+                placement: "profile"
+              })
+            }
             className="rounded-sm text-xs font-medium underline underline-offset-4 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {m.top_repos_create()}
@@ -54,6 +65,14 @@ export function TopRepos({ repos }: TopReposProps) {
                   target="_blank"
                   rel="noreferrer"
                   title={repo.fullName}
+                  onClick={() =>
+                    trackEvent({
+                      name: "player_link_clicked",
+                      login,
+                      link: "repo",
+                      placement: "profile"
+                    })
+                  }
                   className="flex w-full flex-col justify-center gap-1.5 px-4 py-3 text-sm outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="flex min-w-0 items-center gap-2">

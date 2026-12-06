@@ -20,6 +20,7 @@ const screenSaver = {
 const trackRecapEventOnce = vi.fn()
 vi.mock("@/lib/analytics", () => ({
   trackEvent: vi.fn(),
+  trackFeatureOnce: vi.fn(),
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/features/scout/hooks/use-story-screen", () => ({

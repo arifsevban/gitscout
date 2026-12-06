@@ -2,6 +2,10 @@ import type { ReactNode } from "react"
 
 import { ChevronDown, ExternalLink, Globe, Link2 } from "lucide-react"
 
+import type { PlayerLink } from "@/schemas/analytics.schema"
+
+import { trackEvent } from "@/lib/analytics"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,18 +38,27 @@ type SocialLinksProps = {
 /** The address a link opens, without the scheme, `www.` or a trailing slash: `github.com/ada`. */
 const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
 
-type LinkItem = { label: string; url: string | undefined; icon: ReactNode; rel?: string }
+type LinkItem = {
+  /** Which link it is, for the click's analytics. */
+  link: PlayerLink
+  label: string
+  url: string | undefined
+  icon: ReactNode
+  rel?: string
+}
 type ResolvedLinkItem = LinkItem & { url: string }
 
 /** A player's own links, on the profile and the duel page: always GitHub, then the website, X and LinkedIn when known. */
 export function SocialLinks({ login, links, owner }: SocialLinksProps) {
   const github: LinkItem = {
+    link: "github",
     label: "GitHub",
     url: `https://github.com/${login}`,
     rel: "noreferrer",
     icon: <GithubLight aria-hidden className="size-4 dark:invert" />
   }
   const website: LinkItem = {
+    link: "website",
     label: m.social_website(),
     url: links?.website,
     // Brand logos carry their own colour; the globe would otherwise sit muted next to them.
@@ -54,6 +67,7 @@ export function SocialLinks({ login, links, owner }: SocialLinksProps) {
   const items = [
     ...(owner ? [website, github] : [github, website]),
     {
+      link: "x" as const,
       label: "X",
       url: links?.x,
       icon: (
@@ -64,17 +78,22 @@ export function SocialLinks({ login, links, owner }: SocialLinksProps) {
       )
     },
     {
+      link: "linkedin" as const,
       label: "LinkedIn",
       url: links?.linkedin,
       icon: <Linkedin aria-hidden className="size-4" />
     }
   ].flatMap((item: LinkItem): ResolvedLinkItem[] => (item.url ? [{ ...item, url: item.url }] : []))
 
-  if (owner) return <SocialLinksMenu items={items} owner={owner} />
+  // The profile folds the links into a menu headed by the owner's name; the duel page lists them bare.
+  const track = (link: PlayerLink) =>
+    trackEvent({ name: "player_link_clicked", login, link, placement: owner ? "profile" : "duel" })
+
+  if (owner) return <SocialLinksMenu items={items} owner={owner} onOpen={track} />
 
   return (
     <ul className="flex items-center gap-1">
-      {items.map(({ label, url, icon, rel = PLAYER_LINK_REL }) => (
+      {items.map(({ link, label, url, icon, rel = PLAYER_LINK_REL }) => (
         <li key={label}>
           <Tooltip>
             <TooltipTrigger
@@ -83,6 +102,7 @@ export function SocialLinks({ login, links, owner }: SocialLinksProps) {
                   href={url}
                   target="_blank"
                   rel={rel}
+                  onClick={() => track(link)}
                   aria-label={m.social_link({ name: label })}
                   className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
                 />
@@ -99,7 +119,15 @@ export function SocialLinks({ login, links, owner }: SocialLinksProps) {
 }
 
 /** The links in one "Links" button; the menu lists each address beside its icon, opening in a new tab. */
-function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: string }) {
+function SocialLinksMenu({
+  items,
+  owner,
+  onOpen
+}: {
+  items: ResolvedLinkItem[]
+  owner: string
+  onOpen: (link: PlayerLink) => void
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -113,9 +141,10 @@ function SocialLinksMenu({ items, owner }: { items: ResolvedLinkItem[]; owner: s
       <DropdownMenuContent align="end" className="w-auto min-w-60">
         <DropdownMenuGroup className="flex flex-col gap-0.5">
           <DropdownMenuLabel>{m.profile_links_heading({ name: owner })}</DropdownMenuLabel>
-          {items.map(({ label, url, icon, rel = PLAYER_LINK_REL }) => (
+          {items.map(({ link, label, url, icon, rel = PLAYER_LINK_REL }) => (
             <DropdownMenuItem
               key={label}
+              onClick={() => onOpen(link)}
               render={<a href={url} target="_blank" rel={rel} />}
               aria-label={m.social_link({ name: `${label}, ${shortUrl(url)}` })}
               className="cursor-pointer gap-3 py-2"

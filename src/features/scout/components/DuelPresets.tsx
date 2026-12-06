@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { Shuffle } from "lucide-react"
 import { cn } from "cn"
 
+import { trackEvent, trackFeatureOnce } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -34,7 +35,14 @@ export function DuelPresets() {
   const presets = data[view]
   if (presets.length === 0) return null
 
-  const reshuffle = () => setSeed(Math.floor(Math.random() * 2 ** 31))
+  const reshuffle = () => {
+    trackFeatureOnce("duel_presets_shuffle")
+    setSeed(Math.floor(Math.random() * 2 ** 31))
+  }
+  const pickView = (next: PresetView) => {
+    trackFeatureOnce("duel_presets_view")
+    setSelectedView(next)
+  }
 
   return (
     <section
@@ -52,13 +60,13 @@ export function DuelPresets() {
               aria-label={m.duel_presets_switch_label()}
               className="flex items-center"
             >
-              <TextButton pressed={view === "tr"} onClick={() => setSelectedView("tr")}>
+              <TextButton pressed={view === "tr"} onClick={() => pickView("tr")}>
                 {m.home_top_tr()}
               </TextButton>
               <span aria-hidden className="text-muted-foreground">
                 ·
               </span>
-              <TextButton pressed={view === "world"} onClick={() => setSelectedView("world")}>
+              <TextButton pressed={view === "world"} onClick={() => pickView("world")}>
                 {m.home_top_world()}
               </TextButton>
               <span aria-hidden className="ps-1 text-muted-foreground">
@@ -113,6 +121,9 @@ function PresetRow({ preset: { left, right } }: { preset: DuelPreset }) {
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
       aria-label={m.duel_presets_open({ left: left.name, right: right.name })}
+      onClick={() =>
+        trackEvent({ name: "duel_started", left: left.login, right: right.login, via: "preset" })
+      }
       className="surface group grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-3.5 transition-colors outline-none hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <PresetCard player={left} className="group-hover:translate-x-1" />

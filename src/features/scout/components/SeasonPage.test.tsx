@@ -72,6 +72,7 @@ vi.mock("@/features/scout/hooks/use-season", () => ({
 }))
 const trackRecapEventOnce = vi.fn()
 vi.mock("@/lib/analytics", () => ({
+  trackFeatureOnce: vi.fn(),
   trackRecapEventOnce: (...args: unknown[]) => trackRecapEventOnce(...args)
 }))
 vi.mock("@/hooks/use-viewer", () => ({ useViewer: () => ({ data: undefined }) }))

@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -25,6 +26,10 @@ type HomeTopCountriesProps = {
  */
 export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps) {
   const [kind, setKind] = useState<TopKind>("countries")
+  const pickKind = (next: TopKind) => {
+    trackFeatureOnce("home_top_switch")
+    setKind(next)
+  }
   // An empty tab would only lead nowhere, so the switch shows up when both have entries.
   const canSwitch = countries.length > 0 && languages.length > 0
   const shown: TopKind = canSwitch ? kind : countries.length > 0 ? "countries" : "languages"
@@ -40,13 +45,13 @@ export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps
             </h2>
             {canSwitch ? (
               <div role="group" aria-label={m.home_top_kind_label()} className="flex items-center">
-                <SwitchButton pressed={shown === "countries"} onClick={() => setKind("countries")}>
+                <SwitchButton pressed={shown === "countries"} onClick={() => pickKind("countries")}>
                   {m.top_countries_title()}
                 </SwitchButton>
                 <span aria-hidden className="text-muted-foreground">
                   ·
                 </span>
-                <SwitchButton pressed={shown === "languages"} onClick={() => setKind("languages")}>
+                <SwitchButton pressed={shown === "languages"} onClick={() => pickKind("languages")}>
                   {m.home_languages_tab()}
                 </SwitchButton>
               </div>

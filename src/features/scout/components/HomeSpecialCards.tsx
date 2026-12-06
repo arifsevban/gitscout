@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -38,6 +39,7 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
         <Link
           to="/{-$lang}/special-cards"
           params={{ lang: getLangParam() }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "home_special_cards" })}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {m.home_special_all()}
