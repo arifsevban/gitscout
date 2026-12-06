@@ -5,6 +5,7 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 import {
   countPlayers,
   countRecentPlayers,
+  getLanguageMixes,
   getLatestAdditions,
   getRankBaseline,
   getRankBaselineTakenAt,
@@ -18,6 +19,7 @@ import { getListPlayers, mergeListPlayers } from "@/features/scout/api/player-st
 import { createSharedSnapshot } from "@/features/scout/api/shared-snapshot"
 import type { Snapshot } from "@/features/scout/api/shared-snapshot"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import type { LanguageMix } from "@/features/scout/helpers/season-mentors"
 import { listPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { usesSampleData } from "@/env.server"
@@ -80,6 +82,7 @@ const viewsSchema = z.object({
 type Views = z.infer<typeof viewsSchema>
 
 const trendsSchema = z.record(z.string(), z.array(z.number()))
+const languageMixesSchema = z.record(z.string(), z.array(z.tuple([z.string(), z.number()])))
 
 const rankBaselineSchema = z.object({
   /** The snapshot the ranks come from; null when none is old enough. */
@@ -237,6 +240,15 @@ const trends = createSharedSnapshot<Record<string, number[]>>({
   update: async () => Object.fromEntries(await getWeeklyTrends(TREND_WEEKS))
 })
 
+/** Like the trends: read whole, and only by the recap's people to follow. */
+const languageMixes = createSharedSnapshot<Record<string, [string, number][]>>({
+  freshMs: TRENDS_MS,
+  fullMs: TRENDS_MS,
+  ...sharedStore("language-mixes", languageMixesSchema),
+  loadFull: async () => Object.fromEntries(await getLanguageMixes()),
+  update: async () => Object.fromEntries(await getLanguageMixes())
+})
+
 /** Like the trends: read whole, and only when someone turns the rank change column on. */
 const rankBaseline = createSharedSnapshot<RankBaseline>({
   freshMs: SNAPSHOT_MS,
@@ -282,6 +294,17 @@ export async function cachedViews(): Promise<Views> {
 }
 
 /** Weekly lines by lowercase login; a failed read shows none instead of failing the table. */
+/** Every developer's biggest languages with their shares, by login. */
+export async function cachedLanguageMixes(): Promise<Record<string, LanguageMix>> {
+  try {
+    return (await languageMixes.get()).data
+  } catch (error) {
+    // Without the mixes the recap only leaves its people-to-follow screen out.
+    console.error("Could not read language mixes", error)
+    return {}
+  }
+}
+
 export async function cachedTrends(): Promise<Record<string, number[]>> {
   try {
     return (await trends.get()).data
