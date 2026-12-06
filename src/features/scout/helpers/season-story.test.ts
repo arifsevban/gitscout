@@ -263,11 +263,11 @@ describe("seasonStorySlides", () => {
 
 describe("seasonStorySlideMs", () => {
   it("gives screens with a sentence to read more time than a single number", () => {
-    expect(seasonStorySlideMs("volume")).toBe(6000)
-    expect(seasonStorySlideMs("rhythm")).toBe(6000)
-    expect(seasonStorySlideMs("languages")).toBe(8000)
-    expect(seasonStorySlideMs("place")).toBe(8000)
-    expect(seasonStorySlideMs("rival")).toBe(8000)
+    expect(seasonStorySlideMs("volume")).toBe(4000)
+    expect(seasonStorySlideMs("rhythm")).toBe(3500)
+    expect(seasonStorySlideMs("languages")).toBe(5250)
+    expect(seasonStorySlideMs("place")).toBe(5000)
+    expect(seasonStorySlideMs("rival")).toBe(4750)
   })
 })
 

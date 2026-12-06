@@ -62,6 +62,8 @@ import { localizeHref } from "@/paraglide/runtime.js"
 const TAP_MS = 250
 /** The longest a screen's entrance holds the arrows back, whatever runs on it. */
 const SETTLE_MAX_MS = 3500
+/** The local dev server skips that wait, so screens can be stepped through quickly while testing. */
+const WAIT_FOR_ENTRANCE = import.meta.env.MODE !== "development"
 
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
@@ -170,7 +172,7 @@ export function SeasonStory({
   // animation on it has finished (the timer bar and endless loops aside), or SETTLE_MAX_MS at the most.
   useEffect(() => {
     const element = frameRef.current
-    if (!element || typeof element.getAnimations !== "function") return
+    if (!WAIT_FOR_ENTRANCE || !element || typeof element.getAnimations !== "function") return
     // The arrows show it too: dimmed while the entrance plays (a data attribute, so no render is needed).
     const mark = (settling: boolean) => {
       settlingRef.current = settling

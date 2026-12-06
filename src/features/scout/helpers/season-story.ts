@@ -226,8 +226,8 @@ function summaryFacts(
 }
 
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
-const SLIDE_MS = 6000
-const READING_SLIDE_MS = 8000
+const SLIDE_MS = 3500
+const READING_SLIDE_MS = 5000
 const READING_SLIDES: readonly SeasonStoryKind[] = [
   "languages",
   "place",
@@ -236,8 +236,15 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
   "scout"
 ]
 
+/** Screens tuned by eye: the volume chart lands late, the languages list is long, the duel reads fast. */
+const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
+  volume: 4000,
+  languages: 5250,
+  rival: 4750
+}
+
 export function seasonStorySlideMs(kind: SeasonStoryKind): number {
-  return READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS
+  return SLIDE_MS_BY_KIND[kind] ?? (READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS)
 }
 
 /** Width of one character of the story's display figures, in ems; digits and "#" stay under it. */
