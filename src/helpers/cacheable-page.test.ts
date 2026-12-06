@@ -20,6 +20,8 @@ describe("isCacheablePage", () => {
     "/about",
     "/privacy",
     "/tr/privacy",
+    "/rating",
+    "/tr/rating",
     "/u/torvalds/recap",
     "/tr/u/torvalds/recap",
     "/u/torvalds/recap/"

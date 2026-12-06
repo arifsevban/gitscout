@@ -5,10 +5,18 @@ import { cn } from "cn"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
+import { recordRatingLookup } from "@/features/scout/api/rating-lookup.functions"
 import { AboutStatCode } from "@/features/scout/components/AboutStatCode"
 import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
+import { RarityChip } from "@/features/scout/components/RarityChip"
+import { RichInlineText } from "@/features/scout/components/RichText"
 import { percent, rarityLabel, statLabel } from "@/features/scout/helpers/player-text"
-import { sampleWorkedExample, workedExampleFor } from "@/features/scout/helpers/worked-example"
+import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
+import {
+  DEFAULT_EXAMPLE_LOGIN,
+  sampleWorkedExample,
+  workedExampleFor
+} from "@/features/scout/helpers/worked-example"
 import type { WorkedExample } from "@/features/scout/helpers/worked-example"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -23,41 +31,70 @@ const formatDecimals = (value: number, digits: number) =>
 const numberCell = "px-2 py-1.5 text-end font-mono text-xs tabular-nums sm:text-sm"
 
 /**
- * A rating worked out: raw stats, times their weights, summed, then curved. It opens on the sample player;
- * picking someone loads their card the way their profile does (the same cached read and client cache), so
- * it costs no more than opening that profile.
+ * A rating worked out: raw stats, times their weights, summed, then curved. It opens on a real card that
+ * follows its refreshes; picking someone loads their card the way their profile does (the same cached read
+ * and client cache), so it costs no more than opening that profile.
  */
 export function AboutWorkedExample() {
   const [picked, setPicked] = useState<ListPlayer | null>(null)
-  const player = useQuery({
-    ...playerQueryOptions(picked?.login ?? ""),
-    enabled: picked !== null
-  })
-  const sample = sampleWorkedExample()
-  const example = picked && player.data ? workedExampleFor(player.data) : picked ? null : sample
+
+  function pick(next: ListPlayer | null) {
+    setPicked(next)
+    if (!next) return
+    // Counting is a side note: a failed count never reaches the person picking.
+    recordRatingLookup({ data: { login: next.login } }).catch((error: unknown) => {
+      console.error("[rating] lookup not counted", error)
+    })
+  }
+  // The route prefetches the default card, so the first render already has it.
+  const player = useQuery(playerQueryOptions(picked?.login ?? DEFAULT_EXAMPLE_LOGIN))
+  // Only the default card falls back to the sample; a picked player that fails says so instead.
+  const usesSample = !picked && player.isError
+  const example = player.data
+    ? workedExampleFor(player.data)
+    : usesSample
+      ? sampleWorkedExample()
+      : null
 
   return (
-    <figure className="surface flex flex-col gap-3 p-3 sm:p-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <figcaption className="text-sm font-medium text-balance">
-          {m.about_example_title({ name: example?.name ?? picked?.name ?? "" })}
-          {picked ? null : (
-            <span className="ms-2 text-xs font-normal text-muted-foreground">
-              {m.about_example_sample()}
-            </span>
-          )}
-        </figcaption>
-        <div className="sm:w-64">
+    <div className="surface flex flex-col gap-3 p-3 sm:p-4">
+      {/* The section heading already says "worked example" and the box names the player, so neither repeats. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <label htmlFor="about-example-player" className="sr-only">
+          {m.about_example_player_label()}
+        </label>
+        <div className="w-full sm:w-72">
           <PlayerCombobox
             id="about-example-player"
-            value={picked}
-            onChange={setPicked}
+            value={picked ?? (usesSample ? null : (player.data ?? null))}
+            onChange={pick}
             placeholder={m.about_example_pick()}
           />
         </div>
+        {/* Says whose card opens the example; gone once someone picks a player of their own. */}
+        {picked ? null : (
+          <span className="text-xs text-muted-foreground">
+            {usesSample
+              ? m.about_example_sample_note()
+              : m.about_example_default_note({ login: DEFAULT_EXAMPLE_LOGIN })}
+          </span>
+        )}
       </div>
       {example ? (
-        <ExampleTable example={example} />
+        <>
+          <ExampleTable example={example} />
+          <p className="text-sm text-pretty text-muted-foreground">
+            <RichInlineText
+              text={m.about_example_curve_note({
+                floor: RATING_FLOOR,
+                ceiling: RATING_CEILING,
+                raw: formatDecimals(example.total, 2),
+                exact: formatDecimals(example.exact, 2),
+                ovr: example.ovr
+              })}
+            />
+          </p>
+        </>
       ) : player.isError ? (
         <p className="text-sm text-muted-foreground">{m.about_example_error()}</p>
       ) : (
@@ -68,7 +105,7 @@ export function AboutWorkedExample() {
           ))}
         </div>
       )}
-    </figure>
+    </div>
   )
 }
 
@@ -116,24 +153,27 @@ function ExampleTable({ example }: { example: WorkedExample }) {
             </tr>
           ))}
         </tbody>
+        {/* The two results stand out from the rows above: the total on a soft band, the rating as its card. */}
         <tfoot>
-          <tr className="border-t">
-            <th scope="row" colSpan={4} className="py-2 pe-2 text-start font-medium">
+          <tr className="border-t bg-muted/50">
+            <th scope="row" colSpan={4} className="py-2.5 ps-2 pe-2 text-start font-medium">
               {m.about_example_total()}
             </th>
-            <td className={cn(numberCell, "pe-0 font-semibold text-foreground")}>
+            <td className={cn(numberCell, "pe-2 text-base font-semibold text-foreground")}>
               {formatDecimals(example.total, 2)}
             </td>
           </tr>
           <tr className="border-t">
-            <th scope="row" colSpan={4} className="py-2 pe-2 text-start font-medium">
+            <th scope="row" colSpan={4} className="py-2.5 ps-2 pe-2 text-start font-medium">
               {m.about_example_rating({ rarity: rarityLabel(example.rarity) })}
             </th>
-            <td className={cn(numberCell, "pe-0 font-semibold text-foreground")}>
-              {m.about_example_rating_value({
-                exact: formatDecimals(example.exact, 2),
-                ovr: example.ovr
-              })}
+            <td className="py-2 ps-2 pe-2">
+              <span className="flex items-center justify-end gap-2">
+                <span className="font-mono text-sm text-muted-foreground tabular-nums">
+                  {m.about_example_rating_exact({ exact: formatDecimals(example.exact, 2) })}
+                </span>
+                <RarityChip ovr={example.ovr} rarity={example.rarity} />
+              </span>
             </td>
           </tr>
         </tfoot>

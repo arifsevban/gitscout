@@ -106,12 +106,12 @@ export function AboutStatsTable() {
                 >
                   {partLabel(part.id)}
                 </th>
-                {/* The ceiling and the value that reaches it read as a pair, so they lead and stand out;
-                    the halfway value is a softer signpost after them. */}
+                {/* Only the points stand out: they show how the stat is split between its parts. The full
+                    value is an extreme reference point and the halfway value a softer signpost after it. */}
                 <td className={cn(valueCell, "font-semibold text-foreground")}>
                   {m.about_points({ n: number(part.max) })}
                 </td>
-                <td className={cn(valueCell, "font-semibold text-foreground")}>
+                <td className={cn(valueCell, "text-foreground")}>
                   {partValue(part.full, part, false)}
                 </td>
                 <td className={cn(valueCell, "pe-3 text-muted-foreground sm:pe-4")}>

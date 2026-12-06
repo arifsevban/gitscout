@@ -1,20 +1,7 @@
 import type { ComponentType, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import {
-  Bot,
-  Building2,
-  Calculator,
-  CircleHelp,
-  Coffee,
-  FileBadge,
-  Flag,
-  Lightbulb,
-  RefreshCw,
-  Shapes,
-  ShieldCheck,
-  TrendingDown
-} from "lucide-react"
+import { Calculator, CircleHelp, Coffee, FileBadge, Lightbulb, ShieldCheck } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -26,21 +13,17 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
-import { AboutFormulaSource } from "@/features/scout/components/AboutFormulaSource"
-import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
+import { AboutCardStrip } from "@/features/scout/components/AboutCardStrip"
+import { AboutDuelStrip } from "@/features/scout/components/AboutDuelStrip"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
-import { aboutPartsExample, AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
-import { AboutWorkedExample } from "@/features/scout/components/AboutWorkedExample"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
   ACT,
   ACTIVE_REPOS,
-  COM,
   CON,
   FULL_STACK_MIN_SHARE,
   IMP,
-  RARITY_THRESHOLDS,
   REFRESH,
   REP,
   SNAPSHOT_SCHEDULE
@@ -62,21 +45,17 @@ function snapshotWeekday(): string {
   return locale === "tr" ? name.toLocaleLowerCase(locale) : name
 }
 
-const iconMin = () => RARITY_THRESHOLDS.find((threshold) => threshold.rarity === "icon")?.min ?? 0
-
 /** Sayılar sabitlerden okunur; mesajlar render sırasında çağrıldığı için dil değişince güncellenir. */
 function faqItems() {
   // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
   return [
     {
       id: "low",
-      icon: TrendingDown,
       question: m.about_faq_low_q(),
       answer: m.about_faq_low_a({ years: CON.years.span })
     },
     {
       id: "org",
-      icon: Building2,
       question: m.about_faq_org_q(),
       answer: m.about_faq_org_a({
         minCommits: number(ACTIVE_REPOS.contributedMinCommits),
@@ -87,7 +66,6 @@ function faqItems() {
     },
     {
       id: "bots",
-      icon: Bot,
       question: m.about_faq_bots_q(),
       answer: m.about_faq_bots_a({
         daily: number(ACT.dailyCap),
@@ -96,13 +74,11 @@ function faqItems() {
     },
     {
       id: "refresh",
-      icon: RefreshCw,
       question: m.about_faq_refresh_q(),
       answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays, weekday: snapshotWeekday() })
     },
     {
       id: "role",
-      icon: Shapes,
       question: m.about_faq_role_q(),
       answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) }),
       // The role tags sit right under the role line, before the line about badges.
@@ -111,7 +87,6 @@ function faqItems() {
     },
     {
       id: "flag",
-      icon: Flag,
       question: m.about_faq_flag_q(),
       answer: m.about_faq_flag_a()
     }
@@ -160,29 +135,19 @@ export function AboutPage() {
         <RichText className={bodyClass} text={m.about_story_1()} />
       </Section>
 
+      <AboutCardStrip />
+
       <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
-        <RichText
-          className={bodyClass}
-          text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
-        />
-        <AboutStatsTable />
-        <RichText className={bodyClass} text={aboutPartsExample()} />
         <p className={bodyClass}>
-          <RichInlineText
-            text={m.about_score_note({
-              followers: number(COM.followers.fullAt),
-              icon: iconMin()
-            })}
-          />
+          {m.about_rating_summary({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}{" "}
+          <Link
+            to="/{-$lang}/rating"
+            params={{ lang: getLangParam() }}
+            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          >
+            {m.about_rating_link()}
+          </Link>
         </p>
-        <AboutRarityLegend />
-        <AboutWorkedExample />
-        <h3 className="mt-2 text-base font-semibold text-balance">{m.about_excluded_title()}</h3>
-        <RichText
-          className={bodyClass}
-          text={m.about_excluded_list({ daily: number(ACT.dailyCap) })}
-        />
-        <AboutFormulaSource />
       </Section>
 
       <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
@@ -190,17 +155,12 @@ export function AboutPage() {
           {faqItems().map((item) => (
             <AccordionItem key={item.id} value={item.id}>
               <AccordionTrigger className="gap-3">
-                <span className="flex items-start gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-                    <item.icon aria-hidden className="size-3.5" />
-                  </span>
-                  <span className="pt-0.5 text-balance">{item.question}</span>
-                </span>
+                <span className="text-balance">{item.question}</span>
               </AccordionTrigger>
               {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
                   Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
                   Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
-              <AccordionContent className="pl-9 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
+              <AccordionContent className="text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
                 <RichText text={item.answer} />
                 {"extra" in item && item.extra ? (
                   <div className="mt-2 pl-5">{item.extra}</div>
@@ -213,6 +173,8 @@ export function AboutPage() {
           ))}
         </Accordion>
       </Section>
+
+      <AboutDuelStrip />
 
       <Section id="about-badge" icon={FileBadge} title={m.about_badge_title()}>
         <RichText className={bodyClass} text={m.about_badge_body()} />

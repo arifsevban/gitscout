@@ -11,8 +11,14 @@ import type { Rarity, ScoredPlayer, StatKey } from "@/features/scout/types/playe
  */
 export const WORKED_EXAMPLE_DATE = new Date("2026-12-01T12:00:00Z")
 
-/** The sample player the README badge examples use, so the page shows one consistent example card. */
-const EXAMPLE_LOGIN = "sample-gold"
+/**
+ * The real card the example opens on, the project owner's: it follows every refresh of that card, so the page
+ * always shows live numbers.
+ */
+export const DEFAULT_EXAMPLE_LOGIN = "omergulcicek"
+
+/** The fallback when that card can't be read (sample data, an outage): the README badges' sample player. */
+const SAMPLE_LOGIN = "sample-gold"
 
 export type WorkedExample = {
   name: string
@@ -48,7 +54,7 @@ export function workedExampleFor(
 
 /** The sample player's example, scored by the same functions as real cards on a fixed day. */
 export function sampleWorkedExample(): WorkedExample | null {
-  const sample = SAMPLE_PLAYERS.find((item) => item.login === EXAMPLE_LOGIN)
+  const sample = SAMPLE_PLAYERS.find((item) => item.login === SAMPLE_LOGIN)
   if (!sample) return null
   return workedExampleFor(
     scorePlayer(sampleFacts(sample, WORKED_EXAMPLE_DATE), WORKED_EXAMPLE_DATE)

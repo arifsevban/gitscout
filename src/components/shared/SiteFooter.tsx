@@ -105,6 +105,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/{-$lang}/rating" params={{ lang }} className={navLinkClass}>
+                    {m.nav_rating()}
+                  </Link>
+                </li>
+                <li>
                   <Link to="/{-$lang}/thanks" params={{ lang }} className={navLinkClass}>
                     {m.nav_thanks()}
                   </Link>

@@ -64,6 +64,13 @@ function privacyRows(): PrivacyRow[] {
       keep: m.about_privacy_days_keep()
     },
     {
+      id: "rating-lookups",
+      data: m.about_privacy_lookups(),
+      why: m.about_privacy_lookups_why(),
+      who: m.about_privacy_lookups_who(),
+      keep: m.about_privacy_lookups_keep()
+    },
+    {
       id: "league",
       data: m.about_privacy_league(),
       why: m.about_privacy_league_why(),
