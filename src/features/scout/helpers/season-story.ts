@@ -54,6 +54,8 @@ export type SeasonStorySlide =
       activeWeeks: number
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
+      /** Share of the year's contributions made on Saturday and Sunday, in whole percent. */
+      weekend: number
     }
   | { kind: "month"; monthly: number[]; best: number }
   | { kind: "weekday"; weekdays: number[]; best: number }
@@ -236,9 +238,9 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
   "scout"
 ]
 
-/** Screens tuned by eye: the volume chart lands late, the languages list is long, the duel reads fast. */
+/** Screens tuned by eye: the volume screen ends on two cards, the languages list is long, the duel reads fast. */
 const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
-  volume: 4000,
+  volume: 5500,
   languages: 5250,
   rival: 4750
 }
@@ -286,7 +288,8 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       growth: seasonGrowth(season),
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
-      peak: season.peakWeek
+      peak: season.peakWeek,
+      weekend: Math.round((season.weekendShare ?? 0) * 100)
     })
   }
 
