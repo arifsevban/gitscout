@@ -2,6 +2,7 @@ import type { Team } from "@/constants/team.constants"
 
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
+import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
 
 /** Ham GitHub verisinden çıkarılmış, skorlamaya giren gerçekler. Formüller değişince bunlardan yeniden hesaplanır. */
 
@@ -541,6 +542,11 @@ export type PlayerDetail = ScoredPlayer & {
   similarTr: ListPlayer[]
   /** For a Hall of Fame creator, the creators closest in score; the duel picker suggests these. Else empty. */
   similarCreators: ListPlayer[]
+  /**
+   * The recap's people to learn from, the closest four, so the profile shows the same names; empty for cards
+   * the recap gives none (gold from 85 up, elite) or without language data.
+   */
+  mentors: SeasonMentors
   /** Years with a frozen season report, newest first. */
   seasons: number[]
   /**

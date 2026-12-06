@@ -68,6 +68,9 @@ export const getBadgePlayer = createServerOnlyFn(
   }
 )
 
+/** How many of the recap's people to learn from a profile shows: one row of cards. */
+const PROFILE_MENTORS = 4
+
 export const getPlayer = createServerFn({ method: "GET" })
   // Geçersiz kullanıcı adı doğrulama hatası (500) değil, "bulunamadı" (404) sayılır.
   .validator(z.object({ username: z.string() }))
@@ -81,8 +84,14 @@ export const getPlayer = createServerFn({ method: "GET" })
     // Read after the list and profile: queries share one connection.
     const { rises } = await cachedRises()
     const { ratings } = await cachedSnapshotRatings()
+    const mixes = await cachedLanguageMixes()
     const all = list.players
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
+    const mentors = seasonMentors(
+      byLogin.get(player.login.toLowerCase()) ?? toListPlayer(player),
+      all,
+      mixes
+    )
     return {
       ...player,
       ranking: computeRanking(player, all),
@@ -91,6 +100,7 @@ export const getPlayer = createServerFn({ method: "GET" })
       similar: similarPlayers(player, all),
       similarTr: similarPlayersFrom(player, all, "TR"),
       similarCreators: similarCreators(player, all),
+      mentors: { ...mentors, list: mentors.list.slice(0, PROFILE_MENTORS) },
       seasons,
       weeklyRise: profileRise(player, rises, ratings)
     }

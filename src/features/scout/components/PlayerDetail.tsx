@@ -24,6 +24,7 @@ import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
+import { ProfileMentors } from "@/features/scout/components/ProfileMentors"
 import { ProfilePrompts } from "@/features/scout/components/ProfilePrompts"
 import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
@@ -275,7 +276,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       </div>
 
       <div className="mt-4 flex flex-col gap-6">
-        <SimilarPlayers login={player.login} players={player.similar} />
+        {/* A Turkish page suggests players in Türkiye first, as its leaderboard does. */}
+        <SimilarPlayers
+          login={player.login}
+          players={getLocale() === "tr" ? player.similarTr : player.similar}
+        />
+        <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
         {/* The badge serves the profile's owner; the side column changes with who is viewing. */}
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
