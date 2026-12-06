@@ -28,6 +28,7 @@ import {
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
+import { AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
@@ -40,24 +41,12 @@ import {
   RARITY_THRESHOLDS,
   REFRESH,
   REP,
-  SNAPSHOT_SCHEDULE,
-  STAT_ORDER,
-  STAT_WEIGHTS
+  SNAPSHOT_SCHEDULE
 } from "@/features/scout/constants/scoring.constants"
-import { number, percent, statLabel } from "@/features/scout/helpers/player-text"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
-import type { StatKey } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
-
-const STAT_DESCRIPTIONS: Record<StatKey, () => string> = {
-  act: m.about_stat_act,
-  imp: m.about_stat_imp,
-  com: m.about_stat_com,
-  rep: m.about_stat_rep,
-  con: () => m.about_stat_con({ years: CON.years.span }),
-  exp: m.about_stat_exp
-}
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -174,22 +163,10 @@ export function AboutPage() {
           className={bodyClass}
           text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
         />
-        <dl className="surface divide-y">
-          {STAT_ORDER.map((key) => (
-            <div
-              key={key}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr_auto]"
-            >
-              <dt className="order-1 font-medium">{statLabel(key)}</dt>
-              <dd className="order-2 font-mono text-muted-foreground tabular-nums sm:order-3">
-                {percent(STAT_WEIGHTS[key] * 100)}
-              </dd>
-              <dd className="order-3 col-span-2 text-pretty text-muted-foreground sm:order-2 sm:col-span-1">
-                {STAT_DESCRIPTIONS[key]()}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <AboutStatsTable />
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_parts_note()} />
+        </p>
         <p className={bodyClass}>
           <RichInlineText
             text={m.about_score_note({
