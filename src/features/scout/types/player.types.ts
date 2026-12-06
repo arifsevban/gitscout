@@ -543,6 +543,9 @@ export type PlayerDetail = ScoredPlayer & {
   similarCreators: ListPlayer[]
   /** Years with a frozen season report, newest first. */
   seasons: number[]
-  /** The rating before and after the last weekly snapshot, as on the risers page; null unless it rose. */
+  /**
+   * The rating before and after: since the newest snapshot for a verified owner, whose card refreshes daily;
+   * between the last two snapshots for anyone else, as on the risers page. Null unless it rose.
+   */
   weeklyRise: { before: number; after: number } | null
 }

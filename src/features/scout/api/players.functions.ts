@@ -6,7 +6,8 @@ import {
   cachedLanguageMixes,
   cachedList,
   cachedPlayers,
-  cachedRises
+  cachedRises,
+  cachedSnapshotRatings
 } from "@/features/scout/api/list-cache"
 import { cachedProfile } from "@/features/scout/api/profile-cache"
 import { cachedFrozenSeason, cachedSeasonFacts } from "@/features/scout/api/season-cache"
@@ -14,6 +15,7 @@ import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import { getSeasonFacts } from "@/features/scout/api/season-store"
 import { computeBenchmarks } from "@/features/scout/helpers/benchmarks"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { profileRise } from "@/features/scout/helpers/profile-rise"
 import { computeRanking } from "@/features/scout/helpers/score-player"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/features/scout/helpers/season"
 import {
@@ -78,8 +80,7 @@ export const getPlayer = createServerFn({ method: "GET" })
     const { player, dreamTeam, seasons } = profile
     // Read after the list and profile: queries share one connection.
     const { rises } = await cachedRises()
-    const key = player.login.toLowerCase()
-    const rise = rises.find((entry) => entry.login.toLowerCase() === key)
+    const { ratings } = await cachedSnapshotRatings()
     const all = list.players
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
     return {
@@ -91,7 +92,7 @@ export const getPlayer = createServerFn({ method: "GET" })
       similarTr: similarPlayersFrom(player, all, "TR"),
       similarCreators: similarCreators(player, all),
       seasons,
-      weeklyRise: rise ? { before: rise.before, after: rise.after } : null
+      weeklyRise: profileRise(player, rises, ratings)
     }
   })
 
