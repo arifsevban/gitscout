@@ -14,11 +14,14 @@ import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.const
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
 import { number, percent } from "@/features/scout/helpers/player-text"
+import { standingTop } from "@/features/scout/helpers/season"
+import { poolLabel } from "@/features/scout/helpers/season-share-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import { fieldPlaceText, languageLeadText } from "@/features/scout/helpers/season-story-text"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type SeasonStoryPlaceSlideProps = {
   slide: Extract<Slide, { kind: "place" }>
@@ -72,6 +75,38 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       }
     />
   ) : null
+  // The field place among everyone, when the screen's places are counted in a country.
+  const world = slide.world ? (
+    <OtherPlace
+      rank={slide.world.rank}
+      total={slide.world.total}
+      country={null}
+      name={<RoleBadge position={slide.position} />}
+      tilt="left"
+      delay={2300}
+      className="w-[min(100%,15rem)]"
+    />
+  ) : null
+  // Active days against comparable developers: a percentile that isn't about the rating.
+  const top = standingTop(report.standing)
+  const activity =
+    top === null ? null : (
+      <TiltCard
+        label={m.season_story_place_activity_label()}
+        tilt="right"
+        align="end"
+        delay={2800}
+        className="w-[min(100%,15rem)]"
+      >
+        <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+          {m.season_story_place_top({ pct: percent(top) })}
+        </span>
+        <span className="font-mono text-[11px] font-semibold text-white/60">
+          {poolLabel(report.standing, getLocale())}
+        </span>
+        <TopBar top={top} />
+      </TiltCard>
+    )
   // The flag fades in once the place has landed.
   const flag = slide.country ? (
     <span style={step(4)} data-enter="fade" className="self-start">
@@ -96,8 +131,8 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         {wide ? null : figure}
         {wide ? null : field}
       </Part>
-      {/* Portrait: the flag on the left under the words, the second place across on the right in the room
-          below, reaching into the foot band. */}
+      {/* Portrait: the flag and the second place side by side under the words, then the worldwide place on
+          the left and the active days on the right, a loose zigzag of cards down to the foot. */}
       <Part kind="visual" deep={!wide}>
         {wide ? (
           <div style={step(1)} data-enter="none" className="mt-auto flex flex-col gap-6">
@@ -105,11 +140,13 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
             {figure}
           </div>
         ) : (
-          flag
-        )}
-        {wide || !second ? null : (
-          <div data-enter="none" className="my-auto w-[min(100%,14.5rem)] self-end">
-            {second}
+          <div data-enter="none" className="flex min-h-0 flex-1 flex-col justify-evenly gap-4 pb-6">
+            <div data-enter="none" className="flex items-start justify-between gap-3">
+              {flag}
+              {second}
+            </div>
+            {world}
+            {activity}
           </div>
         )}
       </Part>
@@ -190,19 +227,27 @@ function OtherPlace({
   rank,
   total,
   country,
-  name
+  name,
+  tilt = "right",
+  delay,
+  className
 }: {
   rank: number
   total: number
   country: CountryCode | null
   name: ReactNode
+  tilt?: "left" | "right"
+  delay?: number
+  className?: string
 }) {
   const top = topShare(rank, total)
   return (
     <TiltCard
       label={country ? countryName(country) : m.season_story_place_card_world()}
-      tilt="right"
-      className="w-full"
+      tilt={tilt}
+      align={tilt === "right" ? "end" : "start"}
+      delay={delay}
+      className={cn("min-w-0 flex-1", className)}
     >
       <span className="flex items-center justify-between gap-3">
         {name}
@@ -216,12 +261,19 @@ function OtherPlace({
         </span>
         <span className="font-mono text-xs font-semibold text-white/60">/ {number(total)}</span>
       </span>
-      <span aria-hidden className="flex h-2 w-full overflow-hidden rounded-full bg-white/15">
-        <span
-          style={{ width: `${100 - top + 1}%` }}
-          className="season-story-split-bar block h-full rounded-full bg-(--screen,var(--tier))"
-        />
-      </span>
+      <TopBar top={top} />
     </TiltCard>
+  )
+}
+
+/** How near the top a place is, as a bar: full for the top 1%, empty for the last. */
+function TopBar({ top }: { top: number }) {
+  return (
+    <span aria-hidden className="flex h-2 w-full overflow-hidden rounded-full bg-white/15">
+      <span
+        style={{ width: `${101 - top}%` }}
+        className="season-story-split-bar block h-full rounded-full bg-(--screen,var(--tier))"
+      />
+    </span>
   )
 }

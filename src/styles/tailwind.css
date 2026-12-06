@@ -1952,24 +1952,25 @@
 
   /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
   .season-story-part > .season-story-after-chart {
-    animation-delay: 1800ms;
+    animation-delay: var(--card-delay, 1800ms);
   }
 
-  /* After-chart cards stacked in a wrapper rise on their own; the wrapper itself stays put. */
-  .season-story-part > * > .season-story-after-chart {
-    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 1800ms both;
+  /* After-chart cards inside a wrapper rise on their own; the wrapper itself stays put. */
+  .season-story-part * .season-story-after-chart {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both;
   }
 
   /* The active-days ring draws round from empty once its card has risen. */
   .season-story-ring {
-    animation: season-story-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 2200ms both;
+    animation: season-story-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1)
+      calc(var(--card-delay, 1800ms) + 400ms) both;
   }
 
   .season-story-split-bar {
     transform-origin: left;
     animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    /* The card rises at 1800ms, once the weekday bars have filled; its bar follows. */
-    animation-delay: 2200ms;
+    /* The bar fills just after its card has risen. */
+    animation-delay: calc(var(--card-delay, 1800ms) + 400ms);
   }
 
   /* The two years' bars fill in once the card has landed. */

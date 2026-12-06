@@ -21,7 +21,9 @@ describe("seasonFieldRank", () => {
       position: "Frontend",
       rank: 5,
       total: 31,
-      country: "TR"
+      country: "TR",
+      // The US developer rated 99 is ahead too once the whole field counts.
+      world: { rank: 6, total: 32 }
     })
   })
 
@@ -32,7 +34,8 @@ describe("seasonFieldRank", () => {
       position: "Frontend",
       rank: 5,
       total: 32,
-      country: null
+      country: null,
+      world: null
     })
   })
 

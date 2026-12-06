@@ -121,6 +121,8 @@ export type SeasonStorySlide =
       country: CountryCode | null
       /** The place among the main language's developers, as a second line when it reads well. */
       language: { name: Language; rank: number; total: number; country: CountryCode | null } | null
+      /** The field place among everyone, when the place above is counted in a country. */
+      world?: { rank: number; total: number } | null
     }
   | {
       kind: "rival"
@@ -263,6 +265,7 @@ const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
   weekday: 4750,
   rhythm: 4750,
   languages: 5250,
+  place: 5500,
   rival: 4750,
   scout: 5250
 }

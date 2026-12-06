@@ -25,6 +25,8 @@ export type SeasonFieldRank = {
   total: number
   /** The country the place is counted in; null when it is counted among everyone in the field. */
   country: CountryCode | null
+  /** The place among everyone in the field too, when the place above is counted in a country. */
+  world?: { rank: number; total: number } | null
 }
 
 /**
@@ -45,7 +47,8 @@ export function seasonFieldRank(player: ListPlayer, all: readonly ListPlayer[]):
     position: player.position,
     rank: placeIn(pool, player),
     total: pool.length + 1,
-    country: inCountry ? country : null
+    country: inCountry ? country : null,
+    world: inCountry ? { rank: placeIn(field, player), total: field.length + 1 } : null
   }
 }
 

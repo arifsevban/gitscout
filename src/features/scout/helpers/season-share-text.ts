@@ -20,7 +20,7 @@ export type SeasonShareInput = {
 }
 
 /** The pool the standing is measured in, in the text's language. */
-function poolLabel(standing: SeasonStanding, locale: ShareLocale): string {
+export function poolLabel(standing: SeasonStanding, locale: ShareLocale): string {
   const { pool } = standing
   switch (pool.scope) {
     case "country-position":

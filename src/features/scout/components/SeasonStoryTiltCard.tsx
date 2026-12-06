@@ -9,19 +9,27 @@ import { cn } from "cn"
 export function SeasonStoryTiltCard({
   label,
   tilt = "left",
+  align = "start",
+  delay,
   className,
   children
 }: {
   label: string
   /** Which way the card leans, so two cards on one screen read as a loose stack. */
   tilt?: "left" | "right"
+  /** Which side of the screen the card keeps to. */
+  align?: "start" | "end"
+  /** When the card rises, in ms; several cards on one screen arrive one after another. */
+  delay?: number
   className?: string
   children: ReactNode
 }) {
   return (
     <div
+      style={delay === undefined ? undefined : { "--card-delay": `${delay}ms` }}
       className={cn(
-        "season-story-after-chart flex flex-col gap-2 self-start rounded-2xl px-4 py-3",
+        "season-story-after-chart flex flex-col gap-2 rounded-2xl px-4 py-3",
+        align === "start" ? "self-start" : "self-end",
         tilt === "left" ? "season-story-growth" : "season-story-split",
         className
       )}
