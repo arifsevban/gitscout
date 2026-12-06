@@ -153,7 +153,7 @@ export function seasonStorySlideTitle(
       return [
         m.season_story_scout_eyebrow(),
         ...slide.strengths.map((key) => strengthText(report.player.stats[key].summary)),
-        ...slide.growth.map((key) => growthText(key))
+        ...slide.growth.map((key) => growthText(report.player.stats[key].summary))
       ].join(". ")
     case "finale":
       return [

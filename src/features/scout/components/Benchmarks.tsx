@@ -1,5 +1,5 @@
 import { number, percent } from "@/features/scout/helpers/player-text"
-import type { Benchmark, BenchmarkKey } from "@/features/scout/types/player.types"
+import type { Benchmark, BenchmarkKey, Position } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 const LABELS: Record<BenchmarkKey, () => string> = {
@@ -14,15 +14,19 @@ type BenchmarksProps = {
   benchmarks: Benchmark[]
   /** Kayıtlı geliştirici sayısı (oyuncu dahil); başlıkta oyuncu hariç "diğer" sayısı gösterilir. */
   total: number
+  /** The position the pool is limited to; null when it holds everyone. */
+  position: Position | null
 }
 
 /** Oyuncunun her ölçüde diğer geliştiricilerin yüzde kaçının önünde olduğu; çubuk bu payı gösterir. */
-export function Benchmarks({ benchmarks, total }: BenchmarksProps) {
+export function Benchmarks({ benchmarks, total, position }: BenchmarksProps) {
   return (
     <section className="surface flex flex-col gap-3 p-4" aria-labelledby="compare-heading">
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
         <h2 id="compare-heading" className="text-sm font-medium">
-          {m.compare_title({ count: number(total - 1) })}
+          {position
+            ? m.compare_title_position({ count: number(total - 1), position })
+            : m.compare_title({ count: number(total - 1) })}
         </h2>
         <p className="text-xs text-balance text-muted-foreground">{m.compare_caption()}</p>
       </div>

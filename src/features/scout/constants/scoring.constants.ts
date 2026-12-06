@@ -159,6 +159,9 @@ export const COM = {
  * PR ve review ikisi de ömür boyu. Maintainer olunan organizasyondaki PR'lar `ownOrgPrWeight` ile sayılır:
  * o repoların yıldızı zaten Etki'ye yazılıyor ve birleştiren çoğu zaman kişinin kendisi.
  */
+/** A README at least this long counts as documentation, for the documenter badge and the repo checklist. */
+export const DOCUMENTED_README_BYTES = 1000
+
 export const REP = {
   externalPrs: { max: 60, fullAt: 2_000 },
   reviews: { max: 40, fullAt: 10_000 },

@@ -57,6 +57,41 @@ function makeStat(summary: StatSummary, parts: StatPart[]): Stat {
   }
 }
 
+/**
+ * How each count-driven part scores its count. The stats below use these, and the scout note's goals replay
+ * them with higher counts, so both always follow the same formula.
+ */
+export const PART_SCORERS = {
+  act_contributions: (count: number) =>
+    part(
+      "act_contributions",
+      logScale(count, ACT.contributions.fullAt, ACT.contributions.soft),
+      ACT.contributions.max
+    ),
+  imp_stars: (count: number) => part("imp_stars", logScale(count, IMP.stars.fullAt), IMP.stars.max),
+  com_followers: (count: number) =>
+    part(
+      "com_followers",
+      logScale(count, COM.followers.fullAt, COM.followers.soft),
+      COM.followers.max
+    ),
+  rep_prs: (count: number) =>
+    part("rep_prs", logScale(count, REP.externalPrs.fullAt), REP.externalPrs.max),
+  rep_reviews: (count: number) =>
+    part("rep_reviews", logScale(count, REP.reviews.fullAt), REP.reviews.max),
+  con_days: (count: number) => part("con_days", count / CON.activeDays.fullAt, CON.activeDays.max)
+} as const satisfies Partial<Record<StatPartId, (count: number) => StatPart>>
+
+export type ScoredPartId = keyof typeof PART_SCORERS
+
+/** The same stat with one part scored from a new count; the other parts stay as they are. */
+export function withPartCount(stat: Stat, id: ScoredPartId, count: number): Stat {
+  return makeStat(
+    stat.summary,
+    stat.parts.map((item) => (item.id === id ? PART_SCORERS[id](count) : item))
+  )
+}
+
 /* ---------- Ortak ölçümler (rozetler ve unvanlar da kullanır) ---------- */
 
 const CONVENTIONAL =
@@ -205,10 +240,7 @@ function activity(facts: PlayerFacts): Stat {
   // Takvim repo ayırmıyor; otomasyonun toplam içindeki payı kadar takvim küçültülür.
   const human = raw === 0 ? 1 : clamp01((raw - automatedCommits(facts)) / raw)
   const total = Math.round(capped * human)
-  const { fullAt, soft, max } = ACT.contributions
-  return makeStat({ key: "act", contributions: total }, [
-    part("act_contributions", logScale(total, fullAt, soft), max)
-  ])
+  return makeStat({ key: "act", contributions: total }, [PART_SCORERS.act_contributions(total)])
 }
 
 function impact(facts: PlayerFacts): Stat {
@@ -218,18 +250,14 @@ function impact(facts: PlayerFacts): Stat {
   const forks = owned.forks + credits.reduce((sum, credit) => sum + credit.forks, 0)
 
   return makeStat({ key: "imp", stars: Math.round(stars), forks: Math.round(forks) }, [
-    part("imp_stars", logScale(stars, IMP.stars.fullAt), IMP.stars.max),
+    PART_SCORERS.imp_stars(stars),
     part("imp_forks", logScale(forks, IMP.forks.fullAt), IMP.forks.max)
   ])
 }
 
 function community(facts: PlayerFacts): Stat {
   return makeStat({ key: "com", followers: facts.followers }, [
-    part(
-      "com_followers",
-      logScale(facts.followers, COM.followers.fullAt, COM.followers.soft),
-      COM.followers.max
-    )
+    PART_SCORERS.com_followers(facts.followers)
   ])
 }
 
@@ -252,8 +280,8 @@ function respect(facts: PlayerFacts): Stat {
   const prs = externalPrs(facts)
   const reviews = lifetimeReviews(facts)
   return makeStat({ key: "rep", prs, reviews }, [
-    part("rep_prs", logScale(prs, REP.externalPrs.fullAt), REP.externalPrs.max),
-    part("rep_reviews", logScale(reviews, REP.reviews.fullAt), REP.reviews.max)
+    PART_SCORERS.rep_prs(prs),
+    PART_SCORERS.rep_reviews(reviews)
   ])
 }
 
@@ -275,7 +303,7 @@ function consistency(facts: PlayerFacts, now: Date): Stat {
   )
 
   return makeStat({ key: "con", days, streak }, [
-    part("con_days", days / CON.activeDays.fullAt, CON.activeDays.max),
+    PART_SCORERS.con_days(days),
     part("con_streak", logScale(streak, CON.streak.fullAt), CON.streak.max),
     part("con_years", activeYears.length / CON.years.span, CON.years.max)
   ])

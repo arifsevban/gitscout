@@ -88,7 +88,7 @@ export function SeasonStoryScoutSlide({ slide, report, own, wide }: SeasonStoryS
                     stat={key}
                     value={stats[key].value}
                     rarity={rarity}
-                    text={growthText(key)}
+                    text={growthText(stats[key].summary)}
                     order={firstGrowth + 1 + index * ITEM_STEPS}
                     good={false}
                   />

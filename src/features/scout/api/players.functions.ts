@@ -13,7 +13,7 @@ import { cachedProfile } from "@/features/scout/api/profile-cache"
 import { cachedFrozenSeason, cachedSeasonFacts } from "@/features/scout/api/season-cache"
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import { getSeasonFacts } from "@/features/scout/api/season-store"
-import { computeBenchmarks } from "@/features/scout/helpers/benchmarks"
+import { benchmarkPool, computeBenchmarks } from "@/features/scout/helpers/benchmarks"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { profileRise } from "@/features/scout/helpers/profile-rise"
 import { computeRanking } from "@/features/scout/helpers/score-player"
@@ -35,6 +35,7 @@ import { seasonMentors } from "@/features/scout/helpers/season-mentors"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
 import { similarMatches, similarMatchesFrom } from "@/features/scout/helpers/similar-matches"
 import { similarCreators } from "@/features/scout/helpers/similar-players"
+import { tierPeers } from "@/features/scout/helpers/tier-peers"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -86,10 +87,13 @@ export const getPlayer = createServerFn({ method: "GET" })
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
     const card = byLogin.get(player.login.toLowerCase()) ?? toListPlayer(player)
     const mentors = seasonMentors(card, all, mixes)
+    const pool = benchmarkPool(player, all)
     return {
       ...player,
       ranking: computeRanking(player, all),
-      benchmarks: computeBenchmarks(player, all),
+      benchmarks: computeBenchmarks(player, pool.players),
+      benchmarkPool: { position: pool.position, total: pool.players.length },
+      tierPeers: tierPeers(player, all),
       dreamTeam: dreamTeam.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
       similar: similarMatches(card, all, mixes),
       similarTr: similarMatchesFrom(card, all, mixes, "TR"),

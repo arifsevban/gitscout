@@ -15,7 +15,7 @@ const player = {
   archetype: { rarity: "gold", strengths: ["com"], growth: [] },
   badges: [{ id: "night-owl", values: {} }],
   stats: {
-    act: { value: 40 },
+    act: { value: 40, summary: { key: "act", contributions: 120 } },
     imp: { value: 40 },
     rep: { value: 40 },
     con: { value: 40 },

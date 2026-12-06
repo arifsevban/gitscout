@@ -1,4 +1,9 @@
-import type { Benchmark, BenchmarkKey, ListPlayer } from "@/features/scout/types/player.types"
+import type {
+  Benchmark,
+  BenchmarkKey,
+  ListPlayer,
+  Position
+} from "@/features/scout/types/player.types"
 
 const METRICS: { key: BenchmarkKey; read: (player: ListPlayer) => number }[] = [
   { key: "commits", read: (player) => player.year.commits },
@@ -26,4 +31,21 @@ export function computeBenchmarks(player: ListPlayer, all: ListPlayer[]): Benchm
       aheadShare: others.length === 0 ? null : (below + equal / 2) / others.length
     }
   })
+}
+
+/** A position needs this many developers before its own pool is fair to compare against. */
+const POSITION_POOL_MIN = 150
+
+/**
+ * Who the player is compared with: developers in the same position, so a frontend developer is measured
+ * against frontend developers; everyone while that position is too small for a fair percentile.
+ */
+export function benchmarkPool(
+  player: { position: Position },
+  all: ListPlayer[]
+): { position: Position | null; players: ListPlayer[] } {
+  const same = all.filter((other) => other.position === player.position)
+  return same.length >= POSITION_POOL_MIN
+    ? { position: player.position, players: same }
+    : { position: null, players: all }
 }

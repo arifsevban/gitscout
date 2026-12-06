@@ -26,7 +26,7 @@ const CHANGED_TTL_SECONDS = 30 * 60 * 60
 const CLOCK_MARGIN_MS = 2 * 60_000
 
 /** Raise when the stored shape of a profile changes without `SCORE_VERSION`; the cache outlives deployments. */
-const FORMAT = 2
+const FORMAT = 3
 
 const groupSchema = z.object({
   at: z.number(),

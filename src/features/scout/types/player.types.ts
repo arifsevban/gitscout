@@ -4,6 +4,7 @@ import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
 import type { SimilarMatch } from "@/features/scout/helpers/similar-matches"
+import type { TierPeers } from "@/features/scout/helpers/tier-peers"
 
 /** Ham GitHub verisinden çıkarılmış, skorlamaya giren gerçekler. Formüller değişince bunlardan yeniden hesaplanır. */
 
@@ -345,6 +346,24 @@ export type ScoredPlayer = {
   cardFace?: Team | "github-star"
   /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
+  /** The last year's public commits per repo, boiled down; only on profile reads, never stored. */
+  workStyle?: WorkStyle
+}
+
+/**
+ * How the last year's public commits spread: in total, in the player's own repos, over how many repos, and
+ * the busiest repo ("owner/name") with its commits; and the year's private contributions.
+ */
+export type WorkStyle = {
+  commits: number
+  own: number
+  repos: number
+  top: string | null
+  topCommits: number
+  /** Private contributions in the last year; GitHub reports them only when the player turns the setting on. */
+  private: number
+  /** GitHub listed as many repos as it ever does, so `repos` is a floor. */
+  capped: boolean
 }
 
 /** Listelerde bir statın yalnızca kartta görünen puanı; ham puan ve parçalar detay sayfasında. */
@@ -535,6 +554,10 @@ export type Benchmark = {
 export type PlayerDetail = ScoredPlayer & {
   ranking: PlayerRanking
   benchmarks: Benchmark[]
+  /** Who the benchmarks compare with: one position, or everyone (`null`) while it is small; the pool's size. */
+  benchmarkPool: { position: Position | null; total: number }
+  /** Last year beside the median card of the next tier in the same position; null when the pool is too small. */
+  tierPeers: TierPeers | null
   /** The owner's dream team in pick order; empty unless a verified account picked one. */
   dreamTeam: ListPlayer[]
   /** A few developers in the same position near the overall score, the most alike first. */
