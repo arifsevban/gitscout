@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router"
-import { UserRound } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -62,7 +61,6 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
                   aria-label={m.profile_mentors_view({ login: mentor.player.login })}
                   className={cn(SUGGESTION_BUTTON, "min-w-0 flex-1", SUGGESTION_FOCUS_RING)}
                 >
-                  <UserRound aria-hidden className="size-4 shrink-0" />
                   <span className="truncate">@{mentor.player.login}</span>
                 </Link>
                 <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
