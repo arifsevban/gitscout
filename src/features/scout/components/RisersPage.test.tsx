@@ -112,7 +112,13 @@ describe("RisersPage", () => {
       week: "2026-11-30",
       fallback: false,
       live: {
-        entries: [{ player: makePlayer("grace", "Grace Dev", 86), before: 85, after: 86 }],
+        entries: [
+          {
+            player: { ...makePlayer("grace", "Grace Dev", 86), verified: true },
+            before: 85,
+            after: 86
+          }
+        ],
         since: "2026-11-30T00:00:00Z"
       }
     }
@@ -126,6 +132,8 @@ describe("RisersPage", () => {
     expect(screen.getByText(/rose since the November 30 update/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Get your card verified" })).toBeInTheDocument()
     expect(screen.getByText("85 → 86")).toBeInTheDocument()
+    // Only the verified card wears the check in its corner.
+    expect(screen.getAllByRole("img", { name: "Verified account" })).toHaveLength(1)
     expect(screen.getByRole("heading", { level: 2, name: "+10 or more" })).toBeInTheDocument()
   })
 })

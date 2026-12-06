@@ -135,7 +135,7 @@ export function RisersPage() {
                 </span>
               ) : null}
             </div>
-            <p className="text-sm text-pretty text-muted-foreground">
+            <p className="text-sm text-balance text-muted-foreground">
               {m.risers_live_lead({ date: snapshotDate(liveSince, locale) })}{" "}
               <Link
                 to="/{-$lang}/login"
