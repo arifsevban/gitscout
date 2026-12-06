@@ -18,7 +18,8 @@ export function SeasonStoryTiltCard({
   className,
   children
 }: {
-  label: string
+  /** The small caption on top; left out when the card says it inline. */
+  label?: string
   /** Which way the card leans, so two cards on one screen read as a loose stack. */
   tilt?: "left" | "right"
   /** Which side of the screen the card keeps to. */
@@ -41,9 +42,11 @@ export function SeasonStoryTiltCard({
         className
       )}
     >
-      <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
-        {label}
-      </span>
+      {label ? (
+        <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+          {label}
+        </span>
+      ) : null}
       {children}
     </div>
   )

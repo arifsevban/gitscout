@@ -55,51 +55,70 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       )}
     </p>
   )
-  // The other place as a small card under the flag: the field's when the language leads, else the language's.
-  const second = languageLeads ? (
-    <OtherPlace
-      rank={slide.rank}
-      total={slide.total}
-      country={slide.country}
-      name={<RoleBadge position={slide.position} />}
-    />
-  ) : language ? (
-    <OtherPlace
-      rank={language.rank}
-      total={language.total}
-      country={language.country}
-      name={
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
-          <LanguageIcon name={language.name} className="size-4" />
-          {language.name}
-        </span>
-      }
-    />
-  ) : null
-  // The field place among everyone, when the screen's places are counted in a country.
-  const world = slide.world ? (
-    <OtherPlace
-      rank={slide.world.rank}
-      total={slide.world.total}
-      country={null}
-      name={<RoleBadge position={slide.position} />}
-      tilt="left"
-      delay={2300}
-      idle="drift"
-      className="w-[min(100%,15rem)]"
-    />
-  ) : null
+  // The cards under the flag, one per row, alternating sides and arriving one after another. Each takes its
+  // row's lean and timing, so a screen without one of them keeps the rhythm.
+  type CardSlot = { tilt: "left" | "right"; delay: number; className: string }
+  const slot = (index: number): CardSlot => ({
+    tilt: index % 2 === 0 ? "right" : "left",
+    delay: 1800 + index * 500,
+    className: "w-full"
+  })
+  const pieces: ((at: CardSlot) => ReactNode)[] = []
+  // The other place: the field's when the language leads, else the language's.
+  if (languageLeads) {
+    pieces.push((at) => (
+      <OtherPlace
+        {...at}
+        rank={slide.rank}
+        total={slide.total}
+        country={slide.country}
+        name={<RoleBadge position={slide.position} />}
+        idle="wobble"
+      />
+    ))
+  } else if (language) {
+    pieces.push((at) => (
+      <OtherPlace
+        {...at}
+        rank={language.rank}
+        total={language.total}
+        country={language.country}
+        name={
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+            <LanguageIcon name={language.name} className="size-4" />
+            {language.name}
+          </span>
+        }
+        idle="wobble"
+      />
+    ))
+  }
+  // The field place among everyone, only when it is worth showing: a card strong in its country that is
+  // also near the top worldwide. Far down the world list, the country place tells the story better.
+  const { world } = slide
+  if (world && world.rank <= WORLD_PLACE_MAX) {
+    pieces.push((at) => (
+      <OtherPlace
+        {...at}
+        rank={world.rank}
+        total={world.total}
+        country={null}
+        name={<RoleBadge position={slide.position} />}
+        idle="drift"
+      />
+    ))
+  }
   // Active days against comparable developers: a percentile that isn't about the rating.
   const top = standingTop(report.standing)
-  const activity =
-    top === null ? null : (
+  if (top !== null) {
+    pieces.push((at) => (
       <TiltCard
         label={m.season_story_place_activity_label()}
-        tilt="right"
-        align="end"
-        delay={2800}
+        tilt={at.tilt}
+        align={at.tilt === "right" ? "end" : "start"}
+        delay={at.delay}
         idle="glow"
-        className="w-[min(100%,15rem)]"
+        className={at.className}
       >
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
           {m.season_story_place_top({ pct: percent(top) })}
@@ -109,7 +128,25 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         </span>
         <TopBar top={top} />
       </TiltCard>
-    )
+    ))
+  }
+  const cards = pieces.map((piece, index) => (
+    <div
+      key={index}
+      data-enter="none"
+      className={cn(
+        "flex",
+        index % 2 === 0 ? "self-end" : "self-start",
+        // Beside the flag the first card shrinks to the room the flag leaves.
+        "w-[min(100%,15.5rem)] min-w-0 shrink"
+      )}
+    >
+      {piece(slot(index))}
+    </div>
+  ))
+  // On a landscape screen the first card stands at the foot, under the sentence.
+  const second =
+    pieces[0]?.({ tilt: "right", delay: 1800, className: "w-[min(100%,15.5rem)]" }) ?? null
   // The flag fades in once the place has landed.
   const flag = slide.country ? (
     <span style={step(4)} data-enter="fade" className="self-start">
@@ -119,7 +156,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         loading="eager"
         className={cn(
           "inline-block size-auto max-w-none shrink-0 rounded-md shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_10px_24px_rgb(0_0_0/0.3)]",
-          wide ? "h-[min(4.5rem,18cqw)]" : "h-[min(7rem,30cqw)]"
+          wide ? "h-[min(4.5rem,18cqw)]" : "h-[min(5rem,22cqw)]"
         )}
       />
     </span>
@@ -134,8 +171,8 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         {wide ? null : figure}
         {wide ? null : field}
       </Part>
-      {/* Portrait: the flag and the second place side by side under the words, then the worldwide place on
-          the left and the active days on the right, a loose zigzag of cards down to the foot. */}
+      {/* Portrait: the flag under the words, then the cards one under another, alternating sides, each in
+          its own row with room around it so none covers the flag, the words or another card. */}
       <Part kind="visual" deep={!wide}>
         {wide ? (
           <div style={step(1)} data-enter="none" className="mt-auto flex flex-col gap-6">
@@ -143,13 +180,18 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
             {figure}
           </div>
         ) : (
-          <div data-enter="none" className="flex min-h-0 flex-1 flex-col justify-evenly gap-4 pb-6">
-            <div data-enter="none" className="flex items-start justify-between gap-3">
+          <div data-enter="none" className="flex min-h-0 flex-1 flex-col gap-6 pb-6">
+            {/* The first card stands beside the flag, a gap apart, when the cards wouldn't fit one per row:
+                three of them, or two on a short screen. */}
+            <div
+              data-enter="none"
+              data-row={cards.length >= 3 || undefined}
+              className="season-story-place-row"
+            >
               {flag}
-              {second}
+              {cards[0]}
             </div>
-            {world}
-            {activity}
+            {cards.slice(1)}
           </div>
         )}
       </Part>
@@ -218,6 +260,9 @@ function LanguageLead({
   )
 }
 
+/** A worldwide place shows only this near the top; further down, the country place tells the story. */
+const WORLD_PLACE_MAX = 150
+
 /** A place as a share from the top, at least 1%, so "#3 of 480" reads as "Top 1%". */
 const topShare = (rank: number, total: number) =>
   Math.max(1, Math.ceil((rank / Math.max(1, total)) * 100))
@@ -233,7 +278,7 @@ function OtherPlace({
   name,
   tilt = "right",
   delay,
-  idle = "wobble",
+  idle,
   className
 }: {
   rank: number

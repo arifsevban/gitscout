@@ -1506,6 +1506,40 @@
     0 16px 32px rgb(0 0 0 / 0.4);
 }
 
+/* The rank screen's flag and first card: stacked by default, side by side when the cards need the room. */
+.season-story-place-row {
+  display: contents;
+}
+
+.season-story-place-row[data-row] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+/* A short screen (a small phone, a low window) has less room under the words. */
+@media (max-height: 720px) {
+  .season-story-place-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .season-story-face {
+    width: min(4.75rem, 24cqw);
+    height: min(4.75rem, 24cqw);
+  }
+}
+
+/* Shorter still, the rival screen has no room left for the match under the faces. */
+@media (max-height: 620px) {
+  .season-story-match {
+    display: none;
+  }
+}
+
 /* The second card leans the other way, so the two read as a loose stack. */
 .season-story-split {
   --tilt: 2deg;
@@ -1967,47 +2001,47 @@
     animation:
       season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both,
       var(--idle) var(--idle-duration, 3.6s) ease-in-out calc(var(--card-delay, 1800ms) + 520ms)
-        infinite alternate;
+        infinite;
   }
 
   [data-idle="sway"] {
     --idle: season-idle-sway;
-    --idle-duration: 3.4s;
+    --idle-duration: 6.8s;
   }
 
   [data-idle="float"] {
     --idle: season-idle-float;
-    --idle-duration: 2.8s;
+    --idle-duration: 5.6s;
   }
 
   [data-idle="breathe"] {
     --idle: season-idle-breathe;
-    --idle-duration: 2.4s;
+    --idle-duration: 4.8s;
   }
 
   [data-idle="bob"] {
     --idle: season-idle-bob;
-    --idle-duration: 3.2s;
+    --idle-duration: 6.4s;
   }
 
   [data-idle="wobble"] {
     --idle: season-idle-wobble;
-    --idle-duration: 4.2s;
+    --idle-duration: 8.4s;
   }
 
   [data-idle="drift"] {
     --idle: season-idle-drift;
-    --idle-duration: 3.8s;
+    --idle-duration: 7.6s;
   }
 
   [data-idle="glow"] {
     --idle: season-idle-glow;
-    --idle-duration: 2.6s;
+    --idle-duration: 5.2s;
   }
 
   [data-idle="pulse"] {
     --idle: season-idle-pulse;
-    --idle-duration: 1.8s;
+    --idle-duration: 3.6s;
   }
 
   /* The active-days ring draws round from empty once its card has risen. */
@@ -3305,61 +3339,63 @@
   }
 }
 
+/* Every idle loop starts and ends on the card's resting pose (0% and 100% are left out), so it eases in
+   from where the entrance left the card instead of snapping to a new angle. */
 @keyframes season-idle-sway {
-  from {
-    rotate: calc(var(--tilt, 0deg) - 1.2deg);
-  }
-  to {
+  25% {
     rotate: calc(var(--tilt, 0deg) + 1.2deg);
+  }
+  75% {
+    rotate: calc(var(--tilt, 0deg) - 1.2deg);
   }
 }
 
 @keyframes season-idle-float {
-  to {
+  50% {
     translate: 0 -5px;
   }
 }
 
 @keyframes season-idle-breathe {
-  to {
+  50% {
     scale: 1.035;
   }
 }
 
 @keyframes season-idle-bob {
-  to {
+  50% {
     translate: 0 -4px;
     rotate: calc(var(--tilt, 0deg) + 1deg);
   }
 }
 
 @keyframes season-idle-wobble {
-  from {
+  30% {
     rotate: calc(var(--tilt, 0deg) + 0.8deg);
   }
-  to {
-    rotate: calc(var(--tilt, 0deg) - 1.6deg);
+  70% {
+    rotate: calc(var(--tilt, 0deg) - 1.4deg);
     scale: 1.02;
   }
 }
 
 @keyframes season-idle-drift {
-  from {
-    translate: -3px 0;
-  }
-  to {
+  25% {
     translate: 3px 0;
+  }
+  75% {
+    translate: -3px 0;
   }
 }
 
 @keyframes season-idle-glow {
-  to {
+  50% {
     filter: drop-shadow(0 0 14px color-mix(in srgb, var(--screen, var(--tier)) 45%, transparent));
   }
 }
 
 @keyframes season-idle-pulse {
-  to {
+  50% {
     scale: 1.04;
     filter: drop-shadow(0 0 10px color-mix(in srgb, var(--screen, var(--tier)) 40%, transparent));
   }

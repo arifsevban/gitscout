@@ -107,12 +107,20 @@ export function SeasonStoryRivalSlide({
         {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
             stays a surprise. */}
         {slide.match !== null ? (
-          <TiltCard label={m.suggestion_match()} idle="pulse" className="self-center">
-            <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
-              {percent(Math.round(slide.match * 100))}
-            </span>
-            <span className="font-mono text-[11px] font-semibold text-white/60">
-              {m.season_story_rival_match_text()}
+          <TiltCard idle="pulse" className="season-story-match self-center py-2">
+            {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
+            <span className="flex items-center gap-3">
+              <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+                {percent(Math.round(slide.match * 100))}
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+                  {m.suggestion_match()}
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-white/60">
+                  {m.season_story_rival_match_text()}
+                </span>
+              </span>
             </span>
           </TiltCard>
         ) : null}
@@ -149,7 +157,7 @@ function Face({
         alt=""
         width={144}
         height={144}
-        className="size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
+        className="season-story-face size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
       />
       <span className="line-clamp-2 w-full text-lg leading-tight font-bold text-balance break-words">
         {name}

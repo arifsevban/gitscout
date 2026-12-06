@@ -49,8 +49,8 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         <ol
           aria-hidden
           data-enter="none"
-          // Portrait: down at the foot, leaving the split card room under the day.
-          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 justify-end gap-2")}
+          // Portrait: a little below the split card, so it has room without pushing the bars to the foot.
+          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 gap-2 pt-8")}
         >
           {slide.weekdays.map((count, day) => (
             <li
