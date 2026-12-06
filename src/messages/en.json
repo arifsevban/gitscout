@@ -1416,9 +1416,8 @@
   "scout_strengths_title": "Strengths",
   "scout_gaps_title": "To work on",
   "scout_gap_peer": "{label}: {value}, near rivals average {average}",
-  "scout_praise_title": "Scout's take",
   "scout_praise_top": "A top-level profile: keeping this pace is enough",
-  "scout_praise_repo": "Most-starred project: **{repo}**, {stars} stars",
+  "scout_praise_repo": "Most-starred project: {repo}, {stars} stars",
   "scout_starter_title": "First steps",
   "starter_repo_none": "No public repo with code yet: a personal site or even a small helper function makes a good first repo",
   "starter_repo_more": "Put small things on GitHub too: a personal site, a helper function, an experiment",
@@ -1427,6 +1426,6 @@
   "starter_community_none": "No PR merged in someone else's repo yet: star projects you like, open an issue with an idea, send a small fix as your first PR",
   "starter_community": "Star projects you like, open issues with ideas, send small fixes as PRs",
   "starter_regular_none": "Use GitHub as your code archive: sending something small a few days a week starts a streak",
-  "scout_praise_org_repo": "Most-starred project they contributed to: **{repo}**, {stars} stars",
+  "scout_praise_org_repo": "Most-starred project they contributed to: {repo}, {stars} stars",
   "trait_team_private_note": "Most of the year is in private repos; these numbers show public work only"
 }

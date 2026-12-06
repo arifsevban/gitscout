@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { repoChecksQueryOptions } from "@/features/scout/api/repo-checks.queries"
+import { RepoLink, WithRepoLink } from "@/features/scout/components/RepoLink"
 import { RichInlineText } from "@/features/scout/components/RichText"
 import {
   archetypeNote,
@@ -152,22 +153,30 @@ export function ScoutNote({
 
   if (band === "top") {
     blocks.push(
-      <NoteSection key="praise" title={m.scout_praise_title()}>
+      // A top card's note is the praise alone; a second heading under "Scout note" would only repeat it.
+      <NoteSection key="praise">
         <li className="flex items-start gap-2">
           <Trophy aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
           {m.scout_praise_top()}
         </li>
         {top ? (
-          <li className="flex items-start gap-2 [&_strong]:font-medium">
+          <li className="flex items-start gap-2">
             <Star aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
-            <span>
-              <RichInlineText
-                text={(top.isOrg ? m.scout_praise_org_repo : m.scout_praise_repo)({
-                  repo: top.isOrg ? top.fullName : (top.fullName.split("/")[1] ?? top.fullName),
+            <WithRepoLink
+              format={(repo) =>
+                (top.isOrg ? m.scout_praise_org_repo : m.scout_praise_repo)({
+                  repo,
                   stars: number(top.stars)
-                })}
-              />
-            </span>
+                })
+              }
+              link={
+                <RepoLink
+                  fullName={top.fullName}
+                  label={top.isOrg ? top.fullName : (top.fullName.split("/")[1] ?? top.fullName)}
+                  login={login}
+                />
+              }
+            />
           </li>
         ) : null}
       </NoteSection>
@@ -217,7 +226,7 @@ export function ScoutNote({
 
   return (
     <div className="surface flex flex-col gap-5 p-4">
-      <h3 className="text-sm font-semibold">{m.archetype_note()}</h3>
+      <h3 className="text-sm font-semibold text-balance">{m.archetype_note()}</h3>
       {blocks.length > 0 ? (
         <div
           className={cn(
@@ -230,18 +239,19 @@ export function ScoutNote({
       ) : null}
       {checks ? (
         <div className="border-t pt-4">
-          <RepoChecklist report={checks} />
+          <RepoChecklist report={checks} login={login} />
         </div>
       ) : null}
     </div>
   )
 }
 
-function NoteSection({ title, children }: { title: string; children: ReactNode }) {
+/** A titled list; without a title it reads straight under the note's own heading. */
+function NoteSection({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 text-sm">
-      <h4 className="font-medium">{title}</h4>
-      <ul className="flex flex-col gap-1.5 text-pretty">{children}</ul>
+      {title ? <h4 className="font-medium text-balance">{title}</h4> : null}
+      <ul className="flex flex-col gap-1.5 text-balance">{children}</ul>
     </section>
   )
 }
@@ -290,14 +300,14 @@ function TierPathsCard({ tier }: { tier: TierPaths }) {
   return (
     <section data-rarity={tier.rarity} className="flex flex-col gap-2 text-sm">
       <div className="flex flex-col gap-0.5">
-        <h4 className="font-medium">
+        <h4 className="font-medium text-balance">
           {m.scout_note_tier_title({
             rarity: rarityLabel(tier.rarity),
             from: number(tier.from),
             to: number(tier.to)
           })}
         </h4>
-        <p className="text-xs text-muted-foreground">{m.scout_note_tier_caption()}</p>
+        <p className="text-xs text-balance text-muted-foreground">{m.scout_note_tier_caption()}</p>
       </div>
       <ul className="flex flex-col gap-1.5">
         {tier.paths.map((path) => (
@@ -338,7 +348,7 @@ function GoalsSection({
   return (
     <section className="flex flex-col gap-2.5 text-sm">
       <div className="flex items-baseline justify-between gap-3">
-        <h4 className="font-medium">{m.scout_note_goals_title()}</h4>
+        <h4 className="font-medium text-balance">{m.scout_note_goals_title()}</h4>
         {overall ? (
           <p className="flex items-baseline gap-1.5 text-xs text-muted-foreground">
             <span className="italic">{m.scout_note_goals_overall()}</span>
@@ -353,7 +363,7 @@ function GoalsSection({
               <span className="font-medium">{statLabel(goal.stat)}</span>
               <Change from={goal.from} to={goal.to} />
             </span>
-            <span className="text-xs text-pretty text-muted-foreground [&_strong]:text-foreground">
+            <span className="text-xs text-balance text-muted-foreground [&_strong]:text-foreground">
               <RichInlineText text={leverText(goal.lever, goal.about)} />
             </span>
           </li>
@@ -377,7 +387,7 @@ const CHECK_ORDER: readonly RepoCheckId[] = [
  * What the owner's repos lack, one row per missing item rather than per repo, so ten bare repos still make
  * at most five rows: "Add a license · takvim, legacy".
  */
-function RepoChecklist({ report }: { report: RepoReport }) {
+function RepoChecklist({ report, login }: { report: RepoReport; login: string }) {
   const rows = CHECK_ORDER.map((id) => ({
     id,
     repos: report.repos.filter((repo) => repo.missing.includes(id)).map((repo) => repo.name)
@@ -385,7 +395,7 @@ function RepoChecklist({ report }: { report: RepoReport }) {
   return (
     <section className="flex flex-col gap-2 text-sm">
       <div className="flex flex-col gap-0.5">
-        <h4 className="font-medium">{m.scout_note_repos_title()}</h4>
+        <h4 className="font-medium text-balance">{m.scout_note_repos_title()}</h4>
         <p className="text-xs text-pretty text-muted-foreground">{m.scout_note_repos_caption()}</p>
       </div>
       <ul className="flex flex-col gap-1.5">
@@ -398,7 +408,12 @@ function RepoChecklist({ report }: { report: RepoReport }) {
                 {m.scout_note_repo_row({ item: REPO_CHECK_LABELS[row.id]() })}
               </span>
               <span className="font-mono text-xs text-muted-foreground">
-                {shown.join(", ")}
+                {shown.map((name, index) => (
+                  <span key={name}>
+                    {index > 0 ? ", " : null}
+                    <RepoLink fullName={`${login}/${name}`} label={name} login={login} />
+                  </span>
+                ))}
                 {more > 0 ? ` +${number(more)}` : null}
               </span>
             </li>
@@ -406,7 +421,7 @@ function RepoChecklist({ report }: { report: RepoReport }) {
         })}
       </ul>
       {report.documenterNeed !== null ? (
-        <p className="flex items-start gap-2 text-xs text-pretty text-muted-foreground [&_strong]:text-foreground">
+        <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground [&_strong]:text-foreground">
           <Sparkles aria-hidden className="mt-0.5 size-3.5 shrink-0 text-chart-home" />
           <span>
             <RichInlineText

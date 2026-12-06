@@ -82,7 +82,9 @@ describe("ScoutNote", () => {
       <ScoutNote {...base} archetype={computeArchetype(stats, "gold")} ovr={88} />
     )
 
-    expect(screen.getByRole("heading", { name: "Scout's take" })).toBeInTheDocument()
+    // The praise reads straight under "Scout note", with no second heading.
+    expect(screen.getByText(/keeping this pace is enough/)).toBeInTheDocument()
+    expect(screen.getAllByRole("heading")).toHaveLength(1)
     expect(screen.getByText("engine")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "To work on" })).not.toBeInTheDocument()

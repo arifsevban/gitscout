@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
+import { RepoLink, WithRepoLink } from "@/features/scout/components/RepoLink"
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { WeeklyLine } from "@/features/scout/components/WeeklyLine"
 import { personalNotes } from "@/features/scout/helpers/personal-notes"
@@ -50,7 +51,7 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
     <section aria-labelledby="scout-report-heading" className="flex flex-col gap-4">
       {/* Says who the "top %" chips are measured against, beside the title, only when one is shown. */}
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="scout-report-heading" className="text-xl font-semibold">
+        <h2 id="scout-report-heading" className="text-xl font-semibold text-balance">
           {m.scout_report_title()}
         </h2>
         {hasShare && !quiet ? (
@@ -150,14 +151,15 @@ function TopChip({ pct }: { pct: number }) {
   )
 }
 
+/** A secondary figure; its "top %" chip follows the label it qualifies, as on the headline figure. */
 function Row({ label, value, top }: { label: string; value: ReactNode; top?: number | null }) {
   return (
     <li className="flex items-baseline justify-between gap-3 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="flex shrink-0 items-baseline gap-2">
+      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-balance text-muted-foreground">{label}</span>
         {top ? <TopChip pct={top} /> : null}
-        <span className="font-mono font-semibold tabular-nums">{value}</span>
       </span>
+      <span className="shrink-0 font-mono font-semibold tabular-nums">{value}</span>
     </li>
   )
 }
@@ -177,26 +179,27 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
           <WeeklyLine totals={weekly} />
         </div>
       ) : null}
+      {/* The tempo line explains the chart, so it sits right under it; the commits row closes the card. */}
+      {tempo?.kind === "tempo" ? (
+        <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
+          {tempo.direction === "up" ? (
+            <TrendingUp aria-hidden className="size-4 shrink-0 text-chart-home" />
+          ) : (
+            <TrendingDown aria-hidden className="size-4 shrink-0" />
+          )}
+          {tempo.times !== null
+            ? m.personal_tempo_times({
+                from: number(tempo.from),
+                to: number(tempo.to),
+                times: number(tempo.times)
+              })
+            : (tempo.direction === "up" ? m.personal_tempo_up : m.personal_tempo_down)({
+                from: number(tempo.from),
+                to: number(tempo.to)
+              })}
+        </p>
+      ) : null}
       <ul className="mt-auto flex flex-col gap-1.5">
-        {tempo?.kind === "tempo" ? (
-          <li className="flex items-start gap-2 text-xs text-pretty text-muted-foreground">
-            {tempo.direction === "up" ? (
-              <TrendingUp aria-hidden className="size-4 shrink-0 text-chart-home" />
-            ) : (
-              <TrendingDown aria-hidden className="size-4 shrink-0" />
-            )}
-            {tempo.times !== null
-              ? m.personal_tempo_times({
-                  from: number(tempo.from),
-                  to: number(tempo.to),
-                  times: number(tempo.times)
-                })
-              : (tempo.direction === "up" ? m.personal_tempo_up : m.personal_tempo_down)({
-                  from: number(tempo.from),
-                  to: number(tempo.to)
-                })}
-          </li>
-        ) : null}
         <Row label={m.compare_commits()} value={number(player.year.commits)} top={commitsTop} />
       </ul>
     </TraitCard>
@@ -249,7 +252,7 @@ function TeamCard({ player }: { player: PlayerDetail }) {
     <TraitCard icon={Users} title={m.trait_team()}>
       {split ? (
         <div className="flex flex-col gap-1.5">
-          <p className="text-sm font-medium">{LEAN_TEXT[split.lean]()}</p>
+          <p className="text-sm font-medium text-balance">{LEAN_TEXT[split.lean]()}</p>
           <div aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
             <span className="h-full bg-chart-home" style={{ width: `${split.ownPct}%` }} />
           </div>
@@ -273,17 +276,22 @@ function TeamCard({ player }: { player: PlayerDetail }) {
         </dl>
       </div>
       {mostlyPrivate || where ? (
-        <p className="flex items-start gap-2 text-xs text-pretty text-muted-foreground">
+        <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
           <Fingerprint aria-hidden className="size-4 shrink-0 text-chart-home" />
-          {mostlyPrivate
-            ? m.trait_team_private_note()
-            : where?.kind === "focus"
-              ? m.personal_focus({ pct: percent(where.pct), repo: where.repo })
-              : where?.kind === "spread"
-                ? (where.atLeast ? m.personal_spread_at_least : m.personal_spread)({
-                    count: number(where.repos)
-                  })
-                : null}
+          {mostlyPrivate ? (
+            m.trait_team_private_note()
+          ) : where?.kind === "focus" && player.workStyle?.top ? (
+            <WithRepoLink
+              format={(repo) => m.personal_focus({ pct: percent(where.pct), repo })}
+              link={
+                <RepoLink fullName={player.workStyle.top} label={where.repo} login={player.login} />
+              }
+            />
+          ) : where?.kind === "spread" ? (
+            (where.atLeast ? m.personal_spread_at_least : m.personal_spread)({
+              count: number(where.repos)
+            })
+          ) : null}
         </p>
       ) : null}
       {summary.key === "rep" ? (
