@@ -34,6 +34,11 @@ type RadarSvgProps = {
    * when the page already shows the same numbers as text.
    */
   axes?: readonly { name: string; description: string }[]
+  /**
+   * "pointer" keeps the tooltip inside the chart beside the pointer. "outside" opens it right after the hovered
+   * axis's label, level with it, so it never covers the shape; below the chart when neither side has room.
+   */
+  tooltipPlacement?: "pointer" | "outside"
   className?: string
 }
 
@@ -43,6 +48,11 @@ const RINGS = 4
 const LABEL_GAP = 8
 /** Distance between the pointer and the tooltip. */
 const TOOLTIP_OFFSET = 10
+/** Gap below the chart for a tooltip that has no room at the side, and the least room kept to the window's edge. */
+const OUTSIDE_GAP = 12
+/** Gap between an axis label and the tooltip that opens right after it. */
+const LABEL_TOOLTIP_GAP = 10
+const WINDOW_EDGE = 8
 /** Side of the focusable axis buttons: the WCAG 2.5.8 minimum target. */
 const AXIS_BUTTON = 24
 
@@ -62,7 +72,15 @@ const polygon = (points: readonly { x: number; y: number }[]) =>
  * A dependency-free radar chart: hexagon grid, axis labels, one filled shape per series and a tooltip for
  * the axis nearest the pointer. Replaces Recharts, which cost ~95 KB gzip for these two charts.
  */
-export function RadarSvg({ labels, series, geometry, tooltip, axes, className }: RadarSvgProps) {
+export function RadarSvg({
+  labels,
+  series,
+  geometry,
+  tooltip,
+  axes,
+  tooltipPlacement = "pointer",
+  className
+}: RadarSvgProps) {
   const { height, outerRatio, margin, fallbackWidth } = geometry
   const descId = useId()
   const boxRef = useRef<HTMLDivElement>(null)
@@ -141,8 +159,28 @@ export function RadarSvg({ labels, series, geometry, tooltip, axes, className }:
         ? Math.max(start, pointer - size - TOOLTIP_OFFSET)
         : Math.max(start, after)
     }
-    const x = place(shownX, tip.offsetWidth, margin.x, box.clientWidth - margin.x)
-    const y = place(shownY, tip.offsetHeight, margin.y, box.clientHeight - margin.y)
+    let x = place(shownX, tip.offsetWidth, margin.x, box.clientWidth - margin.x)
+    let y = place(shownY, tip.offsetHeight, margin.y, box.clientHeight - margin.y)
+    if (tooltipPlacement === "outside") {
+      const angle = axisAngle(shownIndex, count)
+      const level = cy - (radius + LABEL_GAP) * Math.sin(angle)
+      // Past the outermost label on its side, so a tall tooltip never reaches a neighbouring label.
+      const labelRects = [...box.querySelectorAll("svg text")].map((text) =>
+        text.getBoundingClientRect()
+      )
+      const ends =
+        labelRects.length > 0
+          ? {
+              left: Math.min(...labelRects.map((r) => r.left)),
+              right: Math.max(...labelRects.map((r) => r.right))
+            }
+          : null
+      ;({ x, y } = placeOutside(box, tip, ends, Math.cos(angle) >= -1e-6, level))
+      // Beside the chart there's nothing to glide over: a slide between sides would cross the shape.
+      tip.style.transition = "none"
+      tip.style.transform = `translate(${x}px, ${y}px)`
+      return
+    }
     // The first placement jumps straight there; later moves glide, as Recharts' tooltip did.
     const first = tip.dataset.placed !== "true"
     if (first) tip.style.transition = "none"
@@ -152,7 +190,7 @@ export function RadarSvg({ labels, series, geometry, tooltip, axes, className }:
       tip.style.transition = ""
       tip.dataset.placed = "true"
     }
-  }, [shownIndex, shownX, shownY, margin.x, margin.y])
+  }, [shownIndex, shownX, shownY, margin.x, margin.y, tooltipPlacement, count, cy, radius])
 
   return (
     // The pointer handlers sit on the box, not the svg: the axis buttons are the svg's siblings, so
@@ -256,11 +294,53 @@ export function RadarSvg({ labels, series, geometry, tooltip, axes, className }:
         <div
           ref={tooltipRef}
           aria-hidden
-          className="pointer-events-none absolute top-0 left-0 z-10 transition-transform duration-300 ease-out motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 z-50 transition-transform duration-300 ease-out motion-reduce:transition-none"
         >
           {tooltip(shown.index)}
         </div>
       ) : null}
     </div>
   )
+}
+
+/**
+ * A tooltip hugging the chart's labels, level with its axis, in the box's coordinates: past the rightmost label
+ * for the axes on the right half (and the vertical ones), before the leftmost for the left half, so it never
+ * covers the shape or a label. When that side runs past the window it tries the other side, and
+ * below the chart when neither fits, as on a phone.
+ */
+function placeOutside(
+  box: HTMLElement,
+  tip: HTMLElement,
+  ends: { left: number; right: number } | null,
+  preferRight: boolean,
+  level: number
+): { x: number; y: number } {
+  const rect = box.getBoundingClientRect()
+  const viewport = document.documentElement.clientWidth
+  const width = tip.offsetWidth
+  const height = tip.offsetHeight
+  // The label's ends in viewport pixels; without a label, the box's own edges.
+  const labelRight = ends ? ends.right : rect.right
+  const labelLeft = ends ? ends.left : rect.left
+  const right = labelRight + LABEL_TOOLTIP_GAP - rect.left
+  const left = labelLeft - LABEL_TOOLTIP_GAP - width - rect.left
+  const fitsRight = labelRight + LABEL_TOOLTIP_GAP + width <= viewport - WINDOW_EDGE
+  const fitsLeft = labelLeft - LABEL_TOOLTIP_GAP - width >= WINDOW_EDGE
+  const first = preferRight ? (fitsRight ? right : null) : fitsLeft ? left : null
+  const side = first ?? (fitsRight ? right : fitsLeft ? left : null)
+  if (side === null) {
+    // Below the chart, kept inside the window.
+    const x = Math.min(
+      Math.max((rect.width - width) / 2, WINDOW_EDGE - rect.left),
+      viewport - WINDOW_EDGE - rect.left - width
+    )
+    return { x, y: rect.height + OUTSIDE_GAP }
+  }
+  // Level with the label, kept inside the window's height.
+  const y = Math.min(
+    Math.max(level - height / 2, WINDOW_EDGE - rect.top),
+    window.innerHeight - WINDOW_EDGE - rect.top - height
+  )
+  return { x: side, y }
 }

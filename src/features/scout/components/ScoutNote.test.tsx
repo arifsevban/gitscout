@@ -1,5 +1,5 @@
-import { fireEvent, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { screen } from "@testing-library/react"
+import { describe, expect, it, vi } from "vitest"
 
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { computeArchetype } from "@/features/scout/helpers/archetype"
@@ -8,6 +8,14 @@ import type { ScoredPartId } from "@/features/scout/helpers/compute-stats"
 import { computeOvr } from "@/features/scout/helpers/score-player"
 import type { Stat, StatKey } from "@/features/scout/types/player.types"
 import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/features/scout/api/repo-checks.functions", () => ({
+  getRepoChecks: () =>
+    Promise.resolve({
+      repos: [{ name: "engine", stars: 3, missing: ["license"] }],
+      documenterNeed: null
+    })
+}))
 
 /** A stat scored from its count by the real part scorer, as the card stores it. */
 function scored(summary: Stat["summary"], id: ScoredPartId, count: number): Stat {
@@ -36,37 +44,92 @@ const stats: Record<StatKey, Stat> = {
   exp: scored({ key: "exp", years: 8, contributions: 3880 }, "act_contributions", 3880)
 }
 
+const base = {
+  login: "ada",
+  stats,
+  isOwner: false,
+  peers: null,
+  weeklyTotals: [],
+  topRepos: [{ fullName: "ada/engine", stars: 210, forks: 40, language: "C", isOrg: false }],
+  repoCount: 4
+}
+
 describe("ScoutNote", () => {
-  it("keeps three lines and opens short and medium-term goals from the card's formula", () => {
+  it("gives a silver card near gold its gaps and the ways to gold, nothing else", () => {
     const ovr = computeOvr(stats)
     renderWithProviders(
+      <ScoutNote {...base} archetype={computeArchetype(stats, "silver")} ovr={ovr} />
+    )
+
+    expect(screen.getByRole("heading", { name: "To work on" })).toBeInTheDocument()
+    expect(screen.getByText("Gold card: 73 → 75")).toBeInTheDocument()
+    // Within reach of the next tier, the ways there are the one next step; goals would say it twice.
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Strengths" })).not.toBeInTheDocument()
+  })
+
+  it("gives a card further from the next tier a few weeks' goals", () => {
+    renderWithProviders(
+      <ScoutNote {...base} archetype={computeArchetype(stats, "silver")} ovr={68} />
+    )
+
+    expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
+    expect(screen.getAllByText(/more active days in the last 365$/)).toHaveLength(1)
+  })
+
+  it("only praises a top card", () => {
+    renderWithProviders(
+      <ScoutNote {...base} archetype={computeArchetype(stats, "gold")} ovr={88} />
+    )
+
+    // The praise reads straight under "Scout note", with no second heading.
+    expect(screen.getByText(/keeping this pace is enough/)).toBeInTheDocument()
+    expect(screen.getAllByRole("heading")).toHaveLength(1)
+    expect(screen.getByText("engine")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "To work on" })).not.toBeInTheDocument()
+  })
+
+  it("gives a card under 50 first steps instead of goals", () => {
+    renderWithProviders(
+      <ScoutNote {...base} repoCount={0} archetype={computeArchetype(stats, "bronze")} ovr={45} />
+    )
+
+    expect(screen.getByRole("heading", { name: "First steps" })).toBeInTheDocument()
+    expect(screen.getByText(/No public repo with code yet/)).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+  })
+
+  it("renders nothing while the rating is hidden and there is nothing else to say", () => {
+    const { container } = renderWithProviders(
+      <ScoutNote {...base} archetype={{ rarity: "bronze", strengths: [], growth: [] }} ovr={null} />
+    )
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it("names an organisation's repo as one the top card contributed to", () => {
+    renderWithProviders(
       <ScoutNote
-        login="ada"
-        archetype={computeArchetype(stats, "silver")}
-        stats={stats}
-        ovr={ovr}
-        isOwner={false}
-        peers={null}
-        weeklyTotals={[]}
-        aside={<p>Last year</p>}
+        {...base}
+        topRepos={[
+          { fullName: "org/framework", stars: 9000, forks: 1, language: null, isOrg: true }
+        ]}
+        archetype={computeArchetype(stats, "gold")}
+        ovr={88}
       />
     )
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(3)
-    fireEvent.click(screen.getByRole("button", { name: /Show all/ }))
-    expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
-    expect(screen.getByText("Gold card: 73 → 75")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Short term" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Medium term" })).toBeInTheDocument()
-    // The same stat gets a small step in the short term and a bigger one in the medium term.
-    const steps = screen
-      .getAllByText(/more active days in the last 365$/)
-      .map((item) => item.parentElement?.textContent)
-    expect(steps).toHaveLength(2)
-    expect(steps[0]).not.toBe(steps[1])
-    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute(
-      "aria-expanded",
-      "true"
+    expect(screen.getByText(/contributed to/)).toHaveTextContent("org/framework")
+  })
+
+  it("shows the owner what their repos lack", async () => {
+    renderWithProviders(
+      <ScoutNote {...base} isOwner archetype={computeArchetype(stats, "gold")} ovr={88} />
     )
+
+    expect(
+      await screen.findByRole("heading", { name: "Missing from your repos" })
+    ).toBeInTheDocument()
   })
 })
