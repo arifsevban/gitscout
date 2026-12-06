@@ -2034,11 +2034,6 @@
     --idle-duration: 7.6s;
   }
 
-  [data-idle="glow"] {
-    --idle: season-idle-glow;
-    --idle-duration: 5.2s;
-  }
-
   [data-idle="pulse"] {
     --idle: season-idle-pulse;
     --idle-duration: 3.6s;
@@ -3388,16 +3383,9 @@
   }
 }
 
-@keyframes season-idle-glow {
-  50% {
-    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--screen, var(--tier)) 45%, transparent));
-  }
-}
-
 @keyframes season-idle-pulse {
   50% {
     scale: 1.04;
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--screen, var(--tier)) 40%, transparent));
   }
 }
 

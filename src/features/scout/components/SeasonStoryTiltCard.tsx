@@ -2,8 +2,7 @@ import type { ReactNode } from "react"
 
 import { cn } from "cn"
 
-export type SeasonStoryIdle =
-  "sway" | "float" | "breathe" | "bob" | "wobble" | "drift" | "glow" | "pulse"
+export type SeasonStoryIdle = "sway" | "float" | "breathe" | "bob" | "wobble" | "drift" | "pulse"
 
 /**
  * A small dark card laid on a story screen at a slight angle, arriving once the screen's chart has played:

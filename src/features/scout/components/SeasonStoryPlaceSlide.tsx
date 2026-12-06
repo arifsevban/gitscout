@@ -117,7 +117,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         tilt={at.tilt}
         align={at.tilt === "right" ? "end" : "start"}
         delay={at.delay}
-        idle="glow"
+        idle="pulse"
         className={at.className}
       >
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">

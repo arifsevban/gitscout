@@ -107,7 +107,7 @@ export function SeasonStoryRivalSlide({
         {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
             stays a surprise. */}
         {slide.match !== null ? (
-          <TiltCard idle="pulse" className="season-story-match self-center py-2">
+          <TiltCard idle="pulse" className="season-story-match mt-auto mb-2 self-center py-2">
             {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
             <span className="flex items-center gap-3">
               <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
