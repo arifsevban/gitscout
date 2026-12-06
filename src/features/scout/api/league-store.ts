@@ -158,7 +158,7 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
     .parse(
       await sql`
         select l.code, l.name,
-          left(encode(sha256(convert_to(l.code, 'UTF8')), 'hex'), 12) as board_key,
+          left(encode(sha256(convert_to(l.created_at::text || ':' || l.name, 'UTF8')), 'hex'), 12) as board_key,
           (select count(*) from league_members x where x.code = l.code) as members,
           coalesce((
             select jsonb_agg(jsonb_build_object('login', f.login, 'avatar_url', f.avatar_url) order by f.joined_at)

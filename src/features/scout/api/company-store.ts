@@ -16,7 +16,10 @@ export type CompanyPlayerRow = {
 
 /** A friend league for the public ranking: its members' points, never its code (the code is the invite). */
 export type FriendLeagueRow = {
-  /** Lets the person's own list match a row without the code ever leaving the server. */
+  /**
+   * Lets the person's own list match a row. Made from the creation time and name, never the code: a hash of
+   * the code could be searched back to the invite.
+   */
   key: string
   name: string
   members: { githubId: number; login: string; points: number }[]
@@ -92,7 +95,7 @@ export async function getFriendLeagueRows(
     )
     .parse(
       await sql`
-        select left(encode(sha256(convert_to(l.code, 'UTF8')), 'hex'), 12) as key, l.name,
+        select left(encode(sha256(convert_to(l.created_at::text || ':' || l.name, 'UTF8')), 'hex'), 12) as key, l.name,
           jsonb_agg(jsonb_build_object(
             'github_id', m.github_id, 'login', p.login, 'points', ${pointsSql(month, next)}
           )) as members

@@ -71,6 +71,13 @@ function privacyRows(): PrivacyRow[] {
       keep: m.about_privacy_lookups_keep()
     },
     {
+      id: "company",
+      data: m.about_privacy_company(),
+      why: m.about_privacy_company_why(),
+      who: m.about_privacy_company_who(),
+      keep: m.about_privacy_company_keep()
+    },
+    {
       id: "league",
       data: m.about_privacy_league(),
       why: m.about_privacy_league_why(),

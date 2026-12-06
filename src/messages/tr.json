@@ -584,7 +584,7 @@
   "about_privacy_lookups_keep": "Hesabın durdukça",
   "about_privacy_league": "Arkadaş ligindeki adın ve aylık katkı puanın",
   "about_privacy_league_why": "Ligi oynatmak",
-  "about_privacy_league_who": "Ligin linkine sahip herkes",
+  "about_privacy_league_who": "Ligin linkine sahip herkes. 3 üyeden itibaren ligin adı ve puanı lig sıralamasında herkese görünür.",
   "about_privacy_league_keep": "Ligden ayrılana kadar",
   "about_privacy_processors": "Site **Vercel**'de çalışır; veritabanı ve GitHub ile giriş **Supabase**'tedir.",
   "about_privacy_removal": "Liderlik tablosunda yer almak istemiyorsan bir issue aç, **kartın kaldırılır**.",
@@ -1426,5 +1426,9 @@
   "meta_company_league": "{name} ligi",
   "company_prompt_title": "{name} ligi",
   "company_prompt_text": "{name} liginde {count} kişi var. Bu ay {rank}. sıradasın.",
-  "company_prompt_cta": "Ligi aç"
+  "company_prompt_cta": "Ligi aç",
+  "about_privacy_company": "GitHub profilindeki şirket alanı ve şirket ligindeki aylık katkı puanın",
+  "about_privacy_company_why": "Şirket liglerini kurmak",
+  "about_privacy_company_who": "Herkes",
+  "about_privacy_company_keep": "Şirket alanını değiştirene ya da ligden ayrılana kadar"
 }

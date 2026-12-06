@@ -605,7 +605,7 @@
   "about_privacy_lookups_keep": "As long as your account exists",
   "about_privacy_league": "Your name and monthly points in a friend league",
   "about_privacy_league_why": "To run the league",
-  "about_privacy_league_who": "Anyone with the league's link",
+  "about_privacy_league_who": "Anyone with the league's link. From 3 members the league's name and score show to everyone in the league ranking.",
   "about_privacy_league_keep": "Until you leave the league",
   "about_privacy_processors": "The site runs on **Vercel**; the database and sign-in with GitHub run on **Supabase**.",
   "about_privacy_removal": "If you'd rather not be on the leaderboard, open an issue and **your card will be removed**.",
@@ -1468,5 +1468,9 @@
   "meta_company_league": "{name} league",
   "company_prompt_title": "{name} league",
   "company_prompt_text": "{count} people are in the {name} league. You're #{rank} this month.",
-  "company_prompt_cta": "Open league"
+  "company_prompt_cta": "Open league",
+  "about_privacy_company": "The company field on your GitHub profile and your monthly contribution points in its company league",
+  "about_privacy_company_why": "Forming company leagues",
+  "about_privacy_company_who": "Everyone",
+  "about_privacy_company_keep": "Until you change the company field or leave the league"
 }

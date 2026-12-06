@@ -23,7 +23,7 @@ import {
 } from "@/features/scout/api/company-store"
 import type { CompanyException } from "@/features/scout/api/company-store"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
-import { requireEligibleViewer } from "@/features/scout/api/viewer-guard"
+import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewer-guard"
 import { companyName, pickCompanyLabel } from "@/features/scout/helpers/company-name"
 import { daysLeft, monthStart, rankMembers } from "@/features/scout/helpers/league-month"
 import { companySlugSchema } from "@/features/scout/schemas/league.schema"
@@ -177,10 +177,14 @@ function boardEntry(
     members: listed.length,
     verified: listed.filter(({ player }) => player.verified).length,
     score: leagueScore(listed.map(({ points }) => points)),
-    faces: [...listed]
-      .sort((a, b) => b.points - a.points)
-      .slice(0, 3)
-      .map(({ player }) => faceOf(player))
+    // A friend league's members are for people with its link; the ranking only shows its name and score.
+    faces:
+      kind === "friend"
+        ? []
+        : [...listed]
+            .sort((a, b) => b.points - a.points)
+            .slice(0, 3)
+            .map(({ player }) => faceOf(player))
   }
 }
 
@@ -321,11 +325,11 @@ export const requestCompanyLeague = createServerFn({ method: "POST" })
     await setCompanyStatus(input.slug, viewer.githubId, "pending")
   })
 
-/** Leaves a company's league, or takes back a request. */
+/** Leaves a company's league, or takes back a request; leaving never needs a verified account. */
 export const leaveCompanyLeague = createServerFn({ method: "POST" })
   .validator(slugInput)
   .handler(async ({ data: input }): Promise<void> => {
-    const viewer = await requireEligibleViewer()
+    const viewer = await requireViewer()
     await setCompanyStatus(
       input.slug,
       viewer.githubId,
