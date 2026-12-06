@@ -7,6 +7,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 import { playersByLoginQueryOptions } from "@/features/scout/api/players.queries"
 import { AboutPage } from "@/features/scout/components/AboutPage"
 import { EXAMPLE_LOGINS } from "@/features/scout/constants/example-players.constants"
+import { aboutFaqJsonLd } from "@/features/scout/helpers/about-faq"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/about")({
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/{-$lang}/about")({
     context.queryClient.prefetchQuery(playersByLoginQueryOptions(EXAMPLE_LOGINS)),
   head: () => ({
     meta: pageMeta(m.meta_about(), m.meta_about_description(), "about"),
-    links: hreflangLinks("/about")
+    links: hreflangLinks("/about"),
+    scripts: [{ type: "application/ld+json", children: aboutFaqJsonLd() }]
   }),
   component: AboutPage
 })

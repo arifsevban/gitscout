@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react"
 import type { ComponentType, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Calculator, CircleHelp, Coffee, FileBadge, Lightbulb, ShieldCheck } from "lucide-react"
+import { Calculator, CircleHelp, Coffee, FileBadge, ShieldCheck } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -18,80 +19,10 @@ import { AboutDuelStrip } from "@/features/scout/components/AboutDuelStrip"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
-import {
-  ACT,
-  ACTIVE_REPOS,
-  CON,
-  FULL_STACK_MIN_SHARE,
-  IMP,
-  REFRESH,
-  REP,
-  SNAPSHOT_SCHEDULE
-} from "@/features/scout/constants/scoring.constants"
-import { number, percent } from "@/features/scout/helpers/player-text"
+import { VerifiedBenefitList } from "@/features/scout/components/VerifiedBenefitList"
+import { aboutFaqItems } from "@/features/scout/helpers/about-faq"
 import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/** Name of the weekday ratings are recorded on, read from the snapshot schedule so the copy can't drift. */
-function snapshotWeekday(): string {
-  const locale = getLocale()
-  // 1 January 2023 was a Sunday, so adding `weekday` days lands on the scheduled day (0 = Sunday).
-  const day = new Date(Date.UTC(2023, 0, 1) + SNAPSHOT_SCHEDULE.weekday * DAY_MS)
-  const name = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(day)
-  // Turkish writes weekday names in lower case mid-sentence; English keeps the capital.
-  return locale === "tr" ? name.toLocaleLowerCase(locale) : name
-}
-
-/** Sayılar sabitlerden okunur; mesajlar render sırasında çağrıldığı için dil değişince güncellenir. */
-function faqItems() {
-  // Sıra: puanla ilgili sorular önce (neden düşük, nasıl sayılır, ne zaman değişir), sonra kartın görünümü.
-  return [
-    {
-      id: "low",
-      question: m.about_faq_low_q(),
-      answer: m.about_faq_low_a({ years: CON.years.span })
-    },
-    {
-      id: "org",
-      question: m.about_faq_org_q(),
-      answer: m.about_faq_org_a({
-        minCommits: number(ACTIVE_REPOS.contributedMinCommits),
-        maxRepos: number(ACTIVE_REPOS.max),
-        share: percent(IMP.maintainerShare * 100),
-        weight: percent(REP.ownOrgPrWeight * 100)
-      })
-    },
-    {
-      id: "bots",
-      question: m.about_faq_bots_q(),
-      answer: m.about_faq_bots_a({
-        daily: number(ACT.dailyCap),
-        repo: number(ACT.repoYearCap)
-      })
-    },
-    {
-      id: "refresh",
-      question: m.about_faq_refresh_q(),
-      answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays, weekday: snapshotWeekday() })
-    },
-    {
-      id: "role",
-      question: m.about_faq_role_q(),
-      answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) }),
-      // The role tags sit right under the role line, before the line about badges.
-      extra: <AboutRoleBadges />,
-      after: m.about_faq_role_badges_a()
-    },
-    {
-      id: "flag",
-      question: m.about_faq_flag_q(),
-      answer: m.about_faq_flag_a()
-    }
-  ]
-}
 
 type SectionProps = {
   id: string
@@ -118,7 +49,36 @@ function Section({ id, title, icon: Icon, children }: SectionProps) {
 // Uzun düzyazı Geist'le, bir boy büyük ve gri yerine yumuşatılmış ön plan renginde: okunabilirlik için.
 const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 
+/** FAQ answers open from the address: `/about#faq-org` lands on that question, already open. */
+const FAQ_HASH_PREFIX = "faq-"
+
 export function AboutPage() {
+  const [openFaq, setOpenFaq] = useState<string[]>([])
+
+  // The address is the outside system: the hash never reaches the server, so it is read in the browser, on
+  // load and whenever it changes. The router resets the scroll after the page change, so the jump waits a tick.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const follow = () => {
+      const hash = window.location.hash.slice(1)
+      if (!hash.startsWith(FAQ_HASH_PREFIX)) return
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        setOpenFaq([hash.slice(FAQ_HASH_PREFIX.length)])
+        // A frame later the opened answer has its height, so the jump lands on the question.
+        requestAnimationFrame(() =>
+          document.getElementById(hash)?.scrollIntoView({ block: "start" })
+        )
+      }, 100)
+    }
+    follow()
+    window.addEventListener("hashchange", follow)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("hashchange", follow)
+    }
+  }, [])
+
   return (
     <main
       id="main-content"
@@ -130,10 +90,6 @@ export function AboutPage() {
           <RichInlineText text={m.about_lead()} />
         </p>
       </PageHeader>
-
-      <Section id="about-story" icon={Lightbulb} title={m.about_story_title()}>
-        <RichText className={bodyClass} text={m.about_story_1()} />
-      </Section>
 
       <AboutCardStrip />
 
@@ -151,23 +107,47 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>
-        <Accordion className="surface px-4">
-          {faqItems().map((item) => (
-            <AccordionItem key={item.id} value={item.id}>
-              <AccordionTrigger className="gap-3">
-                <span className="text-balance">{item.question}</span>
+        <Accordion
+          className="surface px-4"
+          value={openFaq}
+          onValueChange={(value) => setOpenFaq(value.map(String))}
+        >
+          {aboutFaqItems().map((item, index) => (
+            <AccordionItem
+              key={item.id}
+              id={`${FAQ_HASH_PREFIX}${item.id}`}
+              value={item.id}
+              className="scroll-mt-24"
+            >
+              <AccordionTrigger className="group/faq gap-3 hover:no-underline">
+                <span className="flex items-baseline gap-3">
+                  <span
+                    aria-hidden
+                    className="w-5 shrink-0 text-end font-mono text-xs text-muted-foreground tabular-nums"
+                  >
+                    {index + 1}.
+                  </span>
+                  {/* Only the question underlines on hover, never its number. */}
+                  <span className="text-balance underline-offset-4 group-hover/faq:underline">
+                    {item.question}
+                  </span>
+                </span>
               </AccordionTrigger>
               {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
                   Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
                   Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
-              <AccordionContent className="text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
+              <AccordionContent className="ps-8 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
                 <RichText text={item.answer} />
-                {"extra" in item && item.extra ? (
-                  <div className="mt-2 pl-5">{item.extra}</div>
+                {/* The role tags sit right under the role line, before the line about badges. */}
+                {item.id === "role" ? (
+                  <div className="mt-2 pl-5">
+                    <AboutRoleBadges />
+                  </div>
                 ) : null}
-                {"after" in item && item.after ? (
-                  <RichText className="mt-1.5" text={item.after} />
+                {item.id === "verify" ? (
+                  <VerifiedBenefitList layout="stacked" className="mt-3" />
                 ) : null}
+                {item.after ? <RichText className="mt-1.5" text={item.after} /> : null}
               </AccordionContent>
             </AccordionItem>
           ))}
@@ -182,9 +162,7 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-support" icon={Coffee} title={m.about_support_title()}>
-        <p className={bodyClass}>
-          <RichInlineText text={m.about_support_body()} />
-        </p>
+        <RichText className={bodyClass} text={m.about_support_body()} />
         <BuyMeACoffeeButton placement="about" className="self-start" />
       </Section>
 

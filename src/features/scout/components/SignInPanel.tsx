@@ -1,19 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import {
-  ArrowRight,
-  BadgeCheck,
-  Cake,
-  Flag,
-  Lightbulb,
-  Lock,
-  RefreshCw,
-  ShieldHalf,
-  Sparkles,
-  Trophy,
-  Users
-} from "lucide-react"
+import { ArrowRight, BadgeCheck, Lock, ShieldHalf } from "lucide-react"
 import { cn } from "cn"
 
 import { TEAMS } from "@/constants/team.constants"
@@ -27,6 +15,7 @@ import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { VerifiedBenefitList } from "@/features/scout/components/VerifiedBenefitList"
 import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { number } from "@/features/scout/helpers/player-text"
@@ -195,66 +184,6 @@ export function SignInPanel({
   const start = useStartGithubLogin(placement)
   const showError = failed || start.isError
 
-  // Read row by row: what changes on the card, then the special cards, then what is done with others.
-  const benefits = [
-    {
-      id: "verified",
-      icon: BadgeCheck,
-      tint: "bg-verified/12 text-verified",
-      title: m.login_benefit_verified_title(),
-      text: m.login_benefit_verified()
-    },
-    {
-      id: "daily",
-      icon: RefreshCw,
-      tint: "bg-primary/12 text-primary",
-      title: m.login_benefit_daily_title(),
-      text: m.login_benefit_daily()
-    },
-    {
-      id: "country",
-      icon: Flag,
-      tint: "bg-destructive/12 text-destructive",
-      title: m.login_benefit_country_title(),
-      text: m.login_benefit_country()
-    },
-    {
-      id: "special",
-      icon: Sparkles,
-      tint: "bg-github-star/15 text-github-star",
-      title: m.login_benefit_special_title(),
-      text: m.login_benefit_special()
-    },
-    {
-      id: "birthday",
-      icon: Cake,
-      tint: "bg-chart-away/15 text-chart-away",
-      title: m.login_benefit_birthday_title(),
-      text: m.login_benefit_birthday()
-    },
-    {
-      id: "dream-team",
-      icon: Users,
-      tint: "bg-success/12 text-success",
-      title: m.login_benefit_dream_team_title(),
-      text: m.login_benefit_dream_team()
-    },
-    {
-      id: "league",
-      icon: Trophy,
-      tint: "bg-chart-home/15 text-chart-home",
-      title: m.league_title(),
-      text: m.login_benefit_league()
-    },
-    {
-      id: "score-tips",
-      icon: Lightbulb,
-      tint: "bg-muted text-foreground",
-      title: m.login_benefit_score_tips_title(),
-      text: m.login_benefit_score_tips()
-    }
-  ]
-
   return (
     <div className="grid items-center gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,24rem)_1fr]">
       {/* The heading spans both columns so it stays on one line above the text and the cards. */}
@@ -295,21 +224,7 @@ export function SignInPanel({
           <VerifiedProof />
         </div>
 
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-4">
-          {benefits.map(({ id, icon: Icon, tint, title: benefitTitle, text }) => (
-            <li key={id} className="flex items-center gap-3 text-sm">
-              <span
-                className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", tint)}
-              >
-                <Icon aria-hidden className="size-4" />
-              </span>
-              <span className="flex flex-col">
-                <span className="font-medium">{benefitTitle}</span>
-                <span className="text-xs text-pretty text-muted-foreground">{text}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <VerifiedBenefitList />
 
         {/* Balanced so no line ends with a lone word. */}
         <p className="flex items-start gap-2.5 border-t pt-5 text-xs text-muted-foreground">
