@@ -82,6 +82,12 @@ describe("ScoutReport", () => {
     expect(screen.getByText("5 pts to Gold")).toBeInTheDocument()
   })
 
+  it("keeps the top-band chip near icon", () => {
+    renderWithProviders(<ScoutReport player={player} ovr={88} strong={null} isOwner={false} />)
+
+    expect(screen.getByText("Top tier")).toBeInTheDocument()
+  })
+
   it("keeps the level and goals hidden while the rating is", () => {
     renderWithProviders(<ScoutReport player={player} ovr={null} strong={null} isOwner={false} />)
 

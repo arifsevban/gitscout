@@ -51,10 +51,7 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
           <h2 id="scout-report-heading" className="text-xl font-semibold">
             {m.scout_report_title()}
           </h2>
-          {/* Under 50 there's no ranking; within 3 points the progress bar under the card already says it. */}
-          {ovr === null || scoutBand(ovr) === "starter" || nextRarity(ovr) ? null : (
-            <BandChip ovr={ovr} />
-          )}
+          {ovr === null || !showsBand(ovr) ? null : <BandChip ovr={ovr} />}
         </div>
         {/* Says who the "top %" figures are measured against, only when one is shown. */}
         {hasShare && !quiet ? (
@@ -98,6 +95,16 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
   )
 }
 
+/**
+ * The level chip: shown in the top band, and elsewhere only with more than 3 points to go, where the progress bar
+ * under the card doesn't already say it. Under 50 there's no ranking at all.
+ */
+function showsBand(ovr: number): boolean {
+  const band = scoutBand(ovr)
+  if (band === "top") return true
+  return band !== "starter" && nextRarity(ovr) === null
+}
+
 /** Where the card stands: the top band, or the points left to the next tier. */
 function BandChip({ ovr }: { ovr: number }) {
   const next = nextTier(ovr)
@@ -132,7 +139,7 @@ function TraitCard({
         <span className="grid size-7 shrink-0 place-items-center rounded-md bg-chart-home/10 text-chart-home">
           <Icon aria-hidden className="size-4" />
         </span>
-        <h3 className="text-sm font-medium">{title}</h3>
+        <h3 className="text-sm font-medium text-balance">{title}</h3>
       </header>
       {children}
     </article>
@@ -159,7 +166,7 @@ function Figure({
           <span className="text-sm font-normal text-muted-foreground">{suffix}</span>
         ) : null}
       </span>
-      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-xs text-balance text-muted-foreground">{label}</span>
       {top ? <TopChip pct={top} /> : null}
     </p>
   )
