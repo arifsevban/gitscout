@@ -111,7 +111,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     : player
   // Right after creation the card flips in, its score counts up and gold or better gets confetti.
   const revealing = useCardReveal()
-  const { data: viewer } = useViewer()
+  const { data: viewer, isPending: isViewerPending } = useViewer()
   // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
@@ -216,6 +216,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             isDownloading={isDownloading}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
+            isOwnerPending={!revealing && isViewerPending}
           />
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} placement="profile" />

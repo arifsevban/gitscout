@@ -1,4 +1,5 @@
 import { Copy, Swords } from "lucide-react"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
@@ -16,6 +17,7 @@ import {
 import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
+import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
 import { canShareNatively } from "@/features/scout/helpers/can-share-natively"
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
@@ -73,7 +75,7 @@ export function ChallengeButton({ player }: ChallengeButtonProps) {
 
   if (native) {
     return (
-      <Button variant="outline" size="sm" onClick={shareNatively}>
+      <Button variant="outline" size="sm" className={DUEL_SLOT_CLASS} onClick={shareNatively}>
         <Swords aria-hidden />
         {m.challenge_friend()}
       </Button>
@@ -82,7 +84,9 @@ export function ChallengeButton({ player }: ChallengeButtonProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <DropdownMenuTrigger
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), DUEL_SLOT_CLASS)}
+      >
         <Swords aria-hidden />
         {m.challenge_friend()}
       </DropdownMenuTrigger>
