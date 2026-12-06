@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
+import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
@@ -112,7 +113,10 @@ function faqItems() {
       id: "role",
       icon: Shapes,
       question: m.about_faq_role_q(),
-      answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) })
+      answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) }),
+      // The role tags sit right under the role line, before the line about badges.
+      extra: <AboutRoleBadges />,
+      after: m.about_faq_role_badges_a()
     },
     {
       id: "flag",
@@ -214,6 +218,12 @@ export function AboutPage() {
                   Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
               <AccordionContent className="pl-9 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
                 <RichText text={item.answer} />
+                {"extra" in item && item.extra ? (
+                  <div className="mt-2 pl-5">{item.extra}</div>
+                ) : null}
+                {"after" in item && item.after ? (
+                  <RichText className="mt-1.5" text={item.after} />
+                ) : null}
               </AccordionContent>
             </AccordionItem>
           ))}

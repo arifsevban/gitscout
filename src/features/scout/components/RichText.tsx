@@ -3,6 +3,7 @@ import { cn } from "cn"
 
 import { parseInline, parseRichText } from "@/features/scout/helpers/rich-text"
 import type { RichInline } from "@/features/scout/helpers/rich-text"
+import { localizeHref } from "@/paraglide/runtime.js"
 
 function Inline({ parts }: { parts: RichInline[] }) {
   return parts.map((part, index) => {
@@ -23,6 +24,16 @@ function Inline({ parts }: { parts: RichInline[] }) {
           >
             {part.value}
           </code>
+        )
+      case "link":
+        return (
+          <a
+            key={index}
+            href={localizeHref(part.href)}
+            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          >
+            {part.value}
+          </a>
         )
       default:
         return part.value
