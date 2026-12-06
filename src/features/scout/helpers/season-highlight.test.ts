@@ -47,15 +47,23 @@ describe("seasonRival", () => {
   const all = [me, card("trClose", 76, "TR"), card("usCloser", 80.5, "US"), card("de", 79, "DE")]
 
   it("picks a rival in Türkiye on a Turkish page", () => {
-    expect(seasonRival(me, all, {}, "tr")).toEqual({ player: all[1], local: true })
+    expect(seasonRival(me, all, {}, "tr")).toEqual({ player: all[1], local: true, match: null })
   })
 
   it("picks in Türkiye on a Turkish page for players elsewhere or without a country too", () => {
     // In the Turkish pool both are closest to "me", the Turkish 80.
     const de = card("de2", 79, "DE")
-    expect(seasonRival(de, [...all, de], {}, "tr")).toEqual({ player: me, local: true })
+    expect(seasonRival(de, [...all, de], {}, "tr")).toEqual({
+      player: me,
+      local: true,
+      match: null
+    })
     const nowhere = card("nowhere", 78)
-    expect(seasonRival(nowhere, [...all, nowhere], {}, "tr")).toEqual({ player: me, local: true })
+    expect(seasonRival(nowhere, [...all, nowhere], {}, "tr")).toEqual({
+      player: me,
+      local: true,
+      match: null
+    })
   })
 
   it("picks among everyone on an English page", () => {
@@ -71,7 +79,11 @@ describe("seasonRival", () => {
   it("falls back to everyone when Türkiye has nobody else in the field", () => {
     const lonely = card("lonely", 70, "TR", "Data")
     const other = card("dataUs", 71, "US", "Data")
-    expect(seasonRival(lonely, [lonely, other], {}, "tr")).toEqual({ player: other, local: false })
+    expect(seasonRival(lonely, [lonely, other], {}, "tr")).toEqual({
+      player: other,
+      local: false,
+      match: null
+    })
   })
 
   it("passes over a weak match in Türkiye for a better one from anywhere", () => {
@@ -86,10 +98,11 @@ describe("seasonRival", () => {
     const javaTr = withStats(card("javaTr", 80, "TR"))
     const rubyUs = withStats(card("rubyUs", 81, "US"))
     const mixes = { ruby: [["Ruby", 1]], javaTr: [["Java", 1]], rubyUs: [["Ruby", 1]] } as const
-    expect(seasonRival(ruby, [ruby, javaTr, rubyUs], mixes, "tr")).toEqual({
+    expect(seasonRival(ruby, [ruby, javaTr, rubyUs], mixes, "tr")).toMatchObject({
       player: rubyUs,
       local: false
     })
+    expect(seasonRival(ruby, [ruby, javaTr, rubyUs], mixes, "tr")?.match).toBeGreaterThan(0)
   })
 })
 

@@ -9,16 +9,14 @@ import { SeasonStoryCount as Count } from "@/features/scout/components/SeasonSto
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
-import { number } from "@/features/scout/helpers/player-text"
+import { countryName } from "@/features/scout/helpers/player-country"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
-import {
-  fieldPlaceText,
-  languageLeadText,
-  languagePlaceText
-} from "@/features/scout/helpers/season-story-text"
+import { fieldPlaceText, languageLeadText } from "@/features/scout/helpers/season-story-text"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -53,19 +51,26 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       )}
     </p>
   )
-  // The other place, on the line at the foot.
+  // The other place as a small card under the flag: the field's when the language leads, else the language's.
   const second = languageLeads ? (
-    <p style={step(3)} className="text-base text-(--ink-soft)">
-      <Marked
-        text={languagePlaceText({ name: MARK, rank: slide.rank, country: slide.country })}
-        mark={<RoleBadge position={slide.position} />}
-      />
-    </p>
+    <OtherPlace
+      rank={slide.rank}
+      total={slide.total}
+      country={slide.country}
+      name={<RoleBadge position={slide.position} />}
+    />
   ) : language ? (
-    <p style={step(3)} className="flex items-center gap-2 text-base text-(--ink-soft)">
-      <LanguageIcon name={language.name} className="size-5" />
-      {languagePlaceText(language)}
-    </p>
+    <OtherPlace
+      rank={language.rank}
+      total={language.total}
+      country={language.country}
+      name={
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+          <LanguageIcon name={language.name} className="size-4" />
+          {language.name}
+        </span>
+      }
+    />
   ) : null
   // The flag fades in once the place has landed.
   const flag = slide.country ? (
@@ -100,10 +105,11 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         ) : (
           flag
         )}
+        {wide ? null : second}
       </Part>
       <Part kind="tail">
         {wide ? field : null}
-        {second}
+        {wide ? second : null}
       </Part>
     </Screen>
   )
@@ -161,5 +167,53 @@ function LanguageLead({
         </span>
       }
     />
+  )
+}
+
+/** A place as a share from the top, at least 1%, so "#3 of 480" reads as "Top 1%". */
+const topShare = (rank: number, total: number) =>
+  Math.max(1, Math.ceil((rank / Math.max(1, total)) * 100))
+
+/**
+ * The screen's second place as a tilted card: where it is counted, the place over the field's size, and a
+ * bar for how near the top it is.
+ */
+function OtherPlace({
+  rank,
+  total,
+  country,
+  name
+}: {
+  rank: number
+  total: number
+  country: CountryCode | null
+  name: ReactNode
+}) {
+  const top = topShare(rank, total)
+  return (
+    <TiltCard
+      label={country ? countryName(country) : m.season_story_place_card_world()}
+      tilt="right"
+      className="w-[min(100%,16rem)]"
+    >
+      <span className="flex items-center justify-between gap-3">
+        {name}
+        <span className="font-mono text-[11px] font-semibold text-white/60">
+          {m.season_story_place_top({ pct: percent(top) })}
+        </span>
+      </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+          #{number(rank)}
+        </span>
+        <span className="font-mono text-xs font-semibold text-white/60">/ {number(total)}</span>
+      </span>
+      <span aria-hidden className="flex h-2 w-full overflow-hidden rounded-full bg-white/15">
+        <span
+          style={{ width: `${100 - top + 1}%` }}
+          className="season-story-split-bar block h-full rounded-full bg-(--screen,var(--tier))"
+        />
+      </span>
+    </TiltCard>
   )
 }

@@ -10,6 +10,8 @@ import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
+import { percent } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -102,6 +104,18 @@ export function SeasonStoryRivalSlide({
             side={1}
           />
         </div>
+        {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
+            stays a surprise. */}
+        {slide.match !== null ? (
+          <TiltCard label={m.suggestion_match()} className="self-center">
+            <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+              {percent(Math.round(slide.match * 100))}
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-white/60">
+              {m.season_story_rival_match_text()}
+            </span>
+          </TiltCard>
+        ) : null}
         {wide ? duel : null}
       </Part>
       {/* On a portrait screen the button takes the foot band, where every screen's last line sits. */}

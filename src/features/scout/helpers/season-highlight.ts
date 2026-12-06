@@ -90,7 +90,7 @@ export function seasonLanguageRank(
 }
 
 /** The closest card for the recap's rival screen, and whether it was picked from the player's country. */
-export type SeasonRival = { player: ListPlayer; local: boolean }
+export type SeasonRival = { player: ListPlayer; local: boolean; match: number | null }
 
 /**
  * The profile's first similar developer: the best language match near the player's rating in the same field
@@ -108,5 +108,9 @@ export function seasonRival(
       ? similarMatchesFrom(player, all, mixes, "TR", 1)[0]
       : similarMatches(player, all, mixes, 1)[0]
   if (!pick) return null
-  return { player: pick.player, local: locale === "tr" && playerCountry(pick.player) === "TR" }
+  return {
+    player: pick.player,
+    local: locale === "tr" && playerCountry(pick.player) === "TR",
+    match: pick.match
+  }
 }

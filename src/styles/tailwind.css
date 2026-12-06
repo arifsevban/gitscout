@@ -1497,6 +1497,14 @@
   rotate: -2deg;
 }
 
+/* On a dark screen the card would vanish into the ground, so it is lifted a step and edged. */
+.season-story-frame:not([data-tone="fill"]) :is(.season-story-growth, .season-story-split) {
+  background: #1c1c1c;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 16px 32px rgb(0 0 0 / 0.4);
+}
+
 /* The second card leans the other way, so the two read as a loose stack. */
 .season-story-split {
   rotate: 2deg;
@@ -1901,7 +1909,9 @@
 .season-story-outline {
   position: absolute;
   top: 50%;
-  left: 50%;
+  /* Turned on its side against the right edge, a safe gap in, so it leaves the words on the left: turned,
+     the digits run from about 0.4em left of the line's centre to 0.3em right of it. */
+  left: calc(100% - 1.5rem - 0.3em);
   translate: -50% -50%;
   rotate: -90deg;
   /* Small enough that all four digits fit the frame's height once turned. */
@@ -1950,16 +1960,16 @@
     animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 1800ms both;
   }
 
-  /* The split waits for the comparison's bars to fill (~2950ms), then the same short beat the comparison
-     waits after the chart. */
-  .season-story-part > * > .season-story-split {
-    animation-delay: 3350ms;
+  /* The active-days ring draws round from empty once its card has risen. */
+  .season-story-ring {
+    animation: season-story-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 2200ms both;
   }
 
   .season-story-split-bar {
     transform-origin: left;
     animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: 3750ms;
+    /* The card rises at 1800ms, once the weekday bars have filled; its bar follows. */
+    animation-delay: 2200ms;
   }
 
   /* The two years' bars fill in once the card has landed. */
@@ -3241,6 +3251,12 @@
   .recap-peek-float {
     animation-name: recap-peek-float;
     animation-duration: 5s;
+  }
+}
+
+@keyframes season-story-ring {
+  from {
+    stroke-dasharray: 0 100;
   }
 }
 

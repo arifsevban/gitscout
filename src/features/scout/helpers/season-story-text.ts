@@ -72,22 +72,6 @@ export function languageLeadText(language: {
       })
 }
 
-/** The language place under the field place, saying where it is counted just as the field place does. */
-export function languagePlaceText(language: {
-  name: string
-  rank: number
-  country: CountryCode | null
-}): string {
-  return language.country
-    ? m.season_story_place_language_country({
-        rank: number(language.rank),
-        language: language.name,
-        country: countryName(language.country),
-        countryIn: turkishLocativeAdjective(countryName(language.country))
-      })
-    : m.season_story_place_language_world({ rank: number(language.rank), language: language.name })
-}
-
 /** A record first, then growth, then simply which year on GitHub this is. */
 export function careerTitle(slide: Extract<Slide, { kind: "career" }>, own: boolean): string {
   if (slide.record) {

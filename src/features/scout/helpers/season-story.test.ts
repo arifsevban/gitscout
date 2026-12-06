@@ -99,10 +99,10 @@ describe("seasonStorySlides", () => {
     expect(seasonStorySlides(report()).map((slide) => slide.kind)).toEqual([
       "open",
       "volume",
+      "career",
       "month",
       "weekday",
       "rhythm",
-      "career",
       "languages",
       "repos",
       "place",
@@ -110,6 +110,12 @@ describe("seasonStorySlides", () => {
       "scout",
       "finale"
     ])
+  })
+
+  it("adds up the whole career and carries the rival's match", () => {
+    const slides = seasonStorySlides(report({ rivalMatch: 0.83 }))
+    expect(slides.find((slide) => slide.kind === "career")).toMatchObject({ total: 3202, nth: 8 })
+    expect(slides.find((slide) => slide.kind === "rival")).toMatchObject({ match: 0.83 })
   })
 
   it("lists the repos worked on most after the languages, and leaves the screen out without any", () => {
@@ -125,7 +131,7 @@ describe("seasonStorySlides", () => {
   it("picks the busiest month and weekday, and every language of the code", () => {
     const slides = seasonStorySlides(report())
     expect(slides.find((slide) => slide.kind === "month")).toMatchObject({ best: 10 })
-    expect(slides.find((slide) => slide.kind === "weekday")).toMatchObject({ best: 3 })
+    expect(slides.find((slide) => slide.kind === "weekday")).toMatchObject({ best: 3, weekend: 20 })
     expect(slides.find((slide) => slide.kind === "languages")).toEqual({
       kind: "languages",
       languages: [
@@ -275,8 +281,10 @@ describe("seasonStorySlides", () => {
 
 describe("seasonStorySlideMs", () => {
   it("gives screens with a sentence to read more time than a single number", () => {
-    expect(seasonStorySlideMs("volume")).toBe(5500)
-    expect(seasonStorySlideMs("rhythm")).toBe(3500)
+    expect(seasonStorySlideMs("volume")).toBe(4000)
+    expect(seasonStorySlideMs("weekday")).toBe(4750)
+    expect(seasonStorySlideMs("month")).toBe(3500)
+    expect(seasonStorySlideMs("rhythm")).toBe(4750)
     expect(seasonStorySlideMs("languages")).toBe(5250)
     expect(seasonStorySlideMs("repos")).toBe(5000)
     expect(seasonStorySlideMs("place")).toBe(5000)

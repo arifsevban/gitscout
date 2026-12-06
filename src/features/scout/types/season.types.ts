@@ -65,6 +65,8 @@ export type SeasonReport = {
    */
   rival: ListPlayer | null
   rivalLocal: boolean
+  /** How alike the rival is by languages, 0 to 1, as on the profile's similar cards; null without data. */
+  rivalMatch: number | null
   /** People to follow: further along for bronze and silver, strong in a gold card's clear gap; often none. */
   mentors: SeasonMentors
   /** The card's place among the developers of its main language; null when that says nothing. */

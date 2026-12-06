@@ -54,11 +54,15 @@ export type SeasonStorySlide =
       activeWeeks: number
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
+    }
+  | { kind: "month"; monthly: number[]; best: number }
+  | {
+      kind: "weekday"
+      weekdays: number[]
+      best: number
       /** Share of the year's contributions made on Saturday and Sunday, in whole percent. */
       weekend: number
     }
-  | { kind: "month"; monthly: number[]; best: number }
-  | { kind: "weekday"; weekdays: number[]; best: number }
   | {
       kind: "rhythm"
       streak: number
@@ -69,6 +73,8 @@ export type SeasonStorySlide =
       year: number
       activeDays: number
       daysCounted: number
+      /** Most days in a row without a contribution, between the first and the last active day. */
+      longestBreak: number
     }
   | {
       kind: "career"
@@ -79,6 +85,8 @@ export type SeasonStorySlide =
       record: boolean
       /** Which year on GitHub this is, counted from the first year with a contribution. */
       nth: number
+      /** Contributions over every year since the account opened. */
+      total: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
   /** Public repos committed to most over the last year, most first, by short name. */
@@ -119,6 +127,8 @@ export type SeasonStorySlide =
       rival: ListPlayer
       /** Picked among players in Türkiye (on a Turkish page) rather than everyone. */
       local: boolean
+      /** How alike the two are by languages, 0 to 1, as on the profile's similar cards; null without data. */
+      match: number | null
     }
   | { kind: "finale"; facts: SummaryFact[] }
 
@@ -244,11 +254,14 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
 ]
 
 /**
- * Screens tuned by eye: the volume screen ends on two cards, the languages and the scout note are long
- * lists, the duel reads fast.
+ * Screens tuned by eye: the year, weekday and streak screens end on a small card, the languages and the
+ * scout note are long lists, the duel reads fast.
  */
 const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
-  volume: 5500,
+  volume: 4000,
+  career: 4500,
+  weekday: 4750,
+  rhythm: 4750,
   languages: 5250,
   rival: 4750,
   scout: 5250
@@ -285,7 +298,7 @@ const START_TIERS: readonly Rarity[] = ["bronze", "silver"]
  * opens on the season and ends on the card.
  */
 export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
-  const { season, career, fieldRank, rival, rivalLocal, final, languageRank } = report
+  const { season, career, fieldRank, rival, rivalLocal, rivalMatch, final, languageRank } = report
   const busy = season.contributions > 0
   // The year → how it was worked → with what → where the player stands → the card.
   const slides: SeasonStorySlide[] = [{ kind: "open" }]
@@ -297,8 +310,23 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       growth: seasonGrowth(season),
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
-      peak: season.peakWeek,
-      weekend: Math.round((season.weekendShare ?? 0) * 100)
+      peak: season.peakWeek
+    })
+  }
+
+  // The year against the years before it, then down to its month, its weekday and its longest run.
+  const years = career.slice(-CAREER_CHART_YEARS)
+  if (years.length >= 2 && busy) {
+    const change = seasonGrowth(season)
+    const record = careerRecord(career, season.year)
+    slides.push({
+      kind: "career",
+      years,
+      // An unfinished year against a whole one only ever looks short, so a fall shows once it closes.
+      growth: change !== null && (final || change > 0) ? change : null,
+      record: record?.beaten ?? false,
+      nth: season.year - firstYear(career, season.year) + 1,
+      total: career.reduce((sum, entry) => sum + entry.total, 0)
     })
   }
 
@@ -311,7 +339,8 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     slides.push({
       kind: "weekday",
       weekdays: season.weekdays,
-      best: season.weekdays.indexOf(peakDay)
+      best: season.weekdays.indexOf(peakDay),
+      weekend: Math.round((season.weekendShare ?? 0) * 100)
     })
   }
 
@@ -324,21 +353,8 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       daily: season.daily,
       year: season.year,
       activeDays: season.activeDays,
-      daysCounted: season.daysCounted
-    })
-  }
-
-  const years = career.slice(-CAREER_CHART_YEARS)
-  if (years.length >= 2 && busy) {
-    const change = seasonGrowth(season)
-    const record = careerRecord(career, season.year)
-    slides.push({
-      kind: "career",
-      years,
-      // An unfinished year against a whole one only ever looks short, so a fall shows once it closes.
-      growth: change !== null && (final || change > 0) ? change : null,
-      record: record?.beaten ?? false,
-      nth: season.year - firstYear(career, season.year) + 1
+      daysCounted: season.daysCounted,
+      longestBreak: season.longestBreak
     })
   }
 
@@ -361,7 +377,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       : null
   })
 
-  if (rival) slides.push({ kind: "rival", rival, local: rivalLocal })
+  if (rival) slides.push({ kind: "rival", rival, local: rivalLocal, match: rivalMatch })
 
   // Gitscout's own word on the player: what went well, what to work on.
   const note = seasonScoutNote(report.player.stats)
