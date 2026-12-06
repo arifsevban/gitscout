@@ -15,7 +15,7 @@ vi.mock("@/lib/auth.functions", () => ({
 function renderTip(login = "octocat") {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <PrivateContributionsTip login={login} />
+      <PrivateContributionsTip login={login} placement="profile" />
     </QueryClientProvider>
   )
 }

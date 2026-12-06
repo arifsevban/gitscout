@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs"
+
 import { describe, expect, it } from "vitest"
 
 import { analyticsEventSchema, pagePathSchema } from "@/schemas/analytics.schema"
@@ -99,7 +101,8 @@ describe("removed values", () => {
       { name: "card_shared", login: "shadcn", target: "image" },
       { name: "card_shared", login: "shadcn", target: "copy_x" },
       { name: "card_shared", login: "shadcn", target: "native" },
-      { name: "github_star_clicked", placement: "card" }
+      { name: "github_star_clicked", placement: "card" },
+      { name: "sign_in_started", placement: "season" }
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)
     }
@@ -159,5 +162,70 @@ describe("recap events", () => {
     ]) {
       expect(analyticsEventSchema.safeParse(event).success).toBe(false)
     }
+  })
+})
+
+describe("engagement events", () => {
+  it("accepts each with its closed list of values", () => {
+    for (const event of [
+      { name: "duel_started", left: "shadcn", right: "torvalds", via: "random" },
+      { name: "duel_started", left: "shadcn", right: "torvalds", via: "swap" },
+      { name: "league_action", action: "joined" },
+      { name: "profile_updated", field: "birth_date", from: "setup" },
+      { name: "profile_setup", step: "team", action: "skipped" },
+      { name: "special_card_saved", login: "shadcn", occasion: "galatasaray", via: "copy" },
+      { name: "recap_embed_copied", login: "shadcn", year: 2026, format: "markdown" },
+      { name: "player_link_clicked", login: "shadcn", link: "repo", placement: "profile" },
+      { name: "outbound_clicked", target: "sponsor", placement: "footer" },
+      { name: "cta_clicked", placement: "profile_get_card" },
+      { name: "feature_used", feature: "leaderboard_sort" },
+      { name: "github_star_clicked", placement: "footer" },
+      { name: "card_requested", login: "shadcn", from: "profile", new: true }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(true)
+    }
+  })
+
+  it("rejects free text where a closed list is expected", () => {
+    for (const event of [
+      { name: "feature_used", feature: "anything" },
+      { name: "special_card_saved", login: "shadcn", occasion: "Not A Slug!", via: "copy" },
+      { name: "outbound_clicked", target: "https://example.com", placement: "footer" },
+      { name: "duel_started", left: "not a login!", right: "torvalds", via: "search" }
+    ]) {
+      expect(analyticsEventSchema.safeParse(event).success).toBe(false)
+    }
+  })
+
+  it("never sends a league's code", () => {
+    const parsed = analyticsEventSchema.parse({
+      name: "league_action",
+      action: "joined",
+      code: "a1B2c3"
+    })
+    expect(parsed).not.toHaveProperty("code")
+  })
+})
+
+/** The event names the newest migration that redefines `record_event` lets through. */
+function allowedEventNames(): string[] {
+  const migrations = "supabase/migrations"
+  const sql = readdirSync(migrations)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .reverse()
+    .map((name) => readFileSync(`${migrations}/${name}`, "utf8"))
+    .find((text) => text.includes("function gitscout.record_event("))
+  const list = sql?.match(/p_name not in \(([^)]*)\)/)?.[1] ?? ""
+  return [...list.matchAll(/'([a-z_]+)'/g)].flatMap((match) => (match[1] ? [match[1]] : []))
+}
+
+describe("the database's event list", () => {
+  // The database rejects a name it doesn't know, so a new event has to ship with its migration.
+  it("lets through every event the site sends", () => {
+    const allowed = new Set(allowedEventNames())
+    const sent = analyticsEventSchema.options.map((option) => option.shape.name.value)
+    expect(allowed.size).toBeGreaterThan(0)
+    expect(sent.filter((name) => !allowed.has(name))).toEqual([])
   })
 })

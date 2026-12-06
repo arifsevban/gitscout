@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 
+import type { LeagueAction } from "@/schemas/analytics.schema"
+
+import { trackEvent } from "@/lib/analytics"
+
 import { useHintedSignedIn } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -33,11 +37,13 @@ export function useMyLeagues() {
  */
 function useLeagueMutation<TInput, TResult>(
   mutationFn: (input: TInput) => Promise<TResult>,
+  action: LeagueAction,
   { waitForRefetch = true }: { waitForRefetch?: boolean } = {}
 ) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
+    onSuccess: () => trackEvent({ name: "league_action", action }),
     onSettled: () => {
       const refetch = queryClient.invalidateQueries({ queryKey: leagueKeys.all })
       return waitForRefetch ? refetch : undefined
@@ -47,22 +53,23 @@ function useLeagueMutation<TInput, TResult>(
 
 /** Creating opens the new league's page, which loads it anyway; waiting would leave the form up. */
 export const useCreateLeague = () =>
-  useLeagueMutation((data: CreateLeagueInput) => createLeague({ data }), {
+  useLeagueMutation((data: CreateLeagueInput) => createLeague({ data }), "created", {
     waitForRefetch: false
   })
 
 export const useJoinLeague = () =>
-  useLeagueMutation((code: string) => joinLeague({ data: { code } }))
+  useLeagueMutation((code: string) => joinLeague({ data: { code } }), "joined")
 
 /** The list goes stale at once; the page being left is refreshed by whoever opens it next. */
 export const useLeaveLeague = () =>
-  useLeagueMutation((code: string) => leaveLeague({ data: { code } }))
+  useLeagueMutation((code: string) => leaveLeague({ data: { code } }), "left")
 
 /** Deleting leaves no page to refresh, so only the person's own list is asked again. */
 export function useDeleteLeague() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (code: string) => deleteLeague({ data: { code } }),
+    onSuccess: () => trackEvent({ name: "league_action", action: "deleted" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: leagueKeys.mine() })
   })
 }

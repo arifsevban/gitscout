@@ -8,7 +8,7 @@ import * as m from "@/paraglide/messages.js"
 
 type GetYourCardProps = {
   /** The page it sits at the foot of, for the card request's analytics. */
-  source: Extract<CardRequestSource, "profile" | "duel">
+  source: Extract<CardRequestSource, "duel">
   /** Sizes the box to the sections around it. */
   className?: string
 }

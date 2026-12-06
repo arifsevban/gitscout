@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import { Swords } from "lucide-react"
 import { cn } from "cn"
 
+import { trackEvent } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -48,6 +49,7 @@ export function HomeDuel({ players, pair }: HomeDuelProps) {
       <Link
         to="/{-$lang}/vs"
         params={{ lang: getLangParam() }}
+        onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel" })}
         className={buttonVariants({ size: "lg", className: "justify-self-center" })}
       >
         <Swords aria-hidden />
@@ -69,6 +71,7 @@ function SampleDuel({ left, right, duel }: SampleDuelProps) {
     <Link
       to="/{-$lang}/vs/$left/$right"
       params={{ lang: getLangParam(), left: left.login, right: right.login }}
+      onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel_preset" })}
       aria-label={m.home_duel_sample_label({ left: left.name, right: right.name })}
       className="home-duel-clock surface flex h-full w-full flex-col justify-center gap-4 p-5 text-start transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring"
     >

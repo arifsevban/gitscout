@@ -5,6 +5,7 @@ import { toast } from "sonner"
 
 import { siteConfig } from "@/config/site.config"
 
+import { trackRecapEventOnce } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
@@ -104,6 +105,7 @@ export function RecapEmbed({ login, name, year }: RecapEmbedProps) {
     navigator.clipboard
       .writeText(code)
       .then(() => {
+        trackRecapEventOnce(year, { name: "recap_embed_copied", login, format }, format)
         setCopied(true)
         setTimeout(() => setCopied(false), COPIED_MS)
         toast.success(m.recap_embed_copied())

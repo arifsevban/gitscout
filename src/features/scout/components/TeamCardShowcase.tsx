@@ -8,6 +8,8 @@ import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
 import { siteConfig } from "@/config/site.config"
 
+import { trackEvent, trackFeatureOnce } from "@/lib/analytics"
+
 import { useViewer } from "@/hooks/use-viewer"
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -75,6 +77,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
   const title = card()
 
   const pick = (next: Team) => {
+    trackFeatureOnce("team_card_pick")
     setTeam(next)
     setQuery("")
   }
@@ -186,13 +189,32 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
               href="https://football-logos.cc"
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent({
+                  name: "outbound_clicked",
+                  target: "football_logos",
+                  placement: "special_cards"
+                })
+              }
               className={LINK_CLASS}
             >
               football-logos.cc
               <span className="sr-only"> {m.new_tab()}</span>
             </a>
             . {m.special_teams_missing()}{" "}
-            <a href={teamRequestUrl()} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+            <a
+              href={teamRequestUrl()}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() =>
+                trackEvent({
+                  name: "outbound_clicked",
+                  target: "github_issue",
+                  placement: "special_cards"
+                })
+              }
+              className={LINK_CLASS}
+            >
               {m.special_teams_request()}
               <span className="sr-only"> {m.new_tab()}</span>
             </a>

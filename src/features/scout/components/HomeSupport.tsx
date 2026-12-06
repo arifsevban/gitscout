@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -26,10 +27,11 @@ export function HomeSupport() {
         </h2>
         <p className="text-pretty text-muted-foreground">{m.home_support_lead()}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <BuyMeACoffeeButton />
+          <BuyMeACoffeeButton placement="home" />
           <Link
             to="/{-$lang}/thanks"
             params={{ lang: getLangParam() }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "home_thanks" })}
             className="inline-flex items-center gap-1 rounded-sm text-sm font-medium underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             {m.home_support_thanks()}
@@ -51,6 +53,7 @@ export function HomeSupport() {
                 <Link
                   to="/{-$lang}/u/$username"
                   params={{ lang: getLangParam(), username: person.login.toLowerCase() }}
+                  onClick={() => trackEvent({ name: "cta_clicked", placement: "home_supporter" })}
                   className="block rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   <img

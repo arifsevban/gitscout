@@ -51,8 +51,8 @@ export const CARD_FAILURE_REASONS = [
 ] as const
 
 /**
- * Where a card was asked for: the home page's hero, the call at the foot of a profile or a duel, a profile
- * that wasn't found, the duel picker, swapping a side on a duel, or the recap's home page.
+ * Where a card was asked for: the home page's hero, the home page reached from a profile's "get your card" box,
+ * the call at the foot of a duel, a profile that wasn't found, the duel picker, swapping a side on a duel, or the recap's home page.
  */
 export const CARD_REQUEST_SOURCES = [
   "home",
@@ -76,14 +76,7 @@ const RECAP_SHARE_TARGETS = ["native", "x", "linkedin", "whatsapp"] as const
 const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const
 
 /** Where a GitHub sign-in was started from. */
-const SIGN_IN_PLACEMENTS = [
-  "login",
-  "settings",
-  "season",
-  "league",
-  "league_invite",
-  "card_reveal"
-] as const
+const SIGN_IN_PLACEMENTS = ["login", "settings", "league", "league_invite", "card_reveal"] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
@@ -106,6 +99,135 @@ export const RECAP_STORY_SOURCES = [
 ] as const
 
 export type RecapStorySource = (typeof RECAP_STORY_SOURCES)[number]
+
+/** Where a profile's "get your card" box sends a visitor: the home page counts the card it makes as theirs. */
+export type CardFromState = Extract<CardRequestSource, "profile">
+
+/**
+ * How a duel was set up: on the picker, how the pick that completed the pair was made; `preset` is a ready-made
+ * duel opened from its list, `swap` a side changed on a duel's own page.
+ */
+export const DUEL_START_VIAS = [
+  "search",
+  "new_card",
+  "own",
+  "random",
+  "rival",
+  "preset",
+  "swap"
+] as const
+
+export type DuelStartVia = (typeof DUEL_START_VIAS)[number]
+
+/** A change to a friend league, as seen by the person making it. */
+export const LEAGUE_ACTIONS = ["created", "joined", "left", "deleted"] as const
+
+export type LeagueAction = (typeof LEAGUE_ACTIONS)[number]
+
+/** The profile fields an owner can save, in settings or in the profile's setup box. */
+export const PROFILE_FIELDS = [
+  "country",
+  "city",
+  "gender",
+  "dream_team",
+  "favorite_team",
+  "card_face",
+  "birth_date",
+  "email"
+] as const
+
+export type ProfileField = (typeof PROFILE_FIELDS)[number]
+
+/** The profile setup box's steps; `done` is its closing screen. */
+const PROFILE_SETUP_STEPS = ["team", "place", "personal", "email", "done"] as const
+
+/** A player's own links, opened from their profile or a duel. */
+export const PLAYER_LINKS = ["github", "website", "x", "linkedin", "repo"] as const
+
+export type PlayerLink = (typeof PLAYER_LINKS)[number]
+
+/** The site's own links that leave it. */
+export const OUTBOUND_TARGETS = [
+  "sponsor",
+  "github_issue",
+  "github_pulls",
+  "github_settings",
+  "github_new_repo",
+  "github_stars_program",
+  "gitscout_x",
+  "author_site",
+  "virastack",
+  "virastack_academy",
+  "football_logos"
+] as const
+
+export type OutboundTarget = (typeof OUTBOUND_TARGETS)[number]
+
+/** Where an outbound link sits. */
+export const OUTBOUND_PLACEMENTS = [
+  "home",
+  "profile",
+  "settings",
+  "about",
+  "thanks",
+  "special_cards",
+  "github_stars",
+  "recap",
+  "footer"
+] as const
+
+export type OutboundPlacement = (typeof OUTBOUND_PLACEMENTS)[number]
+
+/**
+ * The site's internal calls to action: page views show where a visitor landed, these show which box sent them.
+ */
+export const CTA_PLACEMENTS = [
+  "home_leaderboard",
+  "home_duel",
+  "home_duel_preset",
+  "home_league",
+  "home_special_cards",
+  "home_risers",
+  "home_thanks",
+  "home_supporter",
+  "profile_get_card",
+  "profile_my_card",
+  "profile_dream_team",
+  "profile_league",
+  "profile_duel",
+  "profile_birthday",
+  "profile_email"
+] as const
+
+export type CtaPlacement = (typeof CTA_PLACEMENTS)[number]
+
+/**
+ * Smaller controls, counted once per session each: whether anyone uses them at all, not how often.
+ */
+export const FEATURES = [
+  "leaderboard_search",
+  "leaderboard_sort",
+  "leaderboard_filter",
+  "leaderboard_columns",
+  "leaderboard_more",
+  "language_switch",
+  "sign_out",
+  "home_top_switch",
+  "featured_next",
+  "recap_landing_next",
+  "duel_presets_view",
+  "duel_presets_shuffle",
+  "badges_expand",
+  "card_occasion",
+  "team_card_pick",
+  "snow_toggle",
+  "recap_music"
+] as const
+
+export type Feature = (typeof FEATURES)[number]
+
+/** A special card's id: an occasion, a team or a creator, all lowercase slugs. */
+const occasion = z.string().regex(/^[a-z0-9-]{1,40}$/)
 
 /** A recap's year: only the current one, so made-up years can't add rows. */
 const recapYear = z.literal(RECAP_YEAR)
@@ -150,7 +272,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   z.object({
     name: z.literal("github_star_clicked"),
-    placement: z.enum(["header", "hero"])
+    placement: z.enum(["header", "hero", "footer"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
   z.object({
@@ -181,6 +303,49 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   // Someone opened a challenge link; `login` is the player who sent it.
   z.object({ name: z.literal("challenge_opened"), login }),
+  z.object({
+    name: z.literal("duel_started"),
+    left: login,
+    right: login,
+    via: z.enum(DUEL_START_VIAS)
+  }),
+  // A league's code is its invite, so only what happened goes out.
+  z.object({ name: z.literal("league_action"), action: z.enum(LEAGUE_ACTIONS) }),
+  z.object({
+    name: z.literal("profile_updated"),
+    field: z.enum(PROFILE_FIELDS),
+    from: z.enum(["settings", "setup"])
+  }),
+  z.object({
+    name: z.literal("profile_setup"),
+    step: z.enum(PROFILE_SETUP_STEPS),
+    action: z.enum(["saved", "skipped", "closed"])
+  }),
+  z.object({
+    name: z.literal("special_card_saved"),
+    login,
+    occasion,
+    via: z.enum(["download", "copy"])
+  }),
+  z.object({
+    name: z.literal("recap_embed_copied"),
+    login,
+    year: recapYear,
+    format: z.enum(["markdown", "html", "url"])
+  }),
+  z.object({
+    name: z.literal("player_link_clicked"),
+    login,
+    link: z.enum(PLAYER_LINKS),
+    placement: z.enum(["profile", "duel"])
+  }),
+  z.object({
+    name: z.literal("outbound_clicked"),
+    target: z.enum(OUTBOUND_TARGETS),
+    placement: z.enum(OUTBOUND_PLACEMENTS)
+  }),
+  z.object({ name: z.literal("cta_clicked"), placement: z.enum(CTA_PLACEMENTS) }),
+  z.object({ name: z.literal("feature_used"), feature: z.enum(FEATURES) }),
   z.object({
     name: z.literal("readme_badge_copied"),
     login,

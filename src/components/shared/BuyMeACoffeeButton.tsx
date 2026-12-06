@@ -1,12 +1,17 @@
 import { cn } from "cn"
 
+import type { OutboundPlacement } from "@/schemas/analytics.schema"
 import { siteConfig } from "@/config/site.config"
+
+import { trackEvent } from "@/lib/analytics"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Bmc } from "@/components/ui/svgs/bmc"
 import * as m from "@/paraglide/messages.js"
 
 type BuyMeACoffeeButtonProps = {
+  /** Where the button sits, for the outbound click's analytics. */
+  placement: OutboundPlacement
   size?: "sm" | "default"
   className?: string
 }
@@ -15,12 +20,17 @@ type BuyMeACoffeeButtonProps = {
  * Buy Me a Coffee'nin resmî sarısı ve logosu. Marka rengi temanın dışında kalır; açık ve koyu temada aynı
  * görünmesi için renkler sabittir.
  */
-export function BuyMeACoffeeButton({ size = "default", className }: BuyMeACoffeeButtonProps) {
+export function BuyMeACoffeeButton({
+  placement,
+  size = "default",
+  className
+}: BuyMeACoffeeButtonProps) {
   return (
     <a
       href={siteConfig.links.buyMeACoffee}
       target="_blank"
       rel="noreferrer"
+      onClick={() => trackEvent({ name: "outbound_clicked", target: "sponsor", placement })}
       className={cn(
         buttonVariants({ size }),
         "bg-[#ffdd00] text-[#0d0c22] shadow-xs hover:bg-[#ffdd00]/90",

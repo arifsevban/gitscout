@@ -70,6 +70,12 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
 
   /** Bir tarafı değiştirir; diğer taraf yerinde kalır. */
   const replace = (side: DuelSide, login: string) => {
+    trackEvent({
+      name: "duel_started",
+      left: side === "left" ? login : left.login,
+      right: side === "right" ? login : right.login,
+      via: "swap"
+    })
     void navigate({
       to: "/{-$lang}/vs/$left/$right",
       params: {

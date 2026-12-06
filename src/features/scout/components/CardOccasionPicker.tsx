@@ -5,6 +5,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, IdCard } from "lucide-react"
 
 import { TEAMS } from "@/constants/team.constants"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button } from "@/components/ui/button"
@@ -45,7 +46,9 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
   // Uçlarda başa ya da sona döner; böylece iki ok da hiç pasif kalmaz.
   const step = (direction: 1 | -1) => {
     const next = items[(index + direction + items.length) % items.length]
-    if (next) onChange(next.occasion)
+    if (!next) return
+    trackFeatureOnce("card_occasion")
+    onChange(next.occasion)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

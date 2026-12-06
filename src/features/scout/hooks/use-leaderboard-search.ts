@@ -1,5 +1,9 @@
 import { useNavigate, useSearch } from "@tanstack/react-router"
 
+import type { Feature } from "@/schemas/analytics.schema"
+
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryFilter } from "@/features/scout/constants/player-country.constants"
 import { parseExtraColumns, serializeExtraColumns } from "@/features/scout/helpers/extra-columns"
@@ -35,6 +39,14 @@ import type {
 } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Position, Rarity } from "@/features/scout/types/player.types"
 
+/** Which table control a search change came from, for its once-per-session count. */
+function featureOf(patch: Partial<LeaderboardSearch>): Feature | undefined {
+  if ("q" in patch) return "leaderboard_search"
+  if ("limit" in patch) return "leaderboard_more"
+  if ("sort" in patch || "dir" in patch) return "leaderboard_sort"
+  return undefined
+}
+
 type Filters = {
   positions: Position[]
   rarities: Rarity[]
@@ -65,7 +77,8 @@ export function useLeaderboardSearch() {
   const extraColumns = parseExtraColumns(search)
   const hiddenColumns = parseHiddenColumns(search)
 
-  const update = (patch: Partial<LeaderboardSearch>) => {
+  const update = (patch: Partial<LeaderboardSearch>, feature = featureOf(patch)) => {
+    if (feature) trackFeatureOnce(feature)
     void navigate({
       to: ".",
       search: (prev) => ({ ...prev, ...patch }),
@@ -75,37 +88,46 @@ export function useLeaderboardSearch() {
   }
 
   const setFilters = (next: Partial<Filters>) => {
-    update({
-      pos: serializePositions(next.positions ?? filters.positions),
-      rarity: serializeRarities(next.rarities ?? filters.rarities),
-      country: serializeCountry("country" in next ? next.country : filters.country),
-      language: serializeLanguage("language" in next ? next.language : filters.language),
-      program: serializeStar(next.star ?? filters.star),
-      verified: serializeVerified(next.verified ?? filters.verified),
-      hof: serializeHallOfFame(next.hallOfFame ?? filters.hallOfFame)
-    })
+    update(
+      {
+        pos: serializePositions(next.positions ?? filters.positions),
+        rarity: serializeRarities(next.rarities ?? filters.rarities),
+        country: serializeCountry("country" in next ? next.country : filters.country),
+        language: serializeLanguage("language" in next ? next.language : filters.language),
+        program: serializeStar(next.star ?? filters.star),
+        verified: serializeVerified(next.verified ?? filters.verified),
+        hof: serializeHallOfFame(next.hallOfFame ?? filters.hallOfFame)
+      },
+      "leaderboard_filter"
+    )
   }
 
   /** Removing the sorted column also returns the table to its default sort. */
   const toggleColumn = (column: ExtraColumn, shown: boolean) => {
     const others = extraColumns.filter((item) => item !== column)
-    update({
-      cols: serializeExtraColumns(shown ? [...others, column] : others),
-      ...(!shown && search.sort === column
-        ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
-        : {})
-    })
+    update(
+      {
+        cols: serializeExtraColumns(shown ? [...others, column] : others),
+        ...(!shown && search.sort === column
+          ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
+          : {})
+      },
+      "leaderboard_columns"
+    )
   }
 
   /** Hiding the sorted column also returns the table to its default sort. */
   const toggleHidden = (column: HideableColumn, shown: boolean) => {
     const others = hiddenColumns.filter((item) => item !== column)
-    update({
-      hide: serializeHiddenColumns(shown ? others : [...others, column]),
-      ...(!shown && hideableColumnOf(search.sort) === column
-        ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
-        : {})
-    })
+    update(
+      {
+        hide: serializeHiddenColumns(shown ? others : [...others, column]),
+        ...(!shown && hideableColumnOf(search.sort) === column
+          ? { sort: leaderboardSearchDefaults.sort, dir: leaderboardSearchDefaults.dir }
+          : {})
+      },
+      "leaderboard_columns"
+    )
   }
 
   return {

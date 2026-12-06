@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router"
 import { Play, Shuffle } from "lucide-react"
 import { cn } from "cn"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -173,7 +174,14 @@ function FeaturedRecapCard({ players }: { players: readonly ListPlayer[] }) {
           {m.recap_landing_watch({ name: player.name })}
         </Link>
         {players.length > 1 ? (
-          <Button variant="ghost" size="sm" onClick={() => setOffset((value) => value + 1)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              trackFeatureOnce("recap_landing_next")
+              setOffset((value) => value + 1)
+            }}
+          >
             <Shuffle aria-hidden />
             {m.featured_next()}
           </Button>

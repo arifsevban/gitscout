@@ -21,6 +21,8 @@ import {
 
 import { siteConfig } from "@/config/site.config"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { BuyMeACoffeeButton } from "@/components/shared/BuyMeACoffeeButton"
 import {
   Accordion,
@@ -217,7 +219,7 @@ export function AboutPage() {
         <p className={bodyClass}>
           <RichInlineText text={m.about_support_body()} />
         </p>
-        <BuyMeACoffeeButton className="self-start" />
+        <BuyMeACoffeeButton placement="about" className="self-start" />
       </Section>
 
       <Section id="about-privacy" icon={ShieldCheck} title={m.about_privacy_title()}>
@@ -231,6 +233,9 @@ export function AboutPage() {
               href={`${siteConfig.links.github}/issues/new`}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent({ name: "outbound_clicked", target: "github_issue", placement: "about" })
+              }
               className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:no-underline"
             >
               {m.about_privacy_issue()}

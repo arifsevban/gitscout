@@ -26,7 +26,8 @@ import { duelSearchSchema } from "@/features/scout/schemas/duel-search.schema"
 import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/features/scout/types/player.types"
 
 vi.mock("@/lib/analytics", () => ({
-  trackEvent: vi.fn()
+  trackEvent: vi.fn(),
+  trackFeatureOnce: vi.fn()
 }))
 
 vi.mock("@/hooks/use-viewer", () => ({

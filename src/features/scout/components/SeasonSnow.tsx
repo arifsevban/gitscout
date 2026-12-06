@@ -3,6 +3,8 @@ import { useEffect, useSyncExternalStore } from "react"
 import { Snowflake } from "lucide-react"
 import Snowfall from "react-snowfall"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import {
   prefersReducedMotion,
@@ -67,7 +69,10 @@ export function SeasonSnow({ count }: SeasonSnowProps) {
       <Button
         variant="outline"
         size="sm"
-        onClick={toggle}
+        onClick={() => {
+          trackFeatureOnce("snow_toggle")
+          toggle()
+        }}
         aria-pressed={!enabled}
         className="fixed right-4 bottom-4 z-50 bg-background/80 backdrop-blur"
       >

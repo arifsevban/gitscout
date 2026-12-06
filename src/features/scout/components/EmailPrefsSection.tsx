@@ -1,6 +1,8 @@
 import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
+import { trackEvent } from "@/lib/analytics"
+
 import { EmailPrefsFields } from "@/features/scout/components/EmailPrefsFields"
 import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
 import { useUpdateEmailPrefs } from "@/features/scout/hooks/use-update-email-prefs"
@@ -29,7 +31,10 @@ export function EmailPrefsSection() {
         disabled={!loaded || update.isPending}
         onChange={(change) =>
           update.mutate(change, {
-            onSuccess: () => toast.success(m.settings_email_saved()),
+            onSuccess: () => {
+              trackEvent({ name: "profile_updated", field: "email", from: "settings" })
+              toast.success(m.settings_email_saved())
+            },
             onError: () => toast.error(m.profile_save_failed())
           })
         }

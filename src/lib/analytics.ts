@@ -2,7 +2,7 @@ import { track } from "@vercel/analytics"
 import { z } from "zod"
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
-import type { AnalyticsEvent } from "@/schemas/analytics.schema"
+import type { AnalyticsEvent, Feature } from "@/schemas/analytics.schema"
 
 import { recordEvent } from "@/lib/site-analytics.functions"
 
@@ -61,6 +61,11 @@ export function firstTimeThisSession(key: string, storage: Storage | null): bool
     // Unreadable storage: the in-memory set has already let this one through once.
     return true
   }
+}
+
+/** Counts a smaller control once per session: whether it is used at all, not how often. */
+export function trackFeatureOnce(feature: Feature) {
+  trackEventOnce({ name: "feature_used", feature }, `feature_used:${feature}`)
 }
 
 type RecapEvent = Extract<AnalyticsEvent, { year: number }>

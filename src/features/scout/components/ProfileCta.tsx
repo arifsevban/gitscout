@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -65,6 +66,7 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
           <Link
             to="/{-$lang}/u/$username"
             params={{ lang, username: viewerLogin }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_my_card" })}
             className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
           >
             {m.prompt_my_card_cta()}
@@ -74,6 +76,9 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
           <Link
             to="/{-$lang}"
             params={{ lang }}
+            // The home page's form reads this, so the card it makes counts as this box's.
+            state={{ cardFrom: "profile" }}
+            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_get_card" })}
             className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
           >
             {m.prompt_your_card_cta()}

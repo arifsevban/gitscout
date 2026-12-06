@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 
-import type { RecapLandingEntry, RecapStorySource } from "@/schemas/analytics.schema"
+import type { CardFromState, RecapLandingEntry, RecapStorySource } from "@/schemas/analytics.schema"
 
 import { getContext } from "./providers/root-provider"
 import { routeTree } from "./routeTree.gen"
@@ -43,5 +43,7 @@ declare module "@tanstack/react-router" {
     recapFrom?: RecapStorySource
     /** How the recap's home page was reached; its links hand it on to the story. */
     recapEntry?: RecapLandingEntry
+    /** A profile's "get your card" box sent the visitor to the home page's form. */
+    cardFrom?: CardFromState
   }
 }

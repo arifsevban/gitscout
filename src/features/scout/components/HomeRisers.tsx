@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -22,6 +23,7 @@ export function HomeRisers({ risers }: { risers: WeeklyRisers | undefined }) {
         <Link
           to="/{-$lang}/risers"
           params={{ lang: getLangParam() }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "home_risers" })}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           {m.home_risers_all({ count: number(risers.total) })}

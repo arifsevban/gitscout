@@ -3,7 +3,10 @@ import type { ReactNode } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { cn } from "cn"
 
+import type { OutboundTarget } from "@/schemas/analytics.schema"
+
 import viraStackIcon from "@/assets/brand/virastack-icon.svg"
+import { trackEvent } from "@/lib/analytics"
 
 import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
@@ -105,10 +108,10 @@ function ViraStack({ index, still }: { index: number; still: boolean }) {
         {m.season_story_start_virastack_text()}
       </p>
       <div className="flex flex-wrap gap-2">
-        <ViraLink href={VIRASTACK_ACADEMY} still={still} primary>
+        <ViraLink href={VIRASTACK_ACADEMY} target="virastack_academy" still={still} primary>
           {m.season_story_start_virastack_academy()}
         </ViraLink>
-        <ViraLink href={VIRASTACK_GITHUB} still={still}>
+        <ViraLink href={VIRASTACK_GITHUB} target="virastack" still={still}>
           {m.season_story_start_virastack_github()}
         </ViraLink>
       </div>
@@ -119,11 +122,13 @@ function ViraStack({ index, still }: { index: number; still: boolean }) {
 /** A ViraStack link: a button in the live story, its address as plain text on a saved picture. */
 function ViraLink({
   href,
+  target,
   still,
   primary,
   children
 }: {
   href: string
+  target: Extract<OutboundTarget, "virastack" | "virastack_academy">
   still: boolean
   primary?: boolean
   children: ReactNode
@@ -140,6 +145,7 @@ function ViraLink({
       href={href}
       target="_blank"
       rel="noopener"
+      onClick={() => trackEvent({ name: "outbound_clicked", target, placement: "recap" })}
       className={cn(look, "outline-none focus-visible:ring-2 focus-visible:ring-white/70")}
     >
       {children}

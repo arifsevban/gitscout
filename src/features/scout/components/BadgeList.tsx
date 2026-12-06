@@ -1,5 +1,7 @@
 import { useState } from "react"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import { Button } from "@/components/ui/button"
 import { BadgeIcon } from "@/features/scout/components/BadgeIcon"
 import { badgeDetail, badgeName } from "@/features/scout/helpers/player-text"
@@ -53,7 +55,10 @@ export function BadgeList({ badges }: BadgeListProps) {
           size="sm"
           className="self-center"
           aria-expanded={expanded}
-          onClick={() => setExpanded((value) => !value)}
+          onClick={() => {
+            trackFeatureOnce("badges_expand")
+            setExpanded((value) => !value)
+          }}
         >
           {expanded ? m.badges_show_less() : m.badges_show_all({ count: hiddenCount })}
         </Button>
