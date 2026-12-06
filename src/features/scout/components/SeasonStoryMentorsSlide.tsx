@@ -34,10 +34,17 @@ const ITEM_STEPS = 2
 
 /**
  * Developers in the same field to follow, the closest match first, each with why they were picked: the
- * languages both write, and the strengths they share or, for a gold card, their score in its weak stat. In the live story each one
+ * languages both write, and the strengths they share or, for a gold card, their scores in its gaps. In the live story each one
  * opens their card.
  */
 export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStoryMentorsSlideProps) {
+  const list = new Intl.ListFormat(getLocale(), { type: "conjunction" })
+  const gapNames = list.format(slide.gaps.map(({ stat }) => statLabel(stat)))
+  // "Saygınlık (50) ve Topluluk (63)": the card's own scores, the reason for these names.
+  const gapScores = list.format(
+    slide.gaps.map(({ stat, value }) => `${statLabel(stat)} (${value})`)
+  )
+  const gapped = slide.gaps.length > 0
   return (
     <Screen wide={false} free={wide} className={wide ? "mx-auto w-[min(100%,40rem)]" : undefined}>
       <Part kind="lead" alone>
@@ -48,25 +55,19 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
           <SeasonHeadline
             as="p"
             text={
-              slide.focus
-                ? m.season_story_mentors_focus_title({ stat: statLabel(slide.focus) })
+              gapped
+                ? m.season_story_mentors_gaps_title({ stats: gapNames })
                 : m.season_story_mentors_title()
             }
             className="text-[clamp(2.25rem,12cqw,3.75rem)]"
           />
         </div>
         <p style={step(2)} className="max-w-[34ch] text-base text-pretty text-(--ink-soft)">
-          {/* Why these names: the card is strong, this one stat isn't; so people good at it, in the same languages. */}
-          {slide.focus
+          {/* Why these names: the card is strong, these stats aren't; so people good at all of them. */}
+          {gapped
             ? own
-              ? m.season_story_mentors_focus_text_own({
-                  stat: statLabel(slide.focus),
-                  value: slide.focusValue ?? 0
-                })
-              : m.season_story_mentors_focus_text_other({
-                  stat: statLabel(slide.focus),
-                  value: slide.focusValue ?? 0
-                })
+              ? m.season_story_mentors_gaps_text_own({ gaps: gapScores })
+              : m.season_story_mentors_gaps_text_other({ gaps: gapScores })
             : own
               ? m.season_story_mentors_text_own()
               : m.season_story_mentors_text_other()}
@@ -74,7 +75,7 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
         <ul data-enter="none" className={cn("mt-1 flex flex-col gap-1.5", wide && "my-auto")}>
           {slide.mentors.map((mentor, index) => (
             <li key={mentor.player.login} style={step(3 + index * ITEM_STEPS)} data-enter="left">
-              <Mentor mentor={mentor} focus={slide.focus} own={own} still={still} />
+              <Mentor mentor={mentor} gaps={slide.gaps} own={own} still={still} />
             </li>
           ))}
         </ul>
@@ -89,12 +90,12 @@ export function SeasonStoryMentorsSlide({ slide, own, still, wide }: SeasonStory
  */
 function Mentor({
   mentor,
-  focus,
+  gaps,
   own,
   still
 }: {
   mentor: SeasonMentor
-  focus: StatKey | null
+  gaps: { stat: StatKey; value: number }[]
   own: boolean
   still: boolean
 }) {
@@ -130,24 +131,22 @@ function Mentor({
             />
           ) : null}
         </span>
-        <span className="flex flex-wrap gap-1">
+        {/* One line however many languages, so five rows still fit a phone's frame. */}
+        <span className="flex min-w-0 gap-1 overflow-hidden">
           {mentor.shared.map((language) => (
             <span
               key={language}
-              className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-semibold text-white/80"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-white/80"
             >
-              <LanguageIcon name={language} loading="eager" className="size-3.5 text-[8px]" />
+              <LanguageIcon name={language} loading="eager" className="size-3 text-[7px]" />
               {language}
             </span>
           ))}
         </span>
-        {focus ? (
-          // What they were picked for: their score in the stat the player is working on.
-          <span className="text-xs text-white/55">
-            {m.season_story_mentors_focus_line({
-              stat: statLabel(focus),
-              value: player.stats[focus].value
-            })}
+        {gaps.length > 0 ? (
+          // What they were picked for: their scores in the stats the player is working on.
+          <span className="truncate text-xs text-white/55">
+            {gaps.map(({ stat }) => `${statLabel(stat)} ${player.stats[stat].value}`).join(" · ")}
           </span>
         ) : mentor.sharedStrengths.length > 0 ? (
           <span className="line-clamp-2 text-xs leading-snug text-white/55">

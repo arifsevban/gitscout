@@ -107,6 +107,38 @@ export async function getWeeklyTrends(weeks: number): Promise<Map<string, number
   return new Map(rows.map((row) => [row.login, row.weeks]))
 }
 
+/** How many of each developer's languages the mentor match reads. */
+const MIX_LANGUAGES = 8
+
+/**
+ * Every developer's biggest languages with their shares, for the recap's people to follow: the list only
+ * carries the languages over 20%, too few to tell a mostly-JavaScript developer from one who also writes Rust.
+ */
+export async function getLanguageMixes(): Promise<Map<string, [string, number][]>> {
+  if (usesSampleData) return new Map()
+  const sql = getDb()
+  const rows = z
+    .array(
+      z.object({
+        login: z.string(),
+        mix: z.array(z.tuple([z.string(), z.number()])).nullable()
+      })
+    )
+    .parse(
+      await sql`
+        select login, (
+          select jsonb_agg(jsonb_build_array(l ->> 'name', round((l ->> 'share')::numeric, 3)::float8))
+          from (
+            select l from jsonb_array_elements(scored -> 'positionBreakdown' -> 'languages') as l
+            limit ${MIX_LANGUAGES}
+          ) top
+        ) as mix
+        from players
+      `
+    )
+  return new Map(rows.map((row) => [row.login, row.mix ?? []]))
+}
+
 /**
  * When the snapshot the rank change column compares with was taken; it moves when a new snapshot ages into the
  * window, so this one-row read tells whether the ranks need reading again.

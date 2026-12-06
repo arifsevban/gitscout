@@ -2,7 +2,12 @@ import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { z } from "zod"
 
-import { cachedList, cachedPlayers, cachedRises } from "@/features/scout/api/list-cache"
+import {
+  cachedLanguageMixes,
+  cachedList,
+  cachedPlayers,
+  cachedRises
+} from "@/features/scout/api/list-cache"
 import { cachedProfile } from "@/features/scout/api/profile-cache"
 import { cachedFrozenSeason, cachedSeasonFacts } from "@/features/scout/api/season-cache"
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
@@ -154,6 +159,8 @@ export const loadSeasonReport = createServerOnlyFn(
     const season = source ? computeSeason(source, year) : null
     if (!source || !season) throw notFound()
     const all = list.players
+    // Everyone's biggest languages with their shares, shared and read every few hours: the mentor match.
+    const mixes = await cachedLanguageMixes()
     const fieldRank = seasonFieldRank(self ?? toListPlayer(player), all)
     return {
       player,
@@ -171,7 +178,8 @@ export const loadSeasonReport = createServerOnlyFn(
           ...(self ?? toListPlayer(player)),
           ...(frozen ? { rarity: frozen.card.rarity, ovrExact: frozen.card.ovrExact } : {})
         },
-        all
+        all,
+        mixes
       ),
       // From the same cached list as the rest: no extra query.
       languageRank: seasonLanguageRank(self ?? toListPlayer(player), all, fieldRank.country),

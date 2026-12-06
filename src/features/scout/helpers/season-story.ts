@@ -81,10 +81,11 @@ export type SeasonStorySlide =
   | { kind: "languages"; languages: StoryLanguage[] }
   | {
       kind: "mentors"
-      /** A gold card's weak stat the people are picked for; null when they are simply further along. */
-      focus: StatKey | null
-      /** The card's own score in that stat, which the screen names as the reason. */
-      focusValue: number | null
+      /**
+       * A gold card's gaps the people are picked for, weakest first, with the card's own scores, which the
+       * screen names as the reason; empty when they are simply further along.
+       */
+      gaps: { stat: StatKey; value: number }[]
       mentors: SeasonMentor[]
     }
   | {
@@ -356,11 +357,10 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
   // Then people to follow, after the note has said what to work on: further along for bronze and silver,
   // strong in a gold card's clear gap.
   if (report.mentors.list.length > 0) {
-    const { focus, list } = report.mentors
+    const { gaps, list } = report.mentors
     slides.push({
       kind: "mentors",
-      focus,
-      focusValue: focus ? report.card.stats[focus].value : null,
+      gaps: gaps.map((stat) => ({ stat, value: report.card.stats[stat].value })),
       mentors: list
     })
   }
