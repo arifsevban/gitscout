@@ -31,6 +31,7 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
   if (mentors.list.length === 0) return null
   const lang = getLangParam()
   const list = new Intl.ListFormat(getLocale(), { type: "conjunction" })
+  const percent = new Intl.NumberFormat(getLocale(), { style: "percent" })
   const gapScores = list.format(
     mentors.gaps.map((stat) => `${statLabel(stat)} (${stats[stat].value})`)
   )
@@ -54,16 +55,20 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
             player={mentor.player}
             showLogin={false}
             action={
-              <Link
-                to="/{-$lang}/u/$username"
-                params={{ lang, username: mentor.player.login }}
-                className={cn(SUGGESTION_BUTTON, "w-full min-w-0", SUGGESTION_FOCUS_RING)}
-              >
-                <UserRound aria-hidden className="size-4 shrink-0" />
-                <span className="truncate">
-                  {m.profile_mentors_view({ login: mentor.player.login })}
+              <>
+                <Link
+                  to="/{-$lang}/u/$username"
+                  params={{ lang, username: mentor.player.login }}
+                  aria-label={m.profile_mentors_view({ login: mentor.player.login })}
+                  className={cn(SUGGESTION_BUTTON, "min-w-0 flex-1", SUGGESTION_FOCUS_RING)}
+                >
+                  <UserRound aria-hidden className="size-4 shrink-0" />
+                  <span className="truncate">@{mentor.player.login}</span>
+                </Link>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                  {m.profile_mentors_match({ percent: percent.format(mentor.match) })}
                 </span>
-              </Link>
+              </>
             }
           >
             <MentorReason mentor={mentor} gaps={mentors.gaps} />

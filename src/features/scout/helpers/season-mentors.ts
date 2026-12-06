@@ -11,6 +11,8 @@ export type SeasonMentor = {
   shared: string[]
   /** The stats both are strongest in, the player's order; for bronze and silver cards. */
   sharedStrengths: StatKey[]
+  /** How well they match, 0 to 1: the score the list is ranked by, the local bonus included and capped. */
+  match: number
 }
 
 /**
@@ -293,10 +295,11 @@ export function seasonMentors(
 
   return {
     gaps,
-    list: picks.map(({ player: mentor, fit }) => ({
+    list: picks.map(({ player: mentor, fit, score }) => ({
       player: mentor,
       shared: fit.shared.slice(0, MAX_CHIPS),
-      sharedStrengths: mineTop.filter((key) => topStats(mentor).includes(key)).slice(0, 2)
+      sharedStrengths: mineTop.filter((key) => topStats(mentor).includes(key)).slice(0, 2),
+      match: Math.round(clamp01(score) * 100) / 100
     }))
   }
 }
