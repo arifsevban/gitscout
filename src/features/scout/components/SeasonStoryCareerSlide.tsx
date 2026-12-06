@@ -35,7 +35,7 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
           <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
         </div>
         {/* Every year added up, once the bars have grown: the size of the whole career beside this year. */}
-        <TiltCard label={m.season_story_career_total_label()} tilt="right">
+        <TiltCard label={m.season_story_career_total_label()} tilt="right" idle="breathe">
           <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
             {number(slide.total)}
           </span>

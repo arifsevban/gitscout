@@ -13,7 +13,10 @@ export function SeasonStoryWeekSplit({ weekend }: { weekend: number }) {
     { label: m.season_story_volume_weekend(), pct: weekend, main: false }
   ]
   return (
-    <div className="season-story-after-chart season-story-split flex flex-col gap-2 self-end rounded-2xl px-4 py-3">
+    <div
+      data-idle="float"
+      className="season-story-after-chart season-story-split flex flex-col gap-2 self-end rounded-2xl px-4 py-3"
+    >
       <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
         {m.season_story_volume_split_label()}
       </span>

@@ -226,7 +226,8 @@ function ActiveDays({
     <TiltCard
       label={m.season_story_rhythm_active_label()}
       tilt="right"
-      className="-mt-[16cqh] w-[36cqw] shrink-0 gap-3 px-3"
+      idle="bob"
+      className="w-[36cqw] shrink-0 gap-3 px-3"
     >
       <span className="relative block size-16 self-center">
         <svg aria-hidden viewBox="0 0 64 64" className="size-full -rotate-90">

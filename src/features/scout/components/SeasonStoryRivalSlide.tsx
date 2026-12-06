@@ -107,7 +107,7 @@ export function SeasonStoryRivalSlide({
         {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
             stays a surprise. */}
         {slide.match !== null ? (
-          <TiltCard label={m.suggestion_match()} className="self-center">
+          <TiltCard label={m.suggestion_match()} idle="pulse" className="self-center">
             <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
               {percent(Math.round(slide.match * 100))}
             </span>

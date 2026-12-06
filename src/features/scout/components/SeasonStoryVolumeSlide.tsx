@@ -105,7 +105,10 @@ function Growth({
     { year: year - 1, value: previous, now: false }
   ]
   return (
-    <div className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3">
+    <div
+      data-idle="sway"
+      className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3"
+    >
       <div className="flex flex-col gap-1">
         <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
           {m.season_story_volume_growth_label({ year: year - 1 })}

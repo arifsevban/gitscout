@@ -1494,7 +1494,8 @@
   background: #0a0a0a;
   color: #fff;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.3);
-  rotate: -2deg;
+  --tilt: -2deg;
+  rotate: var(--tilt);
 }
 
 /* On a dark screen the card would vanish into the ground, so it is lifted a step and edged. */
@@ -1507,7 +1508,7 @@
 
 /* The second card leans the other way, so the two read as a loose stack. */
 .season-story-split {
-  rotate: 2deg;
+  --tilt: 2deg;
 }
 
 /* The field as a role badge on a story screen: the role's own hue, solid, so it reads over a flag too. */
@@ -1958,6 +1959,55 @@
   /* After-chart cards inside a wrapper rise on their own; the wrapper itself stays put. */
   .season-story-part * .season-story-after-chart {
     animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both;
+  }
+
+  /* Once a card has risen it keeps moving a little, each in its own way, so the screen stays alive while
+     it is read: the entrance first, then a slow idle loop that starts as the entrance ends. */
+  .season-story-screen .season-story-after-chart[data-idle] {
+    animation:
+      season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both,
+      var(--idle) var(--idle-duration, 3.6s) ease-in-out calc(var(--card-delay, 1800ms) + 520ms)
+        infinite alternate;
+  }
+
+  [data-idle="sway"] {
+    --idle: season-idle-sway;
+    --idle-duration: 3.4s;
+  }
+
+  [data-idle="float"] {
+    --idle: season-idle-float;
+    --idle-duration: 2.8s;
+  }
+
+  [data-idle="breathe"] {
+    --idle: season-idle-breathe;
+    --idle-duration: 2.4s;
+  }
+
+  [data-idle="bob"] {
+    --idle: season-idle-bob;
+    --idle-duration: 3.2s;
+  }
+
+  [data-idle="wobble"] {
+    --idle: season-idle-wobble;
+    --idle-duration: 4.2s;
+  }
+
+  [data-idle="drift"] {
+    --idle: season-idle-drift;
+    --idle-duration: 3.8s;
+  }
+
+  [data-idle="glow"] {
+    --idle: season-idle-glow;
+    --idle-duration: 2.6s;
+  }
+
+  [data-idle="pulse"] {
+    --idle: season-idle-pulse;
+    --idle-duration: 1.8s;
   }
 
   /* The active-days ring draws round from empty once its card has risen. */
@@ -3252,6 +3302,66 @@
   .recap-peek-float {
     animation-name: recap-peek-float;
     animation-duration: 5s;
+  }
+}
+
+@keyframes season-idle-sway {
+  from {
+    rotate: calc(var(--tilt, 0deg) - 1.2deg);
+  }
+  to {
+    rotate: calc(var(--tilt, 0deg) + 1.2deg);
+  }
+}
+
+@keyframes season-idle-float {
+  to {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes season-idle-breathe {
+  to {
+    scale: 1.035;
+  }
+}
+
+@keyframes season-idle-bob {
+  to {
+    translate: 0 -4px;
+    rotate: calc(var(--tilt, 0deg) + 1deg);
+  }
+}
+
+@keyframes season-idle-wobble {
+  from {
+    rotate: calc(var(--tilt, 0deg) + 0.8deg);
+  }
+  to {
+    rotate: calc(var(--tilt, 0deg) - 1.6deg);
+    scale: 1.02;
+  }
+}
+
+@keyframes season-idle-drift {
+  from {
+    translate: -3px 0;
+  }
+  to {
+    translate: 3px 0;
+  }
+}
+
+@keyframes season-idle-glow {
+  to {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--screen, var(--tier)) 45%, transparent));
+  }
+}
+
+@keyframes season-idle-pulse {
+  to {
+    scale: 1.04;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--screen, var(--tier)) 40%, transparent));
   }
 }
 

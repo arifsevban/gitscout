@@ -10,6 +10,7 @@ import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/Seaso
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
+import type { SeasonStoryIdle } from "@/features/scout/components/SeasonStoryTiltCard"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { countryName } from "@/features/scout/helpers/player-country"
@@ -84,6 +85,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
       name={<RoleBadge position={slide.position} />}
       tilt="left"
       delay={2300}
+      idle="drift"
       className="w-[min(100%,15rem)]"
     />
   ) : null
@@ -96,6 +98,7 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         tilt="right"
         align="end"
         delay={2800}
+        idle="glow"
         className="w-[min(100%,15rem)]"
       >
         <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
@@ -230,6 +233,7 @@ function OtherPlace({
   name,
   tilt = "right",
   delay,
+  idle = "wobble",
   className
 }: {
   rank: number
@@ -238,6 +242,7 @@ function OtherPlace({
   name: ReactNode
   tilt?: "left" | "right"
   delay?: number
+  idle?: SeasonStoryIdle
   className?: string
 }) {
   const top = topShare(rank, total)
@@ -247,6 +252,7 @@ function OtherPlace({
       tilt={tilt}
       align={tilt === "right" ? "end" : "start"}
       delay={delay}
+      idle={idle}
       className={cn("min-w-0 flex-1", className)}
     >
       <span className="flex items-center justify-between gap-3">
