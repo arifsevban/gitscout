@@ -9,6 +9,8 @@ const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"
 const FIXED_PAGES = [
   "leaderboard",
   "about",
+  "privacy",
+  "rating",
   "special-cards",
   "hall-of-fame",
   "github-stars",
@@ -158,7 +160,8 @@ export const OUTBOUND_TARGETS = [
   "author_site",
   "virastack",
   "virastack_academy",
-  "football_logos"
+  "football_logos",
+  "github_source"
 ] as const
 
 export type OutboundTarget = (typeof OUTBOUND_TARGETS)[number]
@@ -170,6 +173,7 @@ export const OUTBOUND_PLACEMENTS = [
   "settings",
   "about",
   "privacy",
+  "rating",
   "thanks",
   "special_cards",
   "github_stars",

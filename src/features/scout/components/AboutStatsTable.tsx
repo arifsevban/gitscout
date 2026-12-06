@@ -1,13 +1,8 @@
 import { cn } from "cn"
 
+import { AboutStatCode } from "@/features/scout/components/AboutStatCode"
 import { CON, IMP, STAT_ORDER, STAT_WEIGHTS } from "@/features/scout/constants/scoring.constants"
-import {
-  number,
-  partLabel,
-  percent,
-  statLabel,
-  statShort
-} from "@/features/scout/helpers/player-text"
+import { number, partLabel, percent, statLabel } from "@/features/scout/helpers/player-text"
 import { STAT_PARTS } from "@/features/scout/helpers/stat-parts"
 import type { PartLimit, PartUnit } from "@/features/scout/helpers/stat-parts"
 import type { StatKey } from "@/features/scout/types/player.types"
@@ -42,21 +37,6 @@ function partValue(value: number, part: PartLimit, approximate: boolean): string
       : number(value)
   const withUnit = UNITS[part.unit]({ n: text })
   return approximate ? m.about_parts_approx({ value: withUnit }) : withUnit
-}
-
-/** The stat's three-letter code on a small gold card, like the stats on a player card. */
-function StatCode({ statKey }: { statKey: StatKey }) {
-  return (
-    <span
-      aria-hidden
-      data-rarity="gold"
-      className="scout-card inline-flex shrink-0 rounded-md p-0.5"
-    >
-      <span className="scout-card-inner flex h-7 min-w-10 items-center justify-center rounded-[5px] px-1.5 font-mono text-xs font-bold text-(--card-ink)!">
-        {statShort(statKey)}
-      </span>
-    </span>
-  )
 }
 
 const valueCell =
@@ -96,7 +76,7 @@ export function AboutStatsTable() {
                 className="px-3 pt-3 pb-1 text-start font-normal sm:px-4"
               >
                 <span className="flex items-center gap-3">
-                  <StatCode statKey={key} />
+                  <AboutStatCode statKey={key} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="font-medium">{statLabel(key)}</span>
@@ -126,12 +106,12 @@ export function AboutStatsTable() {
                 >
                   {partLabel(part.id)}
                 </th>
-                {/* The ceiling and the value that reaches it read as a pair, so they lead and stand out;
-                    the halfway value is a softer signpost after them. */}
+                {/* Only the points stand out: they show how the stat is split between its parts. The full
+                    value is an extreme reference point and the halfway value a softer signpost after it. */}
                 <td className={cn(valueCell, "font-semibold text-foreground")}>
                   {m.about_points({ n: number(part.max) })}
                 </td>
-                <td className={cn(valueCell, "font-semibold text-foreground")}>
+                <td className={cn(valueCell, "text-foreground")}>
                   {partValue(part.full, part, false)}
                 </td>
                 <td className={cn(valueCell, "pe-3 text-muted-foreground sm:pe-4")}>

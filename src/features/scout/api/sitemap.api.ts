@@ -16,6 +16,7 @@ const PATHS = [
   "/github-stars",
   "/about",
   "/privacy",
+  "/rating",
   "/thanks"
 ]
 
