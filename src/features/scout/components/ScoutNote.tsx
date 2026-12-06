@@ -5,8 +5,6 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarDays,
-  Check,
-  Fingerprint,
   FolderGit2,
   GitBranch,
   Heart,
@@ -19,12 +17,9 @@ import { cn } from "cn"
 
 import { repoChecksQueryOptions } from "@/features/scout/api/repo-checks.queries"
 import { RichInlineText } from "@/features/scout/components/RichText"
-import { personalNotes } from "@/features/scout/helpers/personal-notes"
-import type { PersonalNote } from "@/features/scout/helpers/personal-notes"
 import {
   archetypeNote,
   number,
-  percent,
   rarityLabel,
   statLabel,
   strongStatText
@@ -56,16 +51,16 @@ type ScoutNoteProps = {
   login: string
   archetype: Archetype
   stats: Record<StatKey, Stat>
-  /** A bronze or silver card's stat that plays in a higher tier; leads the strengths in that tier's colour. */
+  /** A bronze or silver card's stat that plays in a higher tier; the one strength the card can't show. */
   strong?: StrongStat | null
   /** The card's real rating, for the level and the goals; null while it must stay hidden (reveal, special faces). */
   ovr: number | null
   /** The repo checklist is asked for only on the owner's own profile. */
   isOwner: boolean
-  /** The last 52 weeks' contributions and the public commits boiled down, for the notes on how they work. */
+  /** The last 52 weeks' contributions and the public commits boiled down, to tell a mostly private year. */
   weeklyTotals: number[]
   workStyle?: WorkStyle
-  /** Last year beside the average card a few points above. */
+  /** Last year beside the average card a few points above; its biggest gaps become "to work on" lines. */
   peers: TierPeers | null
   topRepos: TopRepo[]
   /** Owned repos with code; zero means the player has no public repo with code yet. */
@@ -99,15 +94,14 @@ const REPO_CHECK_LABELS: Record<RepoCheckId, () => string> = {
 
 const leverText = (lever: LeverId, about: number) => LEVER_TEXT[lever]({ count: number(about) })
 
-/** The notes on how they work that the report's cards don't already show (tempo and own/team are there). */
-const NOTE_KINDS = new Set<PersonalNote["kind"]>(["private", "focus", "spread"])
-/** The most gap lines the note lists: the weakest stats first, then where near rivals are ahead. */
-const MAX_GAPS = 3
+/** Kept short on purpose: the weakest stat first, then where near rivals are furthest ahead. */
+const MAX_GAPS = 2
 
 /**
- * The scout's written note, always open and dosed by the card's level: strengths for everyone; a top card gets
- * praise and nothing to fix; gold, silver and bronze get their gaps, goals and the near-rivals table; a card
- * under 50 gets a beginner's checklist instead of rankings. The owner also sees what their repos lack.
+ * The scout's written note, always open, at most three short blocks dosed by the card's level: a top card gets
+ * praise only; gold, silver and bronze get what to work on and the next step (the ways to the next tier when it's
+ * within reach, else a few weeks' goals); a card under 50 gets a beginner's checklist. The owner also sees what
+ * their repos lack.
  */
 export function ScoutNote({
   login,
@@ -123,41 +117,25 @@ export function ScoutNote({
   repoCount
 }: ScoutNoteProps) {
   const band = ovr === null ? null : scoutBand(ovr)
-  const note = archetypeNote(archetype, stats)
-  const styleNotes = personalNotes(login, weeklyTotals, workStyle).filter((item) =>
-    NOTE_KINDS.has(item.kind)
-  )
   const coached = band === "gold" || band === "silver" || band === "bronze"
 
-  const growthKeys = coached ? (archetype.growth ?? []).slice(0, 2) : []
-  const growth = coached ? note.growth.slice(0, 2) : []
+  const growth = coached ? archetypeNote(archetype, stats).growth.slice(0, MAX_GAPS) : []
   // Near rivals are compared on public counts; for someone working mostly in private repos that gap isn't real.
   const mostlyPrivate = isMostlyPrivate(privateShare(weeklyTotals, workStyle))
-  const gaps =
-    coached && !mostlyPrivate
-      ? peerGaps(peers, (band === "bronze" ? MAX_GAPS - 1 : MAX_GAPS) - growth.length)
-      : []
+  const gaps = coached && !mostlyPrivate ? peerGaps(peers, MAX_GAPS - growth.length) : []
+  // One next step: the ways to the next tier when it's within reach, else the few weeks' goals.
   const tier = coached && ovr !== null ? tierPaths(stats, ovr) : null
-  const shortGoals = coached ? statGoals(stats, "short") : []
-  const mediumGoals = coached ? statGoals(stats, "medium") : []
-  const shortOverall = coached && ovr !== null ? goalsOverall(stats, ovr, shortGoals) : null
-  const overall = coached && ovr !== null ? goalsOverall(stats, ovr, mediumGoals) : null
-  // A medium-term goal the short term already asks for in full isn't repeated; it still counts in the total.
-  const goals = mediumGoals.filter(
-    (goal) => !shortGoals.some((item) => item.stat === goal.stat && item.about === goal.about)
-  )
+  const goals = coached && !tier ? statGoals(stats, "short") : []
+  const overall = ovr !== null && goals.length > 0 ? goalsOverall(stats, ovr, goals) : null
   const { summary: rep } = stats.rep
   const { summary: con } = stats.con
   const steps =
-    band === "starter" || band === "bronze"
+    band === "starter"
       ? starterSteps({
           repoCount,
           activeDays: con.key === "con" ? con.days : 0,
-          // A gap line already says when no PR was merged; the habit then stays a plain suggestion.
-          externalPrs: growthKeys.includes("rep") ? 1 : rep.key === "rep" ? rep.prs : 0
-        }).filter(
-          (step) => band === "starter" || step.kind === "commits" || step.kind === "community"
-        )
+          externalPrs: rep.key === "rep" ? rep.prs : 0
+        })
       : []
   const top = band === "top" ? (topRepos[0] ?? null) : null
   // Asked for as soon as the owner's profile opens, so the list is there without a jump.
@@ -169,43 +147,10 @@ export function ScoutNote({
       ? repoChecks.data
       : null
 
-  const hasGoals = shortGoals.length > 0 || goals.length > 0
-  const showPeers = coached && peers !== null && !mostlyPrivate
-
-  // In reading order: who they are, what's missing, then what to do. On wide screens the blocks flow into two
-  // balanced columns, so a short block never leaves a hole beside a long one.
+  // In reading order: praise or the one strength, what's missing, then what to do. On wide screens the blocks
+  // flow into two balanced columns.
   const blocks: ReactNode[] = []
 
-  if (strong || archetype.strengths.length > 0) {
-    blocks.push(
-      <NoteSection key="strengths" title={m.scout_strengths_title()}>
-        {strong ? (
-          <li data-rarity={strong.rarity} className="flex items-start gap-2 font-medium">
-            <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-(--frame-2)" />
-            <span>
-              {strongStatText(strong)}:{" "}
-              <span className="font-mono tabular-nums">{strong.value}</span>
-            </span>
-          </li>
-        ) : null}
-        {/* The cards above give the figures; here the strong stats are named with their score. */}
-        {archetype.strengths.length > 0 ? (
-          <li className="flex flex-wrap gap-1.5">
-            {archetype.strengths.map((key) => (
-              <span
-                key={key}
-                className="inline-flex items-center gap-1.5 rounded-md bg-chart-home/10 px-2 py-1 text-xs font-medium text-chart-home"
-              >
-                <Check aria-hidden className="size-3.5" />
-                {statLabel(key)}
-                <span className="font-mono tabular-nums">{stats[key].value}</span>
-              </span>
-            ))}
-          </li>
-        ) : null}
-      </NoteSection>
-    )
-  }
   if (band === "top") {
     blocks.push(
       <NoteSection key="praise" title={m.scout_praise_title()}>
@@ -229,15 +174,15 @@ export function ScoutNote({
       </NoteSection>
     )
   }
-  if (styleNotes.length > 0) {
+  if (strong) {
     blocks.push(
-      <NoteSection key="style" title={m.personal_title()}>
-        {styleNotes.map((item) => (
-          <li key={item.kind} className="flex items-start gap-2">
-            <Fingerprint aria-hidden className="mt-0.5 size-4 shrink-0 text-chart-home" />
-            {personalText(item)}
-          </li>
-        ))}
+      <NoteSection key="strong" title={m.scout_strengths_title()}>
+        <li data-rarity={strong.rarity} className="flex items-start gap-2 font-medium">
+          <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-(--frame-2)" />
+          <span>
+            {strongStatText(strong)}: <span className="font-mono tabular-nums">{strong.value}</span>
+          </span>
+        </li>
       </NoteSection>
     )
   }
@@ -263,27 +208,11 @@ export function ScoutNote({
       </NoteSection>
     )
   }
-  if (steps.length > 0) {
-    blocks.push(
-      <StepsSection
-        key="steps"
-        title={band === "starter" ? m.scout_starter_title() : m.scout_habits_title()}
-        steps={steps}
-      />
-    )
-  }
-  if (coached && hasGoals) {
-    blocks.push(
-      <GoalsCard
-        key="goals"
-        short={{ goals: shortGoals, overall: shortOverall }}
-        medium={{ goals, overall }}
-      />
-    )
-  }
-
   if (tier) blocks.push(<TierPathsCard key="tier" tier={tier} />)
-  if (showPeers) blocks.push(<PeersCard key="peers" peers={peers} />)
+  if (goals.length > 0) blocks.push(<GoalsSection key="goals" goals={goals} overall={overall} />)
+  if (steps.length > 0) {
+    blocks.push(<StepsSection key="steps" title={m.scout_starter_title()} steps={steps} />)
+  }
 
   if (blocks.length === 0 && !checks) return null
 
@@ -358,32 +287,6 @@ function StepsSection({ title, steps }: { title: string; steps: StarterStep[] })
   )
 }
 
-/** One note on how the player works, in the page's language. */
-function personalText(note: PersonalNote): string {
-  switch (note.kind) {
-    case "private":
-      return note.pct >= 100
-        ? m.personal_private_all()
-        : m.personal_private({ pct: percent(note.pct) })
-    case "tempo": {
-      const values = { from: number(note.from), to: number(note.to) }
-      if (note.times !== null)
-        return m.personal_tempo_times({ ...values, times: number(note.times) })
-      return note.direction === "up" ? m.personal_tempo_up(values) : m.personal_tempo_down(values)
-    }
-    case "focus":
-      return m.personal_focus({ pct: percent(note.pct), repo: note.repo })
-    case "spread":
-      return (note.atLeast ? m.personal_spread_at_least : m.personal_spread)({
-        count: number(note.repos)
-      })
-    case "own":
-      return note.pct >= 100 ? m.personal_own_all() : m.personal_own({ pct: percent(note.pct) })
-    case "team":
-      return note.pct >= 100 ? m.personal_team_all() : m.personal_team({ pct: percent(note.pct) })
-  }
-}
-
 function TierPathsCard({ tier }: { tier: TierPaths }) {
   return (
     <section data-rarity={tier.rarity} className="flex flex-col gap-2 text-sm">
@@ -411,28 +314,6 @@ function TierPathsCard({ tier }: { tier: TierPaths }) {
   )
 }
 
-type GoalGroup = {
-  goals: StatGoal[]
-  /** The overall rating once every goal in the group is met. */
-  overall: { from: number; to: number } | null
-}
-
-function GoalsCard({ short, medium }: { short: GoalGroup; medium: GoalGroup }) {
-  return (
-    <section className="flex flex-col gap-3 text-sm">
-      <h4 className="font-medium">{m.scout_note_goals_title()}</h4>
-      <div className="flex flex-col gap-4 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:pt-4">
-        {short.goals.length > 0 ? (
-          <GoalList title={m.scout_note_goals_short()} group={short} />
-        ) : null}
-        {medium.goals.length > 0 ? (
-          <GoalList title={m.scout_note_goals_medium()} group={medium} />
-        ) : null}
-      </div>
-    </section>
-  )
-}
-
 /** "70 → 72": where it stands faint, where it would get to in colour. */
 function Change({ from, to }: { from: number; to: number }) {
   return (
@@ -447,22 +328,27 @@ function Change({ from, to }: { from: number; to: number }) {
   )
 }
 
-function GoalList({ title, group }: { title: string; group: GoalGroup }) {
+/** The next few weeks' goals: one per weak stat, and the overall rating once all are met. */
+function GoalsSection({
+  goals,
+  overall
+}: {
+  goals: StatGoal[]
+  overall: { from: number; to: number } | null
+}) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <h5 className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          {title}
-        </h5>
-        {group.overall ? (
+    <section className="flex flex-col gap-2.5 text-sm">
+      <div className="flex items-baseline justify-between gap-3">
+        <h4 className="font-medium">{m.scout_note_goals_title()}</h4>
+        {overall ? (
           <p className="flex items-baseline gap-1.5 text-xs text-muted-foreground">
             <span className="italic">{m.scout_note_goals_overall()}</span>
-            <Change from={group.overall.from} to={group.overall.to} />
+            <Change from={overall.from} to={overall.to} />
           </p>
         ) : null}
       </div>
       <ul className="flex flex-col gap-2">
-        {group.goals.map((goal) => (
+        {goals.map((goal) => (
           <li key={goal.stat} className="flex flex-col gap-0.5">
             <span className="flex items-baseline justify-between gap-3">
               <span className="font-medium">{statLabel(goal.stat)}</span>
@@ -474,51 +360,6 @@ function GoalList({ title, group }: { title: string; group: GoalGroup }) {
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-function PeersCard({ peers }: { peers: TierPeers }) {
-  const range = { min: number(peers.min), max: number(peers.max) }
-  const caption = peers.position
-    ? m.scout_peers_caption_position({ position: peers.position, ...range })
-    : m.scout_peers_caption(range)
-  return (
-    <section className="flex flex-col gap-2 text-sm">
-      <div className="flex flex-col gap-0.5">
-        <h4 className="font-medium">{m.scout_peers_title()}</h4>
-        <p className="text-xs text-pretty text-muted-foreground">{caption}</p>
-      </div>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-xs text-muted-foreground">
-            <td />
-            <th scope="col" className="pb-1 text-end font-normal">
-              {m.scout_peers_this()}
-            </th>
-            <th scope="col" className="pb-1 text-end font-normal">
-              {m.scout_peers_average()}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {peers.rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row" className="py-0.5 text-start font-normal text-muted-foreground">
-                {PEER_LABELS[row.key]()}
-              </th>
-              <td
-                className={`py-0.5 text-end font-mono tabular-nums ${row.value >= row.average ? "text-chart-home" : ""}`}
-              >
-                {number(row.value)}
-              </td>
-              <td className="py-0.5 text-end font-mono text-muted-foreground tabular-nums">
-                {number(row.average)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
     </section>
   )
 }

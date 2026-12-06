@@ -68,7 +68,6 @@ describe("ScoutReport", () => {
     }
     expect(screen.getByText("Compared with 500 other Backend developers")).toBeInTheDocument()
     expect(screen.getByText("Mostly own projects")).toBeInTheDocument()
-    expect(screen.getByText("26")).toBeInTheDocument() // active weeks
     // 90% ahead reads as top 10%; a lower-half placing gets no chip.
     expect(screen.getByText("Top 10%")).toBeInTheDocument()
     expect(screen.queryByText("Top 70%")).not.toBeInTheDocument()

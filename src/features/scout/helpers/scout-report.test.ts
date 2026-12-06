@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  activeWeeks,
-  bestOwnRepo,
   isMostlyPrivate,
   nextTier,
   peerGaps,
@@ -48,13 +46,6 @@ describe("topShare", () => {
   })
 })
 
-describe("activeWeeks", () => {
-  it("counts the weeks with a contribution", () => {
-    expect(activeWeeks([0, 3, 0, 1])).toEqual({ active: 2, of: 4 })
-    expect(activeWeeks(undefined)).toBeNull()
-  })
-})
-
 describe("teamSplit", () => {
   const style = { repos: 5, top: null, topCommits: 0, private: 0, capped: false }
 
@@ -67,17 +58,6 @@ describe("teamSplit", () => {
   it("says nothing on too few public commits", () => {
     expect(teamSplit({ ...style, commits: 19, own: 19 })).toBeNull()
     expect(teamSplit(undefined)).toBeNull()
-  })
-})
-
-describe("bestOwnRepo", () => {
-  it("skips organisation repos", () => {
-    const repos = [
-      { fullName: "org/big", stars: 900, forks: 1, language: null, isOrg: true },
-      { fullName: "ada/small", stars: 12, forks: 0, language: null, isOrg: false }
-    ]
-    expect(bestOwnRepo(repos)?.fullName).toBe("ada/small")
-    expect(bestOwnRepo(repos.slice(0, 1))).toBeNull()
   })
 })
 

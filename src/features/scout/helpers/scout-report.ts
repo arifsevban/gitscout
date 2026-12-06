@@ -4,7 +4,6 @@ import type {
   Benchmark,
   BenchmarkKey,
   Rarity,
-  TopRepo,
   WorkStyle
 } from "@/features/scout/types/player.types"
 
@@ -52,14 +51,6 @@ export function benchmarkOf(benchmarks: Benchmark[], key: BenchmarkKey): Benchma
   return benchmarks.find((item) => item.key === key)
 }
 
-/** Weeks with at least one contribution among the last 52 full ones; null on summaries without the weeks. */
-export function activeWeeks(
-  weeklyTotals: number[] | undefined
-): { active: number; of: number } | null {
-  if (!weeklyTotals || weeklyTotals.length === 0) return null
-  return { active: weeklyTotals.filter((value) => value > 0).length, of: weeklyTotals.length }
-}
-
 /** Below this many public commits, the own/team split says little (same floor as the personal notes). */
 const MIN_SPLIT_COMMITS = 20
 /** Same cut-offs as the personal notes: 80% own reads as own projects, 30% or less as team projects. */
@@ -79,11 +70,6 @@ export function teamSplit(style: WorkStyle | undefined): TeamSplit | null {
     ownPct: Math.round(own * 100),
     lean: own >= OWN_SHARE ? "own" : own <= TEAM_SHARE ? "team" : "mixed"
   }
-}
-
-/** The most-starred repo the player owns; an organisation's repo isn't theirs to be praised for. */
-export function bestOwnRepo(repos: TopRepo[]): TopRepo | null {
-  return repos.find((repo) => !repo.isOrg && repo.stars > 0) ?? null
 }
 
 /** Where the player trails the near-rivals' average most, by share; for the note's "gaps". */

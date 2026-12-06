@@ -1,6 +1,14 @@
 import type { ReactNode } from "react"
 
-import { Activity, CalendarCheck, Star, TrendingDown, TrendingUp, Users } from "lucide-react"
+import {
+  Activity,
+  CalendarCheck,
+  Fingerprint,
+  Star,
+  TrendingDown,
+  TrendingUp,
+  Users
+} from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
@@ -10,9 +18,7 @@ import { nextRarity } from "@/features/scout/helpers/next-rarity"
 import { personalNotes } from "@/features/scout/helpers/personal-notes"
 import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
 import {
-  activeWeeks,
   benchmarkOf,
-  bestOwnRepo,
   isMostlyPrivate,
   nextTier,
   privateShare,
@@ -196,7 +202,6 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
   const { summary } = player.stats.act
   const contributions = summary.key === "act" ? summary.contributions : 0
   const weekly = player.year.weeklyTotals
-  const privatePct = privateShare(weekly, player.workStyle)
   const tempo = personalNotes(player.login, weekly ?? [], undefined).find(
     (note) => note.kind === "tempo"
   )
@@ -229,8 +234,6 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
           </li>
         ) : null}
         <Row label={m.compare_commits()} value={number(player.year.commits)} top={commitsTop} />
-        {/* A share, as in the personal notes: the raw private count isn't on the same scale as the total. */}
-        {privatePct ? <Row label={m.trait_activity_private()} value={percent(privatePct)} /> : null}
       </ul>
     </TraitCard>
   )
@@ -245,8 +248,6 @@ function ConsistencyCard({
   daysTop: number | null
   streakTop: number | null
 }) {
-  const weeks = activeWeeks(player.year.weeklyTotals)
-  const { summary } = player.stats.exp
   return (
     <TraitCard icon={CalendarCheck} title={m.trait_consistency()}>
       <Figure
@@ -257,20 +258,6 @@ function ConsistencyCard({
       />
       <ul className="mt-auto flex flex-col gap-1.5">
         <Row label={m.compare_streak()} value={number(player.year.longestStreak)} top={streakTop} />
-        {weeks ? (
-          <Row
-            label={m.trait_active_weeks()}
-            value={
-              <>
-                {number(weeks.active)}
-                <span className="font-normal text-muted-foreground">/{weeks.of}</span>
-              </>
-            }
-          />
-        ) : null}
-        {summary.key === "exp" ? (
-          <Row label={m.trait_active_years()} value={number(summary.years)} />
-        ) : null}
       </ul>
     </TraitCard>
   )
@@ -287,9 +274,13 @@ function TeamCard({ player }: { player: PlayerDetail }) {
   const { summary } = player.stats.rep
   const year = [
     { label: m.year_prs(), value: player.year.prs },
-    { label: m.year_reviews(), value: player.year.reviews },
-    { label: m.year_issues(), value: player.year.issues }
+    { label: m.year_reviews(), value: player.year.reviews }
   ]
+  // Where the public commits go, when the numbers clearly show it; or why the counts look low.
+  const mostlyPrivate = isMostlyPrivate(privateShare(player.year.weeklyTotals, player.workStyle))
+  const where = personalNotes(player.login, player.year.weeklyTotals ?? [], player.workStyle).find(
+    (note) => note.kind === "focus" || note.kind === "spread"
+  )
   return (
     <TraitCard icon={Users} title={m.trait_team()}>
       {split ? (
@@ -302,12 +293,11 @@ function TeamCard({ player }: { player: PlayerDetail }) {
             <span>{m.trait_team_own_repos({ pct: percent(split.ownPct) })}</span>
             <span>{m.trait_team_other_repos({ pct: percent(100 - split.ownPct) })}</span>
           </p>
-          <p className="text-[11px] text-muted-foreground">{m.trait_team_split_caption()}</p>
         </div>
       ) : null}
       <div className="flex flex-col gap-1">
         <p className="text-xs text-muted-foreground">{m.year_title()}</p>
-        <dl className="grid grid-cols-3 gap-x-4">
+        <dl className="grid grid-cols-2 gap-x-4">
           {year.map((item) => (
             <div key={item.label} className="flex flex-col gap-0.5">
               <dt className="text-xs text-muted-foreground">{item.label}</dt>
@@ -318,8 +308,19 @@ function TeamCard({ player }: { player: PlayerDetail }) {
           ))}
         </dl>
       </div>
-      {isMostlyPrivate(privateShare(player.year.weeklyTotals, player.workStyle)) ? (
-        <p className="text-xs text-pretty text-muted-foreground">{m.trait_team_private_note()}</p>
+      {mostlyPrivate || where ? (
+        <p className="flex items-start gap-2 text-xs text-pretty text-muted-foreground">
+          <Fingerprint aria-hidden className="size-4 shrink-0 text-chart-home" />
+          {mostlyPrivate
+            ? m.trait_team_private_note()
+            : where?.kind === "focus"
+              ? m.personal_focus({ pct: percent(where.pct), repo: where.repo })
+              : where?.kind === "spread"
+                ? (where.atLeast ? m.personal_spread_at_least : m.personal_spread)({
+                    count: number(where.repos)
+                  })
+                : null}
+        </p>
       ) : null}
       {summary.key === "rep" ? (
         <ul className="mt-auto flex flex-col gap-1.5">
@@ -339,8 +340,6 @@ function ImpactCard({
   starsTop: number | null
   followersTop: number | null
 }) {
-  const { summary } = player.stats.imp
-  const best = bestOwnRepo(player.topRepos)
   return (
     <TraitCard icon={Star} title={m.trait_impact()}>
       <Figure value={number(player.career.stars)} label={m.trait_impact_value()} top={starsTop} />
@@ -350,23 +349,6 @@ function ImpactCard({
           value={number(player.career.followers)}
           top={followersTop}
         />
-        {summary.key === "imp" ? (
-          <Row label={m.trait_impact_forks()} value={number(summary.forks)} />
-        ) : null}
-        {best ? (
-          <Row
-            label={m.trait_impact_repo()}
-            value={
-              <span className="inline-flex items-baseline gap-1.5">
-                <span className="max-w-32 truncate font-sans font-medium">
-                  {best.fullName.split("/")[1] ?? best.fullName}
-                </span>
-                <Star aria-hidden className="size-3 self-center text-muted-foreground" />
-                {number(best.stars)}
-              </span>
-            }
-          />
-        ) : null}
       </ul>
     </TraitCard>
   )

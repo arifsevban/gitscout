@@ -55,25 +55,26 @@ const base = {
 }
 
 describe("ScoutNote", () => {
-  it("opens a silver card's gaps, goals and tier path without a click", () => {
+  it("gives a silver card near gold its gaps and the ways to gold, nothing else", () => {
     const ovr = computeOvr(stats)
     renderWithProviders(
       <ScoutNote {...base} archetype={computeArchetype(stats, "silver")} ovr={ovr} />
     )
 
-    expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Strengths" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "To work on" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
     expect(screen.getByText("Gold card: 73 → 75")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Short term" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Medium term" })).toBeInTheDocument()
-    // The same stat gets a small step in the short term and a bigger one in the medium term.
-    const steps = screen
-      .getAllByText(/more active days in the last 365$/)
-      .map((item) => item.parentElement?.textContent)
-    expect(steps).toHaveLength(2)
-    expect(steps[0]).not.toBe(steps[1])
+    // Within reach of the next tier, the ways there are the one next step; goals would say it twice.
+    expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Strengths" })).not.toBeInTheDocument()
+  })
+
+  it("gives a card further from the next tier a few weeks' goals", () => {
+    renderWithProviders(
+      <ScoutNote {...base} archetype={computeArchetype(stats, "silver")} ovr={68} />
+    )
+
+    expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
+    expect(screen.getAllByText(/more active days in the last 365$/)).toHaveLength(1)
   })
 
   it("only praises a top card", () => {
