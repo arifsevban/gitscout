@@ -43,3 +43,42 @@ begin
     set count = t.count + 1, visitors = t.visitors + 1;
 end;
 $$;
+
+-- Moves past rows whose value has a counterpart in today's site onto it, so each series reads as one.
+-- A moved row is added onto the row already there for that day (count and visitors summed; a visitor
+-- counted under both values shows twice, which the old split already did), then the old row is gone.
+--   sign_in_started   placement season    -> recap   (the recap page was called the season page)
+--   recap_story_opened from button        -> cover   (the recap page's play button is now its cover's)
+--   card_shared       target copy_x       -> x       (copying the X text became posting on X)
+--   card_shared       target copy_linkedin -> linkedin
+--   card_request_failed a raw error text  -> other   (unknown reasons have been sent as `other` since)
+-- Values with no counterpart stay as they were: card_shared native and image, github_star_clicked card,
+-- card_requested without `from` and recap_story_opened without `from`.
+with moved as (
+  delete from gitscout.events
+  where (name = 'sign_in_started' and data ->> 'placement' = 'season')
+    or (name = 'recap_story_opened' and data ->> 'from' = 'button')
+    or (name = 'card_shared' and data ->> 'target' in ('copy_x', 'copy_linkedin'))
+    or (name = 'card_request_failed' and data ->> 'reason' not in (
+      'github:not-found', 'github:rate-limit', 'github:missing-token', 'github:request',
+      'limit:too-many-requests', 'limit:ip-lookups', 'other'
+    ))
+  returning day, name, data, count, visitors, source
+),
+renamed as (
+  select day, name, source, count, visitors,
+    case
+      when name = 'sign_in_started' then data || '{"placement": "recap"}'
+      when name = 'recap_story_opened' then data || '{"from": "cover"}'
+      when name = 'card_shared' then
+        data || jsonb_build_object('target', replace(data ->> 'target', 'copy_', ''))
+      else data || '{"reason": "other"}'
+    end as data
+  from moved
+)
+insert into gitscout.events as t (day, name, data, count, visitors, source)
+select day, name, data, sum(count), sum(visitors), source
+from renamed
+group by day, name, data, source
+on conflict (day, name, data, source) do update
+  set count = t.count + excluded.count, visitors = t.visitors + excluded.visitors;
