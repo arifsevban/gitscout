@@ -52,15 +52,17 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
           <SuggestionCard
             key={mentor.player.login}
             player={mentor.player}
+            showLogin={false}
             action={
               <Link
                 to="/{-$lang}/u/$username"
                 params={{ lang, username: mentor.player.login }}
-                aria-label={m.profile_mentors_view_label({ name: mentor.player.name })}
-                className={cn(SUGGESTION_BUTTON, SUGGESTION_FOCUS_RING)}
+                className={cn(SUGGESTION_BUTTON, "w-full min-w-0", SUGGESTION_FOCUS_RING)}
               >
-                <UserRound aria-hidden className="size-4" />
-                {m.profile_mentors_view()}
+                <UserRound aria-hidden className="size-4 shrink-0" />
+                <span className="truncate">
+                  {m.profile_mentors_view({ login: mentor.player.login })}
+                </span>
               </Link>
             }
           >

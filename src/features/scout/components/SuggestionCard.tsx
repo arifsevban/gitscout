@@ -23,12 +23,19 @@ type SuggestionCardProps = {
   player: ListPlayer
   /** Extra lines under the name, such as why they were suggested. */
   children?: ReactNode
-  /** The button at the bottom right, next to the login. */
+  /** The button at the bottom right, next to the login, or the whole width without it. */
   action: ReactNode
+  /** The login next to the action; left out when the action already names them. */
+  showLogin?: boolean
 }
 
 /** One suggested developer on a profile: photo, name, title and rating linking to their card, then an action. */
-export function SuggestionCard({ player, children, action }: SuggestionCardProps) {
+export function SuggestionCard({
+  player,
+  children,
+  action,
+  showLogin = true
+}: SuggestionCardProps) {
   return (
     <li className="surface flex w-72 shrink-0 snap-start flex-col gap-3 p-3 lg:w-auto">
       <Link
@@ -52,7 +59,9 @@ export function SuggestionCard({ player, children, action }: SuggestionCardProps
       </Link>
       {children}
       <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
-        <span className="truncate text-xs text-muted-foreground">{player.login}</span>
+        {showLogin ? (
+          <span className="truncate text-xs text-muted-foreground">{player.login}</span>
+        ) : null}
         {action}
       </div>
     </li>
