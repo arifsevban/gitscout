@@ -54,6 +54,8 @@ export type SeasonStorySlide =
       activeWeeks: number
       weeks: SeasonWeek[]
       peak: SeasonWeek | null
+      /** Share of the year's contributions made on Saturday and Sunday, in whole percent. */
+      weekend: number
     }
   | { kind: "month"; monthly: number[]; best: number }
   | { kind: "weekday"; weekdays: number[]; best: number }
@@ -236,9 +238,9 @@ const READING_SLIDES: readonly SeasonStoryKind[] = [
   "scout"
 ]
 
-/** Screens tuned by eye: the volume chart lands late, the languages list is long, the duel reads fast. */
+/** Screens tuned by eye: the volume screen ends on two cards, the languages list is long, the duel reads fast. */
 const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
-  volume: 4000,
+  volume: 5000,
   languages: 5250,
   rival: 4750
 }
@@ -265,6 +267,13 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
   return Math.min(year, ...career.filter((entry) => entry.total > 0).map((entry) => entry.year))
 }
 
+/** The weekend's share of contributions in whole percent; weekdays run from Monday, so the last two count. */
+export function weekendShare(weekdays: readonly number[]): number {
+  const total = weekdays.reduce((sum, count) => sum + count, 0)
+  if (total === 0) return 0
+  return Math.round((((weekdays[5] ?? 0) + (weekdays[6] ?? 0)) / total) * 100)
+}
+
 /** Cards shown where to start when they have no public repos: the two lower tiers. */
 const START_TIERS: readonly Rarity[] = ["bronze", "silver"]
 
@@ -286,7 +295,8 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       growth: seasonGrowth(season),
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
-      peak: season.peakWeek
+      peak: season.peakWeek,
+      weekend: weekendShare(season.weekdays)
     })
   }
 

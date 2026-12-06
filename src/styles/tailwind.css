@@ -1514,11 +1514,17 @@
 
 /* The contributions screen's change against last year: a dark card on the green, tilted like the
    languages screen's lead card. */
-.season-story-growth {
+.season-story-growth,
+.season-story-split {
   background: #0a0a0a;
   color: #fff;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.3);
   rotate: -2deg;
+}
+
+/* The second card leans the other way, so the two read as a loose stack. */
+.season-story-split {
+  rotate: 2deg;
 }
 
 /* The field as a role badge on a story screen: the role's own hue, solid, so it reads over a flag too. */
@@ -1962,6 +1968,22 @@
   /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
   .season-story-part > .season-story-after-chart {
     animation-delay: 1800ms;
+  }
+
+  /* After-chart cards stacked in a wrapper rise on their own; the wrapper itself stays put. */
+  .season-story-part > * > .season-story-after-chart {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 1800ms both;
+  }
+
+  /* The split arrives once the comparison's bars have filled. */
+  .season-story-part > * > .season-story-split {
+    animation-delay: 2600ms;
+  }
+
+  .season-story-split-bar {
+    transform-origin: left;
+    animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 3000ms;
   }
 
   /* The two years' bars fill in once the card has landed. */
