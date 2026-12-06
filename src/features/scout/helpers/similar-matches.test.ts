@@ -48,10 +48,30 @@ describe("similarMatches", () => {
 })
 
 describe("similarMatchesFrom", () => {
-  it("puts the country first and fills the rest from everyone", () => {
-    const me = player("me", 70, "TR")
+  const me = player("me", 70, "TR")
+
+  it("puts the country first while it matches well", () => {
     const field = [player("a", 70), player("b", 71, "TR"), me]
-    const result = similarMatchesFrom(me, field, { me: TS, a: TS, b: GO }, "TR", 2)
+    const result = similarMatchesFrom(me, field, { me: TS, a: TS, b: TS }, "TR", 2)
     expect(result.map((entry) => entry.player.login)).toEqual(["b", "a"])
+  })
+
+  it("gives a weak local match's place to a better one from anywhere", () => {
+    const field = [player("a", 70), player("b", 70, "TR"), me]
+    const result = similarMatchesFrom(me, field, { me: TS, a: TS, b: GO }, "TR", 2)
+    expect(result.map((entry) => entry.player.login)).toEqual(["a", "b"])
+  })
+})
+
+describe("similarMatches language weight", () => {
+  it("scores a close card in other languages at nothing", () => {
+    const me = player("me", 70)
+    const result = similarMatches(me, [player("go", 70), me], { me: TS, go: GO })
+    expect(result[0]?.match).toBe(0)
+  })
+
+  it("leaves out people further than eight points", () => {
+    const me = player("me", 70)
+    expect(similarMatches(me, [player("far", 79), me], { me: TS, far: TS })).toEqual([])
   })
 })
