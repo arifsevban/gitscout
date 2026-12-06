@@ -8,8 +8,9 @@ import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/Seaso
 import { SeasonStoryFacts as Facts } from "@/features/scout/components/SeasonStoryFacts"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
 import { SeasonStoryUnit as Unit } from "@/features/scout/components/SeasonStoryUnit"
-import { number } from "@/features/scout/helpers/player-text"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import type { SeasonWeek } from "@/features/scout/helpers/season"
 import { calendarBands, dailyCell, dailyLevels } from "@/features/scout/helpers/season-story"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
@@ -55,13 +56,21 @@ export function SeasonStoryRhythmSlide({
         {wide ? (
           <DailyCalendar daily={slide.daily} year={slide.year} />
         ) : (
-          <WeekSquares
-            weeks={season.weeks}
-            label={m.season_story_rhythm_label({
-              active: season.activeWeeks,
-              total: season.weeks.length
-            })}
-          />
+          // The squares leave room on the right: the active days and the longest break sit there.
+          <div data-enter="none" className="flex min-h-0 flex-1 gap-4">
+            <WeekSquares
+              weeks={season.weeks}
+              label={m.season_story_rhythm_label({
+                active: season.activeWeeks,
+                total: season.weeks.length
+              })}
+            />
+            <ActiveDays
+              days={slide.activeDays}
+              total={slide.daysCounted}
+              longestBreak={slide.longestBreak}
+            />
+          </div>
         )}
       </Part>
       <Part kind="tail">
@@ -74,12 +83,14 @@ export function SeasonStoryRhythmSlide({
               })}
             </li>
           ) : null}
-          <li>
-            {m.season_story_rhythm_days({
-              days: number(slide.activeDays),
-              total: number(slide.daysCounted)
-            })}
-          </li>
+          {wide ? (
+            <li>
+              {m.season_story_rhythm_days({
+                days: number(slide.activeDays),
+                total: number(slide.daysCounted)
+              })}
+            </li>
+          ) : null}
         </Facts>
       </Part>
     </Screen>
@@ -192,5 +203,73 @@ function DailyCalendar({ daily, year }: { daily: number[]; year: number }) {
         </div>
       ))}
     </div>
+  )
+}
+
+const RING_RADIUS = 26
+
+/**
+ * Beside the week squares on a portrait screen: the share of the year's days with a contribution as a ring,
+ * and under it the longest run of days without one.
+ */
+function ActiveDays({
+  days,
+  total,
+  longestBreak
+}: {
+  days: number
+  total: number
+  longestBreak: number
+}) {
+  const share = total > 0 ? days / total : 0
+  return (
+    <TiltCard
+      label={m.season_story_rhythm_active_label()}
+      tilt="right"
+      idle="bob"
+      className="w-[36cqw] shrink-0 gap-3 px-3"
+    >
+      <span className="relative block size-16 self-center">
+        <svg aria-hidden viewBox="0 0 64 64" className="size-full -rotate-90">
+          <circle
+            cx="32"
+            cy="32"
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="7"
+            className="stroke-white/15"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="7"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={`${share * 100} 100`}
+            className="season-story-ring stroke-(--screen,var(--tier))"
+          />
+        </svg>
+        <span className="absolute inset-0 grid place-items-center font-mono text-sm font-bold">
+          {percent(Math.round(share * 100))}
+        </span>
+      </span>
+      <span className="text-center font-mono text-[11px] font-semibold text-white/60">
+        {m.season_story_rhythm_active_days({ days: number(days), total: number(total) })}
+      </span>
+      {longestBreak > 0 ? (
+        <span className="flex flex-col border-t border-white/10 pt-2">
+          <span className="font-mono text-[10px] font-semibold tracking-widest text-white/60 uppercase">
+            {m.season_story_rhythm_break_label()}
+          </span>
+          <span className="season-share-headline text-xl">
+            {longestBreak === 1
+              ? m.season_story_rhythm_break_one()
+              : m.season_story_rhythm_break_days({ days: number(longestBreak) })}
+          </span>
+        </span>
+      ) : null}
+    </TiltCard>
   )
 }

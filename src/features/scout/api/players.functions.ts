@@ -106,7 +106,8 @@ export const getPlayer = createServerFn({ method: "GET" })
  */
 const rivalOf = (rival: SeasonRival | null) => ({
   rival: rival?.player ?? null,
-  rivalLocal: rival?.local ?? false
+  rivalLocal: rival?.local ?? false,
+  rivalMatch: rival?.match ?? null
 })
 
 export const getSeason = createServerFn({ method: "GET" })

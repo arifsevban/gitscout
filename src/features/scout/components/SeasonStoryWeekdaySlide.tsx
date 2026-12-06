@@ -3,6 +3,7 @@ import { cn } from "cn"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryWeekSplit as WeekSplit } from "@/features/scout/components/SeasonStoryWeekSplit"
 import { number } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
@@ -40,13 +41,16 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
             day: capitalize(weekdayName(slide.best, "long"))
           })}
         </p>
+        {/* Weekdays against the weekend, once the bars have shown the week day by day. */}
+        <WeekSplit weekend={slide.weekend} />
       </Part>
       <Part kind="visual">
         {/* Bars lie down here, so the week reads apart from the month's columns; they fill the visual band. */}
         <ol
           aria-hidden
           data-enter="none"
-          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 gap-2")}
+          // Portrait: a little below the split card, so it has room without pushing the bars to the foot.
+          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 gap-2 pt-8")}
         >
           {slide.weekdays.map((count, day) => (
             <li

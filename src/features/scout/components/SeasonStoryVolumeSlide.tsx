@@ -38,17 +38,14 @@ export function SeasonStoryVolumeSlide({
           <Count still={still} value={slide.contributions} format={plain} />
         </BigNumber>
         <Unit index={2}>{m.season_story_volume_unit()}</Unit>
-        <div data-enter="none" className="flex flex-col items-start gap-3">
-          {slide.growth === null || !season.previous ? null : (
-            <Growth
-              pct={slide.growth}
-              year={season.year}
-              current={slide.contributions}
-              previous={season.previous}
-            />
-          )}
-          <WeekSplit weekend={slide.weekend} />
-        </div>
+        {slide.growth === null || !season.previous ? null : (
+          <Growth
+            pct={slide.growth}
+            year={season.year}
+            current={slide.contributions}
+            previous={season.previous}
+          />
+        )}
       </Part>
       <Part kind="visual">
         {/* The chart fills the visual band, so the tallest week reaches its top. */}
@@ -108,7 +105,10 @@ function Growth({
     { year: year - 1, value: previous, now: false }
   ]
   return (
-    <div className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3">
+    <div
+      data-idle="sway"
+      className="season-story-after-chart season-story-growth flex items-center gap-5 self-start rounded-2xl px-4 py-3"
+    >
       <div className="flex flex-col gap-1">
         <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
           {m.season_story_volume_growth_label({ year: year - 1 })}
@@ -134,45 +134,6 @@ function Growth({
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-/**
- * The weekday and weekend split as a second card, tilted the other way and arriving after the comparison:
- * both shares in big type over one bar split between them.
- */
-function WeekSplit({ weekend }: { weekend: number }) {
-  const parts = [
-    { label: m.season_story_volume_weekdays(), pct: 100 - weekend, main: true },
-    { label: m.season_story_volume_weekend(), pct: weekend, main: false }
-  ]
-  return (
-    <div className="season-story-after-chart season-story-split flex flex-col gap-2 rounded-2xl px-4 py-3">
-      <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
-        {m.season_story_volume_split_label()}
-      </span>
-      <div className="flex items-end gap-5">
-        {parts.map((part) => (
-          <span key={part.label} className="flex flex-col">
-            <span
-              className={cn(
-                "season-share-headline text-[clamp(1.5rem,8cqw,2.25rem)]",
-                part.main ? "text-(--screen,var(--tier))" : "text-white"
-              )}
-            >
-              {growthPercent(part.pct)}
-            </span>
-            <span className="font-mono text-[11px] font-semibold text-white/60">{part.label}</span>
-          </span>
-        ))}
-      </div>
-      <span aria-hidden className="flex h-2 w-full overflow-hidden rounded-full bg-white/40">
-        <span
-          style={{ width: `${100 - weekend}%` }}
-          className="season-story-split-bar block h-full bg-(--screen,var(--tier))"
-        />
-      </span>
     </div>
   )
 }

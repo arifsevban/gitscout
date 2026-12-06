@@ -5,6 +5,7 @@ import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/Seaso
 import { SeasonStoryFacts as Facts } from "@/features/scout/components/SeasonStoryFacts"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
 import { number } from "@/features/scout/helpers/player-text"
 import { careerYearLabel } from "@/features/scout/helpers/season"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
@@ -33,6 +34,15 @@ export function SeasonStoryCareerSlide({ slide, report, own, wide }: SeasonStory
         <div style={step(1)} data-enter="reveal">
           <SeasonHeadline as="p" text={title} className="text-[clamp(2.5rem,13cqw,4.5rem)]" />
         </div>
+        {/* Every year added up, once the bars have grown: the size of the whole career beside this year. */}
+        <TiltCard label={m.season_story_career_total_label()} tilt="right" idle="breathe">
+          <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+            {number(slide.total)}
+          </span>
+          <span className="font-mono text-[11px] font-semibold text-white/60">
+            {m.season_story_career_total_unit({ nth: slide.nth })}
+          </span>
+        </TiltCard>
       </Part>
       <Part kind="visual">
         <ol

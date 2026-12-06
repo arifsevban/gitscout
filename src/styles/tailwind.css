@@ -1432,12 +1432,27 @@
   color: var(--ink);
 }
 
+/* Moving between screens, the ground and the type colour blend into the next screen's over a short beat
+   instead of switching at once; only the colours are kept as longhands above, so they can transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .season-story-live {
+    transition:
+      background-color 450ms ease-out,
+      color 450ms ease-out;
+  }
+
+  /* The flag fades up behind the rank screen rather than appearing in one frame. */
+  .season-story-backdrop {
+    animation: season-story-fade 600ms ease-out both;
+  }
+}
+
 /* The dark screens keep the share image's ground: no glow in the screen's or the card's colour, only a faint
    neutral light from the top, as on the home and recap heroes. The screen's colour stays on its type, cards
    and bars; the filled and flag screens below keep their own backgrounds. */
 .season-story-frame:is([data-tone="top"], [data-tone="bottom"], [data-tone="center"]) {
-  background:
-    radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%), #0a0a0a;
+  background-image: radial-gradient(110% 50% at 50% 0%, rgb(255 255 255 / 0.035), transparent 80%);
+  background-color: #0a0a0a;
 }
 
 /* The two big-number screens fill the frame with their colour and set the type dark, or light over a dark
@@ -1447,9 +1462,8 @@
   --ink-soft: rgb(10 10 10 / 0.8);
   --mark: #0a0a0a;
   --track: rgb(10 10 10 / 0.22);
-  background:
-    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%),
-    var(--screen, var(--tier));
+  background-image: radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%);
+  background-color: var(--screen, var(--tier));
 }
 
 .season-story-frame[data-tone="fill"]::before {
@@ -1484,7 +1498,8 @@
 
 /* Two sides of a duel: the plain dark frame, so the two faces carry the screen. */
 .season-story-frame[data-tone="duel"] {
-  background: #0a0a0a;
+  background-image: none;
+  background-color: #0a0a0a;
 }
 
 /* The contributions screen's change against last year: a dark card on the green, tilted like the
@@ -1494,12 +1509,55 @@
   background: #0a0a0a;
   color: #fff;
   box-shadow: 0 16px 32px rgb(0 0 0 / 0.3);
-  rotate: -2deg;
+  --tilt: -2deg;
+  rotate: var(--tilt);
+}
+
+/* On a dark screen the card would vanish into the ground, so it is lifted a step and edged. */
+.season-story-frame:not([data-tone="fill"]) :is(.season-story-growth, .season-story-split) {
+  background: #1c1c1c;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 16px 32px rgb(0 0 0 / 0.4);
+}
+
+/* The rank screen's flag and first card: stacked by default, side by side when the cards need the room. */
+.season-story-place-row {
+  display: contents;
+}
+
+.season-story-place-row[data-row] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+/* A short screen (a small phone, a low window) has less room under the words. */
+@media (max-height: 720px) {
+  .season-story-place-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .season-story-face {
+    width: min(4.75rem, 24cqw);
+    height: min(4.75rem, 24cqw);
+  }
+}
+
+/* Shorter still, the rival screen has no room left for the match under the faces. */
+@media (max-height: 620px) {
+  .season-story-match {
+    display: none;
+  }
 }
 
 /* The second card leans the other way, so the two read as a loose stack. */
 .season-story-split {
-  rotate: 2deg;
+  --tilt: 2deg;
 }
 
 /* The field as a role badge on a story screen: the role's own hue, solid, so it reads over a flag too. */
@@ -1526,7 +1584,8 @@
 
 /* The opening screen: a darker frame with no glow, and the home hero's dots instead of the share image's. */
 .season-story-frame[data-tone="plain"] {
-  background: #070707;
+  background-image: none;
+  background-color: #070707;
 }
 
 .season-story-frame[data-tone="plain"]::before {
@@ -1566,7 +1625,8 @@
   /* The green label disappears on a red or green flag, so it turns white here. */
   --mark: #fff;
   --track: rgb(255 255 255 / 0.28);
-  background: #0a0a0a;
+  background-image: none;
+  background-color: #0a0a0a;
 }
 
 .season-story-backdrop {
@@ -1901,7 +1961,9 @@
 .season-story-outline {
   position: absolute;
   top: 50%;
-  left: 50%;
+  /* Turned on its side against the right edge, a safe gap in, so it leaves the words on the left: turned,
+     the digits run from about 0.4em left of the line's centre to 0.3em right of it. */
+  left: calc(100% - 1.5rem - 0.3em);
   translate: -50% -50%;
   rotate: -90deg;
   /* Small enough that all four digits fit the frame's height once turned. */
@@ -1942,24 +2004,69 @@
 
   /* After the weekly chart: its last bar lands near 300ms + 52 × 14ms + 700ms. */
   .season-story-part > .season-story-after-chart {
-    animation-delay: 1800ms;
+    animation-delay: var(--card-delay, 1800ms);
   }
 
-  /* After-chart cards stacked in a wrapper rise on their own; the wrapper itself stays put. */
-  .season-story-part > * > .season-story-after-chart {
-    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 1800ms both;
+  /* After-chart cards inside a wrapper rise on their own; the wrapper itself stays put. */
+  .season-story-part * .season-story-after-chart {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both;
   }
 
-  /* The split waits for the comparison's bars to fill (~2950ms), then the same short beat the comparison
-     waits after the chart. */
-  .season-story-part > * > .season-story-split {
-    animation-delay: 3350ms;
+  /* Once a card has risen it keeps moving a little, each in its own way, so the screen stays alive while
+     it is read: the entrance first, then a slow idle loop that starts as the entrance ends. */
+  .season-story-screen .season-story-after-chart[data-idle] {
+    animation:
+      season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--card-delay, 1800ms) both,
+      var(--idle) var(--idle-duration, 3.6s) ease-in-out calc(var(--card-delay, 1800ms) + 520ms)
+        infinite;
+  }
+
+  [data-idle="sway"] {
+    --idle: season-idle-sway;
+    --idle-duration: 6.8s;
+  }
+
+  [data-idle="float"] {
+    --idle: season-idle-float;
+    --idle-duration: 5.6s;
+  }
+
+  [data-idle="breathe"] {
+    --idle: season-idle-breathe;
+    --idle-duration: 4.8s;
+  }
+
+  [data-idle="bob"] {
+    --idle: season-idle-bob;
+    --idle-duration: 6.4s;
+  }
+
+  [data-idle="wobble"] {
+    --idle: season-idle-wobble;
+    --idle-duration: 8.4s;
+  }
+
+  [data-idle="drift"] {
+    --idle: season-idle-drift;
+    --idle-duration: 7.6s;
+  }
+
+  [data-idle="pulse"] {
+    --idle: season-idle-pulse;
+    --idle-duration: 3.6s;
+  }
+
+  /* The active-days ring draws round from empty once its card has risen. */
+  .season-story-ring {
+    animation: season-story-ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1)
+      calc(var(--card-delay, 1800ms) + 400ms) both;
   }
 
   .season-story-split-bar {
     transform-origin: left;
     animation: season-story-fill-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: 3750ms;
+    /* The bar fills just after its card has risen. */
+    animation-delay: calc(var(--card-delay, 1800ms) + 400ms);
   }
 
   /* The two years' bars fill in once the card has landed. */
@@ -3241,6 +3348,67 @@
   .recap-peek-float {
     animation-name: recap-peek-float;
     animation-duration: 5s;
+  }
+}
+
+/* Every idle loop starts and ends on the card's resting pose (0% and 100% are left out), so it eases in
+   from where the entrance left the card instead of snapping to a new angle. */
+@keyframes season-idle-sway {
+  25% {
+    rotate: calc(var(--tilt, 0deg) + 1.2deg);
+  }
+  75% {
+    rotate: calc(var(--tilt, 0deg) - 1.2deg);
+  }
+}
+
+@keyframes season-idle-float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes season-idle-breathe {
+  50% {
+    scale: 1.035;
+  }
+}
+
+@keyframes season-idle-bob {
+  50% {
+    translate: 0 -4px;
+    rotate: calc(var(--tilt, 0deg) + 1deg);
+  }
+}
+
+@keyframes season-idle-wobble {
+  30% {
+    rotate: calc(var(--tilt, 0deg) + 0.8deg);
+  }
+  70% {
+    rotate: calc(var(--tilt, 0deg) - 1.4deg);
+    scale: 1.02;
+  }
+}
+
+@keyframes season-idle-drift {
+  25% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+}
+
+@keyframes season-idle-pulse {
+  50% {
+    scale: 1.04;
+  }
+}
+
+@keyframes season-story-ring {
+  from {
+    stroke-dasharray: 0 100;
   }
 }
 

@@ -10,6 +10,8 @@ import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
+import { percent } from "@/features/scout/helpers/player-text"
 import type { SeasonStorySlide as Slide } from "@/features/scout/helpers/season-story"
 import { step } from "@/features/scout/helpers/season-story-step"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -102,6 +104,29 @@ export function SeasonStoryRivalSlide({
             side={1}
           />
         </div>
+        {/* How alike the two write, as on the profile's similar cards; nothing about the scores, so the duel
+            stays a surprise. */}
+        {slide.match !== null ? (
+          // Centred in the room between the faces and the duel button below.
+          <div data-enter="none" className="flex min-h-0 flex-1 items-center justify-center py-2">
+            <TiltCard idle="pulse" className="season-story-match self-center py-2">
+              {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
+              <span className="flex items-center gap-3">
+                <span className="season-share-headline text-[clamp(1.75rem,9cqw,2.5rem)] text-(--screen,var(--tier))">
+                  {percent(Math.round(slide.match * 100))}
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-mono text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+                    {m.suggestion_match()}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-white/60">
+                    {m.season_story_rival_match_text()}
+                  </span>
+                </span>
+              </span>
+            </TiltCard>
+          </div>
+        ) : null}
         {wide ? duel : null}
       </Part>
       {/* On a portrait screen the button takes the foot band, where every screen's last line sits. */}
@@ -135,7 +160,7 @@ function Face({
         alt=""
         width={144}
         height={144}
-        className="size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
+        className="season-story-face size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
       />
       <span className="line-clamp-2 w-full text-lg leading-tight font-bold text-balance break-words">
         {name}
