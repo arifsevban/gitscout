@@ -17,6 +17,7 @@ const WEEKEND_COLOR = "#c084fc"
 const STREAK_COLOR = "#f97316"
 const RECORD_COLOR = "#facc15"
 const CAREER_COLOR = "#60a5fa"
+const REPOS_COLOR = "#2dd4bf"
 /** A colour this dark (relative luminance) disappears into the black frame, so its glow is lifted. */
 const DARK_LUMINANCE = 0.04
 /** Over a colour this light, type reads best dark. */
@@ -71,6 +72,8 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
         const [top] = slide.languages
         return { color: lifted((top && LANGUAGE_COLORS[top.name]) ?? LANGUAGE_COLOR_FALLBACK) }
       }
+      case "repos":
+        return { color: REPOS_COLOR }
       case "place":
         // Any country's own colours, straight from its flag, so no country needs a colour of its own here.
         return slide.country

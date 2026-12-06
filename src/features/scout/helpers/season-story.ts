@@ -81,6 +81,8 @@ export type SeasonStorySlide =
       nth: number
     }
   | { kind: "languages"; languages: StoryLanguage[] }
+  /** Public repos committed to most over the last year, most first, by short name. */
+  | { kind: "repos"; repos: string[] }
   | {
       kind: "mentors"
       /**
@@ -142,6 +144,8 @@ export type SummaryFact =
 
 /** Repos the summary lists: as many as one half-width line holds stacked. */
 const MAX_SUMMARY_REPOS = 3
+/** The repos screen lists a few more than the summary has room for. */
+const MAX_STORY_REPOS = 5
 
 /** Repos a report carries; the summary shows the first few, roomier pictures more. */
 const MAX_SEASON_REPOS = 5
@@ -232,6 +236,7 @@ const SLIDE_MS = 3500
 const READING_SLIDE_MS = 5000
 const READING_SLIDES: readonly SeasonStoryKind[] = [
   "languages",
+  "repos",
   "place",
   "rival",
   "mentors",
@@ -335,6 +340,9 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
 
   const languages = storyLanguages(report.languages)
   if (languages.length > 0) slides.push({ kind: "languages", languages })
+
+  const repos = report.repos.slice(0, MAX_STORY_REPOS)
+  if (repos.length > 0) slides.push({ kind: "repos", repos })
 
   slides.push({
     kind: "place",
