@@ -139,7 +139,7 @@ function Section({ id, title, icon: Icon, children }: SectionProps) {
   return (
     // Konteyner diğer sayfalarla aynı genişlikte; okunabilirlik için bölümler dar sütunda kalır.
     <section className="flex max-w-3xl flex-col gap-3" aria-labelledby={id}>
-      <h2 id={id} className="flex items-center gap-2.5 text-xl font-semibold">
+      <h2 id={id} className="flex items-center gap-2.5 text-xl font-semibold text-balance">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <Icon aria-hidden className="size-4" />
         </span>
@@ -223,7 +223,7 @@ export function AboutPage() {
                   <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
                     <item.icon aria-hidden className="size-3.5" />
                   </span>
-                  <span className="pt-0.5">{item.question}</span>
+                  <span className="pt-0.5 text-balance">{item.question}</span>
                 </span>
               </AccordionTrigger>
               {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
@@ -257,7 +257,9 @@ export function AboutPage() {
         </p>
         {/* "Kartının kaldırılmasını mı istiyorsun?" bağlantıları buraya iner; aynı kırmızıyla eşleşir. */}
         <div id="remove-card" className="flex scroll-mt-24 flex-col gap-1">
-          <h3 className="text-sm font-semibold text-destructive">{m.remove_card_link()}</h3>
+          <h3 className="text-sm font-semibold text-balance text-destructive">
+            {m.remove_card_link()}
+          </h3>
           <p className={bodyClass}>
             <RichInlineText text={m.about_privacy_removal()} />{" "}
             <a

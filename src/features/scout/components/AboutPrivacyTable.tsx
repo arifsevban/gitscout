@@ -82,7 +82,7 @@ export function AboutPrivacyTable() {
     <ul className="surface divide-y">
       {privacyRows().map((row) => (
         <li key={row.id} className="flex flex-col gap-2 px-4 py-3 text-sm">
-          <p className="font-medium text-pretty">{row.data}</p>
+          <p className="font-medium text-balance">{row.data}</p>
           <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[1.4fr_1.2fr_1fr]">
             <div className="flex flex-col">
               <dt className="text-xs text-muted-foreground">{m.about_privacy_col_why()}</dt>
