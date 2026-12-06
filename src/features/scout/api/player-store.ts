@@ -24,6 +24,7 @@ import type { RepoCheckInput } from "@/features/scout/helpers/repo-checks"
 import { specialDayFlags } from "@/features/scout/helpers/special-days"
 import type { DayInputs } from "@/features/scout/helpers/special-days"
 import {
+  aiToolUsageSchema,
   listPlayerSchema,
   scoredPlayerSchema,
   socialLinksSchema
@@ -171,6 +172,7 @@ const profileRowSchema = summaryRowSchema.extend(accountColumnsSchema.shape).ext
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   social_links: socialLinksSchema.nullable(),
   work_style: workStyleSchema.nullable().catch(null),
+  ai_tools: aiToolUsageSchema.nullable().catch(null),
   dream_team: z.array(z.string()),
   seasons: z.array(z.number())
 })
@@ -192,6 +194,7 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
         p.facts -> 'socialLinks' as social_links,
+        p.facts -> 'aiTools' as ai_tools,
         -- A few numbers from the last year's public commits per repo, and the private contributions GitHub
         -- counts when the player lets it, for the scout note's notes on how the player works; the repo list
         -- itself never leaves the database. The profile README and .github repos
@@ -255,7 +258,8 @@ function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
       ...(row.social_links ? { socialLinks: row.social_links } : {}),
       ...(row.work_style && (row.work_style.commits > 0 || row.work_style.private > 0)
         ? { workStyle: row.work_style }
-        : {})
+        : {}),
+      ...(row.ai_tools ? { aiTools: row.ai_tools } : {})
     },
     dreamTeam: row.dream_team,
     seasons: row.seasons

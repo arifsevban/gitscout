@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { AI_TOOLS } from "@/features/scout/constants/ai-tools.constants"
 import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -24,6 +25,12 @@ export const socialLinksSchema = z.object({
   website: z.string().optional(),
   x: z.string().optional(),
   linkedin: z.string().optional()
+})
+
+export const aiToolUsageSchema = z.object({
+  commits: z.number(),
+  assisted: z.number(),
+  tools: z.array(z.object({ tool: z.enum(AI_TOOLS), name: z.string(), commits: z.number() }))
 })
 
 const playerFactsSchema = z.object({
@@ -113,7 +120,8 @@ const playerFactsSchema = z.object({
     .array(z.object({ repo: z.string(), commits: z.number(), stars: z.number() }))
     .optional(),
   ownOrgPrs: z.array(z.object({ org: z.string(), prs: z.number() })).optional(),
-  socialLinks: socialLinksSchema.optional()
+  socialLinks: socialLinksSchema.optional(),
+  aiTools: aiToolUsageSchema.optional()
 })
 
 export const storedPlayerSchema: z.ZodType<StoredPlayer> = z.object({
