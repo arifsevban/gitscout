@@ -299,6 +299,7 @@ describe("OG image responses", () => {
       code: "abcdefghjk",
       name: "Friends",
       ownerLogin: "Octocat",
+      successor: null,
       month: "2026-12-01",
       daysLeft: 28,
       full: false,
