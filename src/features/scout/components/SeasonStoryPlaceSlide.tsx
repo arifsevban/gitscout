@@ -96,7 +96,9 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         {wide ? null : figure}
         {wide ? null : field}
       </Part>
-      <Part kind="visual">
+      {/* Portrait: the flag on the left under the words, the second place across on the right in the room
+          below, reaching into the foot band. */}
+      <Part kind="visual" deep={!wide}>
         {wide ? (
           <div style={step(1)} data-enter="none" className="mt-auto flex flex-col gap-6">
             {flag}
@@ -105,12 +107,18 @@ export function SeasonStoryPlaceSlide({ slide, report, still, wide }: SeasonStor
         ) : (
           flag
         )}
-        {wide ? null : second}
+        {wide || !second ? null : (
+          <div data-enter="none" className="my-auto w-[min(100%,14.5rem)] self-end">
+            {second}
+          </div>
+        )}
       </Part>
-      <Part kind="tail">
-        {wide ? field : null}
-        {wide ? second : null}
-      </Part>
+      {wide ? (
+        <Part kind="tail">
+          {field}
+          {second}
+        </Part>
+      ) : null}
     </Screen>
   )
 }
@@ -194,7 +202,7 @@ function OtherPlace({
     <TiltCard
       label={country ? countryName(country) : m.season_story_place_card_world()}
       tilt="right"
-      className="w-[min(100%,16rem)]"
+      className="w-full"
     >
       <span className="flex items-center justify-between gap-3">
         {name}
