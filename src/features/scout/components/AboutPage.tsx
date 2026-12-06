@@ -26,13 +26,10 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
-import { AboutCurveChart } from "@/features/scout/components/AboutCurveChart"
 import { AboutFormulaSource } from "@/features/scout/components/AboutFormulaSource"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
-import { AboutScoreSteps } from "@/features/scout/components/AboutScoreSteps"
 import { aboutPartsExample, AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
-import { AboutWeightBar } from "@/features/scout/components/AboutWeightBar"
 import { AboutWorkedExample } from "@/features/scout/components/AboutWorkedExample"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
@@ -49,6 +46,7 @@ import {
   SNAPSHOT_SCHEDULE
 } from "@/features/scout/constants/scoring.constants"
 import { number, percent } from "@/features/scout/helpers/player-text"
+import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -163,14 +161,12 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
-        <AboutScoreSteps />
-        <AboutWeightBar />
+        <RichText
+          className={bodyClass}
+          text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
+        />
         <AboutStatsTable />
         <RichText className={bodyClass} text={aboutPartsExample()} />
-        <AboutCurveChart />
-        <p className={bodyClass}>
-          <RichInlineText text={m.about_score_curve_note()} />
-        </p>
         <p className={bodyClass}>
           <RichInlineText
             text={m.about_score_note({

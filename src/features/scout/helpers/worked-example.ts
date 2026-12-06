@@ -3,11 +3,11 @@ import { STAT_ORDER, STAT_WEIGHTS } from "@/features/scout/constants/scoring.con
 import { toExactDisplayScore } from "@/features/scout/helpers/compute-stats"
 import { sampleFacts } from "@/features/scout/helpers/sample-facts"
 import { scorePlayer } from "@/features/scout/helpers/score-player"
-import type { Rarity, StatKey } from "@/features/scout/types/player.types"
+import type { Rarity, ScoredPlayer, StatKey } from "@/features/scout/types/player.types"
 
 /**
- * A fixed day for the example: the sample's calendar is built back from "now", and the About page is cached,
- * so a moving date would change the numbers daily and could differ between server and browser.
+ * A fixed day for the sample: its calendar is built back from "now", and the About page is cached, so a
+ * moving date would change the numbers daily and could differ between server and browser.
  */
 export const WORKED_EXAMPLE_DATE = new Date("2026-12-01T12:00:00Z")
 
@@ -26,15 +26,14 @@ export type WorkedExample = {
   rarity: Rarity
 }
 
-/** The rating of the sample player worked out step by step, from the same functions that score real cards. */
-export function workedExample(): WorkedExample | null {
-  const sample = SAMPLE_PLAYERS.find((item) => item.login === EXAMPLE_LOGIN)
-  if (!sample) return null
-  const player = scorePlayer(sampleFacts(sample, WORKED_EXAMPLE_DATE), WORKED_EXAMPLE_DATE)
+/** A scored card's rating worked out step by step: raw stats, times their weights, summed, then curved. */
+export function workedExampleFor(
+  player: Pick<ScoredPlayer, "name" | "stats" | "ovr" | "rarity">
+): WorkedExample {
   const rows = STAT_ORDER.map((key) => {
-    const raw = player.stats[key].raw
+    const { raw, value } = player.stats[key]
     const weight = STAT_WEIGHTS[key]
-    return { key, shown: player.stats[key].value, raw, weight, contribution: raw * weight }
+    return { key, shown: value, raw, weight, contribution: raw * weight }
   })
   const total = rows.reduce((sum, row) => sum + row.contribution, 0)
   return {
@@ -45,4 +44,13 @@ export function workedExample(): WorkedExample | null {
     ovr: player.ovr,
     rarity: player.rarity
   }
+}
+
+/** The sample player's example, scored by the same functions as real cards on a fixed day. */
+export function sampleWorkedExample(): WorkedExample | null {
+  const sample = SAMPLE_PLAYERS.find((item) => item.login === EXAMPLE_LOGIN)
+  if (!sample) return null
+  return workedExampleFor(
+    scorePlayer(sampleFacts(sample, WORKED_EXAMPLE_DATE), WORKED_EXAMPLE_DATE)
+  )
 }

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest"
 import { SAMPLE_PLAYERS } from "@/features/scout/constants/sample-players.constants"
 import { sampleFacts } from "@/features/scout/helpers/sample-facts"
 import { scorePlayer } from "@/features/scout/helpers/score-player"
-import { WORKED_EXAMPLE_DATE, workedExample } from "@/features/scout/helpers/worked-example"
+import { sampleWorkedExample, WORKED_EXAMPLE_DATE } from "@/features/scout/helpers/worked-example"
 
 describe("workedExample", () => {
   it("adds up to the rating scorePlayer gives the same sample", () => {
-    const example = workedExample()
+    const example = sampleWorkedExample()
     const sample = SAMPLE_PLAYERS.find((item) => item.login === "sample-gold")
     if (!example || !sample) throw new Error("missing sample")
     const player = scorePlayer(sampleFacts(sample, WORKED_EXAMPLE_DATE), WORKED_EXAMPLE_DATE)

@@ -1,33 +1,80 @@
+import { useState } from "react"
+
+import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 
+import { Skeleton } from "@/components/ui/skeleton"
+import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { AboutStatCode } from "@/features/scout/components/AboutStatCode"
+import { PlayerCombobox } from "@/features/scout/components/PlayerCombobox"
 import { percent, rarityLabel, statLabel } from "@/features/scout/helpers/player-text"
-import { workedExample } from "@/features/scout/helpers/worked-example"
+import { sampleWorkedExample, workedExampleFor } from "@/features/scout/helpers/worked-example"
+import type { WorkedExample } from "@/features/scout/helpers/worked-example"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-const oneDecimal = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
-    value
-  )
-
-const twoDecimals = (value: number) =>
-  new Intl.NumberFormat(getLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    value
-  )
+const formatDecimals = (value: number, digits: number) =>
+  new Intl.NumberFormat(getLocale(), {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }).format(value)
 
 const numberCell = "px-2 py-1.5 text-end font-mono text-xs tabular-nums sm:text-sm"
 
-/** One sample player's rating worked out: raw stats, times their weights, summed, then curved. */
+/**
+ * A rating worked out: raw stats, times their weights, summed, then curved. It opens on the sample player;
+ * picking someone loads their card the way their profile does (the same cached read and client cache), so
+ * it costs no more than opening that profile.
+ */
 export function AboutWorkedExample() {
-  const example = workedExample()
-  if (!example) return null
+  const [picked, setPicked] = useState<ListPlayer | null>(null)
+  const player = useQuery({
+    ...playerQueryOptions(picked?.login ?? ""),
+    enabled: picked !== null
+  })
+  const sample = sampleWorkedExample()
+  const example = picked && player.data ? workedExampleFor(player.data) : picked ? null : sample
 
   return (
-    <figure className="surface flex flex-col gap-2 overflow-x-auto p-3 sm:p-4">
-      <figcaption className="text-sm font-medium text-balance">
-        {m.about_example_title({ name: example.name })}
-      </figcaption>
+    <figure className="surface flex flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <figcaption className="text-sm font-medium text-balance">
+          {m.about_example_title({ name: example?.name ?? picked?.name ?? "" })}
+          {picked ? null : (
+            <span className="ms-2 text-xs font-normal text-muted-foreground">
+              {m.about_example_sample()}
+            </span>
+          )}
+        </figcaption>
+        <div className="sm:w-64">
+          <PlayerCombobox
+            id="about-example-player"
+            value={picked}
+            onChange={setPicked}
+            placeholder={m.about_example_pick()}
+          />
+        </div>
+      </div>
+      {example ? (
+        <ExampleTable example={example} />
+      ) : player.isError ? (
+        <p className="text-sm text-muted-foreground">{m.about_example_error()}</p>
+      ) : (
+        <div className="flex flex-col gap-2" aria-busy>
+          <span className="sr-only">{m.about_example_loading()}</span>
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="h-8 w-full" />
+          ))}
+        </div>
+      )}
+    </figure>
+  )
+}
+
+function ExampleTable({ example }: { example: WorkedExample }) {
+  return (
+    <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-xs text-muted-foreground">
@@ -61,11 +108,11 @@ export function AboutWorkedExample() {
               <td className={cn(numberCell, "hidden text-muted-foreground sm:table-cell")}>
                 {row.shown}
               </td>
-              <td className={numberCell}>{oneDecimal(row.raw)}</td>
+              <td className={numberCell}>{formatDecimals(row.raw, 1)}</td>
               <td className={cn(numberCell, "text-muted-foreground")}>
                 {m.about_example_times({ weight: percent(row.weight * 100) })}
               </td>
-              <td className={cn(numberCell, "pe-0")}>{twoDecimals(row.contribution)}</td>
+              <td className={cn(numberCell, "pe-0")}>{formatDecimals(row.contribution, 2)}</td>
             </tr>
           ))}
         </tbody>
@@ -75,7 +122,7 @@ export function AboutWorkedExample() {
               {m.about_example_total()}
             </th>
             <td className={cn(numberCell, "pe-0 font-semibold text-foreground")}>
-              {twoDecimals(example.total)}
+              {formatDecimals(example.total, 2)}
             </td>
           </tr>
           <tr className="border-t">
@@ -84,13 +131,13 @@ export function AboutWorkedExample() {
             </th>
             <td className={cn(numberCell, "pe-0 font-semibold text-foreground")}>
               {m.about_example_rating_value({
-                exact: twoDecimals(example.exact),
+                exact: formatDecimals(example.exact, 2),
                 ovr: example.ovr
               })}
             </td>
           </tr>
         </tfoot>
       </table>
-    </figure>
+    </div>
   )
 }
