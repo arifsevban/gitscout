@@ -20,18 +20,18 @@ function renderTip(login = "octocat") {
   )
 }
 
-const settingLink = () => screen.queryByRole("link", { name: /Open the GitHub setting/ })
+const settingLink = () => screen.queryByRole("link", { name: /Open your GitHub profile/ })
 
 afterEach(() => vi.clearAllMocks())
 
 describe("PrivateContributionsTip", () => {
-  it("shows the owner the GitHub setting when no private contributions count", async () => {
+  it("links the owner to their GitHub profile when no private contributions count", async () => {
     getViewer.mockResolvedValue({ login: "Octocat", privateContributions: 0 })
     renderTip()
 
-    expect(await screen.findByRole("link", { name: /Open the GitHub setting/ })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: /Open your GitHub profile/ })).toHaveAttribute(
       "href",
-      "https://github.com/settings/profile"
+      "https://github.com/octocat"
     )
   })
 

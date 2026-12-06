@@ -6,11 +6,15 @@ import { trackEvent } from "@/lib/analytics"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
+import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import * as m from "@/paraglide/messages.js"
 
-/** GitHub's public profile settings, where "Include private contributions on my profile" lives. */
-const GITHUB_PROFILE_SETTINGS_URL = "https://github.com/settings/profile"
+/**
+ * The person's own GitHub profile: the private contributions switch sits under "Contribution settings" above
+ * its contribution calendar (it moved there from the profile settings page).
+ */
+const githubProfileUrl = (login: string) => `https://github.com/${encodeURIComponent(login)}`
 
 type PrivateContributionsTipProps = {
   login: string
@@ -40,10 +44,13 @@ export function PrivateContributionsTip({
           <LockKeyhole aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           {m.private_tip_title()}
         </p>
-        <p className="text-xs text-pretty text-muted-foreground">{m.private_tip_body()}</p>
+        {/* Only the signed-in owner sees this, and signing in verifies, so the card follows the verified cycle. */}
+        <p className="text-xs text-pretty text-muted-foreground">
+          {m.private_tip_body()} {m.private_tip_refresh({ days: REFRESH.verifiedMaxAgeDays })}
+        </p>
       </div>
       <a
-        href={GITHUB_PROFILE_SETTINGS_URL}
+        href={githubProfileUrl(login)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() =>

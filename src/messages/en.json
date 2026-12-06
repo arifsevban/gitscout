@@ -359,6 +359,8 @@
   "radar_label": "Stat profile chart",
   "radar_axis_name": "{label}: {value}",
   "radar_axis_part": "{label} {points}/{max}",
+  "radar_raw_label": "Raw score → on the card",
+  "radar_raw_to_card": "{raw} → {value}",
   "repo_count": "{count} repos",
   "position_roles": "Area shares",
   "position_no_repos": "No public repos to work out the role from yet.",
@@ -1196,8 +1198,16 @@
   "login_benefit_score_tips_title": "Rating tips",
   "login_benefit_score_tips": "Advice for your card",
   "private_tip_title": "Your private contributions don't seem to count",
-  "private_tip_body": "Turn on \"Include private contributions on my profile\" on GitHub and your contribution counts from private repos add to your rating too. Repo names and code stay hidden. Your rating updates at the next weekly refresh.",
-  "private_tip_action": "Open the GitHub setting",
+  "private_tip_body": "On your GitHub profile, turn on Contribution settings > Private contributions above the contribution calendar and your contribution counts from private repos add to your rating too. Repo names and code stay hidden.",
+  "private_tip_refresh": {
+    "declarations": ["input days", "local daysPlural = days: plural"],
+    "selectors": ["daysPlural"],
+    "match": {
+      "daysPlural=one": "Your rating updates within {days} day.",
+      "daysPlural=other": "Your rating updates within {days} days."
+    }
+  },
+  "private_tip_action": "Open your GitHub profile",
   "meta_league": "Friend league · Gitscout",
   "meta_league_page": "{name} · Friend league · Gitscout",
   "dialog_close": "Close",

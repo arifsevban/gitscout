@@ -1,8 +1,8 @@
 import { AboutFormulaSource } from "@/features/scout/components/AboutFormulaSource"
-import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { aboutPartsExample, AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
 import { AboutWorkedExample } from "@/features/scout/components/AboutWorkedExample"
 import { PageHeader } from "@/features/scout/components/PageHeader"
+import { RarityLegend } from "@/features/scout/components/RarityLegend"
 import { RatingCurveChart } from "@/features/scout/components/RatingCurveChart"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import { ACT, COM, RARITY_THRESHOLDS } from "@/features/scout/constants/scoring.constants"
@@ -44,7 +44,7 @@ export function RatingPage() {
             })}
           />
         </p>
-        <AboutRarityLegend />
+        <RarityLegend />
         <RatingCurveChart />
       </div>
 
