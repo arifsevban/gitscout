@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Download, FileText, Link2, Share2, Swords } from "lucide-react"
+import { Download, FileText, Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -23,6 +23,7 @@ import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ChallengeButton } from "@/features/scout/components/ChallengeButton"
+import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
 import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -163,10 +164,11 @@ export function CardActions({
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
             DUEL_SLOT_CLASS,
+            "duel-trigger",
             isOwnerPending && "in-data-signed-in:invisible"
           )}
         >
-          <Swords aria-hidden />
+          <DuelSwordsIcon />
           {m.duel_button()}
         </Link>
       )}
