@@ -30,7 +30,6 @@ import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
-import { STAT_TIER_TEXT } from "@/features/scout/constants/stat-tier.constants"
 import { creatorCardFor } from "@/features/scout/helpers/creator-card"
 import { extraColumnLabel, extraColumnShort } from "@/features/scout/helpers/extra-column-text"
 import {
@@ -75,8 +74,13 @@ const statColumns = STAT_ORDER.map((key) =>
     meta: { align: "center", label: () => statLabel(key) },
     cell: (info) => {
       const value = info.getValue()
-      // Regular weight: the colors compare rows, the rating chip stays the loudest number in the row.
-      return <span className={STAT_TIER_TEXT[statTier(value)]}>{value}</span>
+      // One color like the card's stats; only an elite value stands out. A five-step scale on six columns
+      // outshouted the rating chip, which stays the loudest number in the row.
+      return (
+        <span className={statTier(value) === "elite" ? "text-stat-elite" : "text-foreground/85"}>
+          {value}
+        </span>
+      )
     }
   })
 )
@@ -500,9 +504,14 @@ export function LeaderboardTable({
                           languageShown &&
                           extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
                           "max-w-52",
+                        // The change column beside the rank takes a little more from the name.
                         cell.column.id === "name" &&
                           full &&
-                          (tight || extraColumns.includes("trend") ? "max-w-48" : "max-w-52"),
+                          (tight && changeShown
+                            ? "max-w-44"
+                            : tight || extraColumns.includes("trend")
+                              ? "max-w-48"
+                              : "max-w-52"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >

@@ -22,8 +22,8 @@ export const Route = createFileRoute("/{-$lang}/leaderboard")({
   search: { middlewares: [stripSearchParams(leaderboardSearchDefaults)] },
   // The search box is left out of the deps: typing is debounced in the page, not reloaded per keystroke.
   // A shared link with `?q=` still renders server-side because the loader reads it once from the URL.
-  // `top` only switches between two lists the page already has, `hide` only hides columns, and `cols` mostly
-  // shows fields the rows already carry, so none reloads; the trend and the rank change bring their own data.
+  // `top` only switches between two lists the page already has, `hide` mostly hides columns, and `cols` mostly
+  // shows fields the rows already carry, so they don't reload; the trend and the rank change bring their own data.
   loaderDeps: ({ search: { q: _q, top: _top, hide, cols, ...rest } }) => ({
     ...rest,
     trend: showsTrend(cols),
