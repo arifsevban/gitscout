@@ -267,13 +267,6 @@ function firstYear(career: readonly YearlyTotal[], year: number): number {
   return Math.min(year, ...career.filter((entry) => entry.total > 0).map((entry) => entry.year))
 }
 
-/** The weekend's share of contributions in whole percent; weekdays run from Monday, so the last two count. */
-export function weekendShare(weekdays: readonly number[]): number {
-  const total = weekdays.reduce((sum, count) => sum + count, 0)
-  if (total === 0) return 0
-  return Math.round((((weekdays[5] ?? 0) + (weekdays[6] ?? 0)) / total) * 100)
-}
-
 /** Cards shown where to start when they have no public repos: the two lower tiers. */
 const START_TIERS: readonly Rarity[] = ["bronze", "silver"]
 
@@ -296,7 +289,7 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
       activeWeeks: season.activeWeeks,
       weeks: season.weeks,
       peak: season.peakWeek,
-      weekend: weekendShare(season.weekdays)
+      weekend: Math.round((season.weekendShare ?? 0) * 100)
     })
   }
 

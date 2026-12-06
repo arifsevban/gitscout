@@ -9,8 +9,7 @@ import {
   seasonStorySlideMs,
   seasonStorySlides,
   storyFigureSize,
-  storyScreenName,
-  weekendShare
+  storyScreenName
 } from "@/features/scout/helpers/season-story"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -410,16 +409,5 @@ describe("calendarBands", () => {
     expect(bands[1]).toMatchObject({ firstColumn: 17, columns: 19 })
     expect(bands[1]?.months.map((month) => month.month)).toEqual([4, 5, 6, 7])
     expect(bands[0]?.months[0]).toEqual({ month: 0, column: 0 })
-  })
-})
-
-describe("weekendShare", () => {
-  it("counts Saturday and Sunday, the last two days of a week that starts on Monday", () => {
-    expect(weekendShare([10, 10, 10, 10, 10, 25, 25])).toBe(50)
-    expect(weekendShare([3, 0, 0, 0, 0, 0, 1])).toBe(25)
-  })
-
-  it("is zero for a year with nothing", () => {
-    expect(weekendShare([0, 0, 0, 0, 0, 0, 0])).toBe(0)
   })
 })
