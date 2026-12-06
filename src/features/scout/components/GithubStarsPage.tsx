@@ -16,8 +16,9 @@ import {
 } from "@/features/scout/constants/github-star.constants"
 import * as m from "@/paraglide/messages.js"
 
-// Same 3-column rhythm as HallOfFamePage (three 304px cards and 32px column gaps fill max-w-5xl).
-const GRID_CLASS = "grid justify-items-center gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3"
+// Four 256px cards and 24px column gaps fill max-w-6xl; descriptionless cards stay legible at this size.
+const GRID_CLASS =
+  "grid justify-items-center gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-4 xl:gap-x-6"
 
 /**
  * Showcase of every GitHub Stars member's card, in name order.
@@ -37,7 +38,7 @@ export function GithubStarsPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6 xl:max-w-6xl"
     >
       <div className="flex flex-col gap-4">
         <PageHeader title={m.github_stars_title()} className="max-w-3xl">
@@ -78,14 +79,14 @@ export function GithubStarsPage() {
       <section aria-label={m.github_stars_title()} className="pt-2 pb-6">
         <ul className={GRID_CLASS}>
           {players.map((player) => (
-            <li key={player.login} className="w-full max-w-80 xl:max-w-76">
-              <div data-rarity={player.rarity} className="relative xl:h-114 xl:w-76">
+            <li key={player.login} className="w-full max-w-80 xl:max-w-64">
+              <div data-rarity={player.rarity} className="relative xl:h-96 xl:w-64">
                 <div
                   aria-hidden
                   className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
                 />
-                {/* Wide screens fit three cards in the page; the scale sits outside the card itself. */}
-                <div className="xl:w-80 xl:origin-top-left xl:scale-95">
+                {/* Wide screens fit four cards in the page; the scale sits outside the card itself. */}
+                <div className="xl:w-80 xl:origin-top-left xl:scale-80">
                   <Link
                     to="/{-$lang}/u/$username"
                     params={{ lang, username: player.login }}

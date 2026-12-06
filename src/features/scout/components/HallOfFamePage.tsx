@@ -17,8 +17,9 @@ import { toFallbackCreatorPlayer } from "@/features/scout/helpers/creator-card"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-// Matches SpecialCardsPage's 3-column rhythm (three 304px cards and 32px column gaps fill max-w-5xl).
-const GRID_CLASS = "grid justify-items-center gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3"
+// Four 256px cards and 24px column gaps fill max-w-6xl; descriptionless cards stay legible at this size.
+const GRID_CLASS =
+  "grid justify-items-center gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-4 xl:gap-x-6"
 
 /**
  * Dedicated Hall of Fame showcase for custom signature cards honoring notable developers.
@@ -39,7 +40,7 @@ export function HallOfFamePage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6 xl:max-w-6xl"
     >
       <div className="flex flex-col gap-4">
         <PageHeader title={m.hall_of_fame_title()} className="max-w-3xl">
@@ -64,18 +65,18 @@ export function HallOfFamePage() {
             const player =
               byLogin.get(creator.login.toLowerCase()) ?? toFallbackCreatorPlayer(creator)
             return (
-              <li key={creator.id} className="w-full max-w-80 xl:max-w-76">
+              <li key={creator.id} className="w-full max-w-80 xl:max-w-64">
                 <div
                   data-rarity={player.rarity}
                   style={{ "--frame-2": creator.theme.line }}
-                  className="relative xl:h-114 xl:w-76"
+                  className="relative xl:h-96 xl:w-64"
                 >
                   <div
                     aria-hidden
                     className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
                   />
-                  {/* Wide screens fit three cards in the page; the scale sits outside the card itself. */}
-                  <div className="xl:w-80 xl:origin-top-left xl:scale-95">
+                  {/* Wide screens fit four cards in the page; the scale sits outside the card itself. */}
+                  <div className="xl:w-80 xl:origin-top-left xl:scale-80">
                     <Link
                       to="/{-$lang}/u/$username"
                       params={{ lang, username: creator.login }}
