@@ -1403,7 +1403,7 @@
   "trait_activity": "Activity",
   "trait_activity_value": "contributions, last 12 months",
   "trait_consistency": "Consistency",
-  "trait_consistency_value": "active days, last 365",
+  "trait_consistency_value": "active days",
   "trait_team": "Teamwork",
   "trait_team_own": "Mostly own projects",
   "trait_team_team": "Mostly team projects",

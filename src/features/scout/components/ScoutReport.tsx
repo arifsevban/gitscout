@@ -4,7 +4,7 @@ import {
   Activity,
   CalendarCheck,
   Fingerprint,
-  MoveRight,
+  Minus,
   Star,
   TrendingDown,
   TrendingUp,
@@ -204,7 +204,7 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
         </p>
       ) : pace && pace.from + pace.to > 0 ? (
         <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
-          <MoveRight aria-hidden className="size-4 shrink-0" />
+          <Minus aria-hidden className="size-4 shrink-0" />
           {pace.to === 0
             ? m.personal_tempo_none()
             : m.personal_tempo_steady({ to: number(pace.to) })}
