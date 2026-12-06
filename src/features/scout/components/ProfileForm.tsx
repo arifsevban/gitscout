@@ -175,6 +175,9 @@ export function ProfileForm({
     return first ? [first] : []
   })
 
+  // A dirty form with every step closed still needs a way to save: the bar.
+  const barSaves = isDirty && openSteps.length === 0
+
   /** Değişen alanları sırayla kaydeder; başarısız adımda durur. `true` hepsi kaydedildiyse. */
   const persist = async (values: ProfileFormValues): Promise<boolean> => {
     const defaults = form.formState.defaultValues ?? {}
@@ -262,7 +265,11 @@ export function ProfileForm({
         : TEAM_NAMES[draft.favoriteTeam]
       : null,
     place:
-      [draft.country ? countryName(draft.country) : null, draft.city?.trim() || null]
+      [
+        // "From GitHub" still shows the country the card reads from the GitHub location.
+        draft.country ? countryName(draft.country) : cardCountry ? countryName(cardCountry) : null,
+        draft.city?.trim() || null
+      ]
         .filter(Boolean)
         .join(" · ") || null,
     about:
@@ -527,7 +534,12 @@ export function ProfileForm({
               </AccordionTrigger>
               <AccordionContent className="flex flex-col gap-5 px-4 pt-1 pb-4">
                 {stepFields[step]}
-                <div className="flex justify-end">
+                <div className="flex justify-end gap-2">
+                  {isDirty && !isSubmitting ? (
+                    <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>
+                      {m.settings_cancel()}
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     size="sm"
@@ -557,24 +569,26 @@ export function ProfileForm({
         </p>
       ) : null}
 
-      {/* Dar ekranda çubuk ekranın altına yapışır: form uzunken Kaydet ve kart önizlemesi hep elde. Genişte
-          yalnızca kaydedilmemiş değişiklik varken çıkar; adımların kendi butonu da kaydeder. */}
-      {isDirty || footerStart ? (
+      {/* While a step is open its own button saves, so the bar only carries Save once every step is closed. On
+          narrow screens the bar sticks to the bottom and also holds the card preview button. */}
+      {barSaves || footerStart ? (
         <div
           className={cn(
             "flex items-center justify-end gap-2 border-t p-4 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:rounded-b-xl max-md:bg-card max-md:pb-[max(1rem,env(safe-area-inset-bottom))]",
-            !isDirty && "md:hidden"
+            !barSaves && "md:hidden"
           )}
         >
           {footerStart ? <div className="me-auto">{footerStart}</div> : null}
-          {isDirty && !isSubmitting ? (
+          {barSaves && !isSubmitting ? (
             <Button type="button" size="sm" variant="ghost" onClick={() => form.reset()}>
               {m.settings_cancel()}
             </Button>
           ) : null}
-          <Button type="submit" size="sm" disabled={!isDirty || isSubmitting}>
-            {isSubmitting ? m.settings_saving() : m.settings_save()}
-          </Button>
+          {barSaves ? (
+            <Button type="submit" size="sm" disabled={isSubmitting}>
+              {isSubmitting ? m.settings_saving() : m.settings_save()}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </form>

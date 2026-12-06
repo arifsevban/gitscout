@@ -1,29 +1,22 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import * as m from "@/paraglide/messages.js"
 
-/** Profil formundaki bir alan: etiket satırı ve denetim. */
-function FieldSkeleton() {
+/** One collapsed step of the profile form: the status circle, the title and the summary under it. */
+function StepSkeleton() {
   return (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-9 w-full" />
-    </div>
-  )
-}
-
-/** Yan yana iki alan; formdaki çiftlerle aynı ızgara. */
-function PairSkeleton() {
-  return (
-    <div className="grid items-start gap-x-6 gap-y-5 sm:grid-cols-2">
-      <FieldSkeleton />
-      <FieldSkeleton />
+    <div className="flex items-center gap-3 border-t px-4 py-3.5">
+      <Skeleton className="size-6 shrink-0 rounded-full" />
+      <div className="flex flex-1 flex-col gap-1.5">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-3 w-24" />
+      </div>
     </div>
   )
 }
 
 /**
  * Ayarlar içeriği yüklenirken gösterilir. Yerleşim `SettingsContent` ile aynı: solda kart önizlemesi ve
- * özel kart seçici, sağda profil formu ve README rozeti bölümü.
+ * özel kart seçici, sağda adımlı profil formu, e-posta tercihleri ve README tanıtımı.
  */
 export function SettingsSkeleton() {
   return (
@@ -37,27 +30,18 @@ export function SettingsSkeleton() {
         <Skeleton className="h-3 w-24" />
       </aside>
       <div aria-hidden className="flex min-w-0 flex-col gap-6">
-        <div className="surface flex flex-col gap-6 p-4">
-          <Skeleton className="h-4 w-16" />
-          {/* Kişisel bilgiler: iki çift; kart: bir çift; rüya takımı: tek alan. */}
-          <div className="flex flex-col gap-5">
-            <Skeleton className="h-3 w-28" />
-            <PairSkeleton />
-            <PairSkeleton />
+        {/* The completion meter and the four steps, then the email choices and the README teaser. */}
+        <div className="surface flex flex-col">
+          <div className="flex flex-col gap-3 p-4">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-1.5 w-full rounded-full" />
           </div>
-          <div className="flex flex-col gap-5 pt-2">
-            <Skeleton className="h-3 w-12" />
-            <PairSkeleton />
-          </div>
-          <div className="flex flex-col gap-2 pt-2">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-3 w-2/3" />
-            <Skeleton className="h-9 w-full" />
-          </div>
-          <div className="-mx-4 flex justify-end border-t px-4 pt-4">
-            <Skeleton className="h-8 w-20" />
-          </div>
+          <StepSkeleton />
+          <StepSkeleton />
+          <StepSkeleton />
+          <StepSkeleton />
         </div>
+        <Skeleton className="h-36 w-full rounded-xl" />
         <Skeleton className="h-56 w-full rounded-xl" />
       </div>
     </div>

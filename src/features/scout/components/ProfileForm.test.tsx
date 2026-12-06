@@ -89,7 +89,7 @@ describe("ProfileForm", () => {
 
     await openStep(user, "place")
     await user.type(screen.getByLabelText("City"), "İzmir")
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
 
     // Doğrulama eşzamansız: kayıt isteği tıklamadan bir süre sonra gider.
     await waitFor(() =>
@@ -141,7 +141,7 @@ describe("ProfileForm", () => {
     await openStep(user, "dream")
     await user.click(screen.getByPlaceholderText("Search and add a developer"))
     await user.click(await screen.findByRole("option", { name: /ada/ }))
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save and finish" }))
 
     await waitFor(() =>
       expect(updateProfileDetails).toHaveBeenCalledWith({
@@ -159,15 +159,17 @@ describe("ProfileForm", () => {
     await userEvent
       .setup({ pointerEventsCheck: 0 })
       .click(await screen.findByRole("menuitemradio", { name: "Beşiktaş" }))
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
 
     await waitFor(() =>
       expect(updateProfileDetails).toHaveBeenCalledWith({ data: { favoriteTeam: "besiktas" } })
     )
 
+    // Saving moved on to the next step; the team step opens again.
+    await openStep(user, "team")
     await user.click(screen.getByRole("button", { name: /^Your favorite team/ }))
     await user.click(await screen.findByRole("menuitemradio", { name: "No team" }))
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
 
     await waitFor(() =>
       expect(updateProfileDetails).toHaveBeenLastCalledWith({ data: { favoriteTeam: null } })
@@ -182,7 +184,7 @@ describe("ProfileForm", () => {
     expect(screen.queryByRole("radio", { name: "GitHub Star card" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("radio", { name: "Team card (Beşiktaş)" }))
-    await user.click(screen.getByRole("button", { name: "Save" }))
+    await user.click(screen.getByRole("button", { name: "Save and continue" }))
 
     await waitFor(() =>
       expect(updateProfileDetails).toHaveBeenCalledWith({ data: { cardFace: "team" } })
@@ -213,7 +215,22 @@ describe("ProfileForm", () => {
     // Nobody matches "zzz", so the list stays open saying so; closing it shows the form again.
     await user.keyboard("{Escape}")
     // Form hâlâ kaydedilmemiş değişiklik taşır.
-    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
+    expect(screen.getByRole("button", { name: "Save and finish" })).toBeEnabled()
+  })
+
+  it("adımlar kapalıyken kaydedilmemiş değişiklik alt çubuktan kaydedilir", async () => {
+    const user = renderForm()
+
+    await openStep(user, "place")
+    await user.type(screen.getByLabelText("City"), "İzmir")
+    // While a step is open, only its own button saves.
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: STEP_NAMES.place }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(updateProfileDetails).toHaveBeenCalledWith({ data: { city: "İzmir" } })
+    )
   })
 
   it("ilk eksik adım açık başlar, dolu adımlar işaretlenir", () => {
@@ -246,5 +263,7 @@ describe("ProfileForm", () => {
         "true"
       )
     )
+    // The meter counts what is saved: the city is the first of five.
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "20")
   })
 })

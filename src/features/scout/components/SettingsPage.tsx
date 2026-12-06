@@ -60,7 +60,8 @@ export function SettingsPage() {
           <SettingsSkeleton />
         </>
       ) : !viewer ? (
-        <div className="pt-4">
+        // The page's top padding shrank for the card row; the sign-in panel keeps the room it had.
+        <div className="pt-8">
           <SignInPanel
             placement="settings"
             title={m.settings_signed_out_title()}
@@ -90,7 +91,7 @@ export function SettingsPage() {
               </span>
               {viewer.verifiedAt ? (
                 <>
-                  <span aria-hidden className="h-4 w-px bg-border" />
+                  <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
                   <span>
                     {m.settings_verified_since({
                       date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "long" }).format(
