@@ -54,9 +54,10 @@ function rankMatches(
     return nearest.map(({ candidate }) => ({ player: candidate, shared: [], match: null }))
   }
 
+  // Someone always answers: with nobody that close, the nearest few are matched instead.
+  const near = nearest.filter(({ apart }) => apart <= MAX_APART)
   return (
-    nearest
-      .filter(({ apart }) => apart <= MAX_APART)
+    (near.length > 0 ? near : nearest.slice(0, SIMILAR_LIMIT))
       .map(({ candidate, apart }) => {
         const theirs = cleanMix(mixes[candidate.login] ?? [], candidate.position)
         const fit = theirs.size > 0 ? languageFit(mine, theirs) : null

@@ -3,7 +3,8 @@ import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { playerLanguages, rankedLanguages } from "@/features/scout/helpers/player-language"
-import { similarPlayers } from "@/features/scout/helpers/similar-players"
+import type { LanguageMix } from "@/features/scout/helpers/season-mentors"
+import { similarMatches, similarMatchesFrom } from "@/features/scout/helpers/similar-matches"
 import type { ListPlayer, Position } from "@/features/scout/types/player.types"
 
 /** A country with fewer developers in the field than this makes a local place meaningless. */
@@ -92,23 +93,20 @@ export function seasonLanguageRank(
 export type SeasonRival = { player: ListPlayer; local: boolean }
 
 /**
- * The developer in the same field with the closest overall score. A Turkish page always picks among
- * players in Türkiye, whatever the player's own country, so its readers see someone nearby; an English page
- * picks among everyone. When Türkiye has nobody else in the field, the pick falls back to everyone.
+ * The profile's first similar developer: the best language match near the player's rating in the same field
+ * (the closest rating without language data). A Turkish page prefers players in Türkiye while they match 60%
+ * or more, whatever the player's own country; an English page picks among everyone.
  */
 export function seasonRival(
   player: ListPlayer,
   all: readonly ListPlayer[],
+  mixes: Readonly<Record<string, LanguageMix>>,
   locale: "en" | "tr"
 ): SeasonRival | null {
-  if (locale === "tr") {
-    const local = similarPlayers(
-      player,
-      all.filter((other) => playerCountry(other) === "TR"),
-      1
-    )[0]
-    if (local) return { player: local, local: true }
-  }
-  const global = similarPlayers(player, all, 1)[0]
-  return global ? { player: global, local: false } : null
+  const pick =
+    locale === "tr"
+      ? similarMatchesFrom(player, all, mixes, "TR", 1)[0]
+      : similarMatches(player, all, mixes, 1)[0]
+  if (!pick) return null
+  return { player: pick.player, local: locale === "tr" && playerCountry(pick.player) === "TR" }
 }

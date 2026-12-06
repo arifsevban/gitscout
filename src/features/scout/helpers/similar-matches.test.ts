@@ -70,8 +70,16 @@ describe("similarMatches language weight", () => {
     expect(result[0]?.match).toBe(0)
   })
 
-  it("leaves out people further than eight points", () => {
+  it("leaves out people further than eight points unless nobody is closer", () => {
     const me = player("me", 70)
-    expect(similarMatches(me, [player("far", 79), me], { me: TS, far: TS })).toEqual([])
+    const far = player("far", 79)
+    expect(
+      similarMatches(me, [far, player("near", 72), me], { me: TS, far: TS, near: GO }).map(
+        (entry) => entry.player.login
+      )
+    ).toEqual(["near"])
+    expect(similarMatches(me, [far, me], { me: TS, far: TS }).map((e) => e.player.login)).toEqual([
+      "far"
+    ])
   })
 })

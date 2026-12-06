@@ -176,7 +176,7 @@ export const loadSeasonReport = createServerOnlyFn(
       career: source.yearly.filter((entry) => entry.year <= year).sort((a, b) => a.year - b.year),
       standing: seasonStanding(self ?? player, all),
       fieldRank,
-      ...rivalOf(seasonRival(self ?? toListPlayer(player), all, data.locale)),
+      ...rivalOf(seasonRival(self ?? toListPlayer(player), all, mixes, data.locale)),
       // Matched on the season's card, so a frozen bronze season keeps its mentors after the card moves up.
       mentors: seasonMentors(
         {
