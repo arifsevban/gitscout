@@ -1,10 +1,4 @@
-import { cn } from "cn"
-
-import {
-  AI_MIN_SAMPLE,
-  AI_TOOL_ICONS,
-  AI_TOOL_LIGHT_ICONS
-} from "@/features/scout/constants/ai-tools.constants"
+import { AI_MIN_SAMPLE, AI_TOOL_ICONS } from "@/features/scout/constants/ai-tools.constants"
 import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -14,26 +8,17 @@ type AiToolsProps = {
   usage: AiToolUsage | undefined
 }
 
-/** The tool's svgl.app icon; decorative, since the name is written beside it. */
+/** The tool's svgl.app icon (dark theme variant); decorative, since the name is written beside it. */
 function AiToolIcon({ tool }: { tool: AiTool }) {
-  const icon = AI_TOOL_ICONS[tool]
-  const hasLight = AI_TOOL_LIGHT_ICONS.includes(tool)
-  const img = (src: string, className?: string) => (
+  return (
     <img
-      src={src}
+      src={`/icons/ai/${AI_TOOL_ICONS[tool]}.svg`}
       alt=""
       width={16}
       height={16}
       loading="lazy"
-      className={cn("size-4 shrink-0 object-contain", className)}
+      className="size-4 shrink-0 object-contain"
     />
-  )
-  if (!hasLight) return img(`/icons/ai/${icon}.svg`)
-  return (
-    <>
-      {img(`/icons/ai/${icon}-light.svg`, "dark:hidden")}
-      {img(`/icons/ai/${icon}.svg`, "hidden dark:block")}
-    </>
   )
 }
 

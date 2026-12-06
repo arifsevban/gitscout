@@ -26,9 +26,6 @@ export const AI_TOOL_NAMES = {
   jules: "Google Jules"
 } as const satisfies Record<AiTool, string>
 
-/** Icons with a separate file for the light theme (`<icon>-light.svg`). */
-export const AI_TOOL_LIGHT_ICONS: readonly AiTool[] = ["cursor", "copilot", "codex"]
-
 /** Icon file per tool under `public/icons/ai/`. */
 export const AI_TOOL_ICONS = {
   claude: "claude",
