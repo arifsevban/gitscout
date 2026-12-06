@@ -26,9 +26,14 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { AboutBadgeExamples } from "@/features/scout/components/AboutBadgeExamples"
+import { AboutCurveChart } from "@/features/scout/components/AboutCurveChart"
+import { AboutFormulaSource } from "@/features/scout/components/AboutFormulaSource"
 import { AboutRarityLegend } from "@/features/scout/components/AboutRarityLegend"
 import { AboutRoleBadges } from "@/features/scout/components/AboutRoleBadges"
+import { AboutScoreSteps } from "@/features/scout/components/AboutScoreSteps"
 import { aboutPartsExample, AboutStatsTable } from "@/features/scout/components/AboutStatsTable"
+import { AboutWeightBar } from "@/features/scout/components/AboutWeightBar"
+import { AboutWorkedExample } from "@/features/scout/components/AboutWorkedExample"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RichInlineText, RichText } from "@/features/scout/components/RichText"
 import {
@@ -44,7 +49,6 @@ import {
   SNAPSHOT_SCHEDULE
 } from "@/features/scout/constants/scoring.constants"
 import { number, percent } from "@/features/scout/helpers/player-text"
-import { RATING_CEILING, RATING_FLOOR } from "@/features/scout/helpers/shown-rarity-range"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -159,12 +163,14 @@ export function AboutPage() {
       </Section>
 
       <Section id="about-stats" icon={Calculator} title={m.about_stats_title()}>
-        <RichText
-          className={bodyClass}
-          text={m.about_score_intro({ floor: RATING_FLOOR, ceiling: RATING_CEILING })}
-        />
+        <AboutScoreSteps />
+        <AboutWeightBar />
         <AboutStatsTable />
         <RichText className={bodyClass} text={aboutPartsExample()} />
+        <AboutCurveChart />
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_score_curve_note()} />
+        </p>
         <p className={bodyClass}>
           <RichInlineText
             text={m.about_score_note({
@@ -174,6 +180,13 @@ export function AboutPage() {
           />
         </p>
         <AboutRarityLegend />
+        <AboutWorkedExample />
+        <h3 className="mt-2 text-base font-semibold text-balance">{m.about_excluded_title()}</h3>
+        <RichText
+          className={bodyClass}
+          text={m.about_excluded_list({ daily: number(ACT.dailyCap) })}
+        />
+        <AboutFormulaSource />
       </Section>
 
       <Section id="about-faq" icon={CircleHelp} title={m.about_faq_title()}>

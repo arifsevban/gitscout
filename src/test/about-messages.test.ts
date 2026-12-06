@@ -7,7 +7,7 @@ import tr from "@/messages/tr.json"
  * Wording the copy decisions fixed, plus the raw score's 0–100 scale, which no constant holds. Every
  * other number on the About page comes from the scoring constants through a placeholder.
  */
-const ALLOWED = [/son 1 yıl/gi, /last 12 months/gi, /0–100/g]
+const ALLOWED = [/son 1 yıl/gi, /last 12 months/gi, /0–\u2060?100/g]
 
 function strayDigits(messages: Record<string, unknown>): string[] {
   return Object.entries(messages).flatMap(([key, value]) => {

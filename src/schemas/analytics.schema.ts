@@ -158,7 +158,8 @@ export const OUTBOUND_TARGETS = [
   "author_site",
   "virastack",
   "virastack_academy",
-  "football_logos"
+  "football_logos",
+  "github_source"
 ] as const
 
 export type OutboundTarget = (typeof OUTBOUND_TARGETS)[number]
