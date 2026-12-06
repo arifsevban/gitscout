@@ -1,4 +1,4 @@
-import { Info } from "lucide-react"
+import { BadgeCheck, Info } from "lucide-react"
 import { cn } from "cn"
 
 import { parseInline, parseRichText } from "@/features/scout/helpers/rich-text"
@@ -34,6 +34,14 @@ function Inline({ parts }: { parts: RichInline[] }) {
           >
             {part.value}
           </a>
+        )
+      case "verified":
+        return (
+          <BadgeCheck
+            key={index}
+            aria-hidden
+            className="inline size-3.5 -translate-y-px align-middle text-verified"
+          />
         )
       default:
         return part.value

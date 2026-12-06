@@ -36,6 +36,16 @@ describe("parseInline links", () => {
   })
 })
 
+describe("parseInline verified mark", () => {
+  it("turns :verified: into the check mark", () => {
+    expect(parseInline("verified :verified: owners")).toEqual([
+      { kind: "text", value: "verified " },
+      { kind: "verified" },
+      { kind: "text", value: " owners" }
+    ])
+  })
+})
+
 describe("parseRichText", () => {
   it("groups list lines and separates paragraphs and notes", () => {
     const blocks = parseRichText("Intro\n- one\n- **two**\n\n> tip\nEnd")
