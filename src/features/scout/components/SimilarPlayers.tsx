@@ -31,9 +31,15 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
 
   return (
     <section aria-labelledby="similar-heading" className="flex min-w-0 flex-col gap-3">
-      <h2 id="similar-heading" className="text-xl font-semibold">
-        {m.similar_title()}
-      </h2>
+      <div className="flex flex-col gap-1">
+        <h2 id="similar-heading" className="text-xl font-semibold">
+          {m.similar_title()}
+        </h2>
+        {/* Without language data the row is only the closest ratings. */}
+        <p className="text-sm text-pretty text-muted-foreground">
+          {players.some(({ match }) => match !== null) ? m.similar_text() : m.similar_text_rating()}
+        </p>
+      </div>
       <ul className={SUGGESTION_ROW}>
         {players.map(({ player, shared, match }) => (
           <SuggestionCard

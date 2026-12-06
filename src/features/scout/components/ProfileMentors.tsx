@@ -84,7 +84,7 @@ function MentorReason({ mentor, gaps }: { mentor: SeasonMentor; gaps: StatKey[] 
     <div className="flex min-w-0 flex-col gap-1.5">
       <SuggestionLanguages languages={mentor.shared} />
       {gaps.length > 0 ? (
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="line-clamp-2 text-xs text-muted-foreground">
           {gaps.map((stat) => `${statLabel(stat)} ${mentor.player.stats[stat].value}`).join(" · ")}
         </p>
       ) : mentor.sharedStrengths.length > 0 ? (

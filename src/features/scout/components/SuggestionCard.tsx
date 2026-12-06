@@ -95,7 +95,7 @@ export function SuggestionMatch({ match }: { match: number }) {
   return (
     <span className="flex shrink-0 flex-col items-end leading-tight">
       <span className="text-sm font-semibold tabular-nums">{percent}</span>
-      <span className="text-[11px] text-muted-foreground">{m.suggestion_match()}</span>
+      <span className="text-xs text-muted-foreground">{m.suggestion_match()}</span>
     </span>
   )
 }
