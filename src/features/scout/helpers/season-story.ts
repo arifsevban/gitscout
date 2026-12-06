@@ -226,8 +226,8 @@ function summaryFacts(
 }
 
 /** How long a screen stays: screens with a sentence to read get longer than a single number. */
-const SLIDE_MS = 6000
-const READING_SLIDE_MS = 8000
+const SLIDE_MS = 3500
+const READING_SLIDE_MS = 5000
 const READING_SLIDES: readonly SeasonStoryKind[] = [
   "languages",
   "place",

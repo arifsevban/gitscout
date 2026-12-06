@@ -225,7 +225,7 @@ describe("SeasonStory", () => {
   it("runs each screen's timer for its own length, and not at all under reduced motion", () => {
     const { container, unmount } = renderStory()
     const bar = container.querySelector<HTMLElement>(".season-story-progress")
-    expect(bar?.style.animationDuration).toBe("6000ms")
+    expect(bar?.style.animationDuration).toBe("3500ms")
     unmount()
 
     mockReducedMotion(true)
