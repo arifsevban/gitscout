@@ -6,9 +6,12 @@ import { cn } from "cn"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { RarityChip } from "@/features/scout/components/RarityChip"
 import { titleText } from "@/features/scout/helpers/player-text"
 import type { ListPlayer } from "@/features/scout/types/player.types"
+import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 export const SUGGESTION_FOCUS_RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
@@ -65,5 +68,33 @@ export function SuggestionCard({
         {action}
       </div>
     </li>
+  )
+}
+
+/** The languages both developers write, as chips that wrap; nothing when there are none. */
+export function SuggestionLanguages({ languages }: { languages: string[] }) {
+  if (languages.length === 0) return null
+  return (
+    <ul aria-label={m.suggestion_languages()} className="flex min-w-0 flex-wrap gap-1">
+      {languages.map((language) => (
+        <li
+          key={language}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+        >
+          <LanguageIcon name={language} className="size-3.5 text-[8px]" />
+          {language}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** "%89 eşleşme" next to a card's button. */
+export function SuggestionMatch({ match }: { match: number }) {
+  const percent = new Intl.NumberFormat(getLocale(), { style: "percent" }).format(match)
+  return (
+    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+      {m.suggestion_match({ percent })}
+    </span>
   )
 }

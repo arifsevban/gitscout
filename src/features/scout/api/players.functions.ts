@@ -33,11 +33,8 @@ import { seasonLanguages } from "@/features/scout/helpers/season-languages"
 import type { LanguageShare } from "@/features/scout/helpers/season-languages"
 import { seasonMentors } from "@/features/scout/helpers/season-mentors"
 import { seasonRepos } from "@/features/scout/helpers/season-story"
-import {
-  similarCreators,
-  similarPlayers,
-  similarPlayersFrom
-} from "@/features/scout/helpers/similar-players"
+import { similarMatches, similarMatchesFrom } from "@/features/scout/helpers/similar-matches"
+import { similarCreators } from "@/features/scout/helpers/similar-players"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -87,18 +84,15 @@ export const getPlayer = createServerFn({ method: "GET" })
     const mixes = await cachedLanguageMixes()
     const all = list.players
     const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
-    const mentors = seasonMentors(
-      byLogin.get(player.login.toLowerCase()) ?? toListPlayer(player),
-      all,
-      mixes
-    )
+    const card = byLogin.get(player.login.toLowerCase()) ?? toListPlayer(player)
+    const mentors = seasonMentors(card, all, mixes)
     return {
       ...player,
       ranking: computeRanking(player, all),
       benchmarks: computeBenchmarks(player, all),
       dreamTeam: dreamTeam.flatMap((login) => byLogin.get(login.toLowerCase()) ?? []),
-      similar: similarPlayers(player, all),
-      similarTr: similarPlayersFrom(player, all, "TR"),
+      similar: similarMatches(card, all, mixes),
+      similarTr: similarMatchesFrom(card, all, mixes, "TR"),
       similarCreators: similarCreators(player, all),
       mentors: { ...mentors, list: mentors.list.slice(0, PROFILE_MENTORS) },
       seasons,

@@ -3,6 +3,7 @@ import type { Team } from "@/constants/team.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
+import type { SimilarMatch } from "@/features/scout/helpers/similar-matches"
 
 /** Ham GitHub verisinden çıkarılmış, skorlamaya giren gerçekler. Formüller değişince bunlardan yeniden hesaplanır. */
 
@@ -536,10 +537,10 @@ export type PlayerDetail = ScoredPlayer & {
   benchmarks: Benchmark[]
   /** The owner's dream team in pick order; empty unless a verified account picked one. */
   dreamTeam: ListPlayer[]
-  /** A few developers in the same position with the closest overall score. */
-  similar: ListPlayer[]
-  /** The same, players in Türkiye first; the duel picker suggests these on Turkish pages. */
-  similarTr: ListPlayer[]
+  /** A few developers in the same position near the overall score, the most alike first. */
+  similar: SimilarMatch[]
+  /** The same, players in Türkiye first; Turkish pages and their duel picker suggest these. */
+  similarTr: SimilarMatch[]
   /** For a Hall of Fame creator, the creators closest in score; the duel picker suggests these. Else empty. */
   similarCreators: ListPlayer[]
   /**

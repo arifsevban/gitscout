@@ -3,12 +3,13 @@ import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import {
   SUGGESTION_BUTTON,
   SUGGESTION_FOCUS_RING,
   SUGGESTION_ROW,
-  SuggestionCard
+  SuggestionCard,
+  SuggestionLanguages,
+  SuggestionMatch
 } from "@/features/scout/components/SuggestionCard"
 import { statLabel } from "@/features/scout/helpers/player-text"
 import type { SeasonMentor, SeasonMentors } from "@/features/scout/helpers/season-mentors"
@@ -30,7 +31,6 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
   if (mentors.list.length === 0) return null
   const lang = getLangParam()
   const list = new Intl.ListFormat(getLocale(), { type: "conjunction" })
-  const percent = new Intl.NumberFormat(getLocale(), { style: "percent" })
   const gapScores = list.format(
     mentors.gaps.map((stat) => `${statLabel(stat)} (${stats[stat].value})`)
   )
@@ -63,9 +63,7 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
                 >
                   <span className="truncate">@{mentor.player.login}</span>
                 </Link>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {m.profile_mentors_match({ percent: percent.format(mentor.match) })}
-                </span>
+                <SuggestionMatch match={mentor.match} />
               </>
             }
           >
@@ -84,19 +82,7 @@ function MentorReason({ mentor, gaps }: { mentor: SeasonMentor; gaps: StatKey[] 
   )
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      {mentor.shared.length > 0 ? (
-        <ul aria-label={m.profile_mentors_languages()} className="flex min-w-0 flex-wrap gap-1">
-          {mentor.shared.map((language) => (
-            <li
-              key={language}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap"
-            >
-              <LanguageIcon name={language} className="size-3.5 text-[8px]" />
-              {language}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <SuggestionLanguages languages={mentor.shared} />
       {gaps.length > 0 ? (
         <p className="truncate text-xs text-muted-foreground">
           {gaps.map((stat) => `${statLabel(stat)} ${mentor.player.stats[stat].value}`).join(" · ")}
