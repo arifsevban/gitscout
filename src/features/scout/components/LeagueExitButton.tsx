@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router"
+import { Crown } from "lucide-react"
 import { toast } from "sonner"
 
 import { getLangParam } from "@/helpers/localized-url"
@@ -17,16 +18,22 @@ import {
 import { Button } from "@/components/ui/button"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { useDeleteLeague, useLeaveLeague } from "@/features/scout/hooks/use-league"
+import type { League } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
-type LeagueExitButtonProps = { code: string; isOwner: boolean }
+type LeagueExitButtonProps = { code: string; isOwner: boolean; successor: League["successor"] }
 
-/** Members leave; the founder deletes the league for everyone. Both ask first. */
-export function LeagueExitButton({ code, isOwner }: LeagueExitButtonProps) {
+/**
+ * Members leave. A founder leaves too while anyone else is in, handing the league to the oldest member;
+ * only a founder on their own deletes it. Both ask first.
+ */
+export function LeagueExitButton({ code, isOwner, successor }: LeagueExitButtonProps) {
   const navigate = useNavigate()
   const leave = useLeaveLeague()
   const remove = useDeleteLeague()
-  const action = isOwner ? remove : leave
+  const deletes = isOwner && !successor
+  const action = deletes ? remove : leave
+  const heir = isOwner ? successor : null
 
   const confirm = () =>
     action.mutate(code, {
@@ -39,21 +46,29 @@ export function LeagueExitButton({ code, isOwner }: LeagueExitButtonProps) {
       <AlertDialogTrigger
         render={<Button variant="ghost" size="sm" className="text-muted-foreground" />}
       >
-        {isOwner ? m.league_delete() : m.league_leave()}
+        {deletes ? m.league_delete() : m.league_leave()}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isOwner ? m.league_delete_title() : m.league_leave_title()}
+            {deletes ? m.league_delete_title() : m.league_leave_title()}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {isOwner ? m.league_delete_text() : m.league_leave_text()}
+            {deletes ? m.league_delete_text() : m.league_leave_text()}
           </AlertDialogDescription>
+          {heir ? (
+            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+              <Crown aria-hidden className="mt-px size-3.5 shrink-0 text-github-star" />
+              {m.league_leave_owner_note({
+                who: heir.name === heir.login ? `@${heir.login}` : `${heir.name} (@${heir.login})`
+              })}
+            </p>
+          ) : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{m.league_cancel()}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" disabled={action.isPending} onClick={confirm}>
-            {isOwner ? m.league_delete() : m.league_leave()}
+            {deletes ? m.league_delete() : m.league_leave()}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

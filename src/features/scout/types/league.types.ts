@@ -13,6 +13,8 @@ export type League = {
   code: string
   name: string
   ownerLogin: string
+  /** The oldest member after the founder, who takes over if they leave; null when they are alone. */
+  successor: { login: string; name: string } | null
   /** First day of the current month, YYYY-MM-DD. */
   month: string
   daysLeft: number

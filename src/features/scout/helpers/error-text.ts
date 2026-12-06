@@ -13,7 +13,8 @@ const ERROR_MESSAGES = {
   "account:birth-date-locked": m.birth_date_locked,
   "league:not-found": m.error_league_not_found,
   "league:full": m.error_league_full,
-  "league:too-many": m.error_league_too_many
+  "league:too-many": m.error_league_too_many,
+  "league:has-members": m.error_league_has_members
 } as const satisfies Record<string, () => string>
 
 const isKnownCode = (code: string): code is keyof typeof ERROR_MESSAGES => code in ERROR_MESSAGES

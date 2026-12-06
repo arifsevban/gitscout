@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto"
 
+import type postgres from "postgres"
 import { z } from "zod"
 
 import {
@@ -28,6 +29,23 @@ const newCode = () =>
 const countSchema = z.array(z.object({ count: z.coerce.number() })).min(1)
 const first = <T>(rows: T[]): T | undefined => rows[0]
 
+type Tx = postgres.TransactionSql
+
+/**
+ * The oldest member other than the founder, in the league page's order; an account whose login passed
+ * to someone else never inherits. Same rule as the `hand_over_leagues` trigger.
+ */
+const successorOf = (tx: Tx, code: string, ownerId: number) => tx`
+  select m.github_id
+  from league_members m join accounts a on a.github_id = m.github_id
+  where m.code = ${code} and m.github_id <> ${ownerId} and a.login is not null
+  order by m.joined_at, m.github_id
+  limit 1
+`
+
+const leagueLock = (tx: Tx, code: string) =>
+  tx`select pg_advisory_xact_lock(hashtext(${`league:${code}`}))`
+
 /** Creates a league with its founder as the first member; `null` when they are in too many already. */
 export async function insertLeague(githubId: number, name: string): Promise<string | null> {
   const sql = getDb()
@@ -53,8 +71,8 @@ export async function insertLeagueMember(
   const sql = getDb()
   return sql.begin(async (tx) => {
     await tx`select 1 from accounts where github_id = ${githubId} for update`
-    // The app can't update leagues, so it can't lock their rows; an advisory lock queues joins instead.
-    await tx`select pg_advisory_xact_lock(hashtext(${`league:${code}`}))`
+    // Joins, leaves and deletes queue on one advisory lock per league.
+    await leagueLock(tx, code)
     const [league] = z.array(z.object({ members: z.coerce.number(), joined: z.boolean() })).parse(
       await tx`
           select
@@ -77,24 +95,52 @@ export async function insertLeagueMember(
   })
 }
 
-/** Takes the person out; the founder can only delete the league. */
+/**
+ * Takes the person out. A founder hands the league to its oldest member first; a founder with no one
+ * left takes the empty league down with them.
+ */
 export async function removeLeagueMember(githubId: number, code: string): Promise<boolean> {
   const sql = getDb()
-  const rows = await sql`
-    delete from league_members m
-    where m.code = ${code} and m.github_id = ${githubId}
-      and not exists (select 1 from leagues l where l.code = m.code and l.owner_id = m.github_id)
-    returning 1
-  `
-  return rows.length > 0
+  return sql.begin(async (tx) => {
+    // The same lock joins take, so no one slips in while ownership moves.
+    await leagueLock(tx, code)
+    const [league] = z
+      .array(z.object({ owner_id: z.coerce.number() }))
+      .parse(await tx`select owner_id from leagues where code = ${code}`)
+    if (!league) return false
+    if (league.owner_id === githubId) {
+      const [next] = z
+        .array(z.object({ github_id: z.coerce.number() }))
+        .parse(await successorOf(tx, code, githubId))
+      if (!next) {
+        const rows = await tx`delete from leagues where code = ${code} returning 1`
+        return rows.length > 0
+      }
+      await tx`update leagues set owner_id = ${next.github_id} where code = ${code}`
+    }
+    const rows = await tx`
+      delete from league_members where code = ${code} and github_id = ${githubId} returning 1
+    `
+    return rows.length > 0
+  })
 }
 
-export async function removeLeague(githubId: number, code: string): Promise<boolean> {
+/** Only a founder with no one else left can delete; otherwise they leave and the league goes on. */
+export async function removeLeague(
+  githubId: number,
+  code: string
+): Promise<"ok" | "not-found" | "has-members"> {
   const sql = getDb()
-  const rows = await sql`
-    delete from leagues where code = ${code} and owner_id = ${githubId} returning 1
-  `
-  return rows.length > 0
+  return sql.begin(async (tx) => {
+    await leagueLock(tx, code)
+    const [league] = z
+      .array(z.object({ owner_id: z.coerce.number() }))
+      .parse(await tx`select owner_id from leagues where code = ${code}`)
+    if (!league || league.owner_id !== githubId) return "not-found"
+    if ((await successorOf(tx, code, githubId)).length > 0) return "has-members"
+    await tx`delete from leagues where code = ${code}`
+    return "ok"
+  })
 }
 
 export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {

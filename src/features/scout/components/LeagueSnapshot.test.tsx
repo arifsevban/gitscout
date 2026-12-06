@@ -19,6 +19,7 @@ const LEAGUE: League = {
   code: "a24jtpf9ua",
   name: "Kod Sevenler",
   ownerLogin: "ayse",
+  successor: null,
   month: "2026-12-01",
   daysLeft: 28,
   full: false,

@@ -19,6 +19,7 @@ function league(count: number, full = false): League {
     code: "abcdefghjk",
     name: "Friends",
     ownerLogin: "dev1",
+    successor: null,
     month: "2026-12-01",
     daysLeft: 28,
     full,

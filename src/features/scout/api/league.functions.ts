@@ -86,6 +86,12 @@ const cachedPoints = (code: string, members: Member[], month: string, now: Date)
     loadPoints(members, month, now)
   )
 
+/** Who takes over if the founder leaves: the oldest other member, as `removeLeagueMember` picks. */
+const successorOf = (row: LeagueRow, nameOf: (login: string) => string) => {
+  const next = row.members.find((member) => member.login !== row.ownerLogin)
+  return next ? { login: next.login, name: nameOf(next.login) } : null
+}
+
 /**
  * A league for anyone with its link, or null when the code is malformed or unknown. The result never
  * depends on who is looking; the page and its preview image both read it.
@@ -108,6 +114,7 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
     code: code.data,
     name: row.name,
     ownerLogin: row.ownerLogin ?? "",
+    successor: successorOf(row, nameOf),
     month,
     daysLeft: daysLeft(month, now),
     full: row.members.length >= LEAGUE_LIMITS.members,
@@ -169,5 +176,6 @@ export const deleteLeague = createServerFn({ method: "POST" })
   .validator(z.object({ code: leagueCodeSchema }))
   .handler(async ({ data }): Promise<void> => {
     const viewer = await requireViewer()
-    if (!(await removeLeague(viewer.githubId, data.code))) throw new Error("league:not-found")
+    const result = await removeLeague(viewer.githubId, data.code)
+    if (result !== "ok") throw new Error(`league:${result}`)
   })
