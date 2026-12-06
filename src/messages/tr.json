@@ -1385,5 +1385,7 @@
   "starter_community": "Beğendiğin projelere yıldız ver, issue açıp fikrini yaz, küçük düzeltmelerle PR gönder",
   "starter_regular_none": "GitHub'ı kod arşivi gibi kullan: haftada birkaç gün küçük bir şey göndermek seriyi başlatır",
   "scout_praise_org_repo": "Katkı verdiği en çok yıldızlı proje {repo}: {stars} yıldız",
-  "trait_team_private_note": "Yılın çoğu gizli repolarda; bu sayılar yalnızca herkese açık işleri gösterir"
+  "trait_team_private_note": "Yılın çoğu gizli repolarda; bu sayılar yalnızca herkese açık işleri gösterir",
+  "personal_tempo_steady": "Tempo sabit: son 3 ayda haftada ortalama {to} katkı, yılın geri kalanına yakın",
+  "personal_tempo_none": "Son 3 ayda katkı yok"
 }

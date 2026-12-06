@@ -1427,5 +1427,7 @@
   "starter_community": "Star projects you like, open issues with ideas, send small fixes as PRs",
   "starter_regular_none": "Use GitHub as your code archive: sending something small a few days a week starts a streak",
   "scout_praise_org_repo": "Most-starred project they contributed to: {repo}, {stars} stars",
-  "trait_team_private_note": "Most of the year is in private repos; these numbers show public work only"
+  "trait_team_private_note": "Most of the year is in private repos; these numbers show public work only",
+  "personal_tempo_steady": "Steady pace: about {to} contributions a week over the last 3 months, close to the rest of the year",
+  "personal_tempo_none": "No contributions in the last 3 months"
 }

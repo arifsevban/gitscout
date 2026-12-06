@@ -6,7 +6,8 @@ import {
   privateShare,
   scoutBand,
   teamSplit,
-  topShare
+  topShare,
+  weeklyPace
 } from "@/features/scout/helpers/scout-report"
 
 describe("scoutBand", () => {
@@ -86,5 +87,18 @@ describe("privateShare", () => {
     expect(isMostlyPrivate(50)).toBe(true)
     expect(isMostlyPrivate(49)).toBe(false)
     expect(isMostlyPrivate(null)).toBe(false)
+  })
+})
+
+describe("weeklyPace", () => {
+  it("averages the last 13 full weeks against the rest, leaving out this week", () => {
+    const weeks = [
+      ...Array.from({ length: 39 }, () => 4),
+      ...Array.from({ length: 13 }, () => 6),
+      99
+    ]
+    expect(weeklyPace(weeks)).toEqual({ from: 4, to: 6 })
+    expect(weeklyPace(Array.from({ length: 20 }, () => 1))).toBeNull()
+    expect(weeklyPace(undefined)).toBeNull()
   })
 })

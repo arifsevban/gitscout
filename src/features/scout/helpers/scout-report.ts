@@ -117,3 +117,23 @@ export function privateShare(
 }
 
 export const isMostlyPrivate = (share: number | null) => share !== null && share >= MOSTLY_PRIVATE
+
+/** Weeks counted as "the last three months", as in the personal notes; the unfinished week is left out. */
+const RECENT_WEEKS = 13
+
+/**
+ * The weekly average over the last three full months and over the rest of the year, as the tempo note
+ * measures them; null with fewer than half a year of weeks.
+ */
+export function weeklyPace(
+  weeklyTotals: number[] | undefined
+): { from: number; to: number } | null {
+  const full = (weeklyTotals ?? []).slice(0, -1)
+  if (full.length < RECENT_WEEKS * 2) return null
+  const average = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length
+  return {
+    from: Math.round(average(full.slice(0, -RECENT_WEEKS))),
+    to: Math.round(average(full.slice(-RECENT_WEEKS)))
+  }
+}

@@ -4,6 +4,7 @@ import {
   Activity,
   CalendarCheck,
   Fingerprint,
+  MoveRight,
   Star,
   TrendingDown,
   TrendingUp,
@@ -21,7 +22,8 @@ import {
   isMostlyPrivate,
   privateShare,
   teamSplit,
-  topShare
+  topShare,
+  weeklyPace
 } from "@/features/scout/helpers/scout-report"
 import type { StrongStat } from "@/features/scout/helpers/strong-stat"
 import type { BenchmarkKey, PlayerDetail } from "@/features/scout/types/player.types"
@@ -171,11 +173,13 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
   const tempo = personalNotes(player.login, weekly ?? [], undefined).find(
     (note) => note.kind === "tempo"
   )
+  // Without a clear change of pace, the line still says what the recent weeks look like.
+  const pace = weeklyPace(weekly)
   return (
     <TraitCard icon={Activity} title={m.trait_activity()}>
       <Figure value={number(contributions)} label={m.trait_activity_value()} />
       {weekly ? (
-        <div className="flex h-16 [&_svg]:absolute [&_svg]:inset-0">
+        <div className="flex min-h-16 flex-1 [&_svg]:absolute [&_svg]:inset-0">
           <WeeklyLine totals={weekly} />
         </div>
       ) : null}
@@ -197,6 +201,13 @@ function ActivityCard({ player, commitsTop }: { player: PlayerDetail; commitsTop
                 from: number(tempo.from),
                 to: number(tempo.to)
               })}
+        </p>
+      ) : pace && pace.from + pace.to > 0 ? (
+        <p className="flex items-start gap-2 text-xs text-balance text-muted-foreground">
+          <MoveRight aria-hidden className="size-4 shrink-0" />
+          {pace.to === 0
+            ? m.personal_tempo_none()
+            : m.personal_tempo_steady({ to: number(pace.to) })}
         </p>
       ) : null}
       <ul className="mt-auto flex flex-col gap-1.5">
