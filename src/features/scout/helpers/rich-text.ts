@@ -3,15 +3,21 @@ export type RichInline =
   | { kind: "strong"; value: string }
   | { kind: "em"; value: string }
   | { kind: "code"; value: string }
+  | { kind: "link"; value: string; href: string }
 
 export type RichBlock =
   | { kind: "paragraph"; content: RichInline[] }
   | { kind: "list"; items: RichInline[][] }
   | { kind: "note"; content: RichInline[] }
 
-const INLINE_PATTERN = /(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`)/
+const INLINE_PATTERN = /(\*\*[^*]+\*\*|_[^_]+_|`[^`]+`|\[[^\]]+\]\(\/(?!\/)[^)\s]*\))/
+/** An internal link: `[label](/path)`. Only site paths, so translations can never point elsewhere. */
+const LINK_PATTERN = /^\[([^\]]+)\]\((\/(?!\/)[^)\s]*)\)$/
 
-/** Splits `**bold**`, `_italic_` and `` `code` `` marks out of a line; anything else stays plain text. */
+/**
+ * Splits `**bold**`, `_italic_`, `` `code` `` and `[label](/path)` marks out of a line; anything else stays
+ * plain text.
+ */
 export function parseInline(line: string): RichInline[] {
   return line
     .split(INLINE_PATTERN)
@@ -26,6 +32,8 @@ export function parseInline(line: string): RichInline[] {
       if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
         return { kind: "code", value: part.slice(1, -1) }
       }
+      const link = LINK_PATTERN.exec(part)
+      if (link?.[1] && link[2]) return { kind: "link", value: link[1], href: link[2] }
       return { kind: "text", value: part }
     })
 }

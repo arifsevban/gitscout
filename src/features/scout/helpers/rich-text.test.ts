@@ -19,6 +19,23 @@ describe("parseInline", () => {
   })
 })
 
+describe("parseInline links", () => {
+  it("turns [label](/path) into an internal link", () => {
+    expect(parseInline("See the [Risers](/risers) page")).toEqual([
+      { kind: "text", value: "See the " },
+      { kind: "link", value: "Risers", href: "/risers" },
+      { kind: "text", value: " page" }
+    ])
+  })
+
+  it("leaves external and protocol-relative links as text", () => {
+    expect(parseInline("[x](https://evil.test)")).toEqual([
+      { kind: "text", value: "[x](https://evil.test)" }
+    ])
+    expect(parseInline("[x](//evil.test)")).toEqual([{ kind: "text", value: "[x](//evil.test)" }])
+  })
+})
+
 describe("parseRichText", () => {
   it("groups list lines and separates paragraphs and notes", () => {
     const blocks = parseRichText("Intro\n- one\n- **two**\n\n> tip\nEnd")

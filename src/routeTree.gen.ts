@@ -24,6 +24,7 @@ import { Route as Char123LangChar125HallOfFameRouteImport } from './routes/{-$la
 import { Route as Char123LangChar125HistoryRouteImport } from './routes/{-$lang}/history'
 import { Route as Char123LangChar125LeaderboardRouteImport } from './routes/{-$lang}/leaderboard'
 import { Route as Char123LangChar125LoginRouteImport } from './routes/{-$lang}/login'
+import { Route as Char123LangChar125PrivacyRouteImport } from './routes/{-$lang}/privacy'
 import { Route as Char123LangChar125RecapRouteImport } from './routes/{-$lang}/recap'
 import { Route as Char123LangChar125RisersRouteImport } from './routes/{-$lang}/risers'
 import { Route as Char123LangChar125SeasonRouteImport } from './routes/{-$lang}/season'
@@ -128,6 +129,12 @@ const Char123LangChar125LoginRoute = Char123LangChar125LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => Char123LangChar125Route,
 } as any)
+const Char123LangChar125PrivacyRoute =
+  Char123LangChar125PrivacyRouteImport.update({
+    id: '/privacy',
+    path: '/privacy',
+    getParentRoute: () => Char123LangChar125Route,
+  } as any)
 const Char123LangChar125RecapRoute = Char123LangChar125RecapRouteImport.update({
   id: '/recap',
   path: '/recap',
@@ -274,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/privacy': typeof Char123LangChar125PrivacyRoute
   '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/risers': typeof Char123LangChar125RisersRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -312,6 +320,7 @@ export interface FileRoutesByTo {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/privacy': typeof Char123LangChar125PrivacyRoute
   '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/risers': typeof Char123LangChar125RisersRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -352,6 +361,7 @@ export interface FileRoutesById {
   '/{-$lang}/history': typeof Char123LangChar125HistoryRoute
   '/{-$lang}/leaderboard': typeof Char123LangChar125LeaderboardRoute
   '/{-$lang}/login': typeof Char123LangChar125LoginRoute
+  '/{-$lang}/privacy': typeof Char123LangChar125PrivacyRoute
   '/{-$lang}/recap': typeof Char123LangChar125RecapRoute
   '/{-$lang}/risers': typeof Char123LangChar125RisersRoute
   '/{-$lang}/season': typeof Char123LangChar125SeasonRoute
@@ -393,6 +403,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/privacy'
     | '/{-$lang}/recap'
     | '/{-$lang}/risers'
     | '/{-$lang}/season'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/privacy'
     | '/{-$lang}/recap'
     | '/{-$lang}/risers'
     | '/{-$lang}/season'
@@ -470,6 +482,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/history'
     | '/{-$lang}/leaderboard'
     | '/{-$lang}/login'
+    | '/{-$lang}/privacy'
     | '/{-$lang}/recap'
     | '/{-$lang}/risers'
     | '/{-$lang}/season'
@@ -612,6 +625,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/{-$lang}/login'
       preLoaderRoute: typeof Char123LangChar125LoginRouteImport
+      parentRoute: typeof Char123LangChar125Route
+    }
+    '/{-$lang}/privacy': {
+      id: '/{-$lang}/privacy'
+      path: '/privacy'
+      fullPath: '/{-$lang}/privacy'
+      preLoaderRoute: typeof Char123LangChar125PrivacyRouteImport
       parentRoute: typeof Char123LangChar125Route
     }
     '/{-$lang}/recap': {
@@ -792,6 +812,7 @@ interface Char123LangChar125RouteChildren {
   Char123LangChar125HistoryRoute: typeof Char123LangChar125HistoryRoute
   Char123LangChar125LeaderboardRoute: typeof Char123LangChar125LeaderboardRoute
   Char123LangChar125LoginRoute: typeof Char123LangChar125LoginRoute
+  Char123LangChar125PrivacyRoute: typeof Char123LangChar125PrivacyRoute
   Char123LangChar125RecapRoute: typeof Char123LangChar125RecapRoute
   Char123LangChar125RisersRoute: typeof Char123LangChar125RisersRoute
   Char123LangChar125SeasonRoute: typeof Char123LangChar125SeasonRoute
@@ -822,6 +843,7 @@ const Char123LangChar125RouteChildren: Char123LangChar125RouteChildren = {
   Char123LangChar125HistoryRoute: Char123LangChar125HistoryRoute,
   Char123LangChar125LeaderboardRoute: Char123LangChar125LeaderboardRoute,
   Char123LangChar125LoginRoute: Char123LangChar125LoginRoute,
+  Char123LangChar125PrivacyRoute: Char123LangChar125PrivacyRoute,
   Char123LangChar125RecapRoute: Char123LangChar125RecapRoute,
   Char123LangChar125RisersRoute: Char123LangChar125RisersRoute,
   Char123LangChar125SeasonRoute: Char123LangChar125SeasonRoute,

@@ -110,6 +110,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/{-$lang}/privacy" params={{ lang }} className={navLinkClass}>
+                    {m.nav_privacy()}
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={siteConfig.links.github}
                     target="_blank"
