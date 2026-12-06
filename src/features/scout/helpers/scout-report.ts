@@ -29,22 +29,17 @@ function tierMin(rarity: Rarity): number {
   return RARITY_THRESHOLDS.find((threshold) => threshold.rarity === rarity)?.min ?? 0
 }
 
-/** The next tier and the points left to it, however far; null on an icon card. */
-export function nextTier(ovr: number): { rarity: Rarity; left: number } | null {
-  const next = RARITY_THRESHOLDS.filter((threshold) => threshold.min > ovr).sort(
-    (a, b) => a.min - b.min
-  )[0]
-  return next ? { rarity: next.rarity, left: next.min - ovr } : null
-}
+/** Only a placing in the top 15% says something; "top 44%" is where nearly everyone is. */
+const TOP_SHARE_MAX = 15
 
 /**
- * "Top 11%" against the benchmark pool, only where it says something good and true: a zero ties with many
- * others and would still read as 20–40%, and a lower half placing reads as a ranking, not a strength.
+ * "Top 11%" against the benchmark pool, only where it stands out: in the top 15%, and never for a zero, which
+ * ties with many others.
  */
 export function topShare(benchmark: Benchmark | undefined): number | null {
   if (!benchmark || benchmark.aheadShare === null || benchmark.value <= 0) return null
-  if (benchmark.aheadShare < 0.5) return null
-  return Math.max(1, Math.round((1 - benchmark.aheadShare) * 100))
+  const top = Math.max(1, Math.round((1 - benchmark.aheadShare) * 100))
+  return top <= TOP_SHARE_MAX ? top : null
 }
 
 export function benchmarkOf(benchmarks: Benchmark[], key: BenchmarkKey): Benchmark | undefined {

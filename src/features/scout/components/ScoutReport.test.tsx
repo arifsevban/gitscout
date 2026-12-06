@@ -68,30 +68,16 @@ describe("ScoutReport", () => {
     }
     expect(screen.getByText("Compared with 500 other Backend developers")).toBeInTheDocument()
     expect(screen.getByText("Mostly own projects")).toBeInTheDocument()
-    // 90% ahead reads as top 10%; a lower-half placing gets no chip.
+    // 90% ahead reads as top 10%; top 30% says little and gets no chip.
     expect(screen.getByText("Top 10%")).toBeInTheDocument()
-    expect(screen.queryByText("Top 70%")).not.toBeInTheDocument()
-    // Within 3 points the progress bar under the card says it; the chip stays away.
+    expect(screen.queryByText("Top 20%")).not.toBeInTheDocument()
     expect(screen.queryByText(/pts to/)).not.toBeInTheDocument()
-  })
-
-  it("names the points to the next tier when it is further away", () => {
-    renderWithProviders(<ScoutReport player={player} ovr={70} strong={null} isOwner={false} />)
-
-    expect(screen.getByText("5 pts to Gold")).toBeInTheDocument()
-  })
-
-  it("keeps the top-band chip near icon", () => {
-    renderWithProviders(<ScoutReport player={player} ovr={88} strong={null} isOwner={false} />)
-
-    expect(screen.getByText("Top tier")).toBeInTheDocument()
   })
 
   it("keeps the level and goals hidden while the rating is", () => {
     renderWithProviders(<ScoutReport player={player} ovr={null} strong={null} isOwner={false} />)
 
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument()
-    expect(screen.queryByText(/pts to/)).not.toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Goals" })).not.toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "To work on" })).not.toBeInTheDocument()
   })

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import {
   isMostlyPrivate,
-  nextTier,
   peerGaps,
   privateShare,
   scoutBand,
@@ -26,21 +25,15 @@ describe("scoutBand", () => {
   })
 })
 
-describe("nextTier", () => {
-  it("counts the points to the next tier however far it is", () => {
-    expect(nextTier(66)).toEqual({ rarity: "gold", left: 9 })
-    expect(nextTier(79)).toEqual({ rarity: "icon", left: 11 })
-    expect(nextTier(92)).toBeNull()
-  })
-})
-
 describe("topShare", () => {
-  it("names the top share only for an upper-half, non-zero placing", () => {
+  it("names the top share only when it stands out", () => {
     expect(topShare({ key: "stars", value: 120, aheadShare: 0.89 })).toBe(11)
+    expect(topShare({ key: "stars", value: 120, aheadShare: 0.85 })).toBe(15)
     expect(topShare({ key: "stars", value: 120, aheadShare: 0.999 })).toBe(1)
-    expect(topShare({ key: "stars", value: 120, aheadShare: 0.4 })).toBeNull()
-    // A zero ties with many others and lands mid-table; it isn't a strength.
-    expect(topShare({ key: "stars", value: 0, aheadShare: 0.6 })).toBeNull()
+    // Top 44% is where nearly everyone is.
+    expect(topShare({ key: "stars", value: 120, aheadShare: 0.56 })).toBeNull()
+    // A zero ties with many others; it isn't a strength.
+    expect(topShare({ key: "stars", value: 0, aheadShare: 0.9 })).toBeNull()
     expect(topShare({ key: "stars", value: 5, aheadShare: null })).toBeNull()
     expect(topShare(undefined)).toBeNull()
   })

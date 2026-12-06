@@ -45,7 +45,6 @@ import type {
   WorkStyle
 } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 type ScoutNoteProps = {
   login: string
@@ -364,8 +363,25 @@ function GoalsSection({
   )
 }
 
+/** Repo names a row lists before "+N": enough to recognise them, short enough for one line. */
+const NAMES_SHOWN = 3
+const CHECK_ORDER: readonly RepoCheckId[] = [
+  "description",
+  "readme",
+  "license",
+  "topics",
+  "homepage"
+]
+
+/**
+ * What the owner's repos lack, one row per missing item rather than per repo, so ten bare repos still make
+ * at most five rows: "Add a license · takvim, legacy".
+ */
 function RepoChecklist({ report }: { report: RepoReport }) {
-  const list = new Intl.ListFormat(getLocale(), { type: "conjunction" })
+  const rows = CHECK_ORDER.map((id) => ({
+    id,
+    repos: report.repos.filter((repo) => repo.missing.includes(id)).map((repo) => repo.name)
+  })).filter((row) => row.repos.length > 0)
   return (
     <section className="flex flex-col gap-2 text-sm">
       <div className="flex flex-col gap-0.5">
@@ -373,16 +389,21 @@ function RepoChecklist({ report }: { report: RepoReport }) {
         <p className="text-xs text-pretty text-muted-foreground">{m.scout_note_repos_caption()}</p>
       </div>
       <ul className="flex flex-col gap-1.5">
-        {report.repos.map((repo) => (
-          <li key={repo.name} className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-mono text-xs">{repo.name}</span>
-            <span className="text-muted-foreground">
-              {m.scout_note_repo_row({
-                items: list.format(repo.missing.map((id) => REPO_CHECK_LABELS[id]()))
-              })}
-            </span>
-          </li>
-        ))}
+        {rows.map((row) => {
+          const shown = row.repos.slice(0, NAMES_SHOWN)
+          const more = row.repos.length - shown.length
+          return (
+            <li key={row.id} className="flex flex-wrap items-baseline gap-x-2">
+              <span className="inline-block font-medium first-letter:uppercase">
+                {m.scout_note_repo_row({ item: REPO_CHECK_LABELS[row.id]() })}
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {shown.join(", ")}
+                {more > 0 ? ` +${number(more)}` : null}
+              </span>
+            </li>
+          )
+        })}
       </ul>
       {report.documenterNeed !== null ? (
         <p className="flex items-start gap-2 text-xs text-pretty text-muted-foreground [&_strong]:text-foreground">

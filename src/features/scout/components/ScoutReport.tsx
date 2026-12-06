@@ -10,19 +10,15 @@ import {
   Users
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { cn } from "cn"
 
 import { ScoutNote } from "@/features/scout/components/ScoutNote"
 import { WeeklyLine } from "@/features/scout/components/WeeklyLine"
-import { nextRarity } from "@/features/scout/helpers/next-rarity"
 import { personalNotes } from "@/features/scout/helpers/personal-notes"
-import { number, percent, rarityLabel } from "@/features/scout/helpers/player-text"
+import { number, percent } from "@/features/scout/helpers/player-text"
 import {
   benchmarkOf,
   isMostlyPrivate,
-  nextTier,
   privateShare,
-  scoutBand,
   teamSplit,
   topShare
 } from "@/features/scout/helpers/scout-report"
@@ -52,16 +48,13 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
 
   return (
     <section aria-labelledby="scout-report-heading" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 id="scout-report-heading" className="text-xl font-semibold">
-            {m.scout_report_title()}
-          </h2>
-          {ovr === null || !showsBand(ovr) ? null : <BandChip ovr={ovr} />}
-        </div>
-        {/* Says who the "top %" figures are measured against, only when one is shown. */}
+      {/* Says who the "top %" chips are measured against, beside the title, only when one is shown. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="scout-report-heading" className="text-xl font-semibold">
+          {m.scout_report_title()}
+        </h2>
         {hasShare && !quiet ? (
-          <p className="text-xs text-pretty text-muted-foreground">
+          <p className="text-xs text-balance text-muted-foreground">
             {pool.position
               ? m.compare_title_position({ count: number(pool.total - 1), position: pool.position })
               : m.compare_title({ count: number(pool.total - 1) })}
@@ -98,35 +91,6 @@ export function ScoutReport({ player, ovr, strong, isOwner }: ScoutReportProps) 
         repoCount={player.positionBreakdown.repoCount}
       />
     </section>
-  )
-}
-
-/**
- * The level chip: shown in the top band, and elsewhere only with more than 3 points to go, where the progress bar
- * under the card doesn't already say it. Under 50 there's no ranking at all.
- */
-function showsBand(ovr: number): boolean {
-  const band = scoutBand(ovr)
-  if (band === "top") return true
-  return band !== "starter" && nextRarity(ovr) === null
-}
-
-/** Where the card stands: the top band, or the points left to the next tier. */
-function BandChip({ ovr }: { ovr: number }) {
-  const next = nextTier(ovr)
-  const top = scoutBand(ovr) === "top" || !next
-  return (
-    <span
-      data-rarity={top ? undefined : next.rarity}
-      className={cn(
-        "rounded-full border border-current px-2.5 py-0.5 text-xs font-medium",
-        top ? "text-chart-home" : "text-(--frame-2)"
-      )}
-    >
-      {top
-        ? m.scout_band_top()
-        : m.scout_band_next({ points: number(next.left), rarity: rarityLabel(next.rarity) })}
-    </span>
   )
 }
 
@@ -180,7 +144,7 @@ function Figure({
 
 function TopChip({ pct }: { pct: number }) {
   return (
-    <span className="rounded-full bg-chart-home/10 px-1.5 py-0.5 font-mono text-[11px] leading-none font-medium text-chart-home tabular-nums">
+    <span className="rounded-full bg-chart-home/10 px-1.5 py-0.5 font-mono text-[11px] leading-none font-medium whitespace-nowrap text-chart-home tabular-nums">
       {m.scout_top({ pct: percent(pct) })}
     </span>
   )
@@ -190,7 +154,7 @@ function Row({ label, value, top }: { label: string; value: ReactNode; top?: num
   return (
     <li className="flex items-baseline justify-between gap-3 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className="flex items-baseline gap-2">
+      <span className="flex shrink-0 items-baseline gap-2">
         {top ? <TopChip pct={top} /> : null}
         <span className="font-mono font-semibold tabular-nums">{value}</span>
       </span>
