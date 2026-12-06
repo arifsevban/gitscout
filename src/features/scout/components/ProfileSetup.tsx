@@ -258,7 +258,11 @@ export function ProfileSetup({
   }
 
   const saveTeam = () => {
-    if (!team) return next()
+    // Going on with no team picked is a skip in all but name.
+    if (!team) {
+      if (!preview) trackEvent({ name: "profile_setup", step, action: "skipped" })
+      return next()
+    }
     // The card face goes with the team when chosen: a team alone leaves the card as it was.
     return saveAndContinue([
       {

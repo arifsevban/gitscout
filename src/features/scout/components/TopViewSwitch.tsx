@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
+import { trackFeatureOnce } from "@/lib/analytics"
+
 import * as m from "@/paraglide/messages.js"
 
 export type TopView = "world" | "tr"
@@ -28,6 +30,7 @@ export function TopViewSwitch({ view, label }: TopViewSwitchProps) {
         search={(prev) => ({ ...prev, top: target })}
         replace
         resetScroll={false}
+        onClick={() => trackFeatureOnce("top_view_switch")}
         className={cn(itemClass, "text-muted-foreground hover:text-foreground")}
       >
         {text}

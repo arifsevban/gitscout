@@ -213,6 +213,7 @@ export const FEATURES = [
   "language_switch",
   "sign_out",
   "home_top_switch",
+  "top_view_switch",
   "featured_next",
   "recap_landing_next",
   "duel_presets_view",
