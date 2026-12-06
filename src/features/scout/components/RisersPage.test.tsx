@@ -99,7 +99,7 @@ describe("RisersPage", () => {
     expect(screen.getByText("84 → 89")).toBeInTheDocument()
     expect(screen.getByText("84 → 85")).toBeInTheDocument()
   })
-  it("shows this week's risers so far above the newest week", async () => {
+  it("shows verified owners' gains so far next to the newest week", async () => {
     const data: RisersPageData = {
       entries: [{ player: makePlayer("ada", "Ada Dev", 91), before: 79, after: 91 }],
       total: 1,
@@ -120,11 +120,12 @@ describe("RisersPage", () => {
 
     renderRisers()
 
-    expect(await screen.findByRole("heading", { name: "This week so far" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { name: "Verified accounts · this week" })
+    ).toBeInTheDocument()
     expect(screen.getByText(/rose since the November 30 update/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Get your card verified" })).toBeInTheDocument()
     expect(screen.getByText("85 → 86")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Weekly list" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { level: 3, name: "+10 or more" })).toBeInTheDocument()
-    expect(screen.getByText(/Verified accounts' cards refresh daily/)).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "+10 or more" })).toBeInTheDocument()
   })
 })

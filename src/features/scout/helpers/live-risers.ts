@@ -1,9 +1,9 @@
 import type { ListPlayer, RiserEntry } from "@/features/scout/types/player.types"
 
 /**
- * Cards whose rating rose since the newest snapshot, biggest gain first, like the weekly list. Verified owners'
- * cards refresh daily, so theirs show here days before the next snapshot. A card added since has no rating to
- * compare and is left out.
+ * Verified owners' cards whose rating rose since the newest snapshot, biggest gain first, like the weekly list.
+ * Only theirs refresh daily, which makes this a perk of verifying; everyone else waits for the weekly list. A
+ * card added since has no rating to compare and is left out.
  */
 export function liveRisers(
   players: readonly ListPlayer[],
@@ -12,7 +12,7 @@ export function liveRisers(
   return players
     .flatMap((player) => {
       const before = ratings[player.login.toLowerCase()]
-      return before !== undefined && player.ovr > before
+      return player.verified === true && before !== undefined && player.ovr > before
         ? [{ player, before, after: player.ovr }]
         : []
     })

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest"
 import { liveRisers } from "@/features/scout/helpers/live-risers"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-const player = (login: string, ovr: number) => ({ login, ovr }) as ListPlayer
+const player = (login: string, ovr: number, verified = true) =>
+  ({ login, ovr, verified }) as ListPlayer
 
 describe("liveRisers", () => {
   it("lists cards rated higher than in the snapshot, biggest gain first", () => {
@@ -14,6 +15,10 @@ describe("liveRisers", () => {
       ["dan", 62, 64],
       ["Ada", 78, 79]
     ])
+  })
+
+  it("leaves out cards that are not verified", () => {
+    expect(liveRisers([player("ada", 80, false)], { ada: 70 })).toEqual([])
   })
 
   it("leaves out cards the snapshot does not have", () => {
