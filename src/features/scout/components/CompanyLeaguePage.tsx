@@ -14,6 +14,7 @@ import { CompanyJoinBox } from "@/features/scout/components/CompanyJoinBox"
 import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { shownLanguages } from "@/features/scout/helpers/player-language"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import type { CompanyMember } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
@@ -73,31 +74,45 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
 
       <CompanyJoinBox league={league} />
 
-      <ol className="surface flex flex-col divide-y overflow-hidden">
-        {league.members.map((member) => (
-          <MemberRow
-            key={member.login}
-            member={member}
-            isViewer={sameLogin(member.login, viewer?.login)}
-          />
-        ))}
-      </ol>
+      <section aria-labelledby="company-people-heading" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="company-people-heading" className="text-lg font-semibold">
+            {m.company_league_people_heading()}
+          </h2>
+          <p className="text-sm text-muted-foreground">{m.company_league_people_meta()}</p>
+        </div>
+        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {league.members.map((member) => (
+            <MemberCard
+              key={member.login}
+              member={member}
+              isViewer={sameLogin(member.login, viewer?.login)}
+            />
+          ))}
+        </ol>
+      </section>
 
-      <p className="text-xs text-balance text-muted-foreground">{m.company_league_rules()}</p>
+      <p className="max-w-2xl text-xs text-pretty text-muted-foreground">
+        {m.company_league_rules()}
+      </p>
     </main>
   )
 }
 
-/** A person and their card, without a place number: the order is by rating, not a race. */
-function MemberRow({ member, isViewer }: { member: CompanyMember; isViewer: boolean }) {
+/**
+ * A person, what they work on and their card, without a place number: the order is by rating, not a race. The
+ * role and language tell colleagues apart when the cards are close.
+ */
+function MemberCard({ member, isViewer }: { member: CompanyMember; isViewer: boolean }) {
   const { player, login } = member
+  const language = shownLanguages(player)[0]
   return (
     <li>
       <Link
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: login }}
         className={cn(
-          "flex items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset sm:px-4",
+          "surface flex h-full items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring",
           isViewer && "bg-muted/60"
         )}
       >
@@ -109,18 +124,23 @@ function MemberRow({ member, isViewer }: { member: CompanyMember; isViewer: bool
           loading="lazy"
           className="size-9 shrink-0 rounded-full bg-muted"
         />
-        <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="truncate text-sm font-medium">{player.name}</span>
-          {player.verified ? (
-            <BadgeCheck
-              role="img"
-              aria-label={m.league_verified_member()}
-              className="size-3.5 shrink-0 self-center text-verified"
-            />
-          ) : null}
-          {isViewer ? (
-            <span className="shrink-0 text-xs text-muted-foreground">{m.league_you()}</span>
-          ) : null}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-medium">{player.name}</span>
+            {player.verified ? (
+              <BadgeCheck
+                role="img"
+                aria-label={m.league_verified_member()}
+                className="size-3.5 shrink-0 text-verified"
+              />
+            ) : null}
+            {isViewer ? (
+              <span className="shrink-0 text-xs text-muted-foreground">{m.league_you()}</span>
+            ) : null}
+          </span>
+          <span className="truncate text-xs text-muted-foreground">
+            {language ? `${player.position} · ${language}` : player.position}
+          </span>
         </span>
         <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />
       </Link>
