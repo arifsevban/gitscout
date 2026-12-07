@@ -12,7 +12,7 @@ const LINK_CLASS =
 
 /**
  * The companies on the player's GitHub profile, beside their country. One with a league links to it; the rest
- * link to the company's GitHub account, and a plain name without one is only text.
+ * link to the company's GitHub account.
  */
 export function CompanyLinks({ companies }: { companies: readonly ProfileCompany[] }) {
   return (
@@ -49,22 +49,16 @@ function CompanyItem({ company }: { company: ProfileCompany }) {
       </Link>
     )
   }
-  if (company.org) {
-    return (
-      <a
-        href={`https://github.com/${encodeURIComponent(company.org)}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={m.company_github_link({ name: company.name })}
-        className={LINK_CLASS}
-      >
-        {content}
-      </a>
-    )
-  }
+  if (!company.org) return null
   return (
-    <span className="inline-flex min-h-6 items-center gap-1.5 text-xs text-muted-foreground">
+    <a
+      href={`https://github.com/${encodeURIComponent(company.org)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={m.company_github_link({ name: company.name })}
+      className={LINK_CLASS}
+    >
       {content}
-    </span>
+    </a>
   )
 }
