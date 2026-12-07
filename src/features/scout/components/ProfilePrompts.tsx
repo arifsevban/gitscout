@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
+import { ArrowRight, Building2, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ProfileCta } from "@/features/scout/components/ProfileCta"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
+import { usePlayerCompanyLeague } from "@/features/scout/hooks/use-league"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -59,22 +60,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             </Link>
           </PromptCard>
         )}
-        <PromptCard
-          tone="league"
-          icon={Trophy}
-          title={m.league_title()}
-          text={m.dream_team_league_lead()}
-        >
-          <Link
-            to="/{-$lang}/league"
-            params={{ lang }}
-            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_league" })}
-            className={ACTION_CLASS}
-          >
-            {m.dream_team_league_cta()}
-            <ArrowRight aria-hidden />
-          </Link>
-        </PromptCard>
+        <LeagueCard login={player.login} />
         <PromptCard
           tone="duel"
           icon={Swords}
@@ -135,6 +121,57 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
       </PromptCard>
       <SupportCard />
     </div>
+  )
+}
+
+/**
+ * The owner's league card: their company's league when their GitHub profile names one, with their place in it,
+ * otherwise the friend league. The company is looked up after the page, so the friend card shows meanwhile.
+ */
+function LeagueCard({ login }: { login: string }) {
+  const company = usePlayerCompanyLeague(login).data?.league
+  const lang = getLangParam()
+  if (company) {
+    return (
+      <PromptCard
+        tone="league"
+        icon={Building2}
+        title={m.company_prompt_title({ name: company.name })}
+        text={m.company_prompt_text({
+          name: company.name,
+          count: company.members,
+          rank: company.rank
+        })}
+      >
+        <Link
+          to="/{-$lang}/league/c/$slug"
+          params={{ lang, slug: company.slug }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_company_league" })}
+          className={ACTION_CLASS}
+        >
+          {m.company_prompt_cta()}
+          <ArrowRight aria-hidden />
+        </Link>
+      </PromptCard>
+    )
+  }
+  return (
+    <PromptCard
+      tone="league"
+      icon={Trophy}
+      title={m.league_title()}
+      text={m.dream_team_league_lead()}
+    >
+      <Link
+        to="/{-$lang}/league"
+        params={{ lang }}
+        onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_league" })}
+        className={ACTION_CLASS}
+      >
+        {m.dream_team_league_cta()}
+        <ArrowRight aria-hidden />
+      </Link>
+    </PromptCard>
   )
 }
 

@@ -78,7 +78,14 @@ const RECAP_SHARE_TARGETS = ["native", "x", "linkedin", "whatsapp"] as const
 const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const
 
 /** Where a GitHub sign-in was started from. */
-const SIGN_IN_PLACEMENTS = ["login", "settings", "league", "league_invite", "card_reveal"] as const
+const SIGN_IN_PLACEMENTS = [
+  "login",
+  "settings",
+  "league",
+  "league_invite",
+  "card_reveal",
+  "company_league"
+] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
 
@@ -199,6 +206,8 @@ export const CTA_PLACEMENTS = [
   "profile_my_card",
   "profile_dream_team",
   "profile_league",
+  "profile_company_league",
+  "profile_company_link",
   "profile_duel",
   "profile_birthday",
   "profile_email"

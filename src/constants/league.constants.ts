@@ -12,5 +12,14 @@ export const LEAGUE_FACES = 5
 /** Contributions counted per day: a burst of empty commits can't win a month. */
 export const LEAGUE_DAILY_CAP = 10
 
-/** Where the browser remembers the league shown on the league page, to ask for its table early. */
-export const LAST_LEAGUE_STORAGE_KEY = "gs-last-league"
+/** A company gets a league once this many people name it on GitHub. */
+export const COMPANY_LEAGUE_MIN = 5
+
+/** A friend league joins the public ranking from this size; its name shows, its code never does. */
+export const FRIEND_LEAGUE_PUBLIC_MIN = 3
+
+/** A league's score is its best members' average, so a big company can't win on headcount. */
+export const LEAGUE_SCORE_TOP = 5
+
+/** From this many verified members a league counts as active: people chose to be in it. */
+export const LEAGUE_ACTIVE_MIN = 3

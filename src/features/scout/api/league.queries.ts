@@ -1,5 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 
+import {
+  getCompanyLeague,
+  getLeagueBoard,
+  getPlayerCompanyLeague
+} from "@/features/scout/api/company-league.functions"
 import { getLeague, getMyLeagues } from "@/features/scout/api/league.functions"
 import { leagueKeys } from "@/features/scout/api/query-keys"
 
@@ -18,4 +23,26 @@ export const myLeaguesQueryOptions = () =>
     queryKey: leagueKeys.mine(),
     queryFn: ({ signal }) => getMyLeagues({ signal }),
     staleTime: MINUTE_MS
+  })
+
+/** The public ranking; the same for everyone, so the page's server render carries it. */
+export const leagueBoardQueryOptions = () =>
+  queryOptions({
+    queryKey: leagueKeys.board(),
+    queryFn: ({ signal }) => getLeagueBoard({ signal }),
+    staleTime: 5 * MINUTE_MS
+  })
+
+export const companyLeagueQueryOptions = (slug: string) =>
+  queryOptions({
+    queryKey: leagueKeys.company(slug),
+    queryFn: ({ signal }) => getCompanyLeague({ data: { slug }, signal }),
+    staleTime: 5 * MINUTE_MS
+  })
+
+export const playerCompanyLeagueQueryOptions = (login: string) =>
+  queryOptions({
+    queryKey: leagueKeys.companyOf(login),
+    queryFn: ({ signal }) => getPlayerCompanyLeague({ data: { login }, signal }),
+    staleTime: 30 * MINUTE_MS
   })

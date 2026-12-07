@@ -13,7 +13,11 @@ import {
   joinLeague,
   leaveLeague
 } from "@/features/scout/api/league.functions"
-import { leagueQueryOptions, myLeaguesQueryOptions } from "@/features/scout/api/league.queries"
+import {
+  leagueQueryOptions,
+  myLeaguesQueryOptions,
+  playerCompanyLeagueQueryOptions
+} from "@/features/scout/api/league.queries"
 import { leagueKeys } from "@/features/scout/api/query-keys"
 import type { CreateLeagueInput } from "@/features/scout/schemas/league.schema"
 
@@ -73,3 +77,7 @@ export function useDeleteLeague() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: leagueKeys.mine() })
   })
 }
+
+/** The company league a player's GitHub profile puts them in, with their place in it. */
+export const usePlayerCompanyLeague = (login: string) =>
+  useQuery(playerCompanyLeagueQueryOptions(login))

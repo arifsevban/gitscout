@@ -1,4 +1,5 @@
 import { SESSION } from "@/constants/account.constants"
+import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
 import * as m from "@/paraglide/messages.js"
 
@@ -78,10 +79,17 @@ function privacyRows(): PrivacyRow[] {
       keep: m.about_privacy_lookups_keep()
     },
     {
+      id: "company",
+      data: m.about_privacy_company(),
+      why: m.about_privacy_company_why(),
+      who: m.about_privacy_company_who(),
+      keep: m.about_privacy_company_keep()
+    },
+    {
       id: "league",
       data: m.about_privacy_league(),
       why: m.about_privacy_league_why(),
-      who: m.about_privacy_league_who(),
+      who: m.about_privacy_league_who({ count: FRIEND_LEAGUE_PUBLIC_MIN }),
       keep: m.about_privacy_league_keep()
     }
   ]

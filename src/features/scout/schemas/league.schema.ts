@@ -19,3 +19,10 @@ export const leagueNameSchema = z
 export const createLeagueSchema = z.object({ name: leagueNameSchema })
 
 export type CreateLeagueInput = z.input<typeof createLeagueSchema>
+
+/** A company league's address part, as `companyName` makes it. */
+export const companySlugSchema = z
+  .string()
+  .min(2)
+  .max(40)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)

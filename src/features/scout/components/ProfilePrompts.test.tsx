@@ -9,7 +9,8 @@ import * as m from "@/paraglide/messages.js"
 
 const state = vi.hoisted(() => ({
   viewer: null as { login: string; birthDate: string | null } | null,
-  weekly: false
+  weekly: false,
+  company: null as { slug: string; name: string; rank: number; members: number } | null
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -18,6 +19,10 @@ vi.mock("@tanstack/react-router", () => ({
 
 vi.mock("@/hooks/use-viewer", () => ({
   useViewer: () => ({ data: state.viewer })
+}))
+
+vi.mock("@/features/scout/hooks/use-league", () => ({
+  usePlayerCompanyLeague: () => ({ data: { league: state.company, companies: [] } })
 }))
 
 vi.mock("@/features/scout/hooks/use-email-prefs", () => ({
@@ -36,6 +41,16 @@ describe("ProfilePrompts", () => {
   beforeEach(() => {
     state.viewer = null
     state.weekly = false
+    state.company = null
+  })
+
+  it("shows the owner their company's league and their place in it", () => {
+    state.viewer = { login: "octocat", birthDate: null }
+    state.company = { slug: "trendyol", name: "Trendyol", rank: 3, members: 25 }
+    render(<ProfilePrompts player={player} />)
+
+    expect(screen.getByRole("heading", { name: "Trendyol league" })).toBeInTheDocument()
+    expect(screen.getByText(/You're #3 this month/)).toBeInTheDocument()
   })
 
   it("sends a signed-out visitor to the home page, a duel and the support card", () => {

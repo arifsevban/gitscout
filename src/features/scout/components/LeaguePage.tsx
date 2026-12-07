@@ -15,6 +15,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 /** A lonely league shows this many rows, the empty ones inviting people in. */
 const MIN_ROWS = 3
 
+const COLUMN_LABEL = "h-5 text-sm leading-5 font-medium"
+
 /**
  * One league: everyone with the link sees the table; people outside it get the invite first. Who is
  * looking is known only in the browser, so the server's page is the same for everybody.
@@ -23,6 +25,7 @@ export function LeaguePage({ code }: { code: string }) {
   const { data: league } = useLeague(code)
   const { data: viewer, isPending } = useViewer()
   const isMember = league.members.some((member) => member.login === viewer?.login)
+  const showJoin = !isPending && !isMember
   const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
   const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
   const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
@@ -38,7 +41,12 @@ export function LeaguePage({ code }: { code: string }) {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {!isPending && !isMember ? <LeagueJoinBox league={league} /> : null}
+      {/* Beside the leader on wide screens; first thing on narrow ones, where that column doesn't show. */}
+      {showJoin ? (
+        <div className={leader ? "md:hidden" : undefined}>
+          <LeagueJoinBox league={league} />
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader eyebrow={`${m.league_title()} · ${month}`} title={league.name}>
@@ -46,44 +54,70 @@ export function LeaguePage({ code }: { code: string }) {
             {m.league_meta({ members: league.members.length, days: league.daysLeft })}
           </p>
         </PageHeader>
-        {isMember ? <LeagueInviteButton code={league.code} name={league.name} /> : null}
+        {/* Beside the leader on wide screens; up here where the leader column doesn't show. */}
+        {isMember ? (
+          <div className={leader ? "md:hidden" : undefined}>
+            <LeagueInviteButton code={league.code} name={league.name} />
+          </div>
+        ) : null}
       </div>
 
       <div
-        className={leader ? "grid gap-5 md:grid-cols-[1fr_15rem] md:items-start" : "flex flex-col"}
+        className={
+          leader
+            ? "grid gap-5 md:grid-cols-[1fr_18rem] md:items-start lg:grid-cols-[1fr_20rem]"
+            : "flex flex-col"
+        }
       >
-        <ol className="surface flex flex-col divide-y overflow-hidden">
-          {league.members.map((member) => (
-            <LeagueRow
-              key={member.login}
-              member={member}
-              max={max}
-              isViewer={member.login === viewer?.login}
-            />
-          ))}
-          {Array.from({ length: emptyRows }, (_, index) => (
-            <li
-              key={`empty-${index}`}
-              aria-hidden
-              className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:px-4"
-            >
-              <span className="w-5 shrink-0" />
-              <span className="flex size-9 items-center justify-center rounded-full border border-dashed">
-                <Plus className="size-4 text-muted-foreground" />
-              </span>
-              <span className="text-sm text-muted-foreground">{m.league_empty_seat()}</span>
-            </li>
-          ))}
-        </ol>
+        {/* A label of the same height as the leader's, so the table and the card start level. */}
+        <div className="flex min-w-0 flex-col gap-2">
+          {leader ? (
+            <p className={`${COLUMN_LABEL} max-md:hidden`}>{m.league_board_heading()}</p>
+          ) : null}
+          <ol className="surface flex flex-col divide-y overflow-hidden">
+            {league.members.map((member) => (
+              <LeagueRow
+                key={member.login}
+                member={member}
+                max={max}
+                isViewer={member.login === viewer?.login}
+              />
+            ))}
+            {Array.from({ length: emptyRows }, (_, index) => (
+              <li
+                key={`empty-${index}`}
+                aria-hidden
+                className="flex items-center gap-3 px-3 py-2.5 opacity-60 sm:px-4"
+              >
+                <span className="w-5 shrink-0" />
+                <span className="flex size-9 items-center justify-center rounded-full border border-dashed">
+                  <Plus className="size-4 text-muted-foreground" />
+                </span>
+                <span className="text-sm text-muted-foreground">{m.league_empty_seat()}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         {leader ? (
-          <aside className="flex flex-col items-center gap-3 max-md:hidden">
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <Crown aria-hidden className="size-4 text-github-star" />
-              {m.league_leader()}
-            </p>
-            <div className="w-55">
-              <PlayerCardMedium player={leader.player} />
-            </div>
+          <aside className="flex flex-col items-center gap-4 max-md:hidden">
+            <figure className="flex flex-col items-center gap-2">
+              <figcaption className={`${COLUMN_LABEL} inline-flex items-center gap-1.5`}>
+                <Crown aria-hidden className="size-4 text-github-star" />
+                {m.league_leader()}
+              </figcaption>
+              <div className="w-55">
+                <PlayerCardMedium player={leader.player} />
+              </div>
+            </figure>
+            {showJoin ? <LeagueJoinBox league={league} className="p-5" /> : null}
+            {isMember ? (
+              <div className="surface flex w-full flex-col gap-3 p-4">
+                <p className="text-xs text-balance text-muted-foreground">
+                  {m.league_invite_hint({ name: league.name })}
+                </p>
+                <LeagueInviteButton code={league.code} name={league.name} className="w-full" />
+              </div>
+            ) : null}
           </aside>
         ) : null}
       </div>

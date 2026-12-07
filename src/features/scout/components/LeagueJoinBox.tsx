@@ -1,6 +1,11 @@
+import { useId } from "react"
+
+import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
 import { toast } from "sonner"
 
 import { avatarSrc } from "@/helpers/avatar-src"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
@@ -14,16 +19,21 @@ import * as m from "@/paraglide/messages.js"
 const AVATARS = 6
 
 /** The invite shown to people outside the league. Signing in only brings them back here; joining is their click. */
-export function LeagueJoinBox({ league }: { league: League }) {
+export function LeagueJoinBox({ league, className }: { league: League; className?: string }) {
   const { data: viewer } = useViewer()
   const signIn = useStartGithubLogin("league_invite", `league:${league.code}`)
   const join = useJoinLeague()
+  // The page renders the box twice, one per screen width, so each needs its own heading id.
+  const headingId = useId()
   const owner = league.members.find((member) => member.login === league.ownerLogin)
 
   return (
     <section
-      aria-labelledby="league-join-heading"
-      className="surface mx-auto flex w-full max-w-md flex-col items-center gap-5 p-6 text-center"
+      aria-labelledby={headingId}
+      className={cn(
+        "surface mx-auto flex w-full max-w-md flex-col items-center gap-5 p-6 text-center",
+        className
+      )}
     >
       <div className="flex -space-x-2">
         {league.members.slice(0, AVATARS).map(({ login, player }) => (
@@ -38,11 +48,11 @@ export function LeagueJoinBox({ league }: { league: League }) {
         ))}
       </div>
       <div className="flex flex-col gap-1.5">
-        <h2 id="league-join-heading" className="text-2xl font-semibold text-balance">
+        <h2 id={headingId} className="text-2xl font-semibold text-balance">
           {m.league_join_title({ name: league.name })}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">
-          {m.league_join_lead({ owner: owner?.player.name ?? league.ownerLogin })}
+          <FounderLead login={league.ownerLogin} name={owner?.player.name ?? league.ownerLogin} />
         </p>
       </div>
       {league.full ? (
@@ -73,5 +83,24 @@ export function LeagueJoinBox({ league }: { league: League }) {
       )}
       <p className="text-xs text-balance text-muted-foreground">{m.league_join_privacy()}</p>
     </section>
+  )
+}
+
+/** "Founded by …" with the founder's name linking to their profile, wherever the translation puts it. */
+function FounderLead({ login, name }: { login: string; name: string }) {
+  const MARK = "\u0000"
+  const [before = "", after = ""] = m.league_join_lead({ owner: MARK }).split(MARK)
+  return (
+    <>
+      {before}
+      <Link
+        to="/{-$lang}/u/$username"
+        params={{ lang: getLangParam(), username: login }}
+        className="font-medium text-foreground underline-offset-4 hover:underline"
+      >
+        {name}
+      </Link>
+      {after}
+    </>
   )
 }

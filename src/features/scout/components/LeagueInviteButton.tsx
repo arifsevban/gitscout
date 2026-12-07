@@ -31,13 +31,13 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 const COPIED_MS = 2000
 
-type LeagueInviteButtonProps = { code: string; name: string }
+type LeagueInviteButtonProps = { code: string; name: string; className?: string }
 
 /** Opens a dialog with the league's invite link and a ready message to send with it. */
-export function LeagueInviteButton({ code, name }: LeagueInviteButtonProps) {
+export function LeagueInviteButton({ code, name, className }: LeagueInviteButtonProps) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="sm" />}>
+      <DialogTrigger render={<Button size="sm" className={className} />}>
         <Link2 aria-hidden />
         {m.league_invite()}
       </DialogTrigger>
