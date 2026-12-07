@@ -4,12 +4,8 @@ import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
-import {
-  AI_MIN_SAMPLE,
-  AI_TOOL_ICONS,
-  AI_TOOL_NAMES
-} from "@/features/scout/constants/ai-tools.constants"
-import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
+import { AiToolIcon } from "@/features/scout/components/AiToolIcon"
+import { AI_MIN_SAMPLE } from "@/features/scout/constants/ai-tools.constants"
 import { toolShares } from "@/features/scout/helpers/ai-tools"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -17,31 +13,6 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 type AiToolsProps = {
   usage: AiToolUsage | undefined
-}
-
-/** The tool's svgl.app icon, or its initial without one; decorative, since the name is written beside it. */
-function ToolIcon({ tool }: { tool: AiTool }) {
-  const icon = AI_TOOL_ICONS[tool]
-  if (!icon) {
-    return (
-      <span
-        aria-hidden
-        className="grid size-4 shrink-0 place-items-center rounded-sm bg-muted text-[10px] font-semibold"
-      >
-        {AI_TOOL_NAMES[tool].charAt(0)}
-      </span>
-    )
-  }
-  return (
-    <img
-      src={`/icons/ai/${icon}.svg`}
-      alt=""
-      width={16}
-      height={16}
-      loading="lazy"
-      className="size-4 shrink-0 object-contain"
-    />
-  )
 }
 
 /** A share as a thin bar on a muted track; decorative, since the percentage is written beside it. */
@@ -100,7 +71,7 @@ export function AiTools({ usage }: AiToolsProps) {
         {toolShares(usage).map((item) => (
           <li key={item.tool} className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-sm">
-              <ToolIcon tool={item.tool} />
+              <AiToolIcon tool={item.tool} />
               <span lang="en" className="min-w-0 flex-1 truncate font-medium">
                 {item.label}
               </span>
@@ -134,8 +105,6 @@ export function AiTools({ usage }: AiToolsProps) {
           </li>
         ))}
       </ul>
-
-      <p className="text-xs text-pretty text-muted-foreground">{m.ai_tools_note()}</p>
     </section>
   )
 }
