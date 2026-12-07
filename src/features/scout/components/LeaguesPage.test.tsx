@@ -59,7 +59,8 @@ const board: LeagueBoard = {
       verified: 0,
       score: 61,
       rank: 1,
-      faces: [face("ada")]
+      faces: [face("ada")],
+      initials: []
     },
     {
       kind: "friend",
@@ -69,7 +70,8 @@ const board: LeagueBoard = {
       verified: 8,
       score: 55,
       rank: 2,
-      faces: [face("linus")]
+      faces: [],
+      initials: ["L", "G"]
     },
     {
       kind: "friend",
@@ -79,7 +81,8 @@ const board: LeagueBoard = {
       verified: 4,
       score: 40,
       rank: 3,
-      faces: [face("grace")]
+      faces: [],
+      initials: ["G"]
     }
   ]
 }

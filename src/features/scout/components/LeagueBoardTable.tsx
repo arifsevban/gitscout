@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, ChevronRight, Lock } from "lucide-react"
+import { BadgeCheck, ChevronRight, Lock, Sparkles, Trophy } from "lucide-react"
 import { cn } from "cn"
 
 import { LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
@@ -48,7 +48,7 @@ export function LeagueBoardTable({ board, codes }: LeagueBoardTableProps) {
           ))}
         </ol>
       )}
-      <p className="text-xs text-pretty text-muted-foreground">{m.league_board_legend()}</p>
+      <Legend />
     </section>
   )
 }
@@ -137,9 +137,50 @@ function Standing({ entry }: { entry: LeagueBoardEntry }) {
   )
 }
 
+function Legend() {
+  const items = [
+    {
+      icon: <Trophy aria-hidden className="size-3.5" />,
+      term: m.league_board_legend_score_term(),
+      text: m.league_board_legend_score()
+    },
+    {
+      icon: <BadgeCheck aria-hidden className="size-3.5 text-verified" />,
+      term: m.league_board_legend_verified_term(),
+      text: m.league_board_legend_verified()
+    },
+    {
+      icon: <Sparkles aria-hidden className="size-3.5" />,
+      term: m.league_board_legend_auto_term(),
+      text: m.league_board_legend_auto()
+    }
+  ]
+  return (
+    <dl className="grid gap-1.5 px-1 text-xs text-muted-foreground sm:grid-cols-3 sm:gap-4">
+      {items.map((item) => (
+        <div key={item.term} className="flex gap-1.5">
+          <dt className="flex h-4 shrink-0 items-center gap-1 font-medium text-foreground">
+            {item.icon}
+            {item.term}
+          </dt>
+          <dd className="text-pretty">{item.text}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function Faces({ entry }: { entry: LeagueBoardEntry }) {
   return (
     <span aria-hidden className="flex w-14 shrink-0 items-center -space-x-2 max-sm:hidden">
+      {entry.initials.map((initial, index) => (
+        <span
+          key={index}
+          className="flex size-6 items-center justify-center rounded-full bg-accent text-[0.6875rem] font-semibold text-foreground ring-2 ring-card"
+        >
+          {initial}
+        </span>
+      ))}
       {entry.faces.map((face) => (
         <img
           key={face.login}

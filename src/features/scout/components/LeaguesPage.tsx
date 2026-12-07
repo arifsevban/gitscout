@@ -40,7 +40,10 @@ export function LeaguesPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.league_board_title()}>
-        <p className="max-w-2xl text-pretty text-muted-foreground">{m.league_board_lead()}</p>
+        <p className="flex max-w-2xl flex-col text-balance text-muted-foreground">
+          <span>{m.league_board_lead()}</span>
+          <span>{m.league_board_lead_company()}</span>
+        </p>
       </PageHeader>
       <OwnLeagues />
       <LeagueBoardTable board={board} codes={codes} />

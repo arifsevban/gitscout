@@ -49,8 +49,10 @@ export type LeagueBoardEntry = {
   /** The average of the best `LEAGUE_SCORE_TOP` members' points this month. */
   score: number
   rank: number
-  /** The top members' faces. */
+  /** The top members' faces; empty for a friend league. */
   faces: LeagueFace[]
+  /** A friend league's top members as one letter each, so the row isn't empty without giving them away. */
+  initials: string[]
 }
 
 export type LeagueBoard = {

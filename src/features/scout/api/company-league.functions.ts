@@ -159,6 +159,9 @@ const faceOf = (player: ListPlayer): LeagueFace => ({
   avatarUrl: player.avatarUrl
 })
 
+const initialOf = (player: ListPlayer) =>
+  Array.from((player.name || player.login).trim())[0]?.toLocaleUpperCase("tr") ?? "?"
+
 function boardEntry(
   kind: LeagueBoardEntry["kind"],
   id: string,
@@ -177,7 +180,14 @@ function boardEntry(
     members: listed.length,
     verified: listed.filter(({ player }) => player.verified).length,
     score: leagueScore(listed.map(({ points }) => points)),
-    // A friend league's members are for people with its link; the ranking only shows its name and score.
+    // A friend league's members are for people with its link; the ranking shows only their initials.
+    initials:
+      kind === "friend"
+        ? [...listed]
+            .sort((a, b) => b.points - a.points)
+            .slice(0, 3)
+            .map(({ player }) => initialOf(player))
+        : [],
     faces:
       kind === "friend"
         ? []
