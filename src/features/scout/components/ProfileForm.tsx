@@ -532,7 +532,7 @@ export function ProfileForm({
                   </span>
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="flex flex-col gap-5 px-4 pt-1 pb-4">
+              <AccordionContent className="flex flex-col gap-5 px-4 pt-4 pb-5">
                 {stepFields[step]}
                 <div className="flex justify-end gap-2">
                   {isDirty && !isSubmitting ? (

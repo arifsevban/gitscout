@@ -22,6 +22,11 @@ const MOCK_CARD_WIDTH = 150
 /** The anchor of the full badge generator on the profile page. */
 const PROFILE_BADGE_HASH = "readme-badge"
 
+/** The role line under the name, in English like the rest of a GitHub profile: "Frontend Developer". */
+function roleLine(position: ListPlayer["position"]) {
+  return position === "Game Dev" ? "Game Developer" : `${position} Developer`
+}
+
 type ReadmeBadgeTeaserProps = {
   player: ListPlayer
 }
@@ -82,6 +87,7 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold">{player.name}</span>
             <span className="truncate font-mono text-xs text-muted-foreground">{login}</span>
+            <span className="mt-1 truncate text-xs">{roleLine(player.position)}</span>
           </div>
           <span className="h-6 rounded-md border bg-muted/50" />
           <span className="h-2 w-4/5 rounded-full bg-muted" />
