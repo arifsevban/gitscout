@@ -226,8 +226,7 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
               {entry.verified > 0 ? (
                 <>
                   <span aria-hidden>·</span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-medium text-verified">
-                    <BadgeCheck aria-hidden className="size-3.5" />
+                  <span className="shrink-0 font-medium text-verified">
                     {m.league_board_verified({ count: entry.verified })}
                   </span>
                 </>

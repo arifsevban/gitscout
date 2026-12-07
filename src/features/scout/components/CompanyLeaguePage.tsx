@@ -50,10 +50,15 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           <p>
-            {m.company_league_meta({
-              members: league.members.length,
-              verified: league.verified
-            })}
+            {m.league_board_people({ count: league.members.length })}
+            {league.verified > 0 ? (
+              <>
+                <span aria-hidden> · </span>
+                <span className="font-medium text-verified">
+                  {m.league_board_verified({ count: league.verified })}
+                </span>
+              </>
+            ) : null}
           </p>
           {league.org ? (
             <>
