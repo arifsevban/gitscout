@@ -68,3 +68,9 @@ export type AiModelFamily = keyof typeof AI_MODEL_FAMILIES
 
 /** Below this many sampled commits a share says little, so the profile hides the block. */
 export const AI_MIN_SAMPLE = 10
+
+/**
+ * The model list shows only when named models cover at least this share of the AI commits: one named commit
+ * among hundreds of Cursor ones would otherwise read as 100%.
+ */
+export const AI_MIN_MODEL_COVERAGE = 0.5

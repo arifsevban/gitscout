@@ -1,4 +1,8 @@
-import { AI_MIN_SAMPLE, AI_MODEL_FAMILIES } from "@/features/scout/constants/ai-tools.constants"
+import {
+  AI_MIN_MODEL_COVERAGE,
+  AI_MIN_SAMPLE,
+  AI_MODEL_FAMILIES
+} from "@/features/scout/constants/ai-tools.constants"
 import type { AiModelFamily } from "@/features/scout/constants/ai-tools.constants"
 import { namedModels } from "@/features/scout/helpers/ai-tools"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
@@ -33,7 +37,9 @@ export function AiTools({ usage }: AiToolsProps) {
   const percent = new Intl.NumberFormat(getLocale(), { style: "percent", maximumFractionDigits: 0 })
   const count = new Intl.NumberFormat(getLocale())
   const share = usage.assisted / usage.commits
-  const models = namedModels(usage)
+  const named = namedModels(usage)
+  const covered = named.reduce((sum, item) => sum + item.commits, 0) / usage.assisted
+  const models = covered >= AI_MIN_MODEL_COVERAGE ? named : []
 
   return (
     <section className="surface flex flex-col gap-4 p-4" aria-labelledby="ai-tools-heading">
