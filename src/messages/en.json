@@ -394,6 +394,7 @@
   "position_languages": "Most used languages",
   "ai_tools_heading": "AI assist",
   "ai_tools_share": "AI-assisted recent commits",
+  "ai_tools_other": "Other",
   "ai_tools_sample": "{total} commits sampled",
   "ai_tools_note": "From the commits' co-authors",
   "top_repos": "Top repos",

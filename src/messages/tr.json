@@ -373,6 +373,7 @@
   "position_languages": "En çok kullanılan diller",
   "ai_tools_heading": "Yapay zekâ desteği",
   "ai_tools_share": "Son commit'lerde yapay zekâ desteği",
+  "ai_tools_other": "Diğer",
   "ai_tools_sample": "{total} commit incelendi",
   "ai_tools_note": "Commit'lerdeki ortak yazar bilgisinden",
   "top_repos": "Öne çıkan repolar",

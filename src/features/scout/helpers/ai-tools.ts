@@ -98,15 +98,43 @@ export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string
   return [...found.values()]
 }
 
+/** Models shown under a tool; the rest, and commits that name no model, go into one "other" row. */
+const TOP_MODELS = 3
+
+export type ToolShare = {
+  tool: AiTool
+  commits: number
+  /** Share of the AI commits. */
+  share: number
+  /** The tool's most used models with their share of the tool's commits; empty when none is named. */
+  models: { name: string; share: number }[]
+  /** The tool's commits outside `models`, as a share of the tool's commits; 0 when there are none. */
+  other: number
+}
+
 /**
- * Commits per tool, each with its share of the AI commits, most used first. Models fold into their tool, so a
- * profile shows Claude, Cursor or Copilot side by side rather than a row per version.
+ * Commits per tool, each with its share of the AI commits and its top models, most used first. Versions stay
+ * under their tool, so Claude, Cursor or Copilot sit side by side rather than a row per version.
  */
-export function toolShares(usage: AiToolUsage): { tool: AiTool; commits: number; share: number }[] {
-  const byTool = new Map<AiTool, number>()
-  for (const item of usage.tools) byTool.set(item.tool, (byTool.get(item.tool) ?? 0) + item.commits)
+export function toolShares(usage: AiToolUsage): ToolShare[] {
+  const byTool = new Map<AiTool, AiToolUsage["tools"]>()
+  for (const item of usage.tools) byTool.set(item.tool, [...(byTool.get(item.tool) ?? []), item])
   return [...byTool]
-    .map(([tool, commits]) => ({ tool, commits, share: commits / usage.assisted }))
+    .map(([tool, items]) => {
+      const commits = items.reduce((sum, item) => sum + item.commits, 0)
+      const models = items
+        .filter((item) => item.name !== AI_TOOL_NAMES[tool] && canonicalModel(item.name))
+        .sort((a, b) => b.commits - a.commits)
+        .slice(0, TOP_MODELS)
+      const shown = models.reduce((sum, item) => sum + item.commits, 0)
+      return {
+        tool,
+        commits,
+        share: commits / usage.assisted,
+        models: models.map((item) => ({ name: item.name, share: item.commits / commits })),
+        other: models.length > 0 ? (commits - shown) / commits : 0
+      }
+    })
     .sort((a, b) => b.commits - a.commits)
 }
 

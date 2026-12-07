@@ -1,3 +1,5 @@
+import { cn } from "cn"
+
 import {
   AI_MIN_SAMPLE,
   AI_TOOL_ICONS,
@@ -38,6 +40,18 @@ function ToolIcon({ tool }: { tool: AiTool }) {
   )
 }
 
+/** A share as a thin bar on a muted track; decorative, since the percentage is written beside it. */
+function Bar({ share, className }: { share: number; className: string }) {
+  return (
+    <div aria-hidden className="overflow-hidden rounded-full bg-muted">
+      <div
+        className={cn("rounded-full", className)}
+        style={{ width: `${Math.min(Math.max(share * 100, 2), 100)}%` }}
+      />
+    </div>
+  )
+}
+
 /**
  * The AI tools seen as author or co-author on the player's recent commits, and their share. Hidden when the
  * sample is small or no tool shows up: a commit without a trailer doesn't mean the work had no AI.
@@ -48,6 +62,9 @@ export function AiTools({ usage }: AiToolsProps) {
   const percent = new Intl.NumberFormat(getLocale(), { style: "percent", maximumFractionDigits: 0 })
   const count = new Intl.NumberFormat(getLocale())
   const share = usage.assisted / usage.commits
+  // A tool seen once among hundreds of commits would round to 0%.
+  const format = (value: number) =>
+    value < 0.005 ? `<${percent.format(0.01)}` : percent.format(value)
 
   return (
     <section className="surface flex flex-col gap-4 p-4" aria-labelledby="ai-tools-heading">
@@ -73,17 +90,33 @@ export function AiTools({ usage }: AiToolsProps) {
               <span lang="en" className="min-w-0 flex-1 truncate font-medium">
                 {AI_TOOL_NAMES[item.tool]}
               </span>
-              <span className="text-muted-foreground tabular-nums">
-                {/* A tool seen once among hundreds of commits would round to 0%. */}
-                {item.share < 0.005 ? `<${percent.format(0.01)}` : percent.format(item.share)}
-              </span>
+              <span className="text-muted-foreground tabular-nums">{format(item.share)}</span>
             </div>
-            <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-foreground/70"
-                style={{ width: `${Math.min(Math.max(item.share * 100, 2), 100)}%` }}
-              />
-            </div>
+            <Bar share={item.share} className="h-1.5 bg-foreground/70" />
+            {item.models.length > 0 ? (
+              // The tool's models, quieter than the tool row so the tools read first.
+              <ul className="mt-1 flex flex-col gap-2 pl-6">
+                {[
+                  ...item.models,
+                  ...(item.other > 0
+                    ? [{ name: m.ai_tools_other(), share: item.other, isOther: true }]
+                    : [])
+                ].map((model) => (
+                  <li key={model.name} className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span
+                        lang={"isOther" in model ? undefined : "en"}
+                        className="min-w-0 flex-1 truncate"
+                      >
+                        {model.name}
+                      </span>
+                      <span className="tabular-nums">{format(model.share)}</span>
+                    </div>
+                    <Bar share={model.share} className="h-0.5 bg-foreground/50" />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>

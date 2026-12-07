@@ -93,9 +93,50 @@ describe("toolShares", () => {
         ]
       })
     ).toEqual([
-      { tool: "claude", commits: 4, share: 0.5 },
-      { tool: "cursor", commits: 4, share: 0.5 }
+      {
+        tool: "claude",
+        commits: 4,
+        share: 0.5,
+        models: [{ name: "Claude Opus 5.5", share: 0.75 }],
+        other: 0.25
+      },
+      {
+        tool: "cursor",
+        commits: 4,
+        share: 0.5,
+        models: [{ name: "Grok 4", share: 0.5 }],
+        other: 0.5
+      }
     ])
+  })
+
+  it("keeps the top three models and leaves the rest to other", () => {
+    const [claude] = toolShares({
+      commits: 20,
+      assisted: 10,
+      tools: [
+        { tool: "claude", name: "Claude Opus 5.5", commits: 4 },
+        { tool: "claude", name: "Claude Opus 5", commits: 3 },
+        { tool: "claude", name: "Claude Sonnet 5.5", commits: 2 },
+        { tool: "claude", name: "Claude Fable 5.2", commits: 1 }
+      ]
+    })
+    expect(claude?.models.map((model) => model.name)).toEqual([
+      "Claude Opus 5.5",
+      "Claude Opus 5",
+      "Claude Sonnet 5.5"
+    ])
+    expect(claude?.other).toBeCloseTo(0.1)
+  })
+
+  it("gives no breakdown for a tool that names no model", () => {
+    expect(
+      toolShares({
+        commits: 10,
+        assisted: 2,
+        tools: [{ tool: "copilot", name: "GitHub Copilot", commits: 2 }]
+      })
+    ).toEqual([{ tool: "copilot", commits: 2, share: 1, models: [], other: 0 }])
   })
 })
 
