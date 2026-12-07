@@ -52,7 +52,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label={m.nav_label()}
-          className="relative z-10 flex items-center gap-3 min-[360px]:gap-4 lg:gap-5"
+          className="relative z-10 flex flex-1 items-center gap-3 min-[360px]:gap-4 md:ml-4 lg:ml-6 lg:gap-5"
         >
           {/* The season leads while it runs, in the same colour as the rest; on phones it shrinks to its snowflake so the bar never overflows. */}
           <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
@@ -73,13 +73,14 @@ export function SiteHeader() {
             {m.nav_league()}
           </Link>
           {/* Below md the main links stay visible; secondary items move into one menu. The card pages live in
-              the footer and the mobile menu, so the bar keeps room for the main links. */}
-          <div className="flex items-center gap-4 max-md:hidden lg:gap-5">
+              the footer and the mobile menu, so the bar keeps room for the main links. Content links sit by the
+              logo; the tools are pushed to the right edge. */}
+          <div className="ml-auto flex items-center gap-4 max-md:hidden lg:gap-5">
             <LanguageSwitcher />
             <GithubStarButton />
             <AccountButton />
           </div>
-          <div className="md:hidden">
+          <div className="ml-auto md:hidden">
             <MobileMenu />
           </div>
         </nav>
