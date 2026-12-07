@@ -115,8 +115,8 @@ export function SeasonStorySupportSlide({
   )
 }
 
-/** The coffee link's entrance step (100ms a step): well after the star button has settled. */
-const COFFEE_STEP = 14
+/** The coffee link's entrance step (100ms a step): right after the star button. */
+const COFFEE_STEP = 6
 
 /** When the up-next card rises, after the star and the coffee have both come in. */
 const UP_NEXT_DELAY_MS = 2000
