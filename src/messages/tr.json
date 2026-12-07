@@ -543,6 +543,10 @@
   "about_faq_role_q": "Rolüm ve rozetlerim nasıl belirleniyor?",
   "about_faq_role_a": "- **Rol:** Repolarında kullandığın dillerden gelir. Her repo yıldızına göre ağırlık taşır, yani popüler repoların rolünü daha çok belirler. En büyük payı tutan alan rolün olur; Frontend ve Backend paylarının ikisi de **{share}** ve üstündeyse **Full Stack** sayılırsın.",
   "about_faq_role_badges_a": "- **Rozetler:** Uzun katkı serisi ya da çok sayıda kod incelemesi gibi başarıları gösterir; _puanını etkilemez._",
+  "about_faq_ai_q": "Profilimdeki yapay zekâ desteği oranı nasıl hesaplanıyor?",
+  "about_faq_ai_a": "Claude Code, Cursor, GitHub Copilot gibi araçlar commit'e **ortak yazar** satırı ekler. Oran, en çok commit attığın repolardaki son commit'lerinde bu satırın görüldüğü commit'lerin payıdır; _puanını etkilemez._\n- Bu satırı eklemeyen araçlarla yapılan işler sayılmaz, bu yüzden oran düşük ya da sıfır çıkabilir.\n- Hesabın onaylıysa kartı **Ayarlar** sayfasından gizleyebilirsin.\nAyrıntılar [gizlilik](/privacy#ai-assist) sayfasında.",
+  "about_faq_company_q": "Şirket ligindeki şirketim nereden geliyor?",
+  "about_faq_company_a": "GitHub profilindeki **şirket** (company) alanından. Gitscout'ta aynı şirketi yazan en az **{min} kişi** olduğunda ve en az ikisi şirketin GitHub hesabını **@org** biçiminde yazdığında lig kurulur.\n- **Listede yoksan:** Şirket alanına şirketin GitHub hesabını @org biçiminde yaz; kartın yenilendiğinde lige eklenirsin.\n- **Çıkmak için:** Şirket alanını değiştir ya da boşalt.\n- Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.\nAylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ayrıntılar [gizlilik](/privacy#company-leagues) sayfasında.",
   "about_roles_label": "Tüm roller",
   "about_faq_flag_q": "Kartımda neden yanlış ülkenin bayrağı görünüyor?",
   "about_faq_flag_a": "Ülken, GitHub profilindeki **konum** alanından otomatik bulunur. Örneğin Hollanda'da yaşayan bir Türk konumuna _Amsterdam_ yazdıysa kartında Hollanda bayrağı çıkar.\n> Düzeltmek için GitHub ile giriş yapıp **Ayarlar** sayfasında ülkeni kendin seç; seçtiğin ülke kartında, profilinde ve sıralamada görünür.",
@@ -561,7 +565,7 @@
   "about_privacy_col_why": "Neden",
   "about_privacy_col_who": "Kim görür",
   "about_privacy_col_keep": "Ne kadar kalır",
-  "about_privacy_github": "Herkese açık GitHub verisi: profil, repolar, katkı takvimi, PR ve inceleme sayıları",
+  "about_privacy_github": "Herkese açık GitHub verisi: profil, repolar, katkı takvimi, son commit'lerden sayılan özetler, PR ve inceleme sayıları",
   "about_privacy_github_why": "Kartı ve puanı hesaplamak",
   "about_privacy_github_who": "Herkes",
   "about_privacy_github_keep": "Kart kaldırılana kadar",
@@ -1457,6 +1461,9 @@
   "company_prompt_text_plain": "{name} liginde {count} kişi var.",
   "about_privacy_company": "GitHub profilindeki şirket alanı ve onaylı hesabın varsa şirket ligindeki aylık katkı puanın",
   "about_privacy_company_why": "Şirket liglerini kurmak",
-  "about_privacy_company_who": "Şirket alanı herkese; aylık puan yalnızca aynı şirketin onaylı üyelerine",
-  "about_privacy_company_keep": "Şirket alanını değiştirene kadar"
+  "about_privacy_company_who": "Şirket alanı ve şirket sayfasındaki yerin herkese; aylık puan yalnızca aynı şirketin onaylı üyelerine",
+  "about_privacy_company_keep": "Şirket alanını değiştirene ya da kart kaldırılana kadar",
+  "about_privacy_company_title": "Şirket ligleri",
+  "about_privacy_company_body": "Şirket ligleri GitHub profilindeki **şirket** (company) alanından kendiliğinden kurulur. Aynı şirketi yazan en az **{min} kişi** olduğunda ve en az ikisi şirketin GitHub hesabını **@org** biçiminde yazdığında lig açılır; logo bu hesaptan gelir. Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.",
+  "about_privacy_company_leave": "Herkese açık şirket sayfası kişileri kart puanına göre listeler; aylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ligden çıkmak için GitHub'daki şirket alanını değiştirmen yeterli, kartın yenilendiğinde listeden düşersin."
 }

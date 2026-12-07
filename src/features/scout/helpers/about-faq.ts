@@ -1,3 +1,5 @@
+import { COMPANY_LEAGUE_MIN } from "@/constants/league.constants"
+
 import {
   ACT,
   ACTIVE_REPOS,
@@ -95,6 +97,12 @@ export function aboutFaqItems(): AboutFaqItem[] {
       question: m.about_faq_role_q(),
       answer: m.about_faq_role_a({ share: percent(FULL_STACK_MIN_SHARE * 100) }),
       after: m.about_faq_role_badges_a()
+    },
+    { id: "ai", question: m.about_faq_ai_q(), answer: m.about_faq_ai_a() },
+    {
+      id: "company",
+      question: m.about_faq_company_q(),
+      answer: m.about_faq_company_a({ min: number(COMPANY_LEAGUE_MIN) })
     },
     { id: "flag", question: m.about_faq_flag_q(), answer: m.about_faq_flag_a() },
     { id: "others", question: m.about_faq_others_q(), answer: m.about_faq_others_a() }
