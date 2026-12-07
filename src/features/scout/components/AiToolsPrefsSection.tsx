@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react"
+import { LoaderCircle, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
 import { Checkbox } from "@/components/ui/checkbox"
@@ -11,6 +11,8 @@ import * as m from "@/paraglide/messages.js"
 export function AiToolsPrefsSection() {
   const { hidden, loaded } = useAiToolsHidden()
   const update = useUpdateAiToolsHidden()
+  // The tick shows the new choice at once while it saves, so the click never looks ignored.
+  const shown = update.isPending ? update.variables : hidden
 
   return (
     <section
@@ -24,7 +26,7 @@ export function AiToolsPrefsSection() {
       </h2>
       <Label className="flex cursor-pointer items-start gap-2.5 font-normal">
         <Checkbox
-          checked={hidden}
+          checked={shown}
           disabled={!loaded || update.isPending}
           onCheckedChange={(checked) =>
             update.mutate(checked === true, {
@@ -35,7 +37,18 @@ export function AiToolsPrefsSection() {
           className="mt-0.5"
         />
         <span className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">{m.settings_ai_tools_hide()}</span>
+          <span className="flex items-center gap-2 text-sm font-medium">
+            {m.settings_ai_tools_hide()}
+            {update.isPending ? (
+              <span
+                role="status"
+                className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
+              >
+                <LoaderCircle aria-hidden className="size-3 motion-safe:animate-spin" />
+                {m.settings_saving()}
+              </span>
+            ) : null}
+          </span>
           <span className="text-xs text-pretty text-muted-foreground">
             {m.settings_ai_tools_hint()}
           </span>
