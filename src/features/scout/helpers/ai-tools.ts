@@ -51,7 +51,7 @@ export function canonicalModel(raw: string): { family: AiModelFamily; name: stri
     return { family: "gpt", name: join(`GPT-${next}`, ...suffix(rest)) }
   }
   if ((head === "gemini" || head === "grok") && VERSION.test(next)) {
-    return { family: head, name: join(AI_MODEL_FAMILIES[head].label, next, ...suffix(rest)) }
+    return { family: head, name: join(AI_MODEL_FAMILIES[head], next, ...suffix(rest)) }
   }
   if (head === "deepseek" && /^[a-z]?\d+(\.\d+)?$/.test(next)) {
     return { family: "deepseek", name: join("DeepSeek", next.toUpperCase(), ...suffix(rest)) }
@@ -98,24 +98,16 @@ export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string
   return [...found.values()]
 }
 
-/** The family of a model name written by `canonicalModel`, for its icon. */
-export function modelFamily(name: string): AiModelFamily | null {
-  return canonicalModel(name)?.family ?? null
-}
-
 /**
- * The entries that name a model, each with its share among them. A tool alone (Cursor, a bare "Claude") says
- * nothing about the model, so it counts toward the AI share but not here.
+ * Commits per tool, each with its share of the AI commits, most used first. Models fold into their tool, so a
+ * profile shows Claude, Cursor or Copilot side by side rather than a row per version.
  */
-export function namedModels(
-  usage: AiToolUsage
-): (AiToolUsage["tools"][number] & { family: AiModelFamily; share: number })[] {
-  const models = usage.tools.flatMap((item) => {
-    const family = item.name === AI_TOOL_NAMES[item.tool] ? null : modelFamily(item.name)
-    return family ? [{ ...item, family }] : []
-  })
-  const total = models.reduce((sum, item) => sum + item.commits, 0)
-  return models.map((item) => ({ ...item, share: item.commits / total }))
+export function toolShares(usage: AiToolUsage): { tool: AiTool; commits: number; share: number }[] {
+  const byTool = new Map<AiTool, number>()
+  for (const item of usage.tools) byTool.set(item.tool, (byTool.get(item.tool) ?? 0) + item.commits)
+  return [...byTool]
+    .map(([tool, commits]) => ({ tool, commits, share: commits / usage.assisted }))
+    .sort((a, b) => b.commits - a.commits)
 }
 
 /**

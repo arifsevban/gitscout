@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   aiToolsOf,
   canonicalModel,
-  namedModels,
-  summarizeAiTools
+  summarizeAiTools,
+  toolShares
 } from "@/features/scout/helpers/ai-tools"
 
 const me = { name: "Ada", email: "ada@example.com" }
@@ -79,22 +79,22 @@ describe("aiToolsOf", () => {
   })
 })
 
-describe("namedModels", () => {
-  it("keeps only named models and shares them among themselves", () => {
+describe("toolShares", () => {
+  it("folds models into their tool and shares them among the AI commits", () => {
     expect(
-      namedModels({
+      toolShares({
         commits: 10,
         assisted: 8,
         tools: [
           { tool: "claude", name: "Claude Opus 5.5", commits: 3 },
-          { tool: "cursor", name: "Cursor", commits: 3 },
+          { tool: "cursor", name: "Cursor", commits: 2 },
           { tool: "claude", name: "Claude", commits: 1 },
-          { tool: "cursor", name: "Grok 4", commits: 1 }
+          { tool: "cursor", name: "Grok 4", commits: 2 }
         ]
       })
     ).toEqual([
-      { tool: "claude", name: "Claude Opus 5.5", commits: 3, family: "claude", share: 0.75 },
-      { tool: "cursor", name: "Grok 4", commits: 1, family: "grok", share: 0.25 }
+      { tool: "claude", commits: 4, share: 0.5 },
+      { tool: "cursor", commits: 4, share: 0.5 }
     ])
   })
 })

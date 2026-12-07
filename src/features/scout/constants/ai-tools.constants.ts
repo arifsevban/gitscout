@@ -54,23 +54,30 @@ export const AI_TOOL_NAMES = {
   devin: "Devin"
 } as const satisfies Record<AiTool, string>
 
-/** Model families we read a model name for, with their display name and icon under `public/icons/ai/`. */
+/** Model families we read a model name for, by their display name. */
 export const AI_MODEL_FAMILIES = {
-  claude: { label: "Claude", icon: "claude" },
-  gpt: { label: "GPT", icon: "openai" },
-  gemini: { label: "Gemini", icon: "gemini" },
-  grok: { label: "Grok", icon: "grok" },
-  deepseek: { label: "DeepSeek", icon: "deepseek" },
-  qwen: { label: "Qwen", icon: "qwen" }
+  claude: "Claude",
+  gpt: "GPT",
+  gemini: "Gemini",
+  grok: "Grok",
+  deepseek: "DeepSeek",
+  qwen: "Qwen"
 } as const
+
+/** Icon per tool under `public/icons/ai/` (svgl.app, dark theme); Aider has none and shows its initial. */
+export const AI_TOOL_ICONS = {
+  claude: "claude",
+  cursor: "cursor",
+  copilot: "copilot",
+  codex: "openai",
+  gemini: "gemini",
+  grok: "grok",
+  aider: null,
+  qwen: "qwen",
+  devin: "devin"
+} as const satisfies Record<AiTool, string | null>
 
 export type AiModelFamily = keyof typeof AI_MODEL_FAMILIES
 
 /** Below this many sampled commits a share says little, so the profile hides the block. */
 export const AI_MIN_SAMPLE = 10
-
-/**
- * The model list shows only when named models cover at least this share of the AI commits: one named commit
- * among hundreds of Cursor ones would otherwise read as 100%.
- */
-export const AI_MIN_MODEL_COVERAGE = 0.5
