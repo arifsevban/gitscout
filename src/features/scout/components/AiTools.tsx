@@ -1,5 +1,6 @@
 import { AI_MIN_SAMPLE, AI_TOOL_ICONS } from "@/features/scout/constants/ai-tools.constants"
 import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
+import { namedModels } from "@/features/scout/helpers/ai-tools"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -32,6 +33,7 @@ export function AiTools({ usage }: AiToolsProps) {
   const percent = new Intl.NumberFormat(getLocale(), { style: "percent", maximumFractionDigits: 0 })
   const count = new Intl.NumberFormat(getLocale())
   const share = usage.assisted / usage.commits
+  const models = namedModels(usage)
 
   return (
     <section className="surface flex flex-col gap-4 p-4" aria-labelledby="ai-tools-heading">
@@ -49,10 +51,9 @@ export function AiTools({ usage }: AiToolsProps) {
         <span className="text-sm text-muted-foreground">{m.ai_tools_share()}</span>
       </div>
 
-      <ul className="flex flex-col gap-3">
-        {usage.tools.map((item) => {
-          const toolShare = item.commits / usage.assisted
-          return (
+      {models.length > 0 ? (
+        <ul className="flex flex-col gap-3">
+          {models.map((item) => (
             <li key={item.name} className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-sm">
                 <AiToolIcon tool={item.tool} />
@@ -60,19 +61,19 @@ export function AiTools({ usage }: AiToolsProps) {
                   {item.name}
                 </span>
                 <span className="text-muted-foreground tabular-nums">
-                  {percent.format(toolShare)}
+                  {percent.format(item.share)}
                 </span>
               </div>
               <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-foreground/70"
-                  style={{ width: `${Math.max(toolShare * 100, 2)}%` }}
+                  style={{ width: `${Math.max(item.share * 100, 2)}%` }}
                 />
               </div>
             </li>
-          )
-        })}
-      </ul>
+          ))}
+        </ul>
+      ) : null}
 
       <p className="text-xs text-pretty text-muted-foreground">{m.ai_tools_note()}</p>
     </section>

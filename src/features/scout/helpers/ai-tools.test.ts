@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { aiToolsOf, summarizeAiTools } from "@/features/scout/helpers/ai-tools"
+import { aiToolsOf, namedModels, summarizeAiTools } from "@/features/scout/helpers/ai-tools"
 
 const me = { name: "Ada", email: "ada@example.com" }
 
@@ -25,6 +25,26 @@ describe("aiToolsOf", () => {
         { name: "dependabot", email: "49699333+dependabot[bot]@users.noreply.github.com" }
       ])
     ).toEqual([{ tool: "cursor", name: "Cursor" }])
+  })
+})
+
+describe("namedModels", () => {
+  it("keeps only named models and shares them among themselves", () => {
+    expect(
+      namedModels({
+        commits: 10,
+        assisted: 8,
+        tools: [
+          { tool: "claude", name: "Claude Opus 5.5", commits: 3 },
+          { tool: "cursor", name: "Cursor", commits: 3 },
+          { tool: "claude", name: "Claude", commits: 1 },
+          { tool: "claude", name: "Claude Sonnet 5.5", commits: 1 }
+        ]
+      })
+    ).toEqual([
+      { tool: "claude", name: "Claude Opus 5.5", commits: 3, share: 0.75 },
+      { tool: "claude", name: "Claude Sonnet 5.5", commits: 1, share: 0.25 }
+    ])
   })
 })
 

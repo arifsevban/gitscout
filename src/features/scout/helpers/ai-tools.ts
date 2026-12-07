@@ -26,6 +26,18 @@ export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string
 }
 
 /**
+ * The entries that name a model, each with its share among them. A tool alone (Cursor, a bare "Claude") says
+ * nothing about the model, so it counts toward the AI share but not here.
+ */
+export function namedModels(
+  usage: AiToolUsage
+): (AiToolUsage["tools"][number] & { share: number })[] {
+  const models = usage.tools.filter((item) => item.name !== AI_TOOL_NAMES[item.tool])
+  const total = models.reduce((sum, item) => sum + item.commits, 0)
+  return models.map((item) => ({ ...item, share: item.commits / total }))
+}
+
+/**
  * Sums sampled commits into an AI usage summary: how many commits, how many had an AI tool as author or
  * co-author, and per model how many commits it appeared in, most used first.
  */
