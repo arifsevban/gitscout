@@ -275,10 +275,14 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
       </div>
 
       <div className="mt-4 flex flex-col gap-6">
-        {/* A Turkish page suggests players in Türkiye first, as its leaderboard does. */}
+        {/* A Turkish page suggests players in Türkiye first for a card from Türkiye. */}
         <SimilarPlayers
           login={player.login}
-          players={getLocale() === "tr" ? player.similarTr : player.similar}
+          players={
+            getLocale() === "tr" && playerCountry(player) === "TR"
+              ? player.similarTr
+              : player.similar
+          }
         />
         <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />

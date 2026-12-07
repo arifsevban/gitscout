@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
+import { playerCountry } from "@/features/scout/helpers/player-country"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * Same-position players closest in score to `login`; a Turkish page suggests players in Türkiye first.
+ * Same-position players closest in score to `login`; a Turkish page suggests players in Türkiye first
+ * when the picked player is from Türkiye.
  * A Hall of Fame creator is matched with the creators closest in score instead.
  * Nothing is fetched until someone is picked.
  */
@@ -15,7 +17,9 @@ export function useRivals(login: string | undefined) {
     enabled: login !== undefined,
     select: (player) => {
       if (player.similarCreators.length > 0) return player.similarCreators
-      return (isTurkish ? player.similarTr : player.similar).map((match) => match.player)
+      return (isTurkish && playerCountry(player) === "TR" ? player.similarTr : player.similar).map(
+        (match) => match.player
+      )
     }
   })
 }
