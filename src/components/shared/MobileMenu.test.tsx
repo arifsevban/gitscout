@@ -27,7 +27,7 @@ describe("MobileMenu", () => {
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
   })
 
-  it("opens a sheet with the main pages and a few explore pages", async () => {
+  it("opens a sheet with the main, explore and project pages", async () => {
     const user = userEvent.setup()
 
     renderMenu()
@@ -41,13 +41,16 @@ describe("MobileMenu", () => {
       ["League", "/league"],
       ["Countries & languages", "/top"],
       ["Risers", "/risers"],
+      ["Special cards", "/special-cards"],
+      ["Rating formula", "/rating"],
       ["About", "/about"]
     ]
     for (const [name, href] of links) {
       expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href)
     }
-    // Card showcases stay in the footer.
+    // These stay in the footer.
     expect(screen.queryByRole("link", { name: "Hall of Fame" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull()
   })
 
   it("closes the sheet once a link is chosen", async () => {

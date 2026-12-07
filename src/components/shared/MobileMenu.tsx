@@ -1,7 +1,18 @@
 import { useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Globe, Info, Menu, Shield, Snowflake, Swords, TrendingUp, Trophy } from "lucide-react"
+import {
+  Calculator,
+  Gem,
+  Globe,
+  Info,
+  Menu,
+  Shield,
+  Snowflake,
+  Swords,
+  TrendingUp,
+  Trophy
+} from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -16,7 +27,8 @@ const linkClass =
 
 /**
  * The header's links on narrow screens, in a sheet that rises from the bottom: the brand (home), the main pages,
- * then a few explore pages from the footer. Card showcases stay in the footer; language and GitHub sit in the bar.
+ * the explore pages people look for on a phone, then the project pages. Hall of Fame, GitHub Stars, thanks and
+ * privacy stay in the footer (the leaderboard filter reaches the first two); language and GitHub sit in the bar.
  */
 export function MobileMenu() {
   const lang = getLangParam()
@@ -78,6 +90,21 @@ export function MobileMenu() {
             <Link to="/{-$lang}/risers" params={{ lang }} onClick={close} className={linkClass}>
               <TrendingUp aria-hidden />
               <span className="site-nav-label">{m.nav_risers()}</span>
+            </Link>
+            <Link
+              to="/{-$lang}/special-cards"
+              params={{ lang }}
+              onClick={close}
+              className={linkClass}
+            >
+              <Gem aria-hidden />
+              <span className="site-nav-label">{m.nav_special_cards()}</span>
+            </Link>
+          </div>
+          <div className="flex flex-col border-t pt-2">
+            <Link to="/{-$lang}/rating" params={{ lang }} onClick={close} className={linkClass}>
+              <Calculator aria-hidden />
+              <span className="site-nav-label">{m.nav_rating()}</span>
             </Link>
             <Link to="/{-$lang}/about" params={{ lang }} onClick={close} className={linkClass}>
               <Info aria-hidden />
