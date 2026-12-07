@@ -53,7 +53,7 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
         ))}
       </ol>
 
-      <p className="text-xs text-pretty text-muted-foreground">{m.company_league_rules()}</p>
+      <p className="text-xs text-balance text-muted-foreground">{m.company_league_rules()}</p>
     </main>
   )
 }
