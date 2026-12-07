@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
+import { cn } from "cn"
 
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
@@ -18,6 +19,14 @@ type ProfileCtaProps = {
 
 const FAN_RARITIES: Rarity[] = ["bronze", "silver", "gold", "icon"]
 
+// Still drawn as the box's button, but its `::after` stretches over the box so the whole box is the one link;
+// the focus ring moves to the box, and the button answers the box's hover. No press scale: a transform would make
+// the button the `::after`'s containing block, shrink the hit area mid-press and drop clicks outside the button.
+const CTA_BUTTON_CLASS = cn(
+  buttonVariants({ size: "sm" }),
+  "mt-auto self-end group-hover:bg-primary/90 after:absolute after:inset-0 focus-visible:ring-0 active:scale-none motion-reduce:active:scale-none [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-(--ease-out) group-hover:[&_svg]:translate-x-0.5 motion-reduce:[&_svg]:transition-none"
+)
+
 /**
  * The "get your card" box at the foot of a profile: the home hero's dots, with a
  * small fan of unrevealed cards in every rarity. It sends the visitor to the home page's form rather than
@@ -30,7 +39,7 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
     <section
       aria-labelledby="get-your-card-heading"
       data-rarity={player.rarity}
-      className="cta-band relative isolate flex w-full flex-1 flex-col overflow-hidden rounded-xl border"
+      className="cta-band prompt-lift group relative isolate flex w-full flex-1 flex-col overflow-hidden rounded-xl border outline-offset-2 outline-ring has-[a:focus-visible]:outline-2"
     >
       <div className="flex flex-1 flex-col gap-4 p-5">
         {/* A small fan of unrevealed cards in the corner; the copy keeps clear of it. */}
@@ -67,7 +76,7 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
             to="/{-$lang}/u/$username"
             params={{ lang, username: viewerLogin }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_my_card" })}
-            className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
+            className={CTA_BUTTON_CLASS}
           >
             {m.prompt_my_card_cta()}
             <ArrowRight aria-hidden />
@@ -79,7 +88,7 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
             // The home page's form reads this, so the card it makes counts as this box's.
             state={{ cardFrom: "profile" }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_get_card" })}
-            className={buttonVariants({ size: "sm", className: "mt-auto self-end" })}
+            className={CTA_BUTTON_CLASS}
           >
             {m.prompt_your_card_cta()}
             <ArrowRight aria-hidden />

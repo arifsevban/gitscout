@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -12,7 +11,6 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ProfileCta } from "@/features/scout/components/ProfileCta"
 import { sameLogin } from "@/features/scout/helpers/same-login"
@@ -24,8 +22,10 @@ type ProfilePromptsProps = {
   player: Pick<PlayerDetail, "login" | "name" | "rarity" | "ranking" | "dreamTeam">
 }
 
-// Quiet links in the corner, so the cards read as suggestions rather than a stack of competing buttons.
-const ACTION_CLASS = buttonVariants({ variant: "ghost", size: "sm", className: "-me-2 self-end" })
+// A quiet text row rather than a button, so the cards read as suggestions; its `::after` stretches over the
+// card, which makes the whole card the link while the link text stays its accessible name.
+const ACTION_CLASS =
+  "inline-flex items-center gap-1.5 text-sm font-medium text-foreground outline-none after:absolute after:inset-0 [&_svg]:size-4 [&_svg]:text-(--tone) motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-300 motion-safe:[&_svg]:ease-(--ease-out) group-hover:[&_svg]:translate-x-1"
 
 /**
  * The side column at the foot of a profile. The owner gets small cards for what to do next with their
@@ -39,10 +39,15 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
   if (viewer && sameLogin(viewer.login, player.login)) {
     return (
       // On wide screens the cards share the badge's height, so both columns end on the same line.
-      <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:*:flex-1">
+      <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
         {/* With a team picked, the team itself is on the page above. */}
         {player.dreamTeam.length > 0 ? null : (
-          <PromptCard icon={Users} title={m.dream_team_title()} text={m.dream_team_empty_own()}>
+          <PromptCard
+            tone="dream-team"
+            icon={Users}
+            title={m.dream_team_title()}
+            text={m.dream_team_empty_own()}
+          >
             <Link
               to="/{-$lang}/settings"
               params={{ lang }}
@@ -54,7 +59,12 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             </Link>
           </PromptCard>
         )}
-        <PromptCard icon={Trophy} title={m.league_title()} text={m.dream_team_league_lead()}>
+        <PromptCard
+          tone="league"
+          icon={Trophy}
+          title={m.league_title()}
+          text={m.dream_team_league_lead()}
+        >
           <Link
             to="/{-$lang}/league"
             params={{ lang }}
@@ -65,7 +75,12 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             <ArrowRight aria-hidden />
           </Link>
         </PromptCard>
-        <PromptCard icon={Swords} title={m.nav_duel()} text={m.prompt_duel_owner_lead()}>
+        <PromptCard
+          tone="duel"
+          icon={Swords}
+          title={m.nav_duel()}
+          text={m.prompt_duel_owner_lead()}
+        >
           <Link
             to="/{-$lang}/vs"
             params={{ lang }}
@@ -88,7 +103,12 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
       <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
         <ProfileCta player={player} viewerLogin={viewer?.login ?? null} />
       </div>
-      <PromptCard icon={Swords} title={m.nav_duel()} text={m.prompt_duel_visitor_lead()}>
+      <PromptCard
+        tone="duel"
+        icon={Swords}
+        title={m.nav_duel()}
+        text={m.prompt_duel_visitor_lead()}
+      >
         {/* Signed in, the duel opens straight away against the viewer's own card. */}
         {viewer ? (
           <Link
@@ -126,7 +146,12 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
 
   if (!hasBirthDate) {
     return (
-      <PromptCard icon={Cake} title={m.birthday_card()} text={m.prompt_birthday_lead()}>
+      <PromptCard
+        tone="birthday"
+        icon={Cake}
+        title={m.birthday_card()}
+        text={m.prompt_birthday_lead()}
+      >
         <Link
           to="/{-$lang}/settings"
           params={{ lang }}
@@ -139,10 +164,16 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
       </PromptCard>
     )
   }
-  if (!loaded) return <Skeleton className="h-36 rounded-xl" />
+  // Measured from the real email and support cards: the narrow phone column wraps the copy to one more line.
+  if (!loaded) return <Skeleton className="h-40 rounded-xl sm:h-35" />
   if (!prefs.weekly) {
     return (
-      <PromptCard icon={Mail} title={m.settings_email_title()} text={m.prompt_email_lead()}>
+      <PromptCard
+        tone="email"
+        icon={Mail}
+        title={m.settings_email_title()}
+        text={m.prompt_email_lead()}
+      >
         <Link
           to="/{-$lang}/settings"
           params={{ lang }}
@@ -159,14 +190,14 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
   return <SupportCard />
 }
 
-/** Tinted in Buy Me a Coffee's yellow wherever it appears, so the one ask on the page is easy to spot. */
+/** Tinted in Buy Me a Coffee's yellow wherever it appears (see `.prompt-card` in tailwind.css), so the one ask on the page is easy to spot. */
 function SupportCard() {
   return (
     <PromptCard
+      tone="support"
       icon={Coffee}
       title={m.home_support_title()}
       text={m.prompt_support_lead()}
-      className="border-[#ffdd00]/50 bg-[color-mix(in_oklab,#ffdd00_7%,var(--card))] [&_h2_svg]:text-[#e6c700]"
     >
       <a
         href={siteConfig.links.buyMeACoffee}
@@ -185,26 +216,41 @@ function SupportCard() {
   )
 }
 
+/** Each card's accent; the colours live in tailwind.css under `.prompt-card[data-tone]`. */
+type PromptTone = "dream-team" | "league" | "duel" | "birthday" | "email" | "support"
+
 type PromptCardProps = {
+  tone: PromptTone
   icon: LucideIcon
   title: string
   text: string
-  className?: string
-  /** The call-to-action link, drawn in the bottom-right corner. */
+  /** The call-to-action link; it stretches over the card, so it must be the card's only interactive element. */
   children: ReactNode
 }
 
-function PromptCard({ icon: Icon, title, text, className, children }: PromptCardProps) {
+function PromptCard({ tone, icon: Icon, title, text, children }: PromptCardProps) {
   return (
-    <section className={cn("surface flex flex-col justify-between gap-2 p-5", className)}>
-      <div className="flex flex-col gap-1">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Icon aria-hidden className="size-4 text-muted-foreground" />
+    <section
+      data-tone={tone}
+      className="prompt-card prompt-lift surface group relative isolate flex flex-col gap-2 overflow-hidden py-4 ps-5 pe-22 outline-offset-2 outline-ring has-[a:focus-visible]:outline-2"
+    >
+      {/* The card's icon again, large in the bottom-right corner. The card's wide end padding keeps every line
+          of copy out of that corner, and only the icon's outer edge is clipped, so the glyph stays recognisable. */}
+      <Icon
+        aria-hidden
+        strokeWidth={1.75}
+        className="prompt-card-icon pointer-events-none absolute -end-2 -bottom-2 -z-10 size-20 fill-[color-mix(in_oklab,var(--tone)_8%,transparent)] text-[color-mix(in_oklab,var(--tone)_22%,transparent)]"
+      />
+      <div className="flex flex-col gap-2">
+        <h2 className="flex items-center gap-2.5 text-sm font-semibold">
+          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) ring-1 ring-[color-mix(in_oklab,var(--tone)_22%,transparent)] ring-inset">
+            <Icon aria-hidden className="size-4" />
+          </span>
           {title}
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">{text}</p>
       </div>
-      {children}
+      <div className="mt-auto flex">{children}</div>
     </section>
   )
 }
