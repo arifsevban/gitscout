@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { ChevronRight, Plus, Trophy } from "lucide-react"
 import { toast } from "sonner"
 
@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { leagueBoardQueryOptions } from "@/features/scout/api/league.queries"
 import { LeagueBoardTable } from "@/features/scout/components/LeagueBoardTable"
 import { LeagueDraftRow } from "@/features/scout/components/LeagueDraftRow"
+import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
@@ -31,7 +32,12 @@ import * as m from "@/paraglide/messages.js"
 export function LeaguesPage() {
   const { data: board } = useSuspenseQuery(leagueBoardQueryOptions())
   const { data: leagues } = useMyLeagues()
-  const codes = new Map((leagues ?? []).map((league) => [league.boardKey, league.code]))
+  // The person's leagues can be in the cache before this page's code hydrates (the loader starts them on link
+  // intent); the rows match the server's until then.
+  const hydrated = useHydrated()
+  const codes = new Map(
+    (hydrated ? (leagues ?? []) : []).map((league) => [league.boardKey, league.code])
+  )
 
   return (
     <main
@@ -39,10 +45,10 @@ export function LeaguesPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
+      <PageBackdrop />
       <PageHeader title={m.league_board_title()}>
-        <p className="flex max-w-2xl flex-col text-balance text-muted-foreground">
-          <span>{m.league_board_lead()}</span>
-          <span>{m.league_board_lead_company()}</span>
+        <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+          {m.league_board_lead()}
         </p>
       </PageHeader>
       <OwnLeagues />
@@ -53,7 +59,12 @@ export function LeaguesPage() {
 
 /** The person's leagues and the row for a new one; a visitor gets the way in instead. */
 function OwnLeagues() {
-  const { data: viewer, isPending } = useViewer()
+  const viewerQuery = useViewer()
+  // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
+  // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
+  const hydrated = useHydrated()
+  const viewer = hydrated ? viewerQuery.data : undefined
+  const isPending = !hydrated || viewerQuery.isPending
   return (
     <section aria-labelledby="own-leagues-heading" className="flex flex-col gap-3">
       <h2 id="own-leagues-heading" className="text-lg font-semibold">

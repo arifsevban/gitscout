@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { DuelPresets } from "@/features/scout/components/DuelPresets"
 import { DuelSideSearch } from "@/features/scout/components/DuelSideSearch"
 import { DuelStage } from "@/features/scout/components/DuelStage"
+import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { DUEL_FLIP_MS, DUEL_REVEAL_HOLD_MS } from "@/features/scout/constants/duel-picker.constants"
 import type { DuelSide } from "@/features/scout/helpers/duel"
@@ -219,6 +220,7 @@ export function DuelPicker() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
+      <PageBackdrop />
       {/* One line, like the duel page: searches and cards start at the same height on both. As there, phones
           keep it for screen readers only, unless a challenge link has to say who is asking. */}
       <PageHeader
