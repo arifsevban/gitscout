@@ -12,10 +12,6 @@ vi.mock("@/hooks/use-viewer", () => ({
   useLogout: () => ({ mutate: vi.fn(), isPending: false })
 }))
 
-vi.mock("@/lib/repo-stars.functions", () => ({
-  getRepoStars: vi.fn().mockResolvedValue(42)
-}))
-
 const mockUseViewer = vi.mocked(useViewer)
 
 function renderMenu() {
@@ -31,7 +27,7 @@ describe("MobileMenu", () => {
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
   })
 
-  it("opens a sheet with the main pages, the card showcases and the tools", async () => {
+  it("opens a sheet with the main pages and a few explore pages", async () => {
     const user = userEvent.setup()
 
     renderMenu()
@@ -43,14 +39,15 @@ describe("MobileMenu", () => {
       ["Leaderboard", "/leaderboard"],
       ["Duel", "/vs"],
       ["League", "/league"],
-      ["Special cards", "/special-cards"],
-      ["Hall of Fame", "/hall-of-fame"],
-      ["GitHub Stars", "/github-stars"]
+      ["Countries & languages", "/top"],
+      ["Risers", "/risers"],
+      ["About", "/about"]
     ]
     for (const [name, href] of links) {
       expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href)
     }
-    expect(screen.getByRole("button", { name: "Türkçe" })).toBeInTheDocument()
+    // Card showcases stay in the footer.
+    expect(screen.queryByRole("link", { name: "Hall of Fame" })).toBeNull()
   })
 
   it("closes the sheet once a link is chosen", async () => {

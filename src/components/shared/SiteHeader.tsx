@@ -41,6 +41,10 @@ export function SiteHeader() {
       className="sticky top-0 z-30 border-b border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background/85 data-scrolled:backdrop-blur-md"
     >
       <div className="mx-auto flex h-(--site-header-h) w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        {/* On phones the menu opens from the left edge of the bar, before the logo. */}
+        <div className="relative z-10 md:hidden">
+          <MobileMenu />
+        </div>
         <Link
           to="/{-$lang}"
           params={{ lang }}
@@ -54,8 +58,7 @@ export function SiteHeader() {
           aria-label={m.nav_label()}
           className="relative z-10 flex flex-1 items-center md:ml-4 lg:ml-6"
         >
-          {/* Below md the links move into the bottom sheet, so the bar keeps only the logo, the account and the
-              menu button. The card pages live in the footer and that sheet. */}
+          {/* Below md the links move into the bottom sheet; the bar keeps the menu, the logo and the tools. */}
           <div className="hidden items-center gap-4 md:flex lg:gap-5">
             {/* The season leads while it runs, in the same colour as the rest. */}
             <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
@@ -74,14 +77,9 @@ export function SiteHeader() {
           </div>
           {/* Content links sit by the logo; the tools are pushed to the right edge. */}
           <div className="ml-auto flex items-center gap-3 md:gap-4 lg:gap-5">
-            <div className="hidden md:contents">
-              <LanguageSwitcher />
-              <GithubStarButton />
-            </div>
+            <LanguageSwitcher />
+            <GithubStarButton />
             <AccountButton />
-            <div className="md:hidden">
-              <MobileMenu />
-            </div>
           </div>
         </nav>
       </div>
