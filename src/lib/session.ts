@@ -29,8 +29,6 @@ export type Viewer = {
   verifiedAt: string | null
   /** Beyan edilen doğum tarihi (YYYY-AA-GG); yalnızca kişinin kendisine gösterilir. */
   birthDate: string | null
-  /** Doğum tarihini kaç kez daha kaydedebileceği (ilk kayıt ve bir düzeltme). */
-  birthDateChangesLeft: number
   /** Beyan edilen şehir; yalnızca kişinin kendisine gösterilir. */
   city: string | null
   /** Beyan edilen cinsiyet; yalnızca kişinin kendisine gösterilir. */
@@ -93,7 +91,6 @@ const viewerRowSchema = z.object({
   country: z.string().nullable(),
   verified_at: z.date().nullable(),
   birth_date: z.string().nullable(),
-  birth_date_changes: z.number(),
   city: z.string().nullable(),
   // Tanınmayan değer boş sayılır; sütunun kendi kısıtı zaten yalnızca bu ikisine izin verir.
   gender: z.enum(GENDERS).nullable().catch(null),
@@ -112,7 +109,7 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     await sql`
       select a.github_id, a.login, a.avatar_url, a.eligible,
         (select p.country from players p where p.github_id = a.github_id limit 1) as country, a.verified_at,
-        to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.birth_date_changes, a.city, a.gender,
+        to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.city, a.gender,
         a.favorite_team, a.card_face, a.profile_setup_dismissed_at is not null as profile_setup_dismissed,
         (select (p.facts -> 'lastYear' ->> 'restricted')::int from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
@@ -134,7 +131,6 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
     country: row.country,
     verifiedAt: row.verified_at?.toISOString() ?? null,
     birthDate: row.birth_date,
-    birthDateChangesLeft: Math.max(0, 2 - row.birth_date_changes),
     city: row.city,
     gender: row.gender,
     dreamTeam: row.dream_team,

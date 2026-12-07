@@ -47,15 +47,15 @@ const updateBirthDateSchema = z.object({
 })
 
 /**
- * Giriş yapmış ve onaylı kişinin doğum tarihini kaydeder. İlk kayıt ve bir düzeltme hakkı vardır;
- * sınır SQL'de uygulanır. Kişi yalnızca oturum çerezinden okunur, kendi kaydından başkasına yazamaz.
+ * Saves the signed-in, verified person's birth date. The person is read only from the session cookie, so nobody
+ * can write to another account.
  */
 export const updateBirthDate = createServerFn({ method: "POST" })
   .validator(updateBirthDateSchema)
   .handler(async ({ data }): Promise<void> => {
     const viewer = await requireEligibleViewer()
     const updated = await updateAccountBirthDate(viewer.githubId, data.birthDate)
-    if (!updated) throw new Error("account:birth-date-locked")
+    if (!updated) throw new Error("account:not-eligible")
     markListStale()
   })
 

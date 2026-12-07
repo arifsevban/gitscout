@@ -1,12 +1,15 @@
 import { useState } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { IdCard } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { ArrowLeft, IdCard } from "lucide-react"
 import { cn } from "cn"
 import { useWatch } from "react-hook-form"
 
 import type { Gender, CardFace as ProfileCardFace } from "@/constants/account.constants"
 import type { Team } from "@/constants/team.constants"
+
+import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -16,11 +19,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { CardOccasionPicker } from "@/features/scout/components/CardOccasionPicker"
 import { EmailPrefsSection } from "@/features/scout/components/EmailPrefsSection"
-import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileForm } from "@/features/scout/components/ProfileForm"
-import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
+import { ReadmeBadgeTeaser } from "@/features/scout/components/ReadmeBadgeTeaser"
 import { SettingsSkeleton } from "@/features/scout/components/SettingsSkeleton"
 import { SignInPanel } from "@/features/scout/components/SignInPanel"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
@@ -47,33 +49,19 @@ export function SettingsPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-2 pb-20 outline-none sm:px-6"
     >
-      {/* Giriş yapılmamışken sayfanın ana başlığını giriş tanıtımı verir; iki başlık üst üste binmez. */}
-      <PageHeader title={m.settings_title()} className={cn(!isPending && !viewer && "sr-only")}>
-        {viewer ? (
-          <div className="flex flex-col gap-1">
-            <p className="flex items-center gap-1.5 font-mono text-sm text-muted-foreground">
-              @{viewer.login}
-              {viewer.eligible ? <VerifiedIcon focusable /> : null}
-            </p>
-            {viewer.verifiedAt ? (
-              <p className="text-xs text-balance text-muted-foreground">
-                {m.settings_verified_since({
-                  date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "long" }).format(
-                    new Date(viewer.verifiedAt)
-                  )
-                })}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-      </PageHeader>
+      {/* The sign-in panel brings its own heading, and the signed-in page opens on the card, as the profile does. */}
+      <h1 className="sr-only">{m.settings_title()}</h1>
 
       {isPending ? (
-        <SettingsSkeleton />
+        <>
+          <Skeleton className="h-8 w-40" />
+          <SettingsSkeleton />
+        </>
       ) : !viewer ? (
-        <div className="pt-4">
+        // The page's top padding shrank for the card row; the sign-in panel keeps the room it had.
+        <div className="pt-8">
           <SignInPanel
             placement="settings"
             title={m.settings_signed_out_title()}
@@ -81,18 +69,52 @@ export function SettingsPage() {
           />
         </div>
       ) : (
-        <SettingsContent
-          login={viewer.login}
-          eligible={viewer.eligible}
-          country={country}
-          birthDate={viewer.birthDate}
-          birthDateChangesLeft={viewer.birthDateChangesLeft}
-          city={viewer.city}
-          gender={viewer.gender}
-          dreamTeam={viewer.dreamTeam}
-          favoriteTeam={viewer.favoriteTeam}
-          cardFace={viewer.cardFace}
-        />
+        <>
+          {/* One slim row like the profile's, so the card starts at the same height on both pages. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <Link
+              to="/{-$lang}/u/$username"
+              params={{ lang: getLangParam(), username: viewer.login }}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "-ms-2 w-fit ps-2"
+              })}
+            >
+              <ArrowLeft aria-hidden />
+              {m.account_my_profile()}
+            </Link>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5 font-mono">
+                @{viewer.login}
+                {viewer.eligible ? <VerifiedIcon focusable /> : null}
+              </span>
+              {viewer.verifiedAt ? (
+                <>
+                  <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
+                  <span>
+                    {m.settings_verified_since({
+                      date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "long" }).format(
+                        new Date(viewer.verifiedAt)
+                      )
+                    })}
+                  </span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          <SettingsContent
+            login={viewer.login}
+            eligible={viewer.eligible}
+            country={country}
+            birthDate={viewer.birthDate}
+            city={viewer.city}
+            gender={viewer.gender}
+            dreamTeam={viewer.dreamTeam}
+            favoriteTeam={viewer.favoriteTeam}
+            cardFace={viewer.cardFace}
+          />
+        </>
       )}
     </main>
   )
@@ -103,7 +125,6 @@ type SettingsContentProps = {
   eligible: boolean
   country?: CountryCode
   birthDate: string | null
-  birthDateChangesLeft: number
   city: string | null
   gender: Gender | null
   dreamTeam: string[]
@@ -117,7 +138,6 @@ function SettingsContent({
   eligible,
   country,
   birthDate,
-  birthDateChangesLeft,
   city,
   gender,
   dreamTeam,
@@ -257,8 +277,7 @@ function SettingsContent({
           <ProfileForm
             form={form}
             login={login}
-            birthDate={birthDate}
-            birthDateChangesLeft={birthDateChangesLeft}
+            cardCountry={player ? playerCountry(player) : undefined}
             cardPreview={shown === "real" ? null : shown}
             onCardPreviewChange={changePreview}
             footerStart={
@@ -286,7 +305,7 @@ function SettingsContent({
         )}
         <EmailPrefsSection />
 
-        {player ? <ReadmeBadgeSection player={player} /> : null}
+        {player ? <ReadmeBadgeTeaser player={player} /> : null}
       </div>
     </div>
   )

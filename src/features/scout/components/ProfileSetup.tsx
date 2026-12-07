@@ -14,16 +14,6 @@ import type { PublicViewer } from "@/lib/auth.functions"
 import { reportError } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle
-} from "@/components/ui/alert-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -53,6 +43,7 @@ import {
 } from "@/features/scout/constants/team-country.constants"
 import { TURKEY_CITIES } from "@/features/scout/constants/turkey-cities.constants"
 import { playerCountry } from "@/features/scout/helpers/player-country"
+import { withRateLimitRetry } from "@/features/scout/helpers/rate-limit-retry"
 import { sortedTeamCountries, sortedTeams } from "@/features/scout/helpers/team-sort"
 import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
 import { useUpdateBirthDate } from "@/features/scout/hooks/use-update-birth-date"
@@ -64,7 +55,6 @@ import { profileFormSchema } from "@/features/scout/schemas/profile.schema"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 /** Radio value for "rather not say". */
 const NONE = "none"
@@ -109,26 +99,8 @@ const CHOICE_SELECTED_CLASS = "border-foreground bg-muted font-medium"
 /** The steps the counter counts; the closing screen isn't one of them. */
 const COUNTED_STEPS = PROFILE_SETUP_STEPS.length - 1
 
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat(getLocale(), { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(`${value}T00:00:00Z`)
-  )
-
 /** One save of a setup step, and the profile field it writes. */
 type Save = { field: ProfileField; run: () => Promise<unknown> }
-
-/** The server refuses profile saves closer than three seconds apart; a quick next step waits that out once. */
-const RATE_LIMIT_RETRY_MS = 3200
-
-async function withRateLimitRetry(save: Save["run"]): Promise<unknown> {
-  try {
-    return await save()
-  } catch (error) {
-    if (!(error instanceof Error) || error.message !== "account:rate-limit") throw error
-    await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS))
-    return save()
-  }
-}
 
 type ProfileSetupProps = {
   player: ListPlayer
@@ -179,7 +151,6 @@ export function ProfileSetup({
   const [cityError, setCityError] = useState<string | null>(null)
   const [gender, setGender] = useState<Gender | null>(viewer?.gender ?? null)
   const [birthDate, setBirthDate] = useState("")
-  const [confirmingBirth, setConfirmingBirth] = useState(false)
   // Opt-in: unticked until the owner ticks it, or what they chose before.
   const [email, setEmail] = useState<{ weekly: boolean; news: boolean } | null>(null)
   const emailValue = email ?? savedEmail
@@ -189,7 +160,7 @@ export function ProfileSetup({
   const stepIndex = PROFILE_SETUP_STEPS.indexOf(step)
   // "From GitHub" still counts as Türkiye when the GitHub location says so.
   const inTurkey = (country ?? playerCountry(player)) === "TR"
-  const birthSaved = Boolean(viewer?.birthDate) || viewer?.birthDateChangesLeft === 0
+  const birthSaved = Boolean(viewer?.birthDate)
 
   const back = () => {
     setError(null)
@@ -314,8 +285,6 @@ export function ProfileSetup({
     if (step === "team") return void saveTeam()
     if (step === "place") return void savePlace()
     if (step === "email") return void saveEmail()
-    // A birth date can be saved only twice, so it's confirmed first, as in settings.
-    if (birthDate !== "") return setConfirmingBirth(true)
     void savePersonal()
   }
 
@@ -506,17 +475,7 @@ export function ProfileSetup({
                   {m.setup_birth_saved()}
                 </p>
               ) : (
-                <>
-                  <BirthDateField
-                    value={birthDate}
-                    onChange={setBirthDate}
-                    disabled={saving}
-                    describedBy="setup-birth-rule"
-                  />
-                  <p id="setup-birth-rule" className="text-xs text-muted-foreground">
-                    {m.birth_date_rule_first()}
-                  </p>
-                </>
+                <BirthDateField value={birthDate} onChange={setBirthDate} disabled={saving} />
               )}
             </div>
           </div>
@@ -585,30 +544,6 @@ export function ProfileSetup({
           </Button>
         </div>
       )}
-
-      <AlertDialog open={confirmingBirth} onOpenChange={setConfirmingBirth}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{m.birth_date_confirm_title()}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {birthDate ? m.birth_date_confirm_body({ date: formatDate(birthDate) }) : null}{" "}
-              {m.birth_date_confirm_first()}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{m.settings_cancel()}</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={saving}
-              onClick={() => {
-                setConfirmingBirth(false)
-                void savePersonal()
-              }}
-            >
-              {m.settings_save()}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </section>
   )
 }

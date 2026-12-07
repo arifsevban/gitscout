@@ -10,8 +10,8 @@ import type { EmailPrefs } from "@/features/scout/schemas/email-prefs.schema"
 import { usesSampleData } from "@/env.server"
 
 /**
- * Onaylı hesabın doğum tarihini yazar. İlk kayıt ve bir düzeltme: en fazla iki kez yazılabilir.
- * Aynı tarihi yeniden göndermek hak harcatmaz. Yazılamadıysa `false`.
+ * Writes the verified account's birth date; it can be changed any number of times. `birth_date_changes` only
+ * counts the writes. Returns `false` when nothing was written (the account isn't verified).
  */
 export async function updateAccountBirthDate(
   githubId: number,
@@ -23,8 +23,6 @@ export async function updateAccountBirthDate(
     set birth_date = ${birthDate}::date, birth_date_changes = birth_date_changes + 1, updated_at = now()
     where github_id = ${githubId}
       and eligible
-      and birth_date_changes < 2
-      and birth_date is distinct from ${birthDate}::date
     returning github_id
   `
   return rows.length > 0
