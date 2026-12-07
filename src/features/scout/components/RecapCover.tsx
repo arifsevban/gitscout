@@ -124,7 +124,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
         {/* Two styles of the same summary: around the player card, and the numbers alone as a bento. */}
         <RecapFormats
           pictures={(format) => (
-            // Four upright stories fit a row; the square and 4:3 pictures go two by two, larger.
+            // Four upright stories fit a row; the 4:5 and 4:3 pictures go two by two, larger.
             <div
               className={cn(
                 "mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-5",
@@ -193,7 +193,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
   )
 }
 
-type RecapFormat = "story" | "square" | "wide"
+type RecapFormat = "story" | "portrait" | "wide"
 
 /** The four pictures in the order they are shown: the card first, the bento last. */
 const RECAP_STYLES = ["showcase", "poster", "terminal", "bento"] as const
@@ -241,10 +241,10 @@ const FORMATS: readonly {
     places: [PLACES.instagram, PLACES.whatsapp, PLACES.tiktok]
   },
   {
-    value: "square",
-    ratio: "1:1",
-    size: "1080 × 1080",
-    label: m.recap_cover_format_square,
+    value: "portrait",
+    ratio: "4:5",
+    size: "1080 × 1350",
+    label: m.recap_cover_format_portrait,
     places: [PLACES.instagram, PLACES.linkedin]
   },
   {
@@ -277,7 +277,7 @@ function FormatHint({ format }: { format: (typeof FORMATS)[number] }) {
 
 /**
  * The download section's formats as tabs, with a line under the switch saying what the open format is for.
- * Each tab holds the same four pictures in its shape: upright, or set in a square or 4:3 frame.
+ * Each tab holds the same four pictures in its shape: upright, or set in a 4:5 or 4:3 frame.
  */
 function RecapFormats({ pictures }: { pictures: (format: RecapFormat) => ReactNode }) {
   const [format, setFormat] = useState<RecapFormat>("story")

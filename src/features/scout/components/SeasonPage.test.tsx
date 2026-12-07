@@ -174,7 +174,7 @@ describe("SeasonPage", () => {
       expect.stringContaining("/og/recap/octocat")
     )
 
-    await user.click(screen.getByRole("tab", { name: /Square/ }))
+    await user.click(screen.getByRole("tab", { name: /Portrait/ }))
     expect(await screen.findByText("LinkedIn")).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
