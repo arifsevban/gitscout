@@ -43,7 +43,8 @@ export const CREATOR_IDS = [
   "vjeux",
   "sokra",
   "antfu",
-  "ggerganov"
+  "ggerganov",
+  "bcherny"
 ] as const
 
 export type CreatorId = (typeof CREATOR_IDS)[number]
@@ -938,6 +939,28 @@ export const CREATOR_CARD_BY_ID = {
       muted: DARK_FACE_MUTED,
       accent: "#f3d9b1",
       line: "#c08a4a"
+    }
+  },
+  bcherny: {
+    id: "bcherny",
+    login: "bcherny",
+    name: "Boris Cherny",
+    githubId: 1761758,
+    chip: "Claude Code",
+    work: "Claude Code",
+    position: "Frontend",
+    ovr: 82,
+    title: { stat: "exp", rarity: "icon", variant: 0 },
+    stats: { act: 82, imp: 82, com: 82, rep: 82, con: 82, exp: 82 },
+    theme: {
+      frame: ["#f6d3c4", "#9a4a2f"],
+      face: ["#24140e", "#090504"],
+      frameGradient:
+        "linear-gradient(135deg, #f6d3c4, #d97757 28%, #fff4ef 52%, #9a4a2f 76%, #f6d3c4)",
+      ink: DARK_FACE_INK,
+      muted: DARK_FACE_MUTED,
+      accent: "#e8a183",
+      line: "#d97757"
     }
   }
 } as const satisfies Record<CreatorId, CreatorCardSpec>

@@ -153,5 +153,6 @@ export const CARD_OCCASIONS = {
   vjeux: creatorCard("vjeux"),
   sokra: creatorCard("sokra"),
   antfu: creatorCard("antfu"),
-  ggerganov: creatorCard("ggerganov")
+  ggerganov: creatorCard("ggerganov"),
+  bcherny: creatorCard("bcherny")
 } as const satisfies Record<CardOccasion, OccasionMeta>
