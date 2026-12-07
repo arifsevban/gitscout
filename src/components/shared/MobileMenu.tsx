@@ -1,115 +1,128 @@
-import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
+
 import { Link } from "@tanstack/react-router"
-import { Crown, Languages, LogIn, Menu, Snowflake, Sparkles, Star, Trophy } from "lucide-react"
+import {
+  Calculator,
+  Gem,
+  Globe,
+  House,
+  Info,
+  Menu,
+  Shield,
+  Snowflake,
+  Swords,
+  TrendingUp,
+  Trophy
+} from "lucide-react"
 
-import { siteConfig } from "@/config/site.config"
-
-import { trackEvent } from "@/lib/analytics"
-import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
-import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
-import { useViewer } from "@/hooks/use-viewer"
-
-import { AccountMenuItems } from "@/components/shared/AccountMenuItems"
-import { GithubMark } from "@/components/shared/GithubMark"
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "@/components/ui/dropdown-menu"
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
 import * as m from "@/paraglide/messages.js"
-import { getLocale, setLocale } from "@/paraglide/runtime.js"
+
+// The header's own link look: mono, muted until hovered. The whole row is the touch target; the active page's
+// brackets wrap only its name (`site-nav-label`), so the icon column stays aligned.
+const linkClass =
+  "flex min-h-11 w-full items-center gap-4 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 /**
- * Secondary header items on narrow screens: the season (by name; the bar shows only its snowflake), the three card showcases, league, language, GitHub and account share one
- * menu; the main links stay visible in the header. The trigger is the avatar when signed in.
+ * The header's links on narrow screens, in a sheet that rises from the bottom: the brand, home and the main pages,
+ * the explore pages people look for on a phone, then the project pages. Hall of Fame, GitHub Stars, thanks and
+ * privacy stay in the footer (the leaderboard filter reaches the first two); language and GitHub sit in the bar.
  */
 export function MobileMenu() {
   const lang = getLangParam()
-  const next = getLocale() === "tr" ? "en" : "tr"
-  const { data: viewer } = useViewer()
-  const { data: stars } = useQuery(repoStarsQueryOptions())
+  const [open, setOpen] = useState(false)
+  // A link keeps the page behind the sheet, so the sheet closes itself once one is chosen.
+  const close = () => setOpen(false)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={viewer ? m.account_menu({ login: viewer.login }) : m.nav_more()}
-        className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        {viewer ? (
-          <img
-            src={avatarSrc(viewer.avatarUrl, 28)}
-            alt=""
-            width={28}
-            height={28}
-            className="size-full"
-          />
-        ) : (
-          <Menu aria-hidden className="size-4" />
-        )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-48">
-        <DropdownMenuItem render={<SeasonNavLink />}>
-          <Snowflake aria-hidden />
-          {m.nav_season()}
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/{-$lang}/special-cards" params={{ lang }} />}>
-          <Sparkles aria-hidden />
-          {m.nav_special_cards()}
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/{-$lang}/hall-of-fame" params={{ lang }} />}>
-          <Crown aria-hidden />
-          {m.nav_hall_of_fame()}
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/{-$lang}/github-stars" params={{ lang }} />}>
-          <Star aria-hidden />
-          {m.nav_github_stars()}
-        </DropdownMenuItem>
-        {/* Signed-in people have it among their account items below. */}
-        {viewer ? null : (
-          <DropdownMenuItem render={<Link to="/{-$lang}/league" params={{ lang }} />}>
-            <Trophy aria-hidden />
-            {m.league_title()}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem lang={next} onClick={() => void setLocale(next)}>
-          <Languages aria-hidden />
-          {m.language_switch()}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          render={
-            <a
-              href={siteConfig.links.github}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => trackEvent({ name: "github_star_clicked", placement: "header" })}
-            />
-          }
+    <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
+      {/* The hit area reaches past the label so the small button is still a full-size touch target. */}
+      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
+        <Menu aria-hidden className="size-4" />
+        {m.nav_menu()}
+      </DrawerTrigger>
+      <DrawerContent className="bg-background">
+        <DrawerTitle className="sr-only">{m.nav_label()}</DrawerTitle>
+        <nav
+          aria-label={m.nav_label()}
+          className="flex flex-col gap-2 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         >
-          <GithubMark />
-          {m.github_star_button()}
-          {typeof stars === "number" ? (
-            <span className="ms-auto inline-flex items-center gap-1 ps-3 font-mono text-xs text-muted-foreground tabular-nums">
-              <Star aria-hidden className="size-3 fill-github-star text-github-star" />
-              {stars.toLocaleString(getLocale())}
-            </span>
-          ) : null}
-          <span className="sr-only"> {m.new_tab()}</span>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {viewer ? (
-          <AccountMenuItems login={viewer.login} />
-        ) : (
-          <DropdownMenuItem render={<Link to="/{-$lang}/login" params={{ lang }} />}>
-            <LogIn aria-hidden />
-            {m.account_login()}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {/* The brand is a plain heading; home is its own row below, so it can show the active state too. */}
+          <div
+            aria-hidden
+            lang="en"
+            className="flex min-h-12 items-center gap-2.5 font-mono text-base font-bold tracking-tight"
+          >
+            <img src="/logo-flat.svg" alt="" width={24} height={24} className="size-6" />
+            Gitscout
+          </div>
+          <div className="flex flex-col border-t pt-2">
+            <Link
+              to="/{-$lang}"
+              params={{ lang }}
+              activeOptions={{ exact: true }}
+              onClick={close}
+              className={linkClass}
+            >
+              <House aria-hidden />
+              <span className="site-nav-label">{m.nav_home()}</span>
+            </Link>
+            <SeasonNavLink onClick={close} className={linkClass}>
+              <Snowflake aria-hidden />
+              <span className="site-nav-label">{m.nav_season()}</span>
+            </SeasonNavLink>
+            <Link
+              to="/{-$lang}/leaderboard"
+              params={{ lang }}
+              onClick={close}
+              className={linkClass}
+            >
+              <Trophy aria-hidden />
+              <span className="site-nav-label">{m.nav_leaderboard()}</span>
+            </Link>
+            <Link to="/{-$lang}/vs" params={{ lang }} onClick={close} className={linkClass}>
+              <Swords aria-hidden />
+              <span className="site-nav-label">{m.nav_duel()}</span>
+            </Link>
+            <Link to="/{-$lang}/league" params={{ lang }} onClick={close} className={linkClass}>
+              <Shield aria-hidden />
+              <span className="site-nav-label">{m.nav_league()}</span>
+            </Link>
+          </div>
+          <div className="flex flex-col border-t pt-2">
+            <Link to="/{-$lang}/top" params={{ lang }} onClick={close} className={linkClass}>
+              <Globe aria-hidden />
+              <span className="site-nav-label">{m.footer_top_hub()}</span>
+            </Link>
+            <Link to="/{-$lang}/risers" params={{ lang }} onClick={close} className={linkClass}>
+              <TrendingUp aria-hidden />
+              <span className="site-nav-label">{m.nav_risers()}</span>
+            </Link>
+            <Link
+              to="/{-$lang}/special-cards"
+              params={{ lang }}
+              onClick={close}
+              className={linkClass}
+            >
+              <Gem aria-hidden />
+              <span className="site-nav-label">{m.nav_special_cards()}</span>
+            </Link>
+          </div>
+          <div className="flex flex-col border-t pt-2">
+            <Link to="/{-$lang}/rating" params={{ lang }} onClick={close} className={linkClass}>
+              <Calculator aria-hidden />
+              <span className="site-nav-label">{m.nav_rating()}</span>
+            </Link>
+            <Link to="/{-$lang}/about" params={{ lang }} onClick={close} className={linkClass}>
+              <Info aria-hidden />
+              <span className="site-nav-label">{m.nav_about()}</span>
+            </Link>
+          </div>
+        </nav>
+      </DrawerContent>
+    </Drawer>
   )
 }

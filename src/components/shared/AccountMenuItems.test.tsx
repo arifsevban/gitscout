@@ -10,7 +10,7 @@ vi.mock("@/hooks/use-viewer", () => ({
 }))
 
 describe("AccountMenuItems", () => {
-  it("puts the person's own recap right after their profile", async () => {
+  it("lists the profile, history and settings, leaving the header's recap and league out", async () => {
     renderWithProviders(
       <DropdownMenu open>
         <DropdownMenuContent>
@@ -21,10 +21,10 @@ describe("AccountMenuItems", () => {
     )
 
     const items = await screen.findAllByRole("menuitem")
-    expect(items.slice(0, 2).map((item) => item.getAttribute("href"))).toEqual([
+    expect(items.slice(0, 3).map((item) => item.getAttribute("href"))).toEqual([
       "/u/octocat",
-      "/u/octocat/recap"
+      "/history",
+      "/settings"
     ])
-    expect(items[1]).toHaveTextContent("My 2026 recap")
   })
 })

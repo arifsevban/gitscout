@@ -21,14 +21,14 @@ export function GithubStarButton() {
       target="_blank"
       rel="noreferrer"
       onClick={() => trackEvent({ name: "github_star_clicked", placement: "header" })}
-      className="inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-1.5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2"
+      className="relative inline-flex h-7 items-center gap-1.5 rounded-md border bg-background px-1.5 text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring sm:px-2"
     >
       <span className="sr-only">{m.github_star_button()}</span>
       <Star aria-hidden className="size-3.5 fill-github-star text-github-star" />
       {/* Sayı gelmeden de yer ayrılır ("00" görünmez yer tutucu); gelince başlık kaymaz. */}
       <span
         aria-hidden
-        className={cn("min-w-[2ch] font-mono tabular-nums max-sm:hidden", !hasStars && "invisible")}
+        className={cn("min-w-[2ch] font-mono tabular-nums", !hasStars && "invisible")}
       >
         {hasStars ? stars.toLocaleString(getLocale()) : "00"}
       </span>

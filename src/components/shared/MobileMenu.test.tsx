@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -10,10 +10,6 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/hooks/use-viewer", () => ({
   useViewer: vi.fn(),
   useLogout: () => ({ mutate: vi.fn(), isPending: false })
-}))
-
-vi.mock("@/lib/repo-stars.functions", () => ({
-  getRepoStars: vi.fn().mockResolvedValue(42)
 }))
 
 const mockUseViewer = vi.mocked(useViewer)
@@ -28,52 +24,44 @@ function renderMenu() {
 describe("MobileMenu", () => {
   beforeEach(() => {
     mockUseViewer.mockReset()
-  })
-
-  it("lists the recap, all three card showcases, league, and sign-in when signed out", async () => {
-    const user = userEvent.setup()
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
-
-    renderMenu()
-
-    await user.click(await screen.findByRole("button", { name: "Open menu" }))
-
-    expect(await screen.findByRole("menuitem", { name: "2026 recap" })).toHaveAttribute(
-      "href",
-      "/recap"
-    )
-    expect(screen.getByRole("menuitem", { name: "Special cards" })).toHaveAttribute(
-      "href",
-      "/special-cards"
-    )
-    expect(screen.getByRole("menuitem", { name: "Hall of Fame" })).toHaveAttribute(
-      "href",
-      "/hall-of-fame"
-    )
-    expect(screen.getByRole("menuitem", { name: "GitHub Stars" })).toHaveAttribute(
-      "href",
-      "/github-stars"
-    )
-    expect(screen.getByRole("menuitem", { name: "Friend league" })).toHaveAttribute(
-      "href",
-      "/league"
-    )
-    expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/login")
   })
 
-  it("shows account items instead of duplicate top-level league and sign-in links when signed in", async () => {
+  it("opens a sheet with the main, explore and project pages", async () => {
     const user = userEvent.setup()
-    mockUseViewer.mockReturnValue({
-      data: { login: "octocat", avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4" }
-    } as unknown as ReturnType<typeof useViewer>)
 
     renderMenu()
 
-    await user.click(await screen.findByRole("button", { name: "Account menu: @octocat" }))
+    await user.click(await screen.findByRole("button", { name: "Menu" }))
 
-    expect(await screen.findByText("@octocat")).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Hall of Fame" })).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "GitHub Stars" })).toBeInTheDocument()
-    expect(screen.queryByRole("menuitem", { name: "Sign in" })).toBeNull()
+    const links: [string, string][] = [
+      ["Home", "/"],
+      ["2026 recap", "/recap"],
+      ["Leaderboard", "/leaderboard"],
+      ["Duel", "/vs"],
+      ["League", "/league"],
+      ["Countries & languages", "/top"],
+      ["Risers", "/risers"],
+      ["Special cards", "/special-cards"],
+      ["Rating formula", "/rating"],
+      ["About", "/about"]
+    ]
+    for (const [name, href] of links) {
+      expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href)
+    }
+    // These stay in the footer.
+    expect(screen.queryByRole("link", { name: "Hall of Fame" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull()
+  })
+
+  it("closes the sheet once a link is chosen", async () => {
+    const user = userEvent.setup()
+
+    renderMenu()
+
+    await user.click(await screen.findByRole("button", { name: "Menu" }))
+    await user.click(await screen.findByRole("link", { name: "Leaderboard" }))
+
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Leaderboard" })).toBeNull())
   })
 })

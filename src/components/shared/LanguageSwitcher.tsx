@@ -20,14 +20,14 @@ export function LanguageSwitcher() {
         trackFeatureOnce("language_switch")
         void setLocale(next)
       }}
-      className="inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <Languages aria-hidden className="size-4" />
-      <span className="lg:hidden">
+      {/* The short code keeps the header narrow; the full language name stays for screen readers. */}
+      <span>
         {next.toUpperCase()}
         <span className="sr-only"> {m.language_switch()}</span>
       </span>
-      <span className="hidden lg:inline">{m.language_switch()}</span>
     </button>
   )
 }
