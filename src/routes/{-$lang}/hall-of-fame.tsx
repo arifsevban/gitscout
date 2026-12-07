@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$lang}/hall-of-fame")({
       )
     ).catch(() => undefined),
   head: () => ({
-    meta: pageMeta(m.meta_hall_of_fame(), m.meta_hall_of_fame_description()),
+    meta: pageMeta(m.meta_hall_of_fame(), m.meta_hall_of_fame_description(), "hall-of-fame"),
     links: hreflangLinks("/hall-of-fame")
   }),
   pendingComponent: SpecialCardsSkeleton,

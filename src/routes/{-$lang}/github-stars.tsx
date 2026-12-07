@@ -18,7 +18,7 @@ export const Route = createFileRoute("/{-$lang}/github-stars")({
       )
     ).catch(() => undefined),
   head: () => ({
-    meta: pageMeta(m.meta_github_stars(), m.meta_github_stars_description()),
+    meta: pageMeta(m.meta_github_stars(), m.meta_github_stars_description(), "github-stars"),
     links: hreflangLinks("/github-stars")
   }),
   pendingComponent: SpecialCardsSkeleton,
