@@ -1,6 +1,9 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+
+import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 
 import { SeasonStory } from "@/features/scout/components/SeasonStory"
 import { SEASON_MUSIC_ENERGY } from "@/features/scout/constants/season-music.constants"
@@ -121,20 +124,25 @@ function renderStory(
     onScreenChange?: (id: SeasonStoryScreenId) => void
   }
 ) {
+  // The support screen shows the repo's star count; a set count keeps it off the network.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  queryClient.setQueryData(repoStarsQueryOptions().queryKey, 55)
   const rendered = render(
-    <SeasonStory
-      {...address}
-      report={REPORT}
-      voice="own"
-      occasion={null}
-      onClose={onClose}
-      shareInput={{
-        card: CARD,
-        season: REPORT.season,
-        standing: REPORT.standing,
-        final: false
-      }}
-    />
+    <QueryClientProvider client={queryClient}>
+      <SeasonStory
+        {...address}
+        report={REPORT}
+        voice="own"
+        occasion={null}
+        onClose={onClose}
+        shareInput={{
+          card: CARD,
+          season: REPORT.season,
+          standing: REPORT.standing,
+          final: false
+        }}
+      />
+    </QueryClientProvider>
   )
   return { ...rendered, onClose }
 }
@@ -160,14 +168,14 @@ describe("SeasonStory", () => {
 
     expect(screen.getByRole("dialog")).toHaveFocus()
     // open, volume, weekday, rhythm, place, scout, finale: no month, career, languages or rival here.
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 8:/)
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
   })
 
   it("turns the page with a sideways swipe but not with a downward one", () => {
@@ -179,16 +187,16 @@ describe("SeasonStory", () => {
       fireEvent.pointerDown(zone, { button: 0, clientX: from[0], clientY: from[1] })
       fireEvent.pointerUp(zone, { button: 0, clientX: to[0], clientY: to[1] })
     }
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
 
     swipe([300, 400], [100, 410])
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 8:/)
 
     swipe([100, 400], [300, 390])
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
 
     swipe([200, 200], [230, 500])
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
   })
 
   it("opens on the screen the address names and reports each screen it moves to", async () => {
@@ -197,7 +205,7 @@ describe("SeasonStory", () => {
     renderStory(vi.fn(), { initialScreen: "streak", onScreenChange })
 
     // open, volume, weekday, rhythm, place, scout, finale: the streak is the fourth.
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 4 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 4 of 8:/)
     expect(onScreenChange).toHaveBeenLastCalledWith("streak")
 
     await user.keyboard("{ArrowRight}")
@@ -206,7 +214,7 @@ describe("SeasonStory", () => {
 
   it("opens on the first screen when the address names one this story doesn't have", () => {
     renderStory(vi.fn(), { initialScreen: "languages" })
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
   })
 
   it("keeps the side arrows in the page on phones for keyboards and screen readers", () => {
@@ -232,15 +240,17 @@ describe("SeasonStory", () => {
     const user = userEvent.setup()
     renderStory()
 
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 7 of 7:/)
+    await user.keyboard(
+      "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}"
+    )
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 8 of 8:/)
 
     await user.click(screen.getByRole("button", { name: "Watch again" }))
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
     expect(screen.getByRole("dialog")).toHaveFocus()
 
     await user.keyboard("{ArrowRight}")
-    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 8:/)
   })
 
   it("runs each screen's timer for its own length, and not at all under reduced motion", () => {
@@ -305,7 +315,9 @@ describe("SeasonStory", () => {
       2026,
       expect.objectContaining({ name: "recap_finale_reached" })
     )
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}")
+    await user.keyboard(
+      "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}"
+    )
     expect(trackRecapEventOnce).toHaveBeenCalledWith(2026, {
       name: "recap_finale_reached",
       login: "octocat"

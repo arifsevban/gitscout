@@ -1,0 +1,154 @@
+import { useQuery } from "@tanstack/react-query"
+import { ArrowRight, Star } from "lucide-react"
+import { cn } from "cn"
+
+import { siteConfig } from "@/config/site.config"
+
+import { trackEvent } from "@/lib/analytics"
+import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
+import { avatarSrc } from "@/helpers/avatar-src"
+
+import { Bmc } from "@/components/ui/svgs/bmc"
+import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
+import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
+import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
+import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
+import { step } from "@/features/scout/helpers/season-story-step"
+import type { SeasonReport } from "@/features/scout/types/season.types"
+import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
+
+/**
+ * The screen before the summary: a short ask for a star on the project's GitHub, then a coffee link. A
+ * small card in the free top corner says the summary is still to come, so the question doesn't read as
+ * the story's end. The live story only; a saved copy shows the repo's address instead of buttons.
+ */
+export function SeasonStorySupportSlide({
+  report,
+  still
+}: {
+  report: SeasonReport
+  still: boolean
+}) {
+  const { data: stars } = useQuery(repoStarsQueryOptions())
+  const count = typeof stars === "number" ? stars.toLocaleString(getLocale()) : null
+
+  return (
+    <Screen wide={false}>
+      <UpNext report={report} />
+      <Part kind="lead" alone className="justify-center">
+        <div
+          style={step(0)}
+          data-enter="pop"
+          className="relative mb-2 flex size-24 items-center justify-center self-start rounded-[1.75rem] bg-white/10 ring-1 ring-white/15"
+        >
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-[1.75rem] bg-github-star/25 blur-2xl"
+          />
+          <Star aria-hidden className="relative size-12 fill-github-star text-github-star" />
+        </div>
+        <Eyebrow index={1}>{m.season_story_support_eyebrow()}</Eyebrow>
+        <div style={step(2)} data-enter="reveal">
+          <SeasonHeadline
+            as="p"
+            text={m.season_story_support_title()}
+            className="text-[clamp(2.25rem,12cqw,3.75rem)]"
+          />
+        </div>
+        <p style={step(3)} className="max-w-[30ch] text-base text-pretty text-(--ink-soft)">
+          {m.season_story_support_text()}
+        </p>
+        <div data-enter="none" className="mt-3 flex flex-col items-start gap-3">
+          {still ? (
+            <span style={step(4)} className="font-mono text-sm text-(--ink-soft)">
+              {siteConfig.links.github.replace(/^https:\/\//, "")}
+            </span>
+          ) : (
+            <>
+              <a
+                style={step(4)}
+                data-enter="pop"
+                href={siteConfig.links.github}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackEvent({ name: "github_star_clicked", placement: "recap" })}
+                className={cn(
+                  "inline-flex h-12 items-center gap-2.5 rounded-full bg-white pr-2 pl-5 text-base font-bold text-black",
+                  "outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                )}
+              >
+                <Star aria-hidden className="size-4.5 fill-github-star text-github-star" />
+                {m.season_story_support_star()}
+                <span
+                  className={cn(
+                    "min-w-[2ch] rounded-full bg-black/10 px-2.5 py-1 font-mono text-sm tabular-nums",
+                    count === null && "invisible"
+                  )}
+                >
+                  {count ?? "00"}
+                </span>
+                <span className="sr-only"> {m.new_tab()}</span>
+              </a>
+              {/* The coffee comes a beat after the star, so the two asks don't land at once. */}
+              <a
+                style={step(COFFEE_STEP)}
+                data-enter="pop"
+                href={siteConfig.links.buyMeACoffee}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() =>
+                  trackEvent({ name: "outbound_clicked", target: "sponsor", placement: "recap" })
+                }
+                className="inline-flex h-9 items-center gap-2 rounded-full bg-[#ffdd00] px-4 text-sm font-bold text-[#0d0c22] outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                <Bmc aria-hidden className="h-3.5 w-auto" />
+                {m.season_story_support_coffee()}
+                <span className="sr-only"> {m.new_tab()}</span>
+              </a>
+            </>
+          )}
+        </div>
+      </Part>
+    </Screen>
+  )
+}
+
+/** The coffee link's entrance step (100ms a step): right after the star button. */
+const COFFEE_STEP = 6
+
+/** When the up-next card rises, after the star and the coffee have both come in. */
+const UP_NEXT_DELAY_MS = 2000
+
+/** The summary still ahead: the player's face and rating on a small tilted card, top right. */
+function UpNext({ report }: { report: SeasonReport }) {
+  const { card } = report
+  return (
+    <TiltCard
+      label={m.season_story_support_next()}
+      tilt="right"
+      align="end"
+      delay={UP_NEXT_DELAY_MS}
+      idle="float"
+      className="absolute top-[4%] right-0 z-10"
+    >
+      <span className="flex items-center gap-3">
+        <img
+          src={avatarSrc(card.avatarUrl, 40)}
+          alt=""
+          width={40}
+          height={40}
+          className="size-10 rounded-full bg-white/10 ring-2 ring-(--tier)"
+        />
+        <span className="flex flex-col leading-tight">
+          <span className="season-share-headline text-2xl text-(--tier)">{card.ovr}</span>
+          <span className="text-xs font-semibold text-white/70">
+            {m.season_story_support_next_text()}
+          </span>
+        </span>
+        <ArrowRight aria-hidden className="size-4 text-white/60" />
+      </span>
+    </TiltCard>
+  )
+}
