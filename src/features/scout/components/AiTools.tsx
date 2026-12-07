@@ -88,7 +88,7 @@ export function AiTools({ usage }: AiToolsProps) {
             <div className="flex items-center gap-2 text-sm">
               <ToolIcon tool={item.tool} />
               <span lang="en" className="min-w-0 flex-1 truncate font-medium">
-                {AI_TOOL_NAMES[item.tool]}
+                {item.label}
               </span>
               <span className="text-muted-foreground tabular-nums">{format(item.share)}</span>
             </div>

@@ -100,9 +100,15 @@ export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string
 
 /** Models shown under a tool; the rest, and commits that name no model, go into one "other" row. */
 const TOP_MODELS = 3
+/** A tool seen in fewer commits than this gets no model breakdown: a few commits make noisy shares. */
+const MIN_BREAKDOWN_COMMITS = 10
+/** Named models must cover this share of a tool's commits, or "other" would outweigh the breakdown. */
+const MIN_NAMED_SHARE = 0.5
 
 export type ToolShare = {
   tool: AiTool
+  /** The tool's name, or its one model's name when every commit of the tool names that model. */
+  label: string
   commits: number
   /** Share of the AI commits. */
   share: number
@@ -122,13 +128,22 @@ export function toolShares(usage: AiToolUsage): ToolShare[] {
   return [...byTool]
     .map(([tool, items]) => {
       const commits = items.reduce((sum, item) => sum + item.commits, 0)
-      const models = items
+      const named = items
         .filter((item) => item.name !== AI_TOOL_NAMES[tool] && canonicalModel(item.name))
         .sort((a, b) => b.commits - a.commits)
-        .slice(0, TOP_MODELS)
+      const [only] = named
+      const single = named.length === 1 && only?.commits === commits ? only.name : null
+      const namedCommits = named.reduce((sum, item) => sum + item.commits, 0)
+      const models =
+        commits >= MIN_BREAKDOWN_COMMITS &&
+        named.length >= 2 &&
+        namedCommits / commits >= MIN_NAMED_SHARE
+          ? named.slice(0, TOP_MODELS)
+          : []
       const shown = models.reduce((sum, item) => sum + item.commits, 0)
       return {
         tool,
+        label: single ?? AI_TOOL_NAMES[tool],
         commits,
         share: commits / usage.assisted,
         models: models.map((item) => ({ name: item.name, share: item.commits / commits })),

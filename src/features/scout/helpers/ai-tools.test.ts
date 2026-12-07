@@ -80,63 +80,76 @@ describe("aiToolsOf", () => {
 })
 
 describe("toolShares", () => {
-  it("folds models into their tool and shares them among the AI commits", () => {
-    expect(
-      toolShares({
-        commits: 10,
-        assisted: 8,
-        tools: [
-          { tool: "claude", name: "Claude Opus 5.5", commits: 3 },
-          { tool: "cursor", name: "Cursor", commits: 2 },
-          { tool: "claude", name: "Claude", commits: 1 },
-          { tool: "cursor", name: "Grok 4", commits: 2 }
-        ]
-      })
-    ).toEqual([
-      {
-        tool: "claude",
-        commits: 4,
-        share: 0.5,
-        models: [{ name: "Claude Opus 5.5", share: 0.75 }],
-        other: 0.25
-      },
-      {
-        tool: "cursor",
-        commits: 4,
-        share: 0.5,
-        models: [{ name: "Grok 4", share: 0.5 }],
-        other: 0.5
-      }
-    ])
+  const usage = (
+    tools: { tool: "claude" | "cursor" | "copilot"; name: string; commits: number }[]
+  ) => ({
+    commits: 100,
+    assisted: tools.reduce((sum, item) => sum + item.commits, 0),
+    tools
   })
 
-  it("keeps the top three models and leaves the rest to other", () => {
-    const [claude] = toolShares({
-      commits: 20,
-      assisted: 10,
-      tools: [
-        { tool: "claude", name: "Claude Opus 5.5", commits: 4 },
-        { tool: "claude", name: "Claude Opus 5", commits: 3 },
+  it("folds models into their tool and breaks a busy tool down by its top three", () => {
+    const [claude] = toolShares(
+      usage([
+        { tool: "claude", name: "Claude Opus 5.5", commits: 8 },
+        { tool: "claude", name: "Claude Opus 5", commits: 4 },
         { tool: "claude", name: "Claude Sonnet 5.5", commits: 2 },
-        { tool: "claude", name: "Claude Fable 5.2", commits: 1 }
-      ]
-    })
-    expect(claude?.models.map((model) => model.name)).toEqual([
-      "Claude Opus 5.5",
-      "Claude Opus 5",
-      "Claude Sonnet 5.5"
+        { tool: "claude", name: "Claude Fable 5.2", commits: 1 },
+        { tool: "claude", name: "Claude", commits: 1 }
+      ])
+    )
+    expect(claude).toMatchObject({ tool: "claude", label: "Claude", commits: 16, share: 1 })
+    expect(claude?.models).toEqual([
+      { name: "Claude Opus 5.5", share: 0.5 },
+      { name: "Claude Opus 5", share: 0.25 },
+      { name: "Claude Sonnet 5.5", share: 0.125 }
     ])
-    expect(claude?.other).toBeCloseTo(0.1)
+    expect(claude?.other).toBe(0.125)
   })
 
-  it("gives no breakdown for a tool that names no model", () => {
+  it("names the tool's one model in its label instead of a breakdown", () => {
     expect(
-      toolShares({
-        commits: 10,
-        assisted: 2,
-        tools: [{ tool: "copilot", name: "GitHub Copilot", commits: 2 }]
-      })
-    ).toEqual([{ tool: "copilot", commits: 2, share: 1, models: [], other: 0 }])
+      toolShares(
+        usage([
+          { tool: "copilot", name: "GitHub Copilot", commits: 99 },
+          { tool: "claude", name: "Claude Fable 5", commits: 1 }
+        ])
+      ).map((item) => [item.label, item.models.length])
+    ).toEqual([
+      ["GitHub Copilot", 0],
+      ["Claude Fable 5", 0]
+    ])
+  })
+
+  it("gives no breakdown to a tool seen in few commits", () => {
+    const [claude] = toolShares(
+      usage([
+        { tool: "claude", name: "Claude Opus 5.5", commits: 5 },
+        { tool: "claude", name: "Claude Opus 5", commits: 4 }
+      ])
+    )
+    expect(claude).toMatchObject({ label: "Claude", models: [], other: 0 })
+  })
+
+  it("gives no breakdown when most of the tool's commits name no model", () => {
+    const [claude] = toolShares(
+      usage([
+        { tool: "claude", name: "Claude", commits: 28 },
+        { tool: "claude", name: "Claude Sonnet 4.5", commits: 7 },
+        { tool: "claude", name: "Claude Opus 4.5", commits: 1 }
+      ])
+    )
+    expect(claude).toMatchObject({ label: "Claude", models: [] })
+  })
+
+  it("keeps the tool's name when some of its commits name no model", () => {
+    const [claude] = toolShares(
+      usage([
+        { tool: "claude", name: "Claude Opus 5.5", commits: 3 },
+        { tool: "claude", name: "Claude", commits: 2 }
+      ])
+    )
+    expect(claude?.label).toBe("Claude")
   })
 })
 
