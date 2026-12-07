@@ -11,6 +11,7 @@ import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { PlayerDetail } from "@/features/scout/components/PlayerDetail"
 import { PlayerDetailSkeleton } from "@/features/scout/components/PlayerDetailSkeleton"
 import { ogVersion } from "@/features/scout/helpers/og-version"
+import { profileJsonLd } from "@/features/scout/helpers/seo-json-ld"
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/u/$username")({
@@ -18,7 +19,9 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
     context.queryClient.ensureQueryData(playerQueryOptions(params.username)),
   head: ({ params, loaderData }) => {
     const title = loaderData ? `${loaderData.name} · Gitscout` : `${params.username} · Gitscout`
-    if (!loaderData) return { meta: [{ title }], links: hreflangLinks(`/u/${params.username}`) }
+    // GitHub logins are case-insensitive: every casing of the address points to the lowercase one.
+    const path = `/u/${params.username.toLowerCase()}`
+    if (!loaderData) return { meta: [{ title }], links: hreflangLinks(path) }
 
     // Görsel adresi kartın yenilenme tarihini taşır: kart yenilenince platformlar yeni görseli çeker.
     const prefix = params.lang ? `/${params.lang}` : ""
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "profile" },
-        { property: "og:url", content: `${siteConfig.url}${prefix}/u/${loaderData.login}` },
+        { property: "og:url", content: `${siteConfig.url}${prefix}${path}` },
         { property: "og:image", content: image },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
@@ -41,7 +44,8 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
         { name: "twitter:description", content: description },
         { name: "twitter:image", content: image }
       ],
-      links: hreflangLinks(`/u/${params.username}`)
+      links: hreflangLinks(path),
+      scripts: [{ type: "application/ld+json", children: profileJsonLd(loaderData, path) }]
     }
   },
   pendingComponent: PlayerDetailSkeleton,

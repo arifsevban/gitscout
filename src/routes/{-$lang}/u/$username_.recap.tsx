@@ -41,7 +41,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
         { property: "og:description", content: description },
         {
           property: "og:url",
-          content: `${siteConfig.url}${prefix}/u/${params.username}/recap`
+          content: `${siteConfig.url}${prefix}/u/${params.username.toLowerCase()}/recap`
         },
         ...(image
           ? [
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
             ]
           : [])
       ],
-      links: hreflangLinks(`/u/${params.username}/recap`)
+      links: hreflangLinks(`/u/${params.username.toLowerCase()}/recap`)
     }
   },
   pendingComponent: SeasonPageSkeleton,

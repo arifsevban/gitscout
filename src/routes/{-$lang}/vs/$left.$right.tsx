@@ -21,7 +21,9 @@ export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({
   head: ({ params, loaderData }) => {
     const title = m.meta_duel_pair({ left: params.left, right: params.right })
     const description = m.meta_duel_pair_description({ left: params.left, right: params.right })
-    const links = hreflangLinks(`/vs/${params.left}/${params.right}`)
+    // Logins are case-insensitive, so the canonical address is the lowercase one.
+    const pairPath = `/vs/${params.left.toLowerCase()}/${params.right.toLowerCase()}`
+    const links = hreflangLinks(pairPath)
     // Without both cards there is no pair to draw, so the duel page's own preview stands in.
     if (!loaderData) return { meta: pageMeta(title, description, "vs"), links }
     const meta = pageMeta(title, description)
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({
       meta: [
         ...meta,
         { property: "og:type", content: "website" },
-        { property: "og:url", content: `${siteConfig.url}${prefix}/vs/${path}` },
+        { property: "og:url", content: `${siteConfig.url}${prefix}${pairPath}` },
         { property: "og:image", content: image },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },

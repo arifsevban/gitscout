@@ -15,6 +15,7 @@ import monoCss from "@fontsource-variable/jetbrains-mono/index.css?url"
 import { Analytics } from "@vercel/analytics/react"
 
 import { seoHeadMeta } from "@/config/seo.config"
+import { siteConfig } from "@/config/site.config"
 
 import appCss from "@/styles/tailwind.css?url"
 import { hideLeagueCode } from "@/helpers/hide-league-code"
@@ -35,13 +36,19 @@ interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       // Mobil tarayıcı çubuğu sitenin koyu zeminiyle aynı renkte.
       { name: "theme-color", content: "#0a0a0a" },
-      ...seoHeadMeta()
+      ...seoHeadMeta(),
+      // Pages that know a cleaner address (lowercase logins) set their own `og:url`, which wins over this one.
+      // Index routes match with a trailing slash; canonical addresses have none.
+      {
+        property: "og:url",
+        content: `${siteConfig.url}${(matches.at(-1)?.pathname ?? "").replace(/\/+$/, "") || "/"}`
+      }
     ],
     links: [
       { rel: "stylesheet", href: appCss },

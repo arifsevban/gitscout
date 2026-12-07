@@ -260,6 +260,14 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
   }
 )
 
+/** The slugs of every company league page, for the sitemap; read from the same cache as the pages. */
+export const getCompanyLeagueSlugs = createServerOnlyFn(async (): Promise<string[]> => {
+  const data = await cachedData()
+  return data.companies
+    .filter((company) => company.players.length >= COMPANY_LEAGUE_MIN)
+    .map((company) => company.slug)
+})
+
 /** One company's members; null for a company without a league. */
 const findCompanyLeague = createServerOnlyFn(async (slug: string) => {
   const data = await cachedData()
