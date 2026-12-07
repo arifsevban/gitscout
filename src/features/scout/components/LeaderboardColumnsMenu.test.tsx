@@ -66,7 +66,7 @@ describe("LeaderboardColumnsMenu", () => {
 
   it("shows custom count badge and disables unselected extra columns at MAX_EXTRA_COLUMNS", async () => {
     const user = userEvent.setup()
-    const { toggleColumn } = setupColumns(["stars", "followers", "change"])
+    const { toggleColumn } = setupColumns(["stars", "followers", "trend"])
 
     renderWithProviders(<LeaderboardColumnsMenu />)
 
@@ -81,5 +81,19 @@ describe("LeaderboardColumnsMenu", () => {
 
     await user.click(starsItem)
     expect(toggleColumn).toHaveBeenCalledWith("stars", false)
+  })
+
+  it("offers the rank change among the basic columns", async () => {
+    const user = userEvent.setup()
+    const { toggleHidden, toggleColumn } = setupColumns(["trend"])
+
+    renderWithProviders(<LeaderboardColumnsMenu />)
+    await user.click(screen.getByRole("button", { name: /^Columns/ }))
+
+    const changeItem = await screen.findByRole("menuitemcheckbox", { name: "Change" })
+    expect(changeItem).toHaveAttribute("aria-checked", "true")
+    await user.click(changeItem)
+    expect(toggleHidden).toHaveBeenCalledWith("change", false)
+    expect(toggleColumn).not.toHaveBeenCalled()
   })
 })

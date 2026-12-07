@@ -26,6 +26,10 @@ export function parseHiddenColumns({
   return HIDEABLE_COLUMNS.filter((column) => parts.includes(column) && column !== sorted)
 }
 
+/** Whether the rows need their rank change; a sort never keeps it on, since nothing sorts by it. */
+export const showsChange = (hide: LeaderboardSearch["hide"]) =>
+  !parseHiddenColumns({ hide, sort: "ovr" }).includes("change")
+
 /** An empty list returns undefined so the parameter leaves the URL. */
 export function serializeHiddenColumns(columns: readonly HideableColumn[]): string | undefined {
   return columns.length > 0 ? columns.join(SEPARATOR) : undefined

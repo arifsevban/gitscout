@@ -60,9 +60,6 @@ const shows = (cols: LeaderboardSearch["cols"], column: ExtraColumn): boolean =>
 /** Whether the rows need their weekly contributions. */
 export const showsTrend = (cols: LeaderboardSearch["cols"]) => shows(cols, "trend")
 
-/** Whether the rows need their rank change. */
-export const showsChange = (cols: LeaderboardSearch["cols"]) => shows(cols, "change")
-
 /** Whether the reader still sees the columns the table opens with. */
 export function isDefaultExtraColumns(columns: readonly ExtraColumn[]): boolean {
   return (
