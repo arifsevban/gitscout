@@ -299,7 +299,7 @@ export function PrivacyGroups() {
           </ul>
 
           {group.footnote ? (
-            <p className="border-t bg-muted/20 px-4 py-2.5 text-xs/5 text-pretty text-muted-foreground">
+            <p className="border-t bg-muted/20 px-4 py-2.5 text-xs/5 text-balance text-muted-foreground">
               {group.footnote}
             </p>
           ) : null}
