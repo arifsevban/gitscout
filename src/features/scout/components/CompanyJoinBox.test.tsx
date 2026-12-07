@@ -29,6 +29,8 @@ vi.mock("@/features/scout/api/company-league.functions", () => ({
 const league: CompanyLeague = {
   slug: "trendyol",
   name: "Trendyol",
+  logo: null,
+  org: null,
   month: "2026-12-01",
   daysLeft: 24,
   verified: 2,
@@ -107,6 +109,14 @@ describe("CompanyJoinBox", () => {
     expect(answerCompanyRequest).toHaveBeenCalledWith({
       data: { slug: "trendyol", login: "linus", accept: true }
     })
+  })
+
+  it("tells a viewer no one could answer a request before their membership loads", async () => {
+    signedIn()
+    vi.mocked(getCompanyMembership).mockReturnValue(new Promise(() => {}))
+    renderWithProviders(<CompanyJoinBox league={{ ...league, verified: 0 }} />)
+
+    expect(screen.getByText(/no verified member yet/i)).toBeInTheDocument()
   })
 
   it("asks a visitor to sign in without asking where they stand", async () => {

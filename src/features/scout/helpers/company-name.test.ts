@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { companyName, pickCompanyLabel } from "@/features/scout/helpers/company-name"
+import {
+  companyName,
+  pickCompanyLabel,
+  pickCompanyOrg
+} from "@/features/scout/helpers/company-name"
 
 const slugOf = (raw: string) => companyName(raw)?.slug ?? null
 
@@ -50,8 +54,12 @@ describe("companyName", () => {
   })
 
   it("keeps Turkish letters in the name and plain letters in the slug", () => {
-    expect(companyName("Koç Holding")).toEqual({ slug: "koc-holding", label: "Koç Holding" })
-    expect(companyName("HAVELSAN")).toEqual({ slug: "havelsan", label: "HAVELSAN" })
+    expect(companyName("Koç Holding")).toEqual({
+      slug: "koc-holding",
+      label: "Koç Holding",
+      org: null
+    })
+    expect(companyName("HAVELSAN")).toEqual({ slug: "havelsan", label: "HAVELSAN", org: null })
   })
 })
 
@@ -61,5 +69,14 @@ describe("pickCompanyLabel", () => {
     expect(pickCompanyLabel(["vercel", "vercel", "Vercel"])).toBe("Vercel")
     expect(pickCompanyLabel(["laravel", "laravel"])).toBe("Laravel")
     expect(pickCompanyLabel(["openai", "OpenAI", "Google"])).toBe("OpenAI")
+  })
+})
+
+describe("pickCompanyOrg", () => {
+  it("takes the @org two or more people link to", () => {
+    expect(companyName("@Trendyol | Developer")?.org).toBe("Trendyol")
+    expect(companyName("Trendyol Group")?.org).toBeNull()
+    expect(pickCompanyOrg(["Trendyol", "trendyol", null])).toBe("Trendyol")
+    expect(pickCompanyOrg(["Trendyol", null, null])).toBeNull()
   })
 })

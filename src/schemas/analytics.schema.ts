@@ -215,6 +215,7 @@ export const CTA_PLACEMENTS = [
   "profile_dream_team",
   "profile_league",
   "profile_company_league",
+  "profile_company_link",
   "profile_duel",
   "profile_birthday",
   "profile_email"

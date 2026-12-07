@@ -53,6 +53,8 @@ export type LeagueBoardEntry = {
   faces: LeagueFace[]
   /** A friend league's top members as one letter each, so the row isn't empty without giving them away. */
   initials: string[]
+  /** A company league's GitHub avatar, when its people link to one account. */
+  logo: string | null
 }
 
 export type LeagueBoard = {
@@ -70,6 +72,10 @@ export type CompanyLeagueMember = LeagueMember & {
 export type CompanyLeague = {
   slug: string
   name: string
+  /** The company's GitHub avatar when its people link to one account; null otherwise. */
+  logo: string | null
+  /** That GitHub account's login. */
+  org: string | null
   month: string
   daysLeft: number
   verified: number
@@ -93,6 +99,7 @@ export type CompanyMembership = {
 export type PlayerCompanyLeague = {
   slug: string
   name: string
+  logo: string | null
   rank: number
   members: number
 }

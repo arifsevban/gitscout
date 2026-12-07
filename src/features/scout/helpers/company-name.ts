@@ -1,5 +1,8 @@
-/** A company as one league: the address part and the name shown. */
-export type CompanyName = { slug: string; label: string }
+/**
+ * A company as one league: the address part, the name shown and, when the field mentions one, the GitHub
+ * account it links to.
+ */
+export type CompanyName = { slug: string; label: string; org: string | null }
 
 /** Not an employer: schools, working alone and filler answers never form a league. */
 const NOT_A_COMPANY =
@@ -81,8 +84,32 @@ export function companyName(raw: string | null | undefined): CompanyName | null 
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
   if (slug.length < 2 || slug.length > 40 || label.length > 40) return null
-  return { slug, label }
+  return { slug, label, org: handle && candidate === handle ? handle : null }
 }
+
+/**
+ * The GitHub account most people in a company link to with `@org`, or null when fewer than two do: one
+ * person's handle could be a side project, and a guess from the name could be someone else's account.
+ */
+export function pickCompanyOrg(orgs: readonly (string | null)[]): string | null {
+  const counts = new Map<string, { org: string; count: number }>()
+  for (const org of orgs) {
+    if (!org) continue
+    const key = org.toLowerCase()
+    const entry = counts.get(key) ?? { org, count: 0 }
+    entry.count += 1
+    counts.set(key, entry)
+  }
+  const [best] = [...counts.values()].sort((a, b) => b.count - a.count)
+  return best && best.count >= 2 ? best.org : null
+}
+
+/**
+ * The account's avatar. `avatars.githubusercontent.com/<login>` answers organisations with a default picture,
+ * while `github.com/<login>.png` redirects to the real one; `size` is added where it is shown.
+ */
+export const companyLogo = (org: string | null) =>
+  org ? `https://github.com/${encodeURIComponent(org)}.png` : null
 
 /**
  * The name to show for a company: the spelling most people use, counting `trendyol` and `Trendyol` as one and

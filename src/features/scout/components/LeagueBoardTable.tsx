@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck, ChevronRight, Lock, Sparkles, Trophy } from "lucide-react"
+import { BadgeCheck, ChevronRight, Lock, Sparkles, Trophy, Users } from "lucide-react"
 import { cn } from "cn"
 
 import { LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
@@ -9,6 +9,7 @@ import { LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
 import type { LeagueBoard, LeagueBoardEntry } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -60,7 +61,16 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
       <span className="w-6 shrink-0 text-center font-mono text-sm text-muted-foreground tabular-nums">
         {entry.rank}
       </span>
-      <Faces entry={entry} />
+      {entry.kind === "company" ? (
+        <CompanyLogo name={entry.name} logo={entry.logo} size={32} />
+      ) : (
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-[22%] bg-muted ring-1 ring-border ring-inset"
+        >
+          <Users className="size-4 text-muted-foreground" />
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{entry.name}</span>
         <span className="truncate text-xs text-muted-foreground">
@@ -68,6 +78,7 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
           {m.league_members({ count: entry.members })}
         </span>
       </span>
+      <Faces entry={entry} />
       <Standing entry={entry} />
       <span className="w-10 shrink-0 text-end font-mono text-sm font-semibold tabular-nums">
         {entry.score}

@@ -2,8 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { GithubMark } from "@/components/shared/GithubMark"
 import { companyLeagueQueryOptions } from "@/features/scout/api/league.queries"
 import { CompanyJoinBox } from "@/features/scout/components/CompanyJoinBox"
+import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
 import { LeagueRow } from "@/features/scout/components/LeagueRow"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { sameLogin } from "@/features/scout/helpers/same-login"
@@ -30,14 +32,38 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      <PageHeader eyebrow={`${m.company_league_eyebrow()} · ${month}`} title={league.name}>
-        <p className="text-sm text-muted-foreground">
-          {m.company_league_meta({
-            members: league.members.length,
-            verified: league.verified,
-            days: league.daysLeft
-          })}
-        </p>
+      <PageHeader
+        eyebrow={`${m.company_league_eyebrow()} · ${month}`}
+        title={
+          <span className="flex items-center gap-3">
+            <CompanyLogo name={league.name} logo={league.logo} size={40} />
+            {league.name}
+          </span>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <p>
+            {m.company_league_meta({
+              members: league.members.length,
+              verified: league.verified,
+              days: league.daysLeft
+            })}
+          </p>
+          {league.org ? (
+            <>
+              <span aria-hidden className="h-4 w-px bg-border" />
+              <a
+                href={`https://github.com/${encodeURIComponent(league.org)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
+                <GithubMark className="size-3.5" />
+                {m.company_github_link({ name: `@${league.org}` })}
+              </a>
+            </>
+          ) : null}
+        </div>
       </PageHeader>
 
       <CompanyJoinBox league={league} />

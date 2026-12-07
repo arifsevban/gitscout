@@ -24,7 +24,12 @@ import {
 import type { CompanyException } from "@/features/scout/api/company-store"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
 import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewer-guard"
-import { companyName, pickCompanyLabel } from "@/features/scout/helpers/company-name"
+import {
+  companyLogo,
+  companyName,
+  pickCompanyLabel,
+  pickCompanyOrg
+} from "@/features/scout/helpers/company-name"
 import { daysLeft, monthStart, rankMembers } from "@/features/scout/helpers/league-month"
 import { companySlugSchema } from "@/features/scout/schemas/league.schema"
 import type {
@@ -44,7 +49,7 @@ import { usesSampleData } from "@/env.server"
  * twice an hour, for every server through the shared cache. Joins, leaves and requests are read on every request.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v3"
+const SHARED_KEY = "company-leagues:v5"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
@@ -56,7 +61,12 @@ const dataSchema = z.object({
   at: z.number(),
   month: z.string(),
   companies: z.array(
-    z.object({ slug: z.string(), name: z.string(), players: z.array(playerSchema) })
+    z.object({
+      slug: z.string(),
+      name: z.string(),
+      org: z.string().nullable(),
+      players: z.array(playerSchema)
+    })
   ),
   friends: z.array(
     z.object({
@@ -78,23 +88,30 @@ async function loadData(month: string): Promise<CompanyData> {
   // One after the other: the pooler connection can't take overlapping queries.
   const players = await getCompanyPlayerRows(month, next)
   const friends = await getFriendLeagueRows(month, next, FRIEND_LEAGUE_PUBLIC_MIN)
-  const groups = new Map<string, { labels: string[]; players: DataPlayer[] }>()
+  const groups = new Map<
+    string,
+    { labels: string[]; orgs: (string | null)[]; players: DataPlayer[] }
+  >()
   for (const player of players) {
     const company = companyName(player.company)
     if (!company) continue
-    const group = groups.get(company.slug) ?? { labels: [], players: [] }
+    const group = groups.get(company.slug) ?? { labels: [], orgs: [], players: [] }
     group.labels.push(company.label)
+    group.orgs.push(company.org)
     group.players.push({ githubId: player.githubId, login: player.login, points: player.points })
     groups.set(company.slug, group)
   }
   return {
     at: Date.now(),
     month,
-    companies: [...groups].map(([slug, group]) => ({
-      slug,
-      name: pickCompanyLabel(group.labels),
-      players: group.players
-    })),
+    // Only companies whose people link to one GitHub account: a name alone can be a guess ("Red Hat") or a
+    // firm no one would recognise, and the account gives the league a logo and a page to check it against.
+    companies: [...groups].flatMap(([slug, group]) => {
+      const org = pickCompanyOrg(group.orgs)
+      return org
+        ? [{ slug, name: pickCompanyLabel(group.labels), org, players: group.players }]
+        : []
+    }),
     friends
   }
 }
@@ -168,7 +185,7 @@ function boardEntry(
   name: string,
   members: readonly { login: string; points: number }[],
   players: Map<string, ListPlayer>
-): Omit<LeagueBoardEntry, "rank"> {
+): Omit<LeagueBoardEntry, "rank" | "logo"> {
   const listed = members.flatMap((member) => {
     const player = players.get(member.login.toLowerCase())
     return player ? [{ player, points: member.points }] : []
@@ -215,12 +232,18 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
         exceptions.filter((row) => row.slug === company.slug)
       )
       return members.length >= COMPANY_LEAGUE_MIN
-        ? [boardEntry("company", company.slug, company.name, members, players)]
+        ? [
+            {
+              ...boardEntry("company", company.slug, company.name, members, players),
+              logo: companyLogo(company.org)
+            }
+          ]
         : []
     })
-    const friends = data.friends.map((league) =>
-      boardEntry("friend", league.key, league.name, league.members, players)
-    )
+    const friends = data.friends.map((league) => ({
+      ...boardEntry("friend", league.key, league.name, league.members, players),
+      logo: null
+    }))
     const entries = [...companies, ...friends]
       .filter((entry) => entry.members >= Math.min(COMPANY_LEAGUE_MIN, FRIEND_LEAGUE_PUBLIC_MIN))
       .sort(
@@ -264,6 +287,8 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
     return {
       slug: input.slug,
       name: found.company.name,
+      logo: companyLogo(found.company.org),
+      org: found.company.org,
       month: found.data.month,
       daysLeft: daysLeft(found.data.month, new Date()),
       verified: members.filter((member) => member.player.verified).length,
@@ -383,5 +408,11 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
     const ranked = [...found.members].sort((a, b) => b.points - a.points)
     const index = ranked.findIndex((member) => member.login.toLowerCase() === login)
     if (index === -1) return null
-    return { slug: company.slug, name: company.name, rank: index + 1, members: ranked.length }
+    return {
+      slug: company.slug,
+      name: company.name,
+      logo: companyLogo(company.org),
+      rank: index + 1,
+      members: ranked.length
+    }
   })

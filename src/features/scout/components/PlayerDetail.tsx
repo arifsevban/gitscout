@@ -15,6 +15,7 @@ import { BadgeList } from "@/features/scout/components/BadgeList"
 import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
+import { CompanyLink } from "@/features/scout/components/CompanyLink"
 import { CountryLink } from "@/features/scout/components/CountryLink"
 import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
@@ -54,6 +55,7 @@ import { strongStat } from "@/features/scout/helpers/strong-stat"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import { useCardReveal } from "@/features/scout/hooks/use-card-reveal"
 import { useEasedCount } from "@/features/scout/hooks/use-eased-count"
+import { usePlayerCompanyLeague } from "@/features/scout/hooks/use-league"
 import { usePlayer } from "@/features/scout/hooks/use-player"
 import { useProfileSetupOffer } from "@/features/scout/hooks/use-profile-setup-offer"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
@@ -99,6 +101,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               ? "programmers-day"
               : null
   const setup = useProfileSetupOffer(username)
+  // Asked after the page: the company league is shared data, but the profile shouldn't wait for it.
+  const { data: company } = usePlayerCompanyLeague(player.login)
   // The team picked in the setup shows on the card at once, before the save lands.
   const [setupFace, setSetupFace] = useState<CardOccasion | null>(null)
   // A Hall of Fame card is made for that one person, so it outranks the GitHub Star card that all
@@ -161,6 +165,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {playerCountry(player) ? (
             <>
               <CountryLink player={player} />
+              <span aria-hidden className="h-4 w-px bg-border" />
+            </>
+          ) : null}
+          {company ? (
+            <>
+              <CompanyLink company={company} />
               <span aria-hidden className="h-4 w-px bg-border" />
             </>
           ) : null}

@@ -10,6 +10,7 @@ import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { sameLogin } from "@/features/scout/helpers/same-login"
 import {
   useAnswerCompanyRequest,
   useCompanyMembership,
@@ -29,11 +30,18 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   const { data: viewer, isPending: isViewerPending } = useViewer()
   const membership = useCompanyMembership(league.slug)
 
-  if (isViewerPending || (viewer && membership.isPending)) {
+  if (isViewerPending) return <Skeleton className="h-14 w-full rounded-xl" />
+  if (!viewer) return <SignIn slug={league.slug} />
+  if (membership.isPending) {
+    // With no verified member and the viewer not in the table, the answer is already known: no one could
+    // take a request, so the GitHub field is the way in. Only the other cases wait for the membership call.
+    const listed = league.members.some((member) => sameLogin(member.login, viewer.login))
+    if (league.verified === 0 && !listed) {
+      return <Bar text={m.company_join_no_approver({ name: league.name })} />
+    }
     return <Skeleton className="h-14 w-full rounded-xl" />
   }
-  if (!viewer) return <SignIn slug={league.slug} />
-  if (membership.isError || !membership.data) {
+  if (membership.isError) {
     return (
       <p role="alert" className="text-sm text-destructive">
         {m.error_generic()}

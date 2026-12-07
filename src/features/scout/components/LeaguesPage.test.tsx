@@ -60,7 +60,8 @@ const board: LeagueBoard = {
       score: 61,
       rank: 1,
       faces: [face("ada")],
-      initials: []
+      initials: [],
+      logo: "https://github.com/Trendyol.png"
     },
     {
       kind: "friend",
@@ -71,7 +72,8 @@ const board: LeagueBoard = {
       score: 55,
       rank: 2,
       faces: [],
-      initials: ["L", "G"]
+      initials: ["L", "G"],
+      logo: null
     },
     {
       kind: "friend",
@@ -82,7 +84,8 @@ const board: LeagueBoard = {
       score: 40,
       rank: 3,
       faces: [],
-      initials: ["G"]
+      initials: ["G"],
+      logo: null
     }
   ]
 }
