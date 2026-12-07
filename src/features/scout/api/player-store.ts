@@ -194,7 +194,8 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
         p.facts -> 'socialLinks' as social_links,
-        p.facts -> 'aiTools' as ai_tools,
+        -- Left out when the owner hid it in settings or asked for it in an issue.
+        case when p.ai_tools_hidden then null else p.facts -> 'aiTools' end as ai_tools,
         -- A few numbers from the last year's public commits per repo, and the private contributions GitHub
         -- counts when the player lets it, for the scout note's notes on how the player works; the repo list
         -- itself never leaves the database. The profile README and .github repos

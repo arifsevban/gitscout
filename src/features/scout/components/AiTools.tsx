@@ -1,4 +1,8 @@
+import { Link } from "@tanstack/react-router"
+import { Info } from "lucide-react"
 import { cn } from "cn"
+
+import { getLangParam } from "@/helpers/localized-url"
 
 import {
   AI_MIN_SAMPLE,
@@ -69,8 +73,18 @@ export function AiTools({ usage }: AiToolsProps) {
   return (
     <section className="surface flex flex-col gap-4 p-4" aria-labelledby="ai-tools-heading">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="ai-tools-heading" className="text-sm font-medium">
+        <h2 id="ai-tools-heading" className="flex items-center gap-1.5 text-sm font-medium">
           {m.ai_tools_heading()}
+          <Link
+            to="/{-$lang}/privacy"
+            params={{ lang: getLangParam() }}
+            hash="ai-assist"
+            title={m.ai_tools_info()}
+            className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            <Info aria-hidden className="size-3.5" />
+            <span className="sr-only">{m.ai_tools_info()}</span>
+          </Link>
         </h2>
         <span className="text-xs text-muted-foreground tabular-nums">
           {m.ai_tools_sample({ total: count.format(usage.commits) })}

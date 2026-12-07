@@ -1,11 +1,12 @@
 import { useEffect } from "react"
 
-import { useLocation } from "@tanstack/react-router"
+import { Link, useLocation } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PrivacyTable } from "@/features/scout/components/PrivacyTable"
@@ -44,6 +45,31 @@ export function PrivacyPage() {
           <RichInlineText text={m.about_privacy_processors()} />
         </p>
       </div>
+
+      {/* The profile's AI assist card links here. */}
+      <section
+        id="ai-assist"
+        aria-labelledby="ai-assist-title"
+        className="flex max-w-3xl scroll-mt-24 flex-col gap-1"
+      >
+        <h2 id="ai-assist-title" className="text-base font-semibold text-balance">
+          {m.about_privacy_ai_title()}
+        </h2>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_privacy_ai_body()} />
+        </p>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_privacy_ai_hide()} />{" "}
+          <Link
+            to="/{-$lang}/settings"
+            params={{ lang: getLangParam() }}
+            hash="ai-tools-prefs"
+            className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+          >
+            {m.about_privacy_ai_settings()}
+          </Link>
+        </p>
+      </section>
 
       {/* "Want your card removed?" links land here; the heading uses the same red as those links. */}
       <section
