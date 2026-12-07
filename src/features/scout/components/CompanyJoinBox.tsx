@@ -30,7 +30,7 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   const { data: viewer, isPending: isViewerPending } = useViewer()
   const membership = useCompanyMembership(league.slug)
 
-  if (isViewerPending) return <Skeleton className="h-14 w-full rounded-xl" />
+  if (isViewerPending) return <Skeleton className="h-20 w-full max-w-2xl rounded-xl" />
   if (!viewer) return <SignIn league={league} />
   if (membership.isPending) {
     // With no verified member and the viewer not in the table, the answer is already known: no one could
@@ -39,7 +39,7 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
     if (league.verified === 0 && !listed) {
       return <Bar text={m.company_join_no_approver({ name: league.name })} />
     }
-    return <Skeleton className="h-14 w-full rounded-xl" />
+    return <Skeleton className="h-20 w-full max-w-2xl rounded-xl" />
   }
   if (membership.isError) {
     return (
@@ -58,10 +58,11 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   )
 }
 
+/** A plain paragraph with its one action under it; a card here would compete with the table. */
 function Bar({ text, children }: { text: string; children?: ReactNode }) {
   return (
-    <div className="surface flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-      <p className="text-sm text-balance text-muted-foreground">{text}</p>
+    <div className="flex flex-col items-start gap-3">
+      <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{text}</p>
       {children}
     </div>
   )
