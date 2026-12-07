@@ -357,7 +357,8 @@ const findPlayerLeague = createServerOnlyFn(
 
 /**
  * The companies a player's GitHub profile names, each linked to its league when it has one, and the league their
- * first company puts them in. Companies without a league still show, linked to GitHub.
+ * first company puts them in. Companies without a league link to their GitHub account; a plain name with neither
+ * is left out, so text alone never presents someone as working there.
  */
 export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
   .validator(z.object({ login: z.string().min(1).max(39) }))
@@ -369,16 +370,20 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
     const viewer = await getCurrentViewer()
     const ownRace = viewer?.eligible === true && viewer.login.toLowerCase() === login
     const league = await findPlayerLeague(data, login, ownRace)
-    const companies = companyNames(data.people[login]).map((company): ProfileCompany => {
+    const companies = companyNames(data.people[login]).flatMap((company): ProfileCompany[] => {
       const row = data.companies.find((entry) => entry.slug === company.slug)
       const hasLeague =
         row !== undefined && (row.slug === league?.slug || row.players.length >= COMPANY_LEAGUE_MIN)
-      return {
-        name: row?.name ?? pickCompanyLabel([company.label]),
-        org: company.org,
-        logo: companyLogo(row?.org ?? company.org),
-        slug: hasLeague ? row.slug : null
-      }
+      const org = company.org ?? row?.org ?? null
+      if (!hasLeague && org === null) return []
+      return [
+        {
+          name: row?.name ?? pickCompanyLabel([company.label]),
+          org,
+          logo: companyLogo(org),
+          slug: hasLeague ? row.slug : null
+        }
+      ]
     })
     return { league, companies }
   })
