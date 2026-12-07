@@ -30,7 +30,7 @@ type RecapCoverStoryProps = {
   slides: readonly SeasonStorySlide[]
   /** Which of the four pictures: the player card up front, the poster, the terminal or the bento. */
   variant: RecapStyle
-  /** The upright story, or the same picture set in a square or 4:3 frame. */
+  /** The upright story, or the same picture set in a 4:5 or 4:3 frame. */
   format?: "story" | FramedFormat
 }
 
@@ -94,7 +94,7 @@ export function RecapCoverStory({
       </RecapCoverStill>
       {/*
         Under an upright story the name, colours and download stack centred in its narrow column; under the
-        wider square and 4:3 pictures they share one row, the name and colours left and the download right.
+        wider 4:5 and 4:3 pictures they share one row, the name and colours left and the download right.
       */}
       <div
         className={cn(
