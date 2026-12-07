@@ -77,20 +77,21 @@ export function CardShowcase({ title, lead, links, cards }: CardShowcaseProps) {
   )
 }
 
-// Three 304px cards and two 32px gaps fill the 976px page, as on the special cards page.
-const GRID_CLASS = "grid justify-items-center gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3"
+// Four 224px cards (70% scale) and three 24px gaps fit the 976px page.
+const GRID_CLASS =
+  "grid justify-items-center gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-4 xl:gap-x-6 xl:gap-y-10"
 
 function ShowcaseItem({ card: { player, occasion, style } }: { card: ShowcaseCard }) {
   const lang = getLangParam()
   return (
-    <li className="w-full max-w-80 xl:max-w-76">
-      <div data-rarity={player.rarity} style={style} className="relative xl:h-114 xl:w-76">
+    <li className="w-full max-w-80 xl:max-w-56">
+      <div data-rarity={player.rarity} style={style} className="relative xl:h-84 xl:w-56">
         <div
           aria-hidden
           className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
         />
         {/* The scale sits outside the card itself: downloads capture the card at full size. */}
-        <div className="xl:w-80 xl:origin-top-left xl:scale-95">
+        <div className="xl:w-80 xl:origin-top-left xl:scale-70">
           <Link
             to="/{-$lang}/u/$username"
             params={{ lang, username: player.login }}
