@@ -373,6 +373,7 @@
   "position_languages": "En çok kullanılan diller",
   "settings_ai_tools_hide": "Yapay zekâ desteğini profilimde gizle",
   "settings_ai_tools_hint": "Profilindeki Yapay zekâ desteği kartı kaldırılır.",
+  "settings_ai_tools_delay": "Profilinde birkaç dakika içinde görünür.",
   "settings_ai_tools_saved": "Yapay zekâ desteği tercihin kaydedildi",
   "ai_tools_info": "Bu veri nereden geliyor?",
   "about_privacy_ai": "Commit'lerdeki ortak yazar bilgisinden okunan yapay zekâ araçları ve modelleri",

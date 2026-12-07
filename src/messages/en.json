@@ -394,6 +394,7 @@
   "position_languages": "Most used languages",
   "settings_ai_tools_hide": "Hide AI assist on my profile",
   "settings_ai_tools_hint": "Removes the AI assist card from your profile.",
+  "settings_ai_tools_delay": "Your profile shows it within a few minutes.",
   "settings_ai_tools_saved": "AI assist preference saved",
   "ai_tools_info": "Where does this come from?",
   "about_privacy_ai": "AI tools and models read from the co-authors on commits",

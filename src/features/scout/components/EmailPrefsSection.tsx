@@ -1,4 +1,4 @@
-import { LoaderCircle, Mail } from "lucide-react"
+import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
@@ -25,21 +25,15 @@ export function EmailPrefsSection() {
         <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
           <Mail aria-hidden className="size-4" />
           {m.settings_email_title()}
-          {update.isPending ? (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
-            >
-              <LoaderCircle aria-hidden className="size-3 motion-safe:animate-spin" />
-              {m.settings_saving()}
-            </span>
-          ) : null}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>
       </div>
       <EmailPrefsFields
         value={shown}
         disabled={!loaded || update.isPending}
+        saving={
+          update.isPending ? (update.variables.weekly !== undefined ? "weekly" : "news") : undefined
+        }
         onChange={(change) =>
           update.mutate(change, {
             onSuccess: () => {
