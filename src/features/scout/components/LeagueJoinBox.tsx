@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router"
 import { toast } from "sonner"
 
 import { avatarSrc } from "@/helpers/avatar-src"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
@@ -12,6 +14,8 @@ import type { League } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
 const AVATARS = 6
+/** Stands in for the owner's name in the lead, so the name can be cut out and turned into a link. */
+const OWNER_SLOT = "\u0000"
 
 /** The invite shown to people outside the league. Signing in only brings them back here; joining is their click. */
 export function LeagueJoinBox({ league }: { league: League }) {
@@ -19,11 +23,12 @@ export function LeagueJoinBox({ league }: { league: League }) {
   const signIn = useStartGithubLogin("league_invite", `league:${league.code}`)
   const join = useJoinLeague()
   const owner = league.members.find((member) => member.login === league.ownerLogin)
+  const [beforeOwner, afterOwner] = m.league_join_lead({ owner: OWNER_SLOT }).split(OWNER_SLOT)
 
   return (
     <section
       aria-labelledby="league-join-heading"
-      className="surface mx-auto flex w-full max-w-md flex-col items-center gap-5 p-6 text-center"
+      className="surface flex w-full flex-col items-center gap-5 p-6 text-center"
     >
       <div className="flex -space-x-2">
         {league.members.slice(0, AVATARS).map(({ login, player }) => (
@@ -42,7 +47,15 @@ export function LeagueJoinBox({ league }: { league: League }) {
           {m.league_join_title({ name: league.name })}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">
-          {m.league_join_lead({ owner: owner?.player.name ?? league.ownerLogin })}
+          {beforeOwner}
+          <Link
+            to="/{-$lang}/u/$username"
+            params={{ lang: getLangParam(), username: league.ownerLogin }}
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            {owner?.player.name ?? league.ownerLogin}
+          </Link>
+          {afterOwner}
         </p>
       </div>
       {league.full ? (

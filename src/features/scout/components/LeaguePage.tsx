@@ -25,6 +25,9 @@ export function LeaguePage({ code }: { code: string }) {
   const isMember = league.members.some((member) => member.login === viewer?.login)
   const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
   const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
+  // Outside the league, the invite sits under the leader, so everyone sees the same layout.
+  const showJoin = !isPending && !isMember
+  const hasSide = leader !== undefined || showJoin
   const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
   const month = new Intl.DateTimeFormat(getLocale(), {
     month: "long",
@@ -38,8 +41,6 @@ export function LeaguePage({ code }: { code: string }) {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {!isPending && !isMember ? <LeagueJoinBox league={league} /> : null}
-
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader eyebrow={`${m.league_title()} · ${month}`} title={league.name}>
           <p className="text-sm text-muted-foreground">
@@ -50,7 +51,7 @@ export function LeaguePage({ code }: { code: string }) {
       </div>
 
       <div
-        className={leader ? "grid gap-5 md:grid-cols-[1fr_15rem] md:items-start" : "flex flex-col"}
+        className={hasSide ? "grid gap-5 md:grid-cols-[1fr_20rem] md:items-start" : "flex flex-col"}
       >
         <ol className="surface flex flex-col divide-y overflow-hidden">
           {league.members.map((member) => (
@@ -75,15 +76,20 @@ export function LeaguePage({ code }: { code: string }) {
             </li>
           ))}
         </ol>
-        {leader ? (
-          <aside className="flex flex-col items-center gap-3 max-md:hidden">
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium">
-              <Crown aria-hidden className="size-4 text-github-star" />
-              {m.league_leader()}
-            </p>
-            <div className="w-55">
-              <PlayerCardMedium player={leader.player} />
-            </div>
+        {hasSide ? (
+          <aside className="flex flex-col gap-5">
+            {leader ? (
+              <div className="flex flex-col items-center gap-3 max-md:hidden">
+                <p className="inline-flex items-center gap-1.5 text-sm font-medium">
+                  <Crown aria-hidden className="size-4 text-github-star" />
+                  {m.league_leader()}
+                </p>
+                <div className="w-55">
+                  <PlayerCardMedium player={leader.player} />
+                </div>
+              </div>
+            ) : null}
+            {showJoin ? <LeagueJoinBox league={league} /> : null}
           </aside>
         ) : null}
       </div>
