@@ -19,7 +19,7 @@ describe("HomeSpecialCards", () => {
     expect(container.querySelector("section")).toBeNull()
   })
 
-  it("renders the four celebration cards with birthday age override and special cards link", async () => {
+  it("leads with Halloween on English pages, leaves out the GitHub Star card and links to all cards", async () => {
     const first = sampleListPlayers().at(0)
     if (!first) throw new Error("Expected a sample player")
     const sample = { ...first, ovr: 86, ovrExact: 86, rarity: "gold" as const }
@@ -31,18 +31,17 @@ describe("HomeSpecialCards", () => {
       "/special-cards"
     )
 
-    expect(screen.getByRole("heading", { name: "New Year card" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Birthday card" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Programmers' Day card" })).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "GitHub Star card" })).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "GitHub Star card" })).toBeNull()
 
     const cards = screen.getAllByRole("figure")
     expect(cards).toHaveLength(4)
-    expect(cards[0]).toHaveAttribute("data-occasion", "new-year")
-    expect(cards[1]).toHaveAttribute("data-occasion", "birthday")
-    expect(cards[1]).toHaveAttribute("data-rarity", "icon")
-    expect(cards[1]).toHaveTextContent(String(BIRTHDAY_OVR))
-    expect(cards[2]).toHaveAttribute("data-occasion", "programmers-day")
-    expect(cards[3]).toHaveAttribute("data-occasion", "github-star")
+    expect(cards.map((card) => card.getAttribute("data-occasion"))).toEqual([
+      "halloween",
+      "new-year",
+      "birthday",
+      "programmers-day"
+    ])
+    expect(cards[2]).toHaveAttribute("data-rarity", "icon")
+    expect(cards[2]).toHaveTextContent(String(BIRTHDAY_OVR))
   })
 })

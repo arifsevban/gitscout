@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Swords } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { cn } from "cn"
 
 import { trackEvent } from "@/lib/analytics"
@@ -25,7 +25,7 @@ type HomeDuelProps = {
 
 /**
  * The home page's invitation to a duel: a sample duel from the top of the list that plays its six
- * rounds out, and a button to the duel page. Hidden when the list has fewer than two players.
+ * rounds out, and a link to the duel page. Hidden when the list has fewer than two players.
  */
 export function HomeDuel({ players, pair }: HomeDuelProps) {
   const [left, right] = pair ?? []
@@ -34,27 +34,29 @@ export function HomeDuel({ players, pair }: HomeDuelProps) {
   if (!showcase) return null
 
   return (
-    // A panel of the home "play" pair: the subgrid lines its text, demo and action up with the league's.
+    // A panel of the home "play" pair: the subgrid lines its header and demo up with the league's.
     <section
-      className="row-span-3 grid grid-rows-subgrid gap-5 text-center"
+      className="row-span-2 grid grid-rows-subgrid gap-4"
       aria-labelledby="home-duel-heading"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="home-duel-heading" className="text-xl font-semibold">
-          {m.duel_title()}
-        </h2>
-        <p className="text-sm text-balance text-muted-foreground">{m.home_duel_lead()}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:flex-nowrap">
+        <div className="flex max-w-md min-w-0 flex-col gap-1">
+          <h2 id="home-duel-heading" className="text-xl font-semibold">
+            {m.duel_title()}
+          </h2>
+          <p className="text-sm text-pretty text-muted-foreground">{m.home_duel_lead()}</p>
+        </div>
+        <Link
+          to="/{-$lang}/vs"
+          params={{ lang: getLangParam() }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel" })}
+          className={buttonVariants({ variant: "outline", size: "sm", className: "shrink-0" })}
+        >
+          {m.home_duel_find_rival()}
+          <ArrowRight aria-hidden />
+        </Link>
       </div>
       <SampleDuel {...showcase} />
-      <Link
-        to="/{-$lang}/vs"
-        params={{ lang: getLangParam() }}
-        onClick={() => trackEvent({ name: "cta_clicked", placement: "home_duel" })}
-        className={buttonVariants({ size: "lg", className: "justify-self-center" })}
-      >
-        <Swords aria-hidden />
-        {m.home_duel_find_rival()}
-      </Link>
     </section>
   )
 }
