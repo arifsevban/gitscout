@@ -1272,7 +1272,7 @@
   "meta_hall_of_fame": "Onur Listesi · Gitscout",
   "meta_hall_of_fame_description": "Geliştiricilerin her gün kullandığı dilleri, framework'leri ve araçları yaratanlara özel imzalı Gitscout kartları.",
   "hall_of_fame_title": "Onur Listesi",
-  "hall_of_fame_lead": "Geliştiricilerin her gün kullandığı dilleri, framework'leri ve araçları yaratan kişilere özel imzalı kartlar. Her kartın kendi tasarımı var; puanlar diğer kartlarla aynı şekilde hesaplanır.",
+  "hall_of_fame_lead": "Her gün kullandığımız dilleri, framework'leri ve araçları yaratanlara özel imzalı kartlar; puanlar diğer kartlarla aynı hesaplanır.",
   "hall_of_fame_on_leaderboard": "Liderlik tablosunda karşılaştır",
   "hall_of_fame_creator_of": "{work} yaratıcısı",
   "hall_of_fame_card": "{name} — {work}",

@@ -1314,7 +1314,7 @@
   "meta_hall_of_fame": "Hall of Fame · Gitscout",
   "meta_hall_of_fame_description": "Signature Gitscout cards for the creators of the languages, frameworks and tools developers use every day.",
   "hall_of_fame_title": "Hall of Fame",
-  "hall_of_fame_lead": "Signature cards for the people who created the languages, frameworks and tools developers use every day. Each card has its own design; the scores are calculated the same way as on every other card.",
+  "hall_of_fame_lead": "Signature cards for the creators of the languages, frameworks and tools we use every day, scored the same way as every other card.",
   "hall_of_fame_on_leaderboard": "Compare them on the leaderboard",
   "hall_of_fame_creator_of": "Creator of {work}",
   "hall_of_fame_card": "{name} — {work}",
