@@ -379,7 +379,7 @@ export function SeasonStory({
                   onAnimationEnd={itemIndex === index ? next : undefined}
                   style={{
                     animationPlayState: stopped ? "paused" : "running",
-                    animationDuration: `${seasonStorySlideMs(item.kind)}ms`
+                    animationDuration: `${seasonStorySlideMs(item)}ms`
                   }}
                   className={cn(
                     "block h-full origin-left rounded-full bg-(--ink)",
