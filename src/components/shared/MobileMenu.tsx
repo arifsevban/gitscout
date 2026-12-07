@@ -5,6 +5,7 @@ import {
   Calculator,
   Gem,
   Globe,
+  House,
   Info,
   Menu,
   Shield,
@@ -26,7 +27,7 @@ const linkClass =
   "flex min-h-11 w-full items-center gap-4 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 /**
- * The header's links on narrow screens, in a sheet that rises from the bottom: the brand (home), the main pages,
+ * The header's links on narrow screens, in a sheet that rises from the bottom: the brand, home and the main pages,
  * the explore pages people look for on a phone, then the project pages. Hall of Fame, GitHub Stars, thanks and
  * privacy stay in the footer (the leaderboard filter reaches the first two); language and GitHub sit in the bar.
  */
@@ -49,17 +50,26 @@ export function MobileMenu() {
           aria-label={m.nav_label()}
           className="flex flex-col gap-2 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         >
-          <Link
-            to="/{-$lang}"
-            params={{ lang }}
+          {/* The brand is a plain heading; home is its own row below, so it can show the active state too. */}
+          <div
+            aria-hidden
             lang="en"
-            onClick={close}
-            className="flex min-h-12 items-center gap-2.5 self-start rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+            className="flex min-h-12 items-center gap-2.5 font-mono text-base font-bold tracking-tight"
           >
             <img src="/logo-flat.svg" alt="" width={24} height={24} className="size-6" />
             Gitscout
-          </Link>
+          </div>
           <div className="flex flex-col border-t pt-2">
+            <Link
+              to="/{-$lang}"
+              params={{ lang }}
+              activeOptions={{ exact: true }}
+              onClick={close}
+              className={linkClass}
+            >
+              <House aria-hidden />
+              <span className="site-nav-label">{m.nav_home()}</span>
+            </Link>
             <SeasonNavLink onClick={close} className={linkClass}>
               <Snowflake aria-hidden />
               <span className="site-nav-label">{m.nav_season()}</span>

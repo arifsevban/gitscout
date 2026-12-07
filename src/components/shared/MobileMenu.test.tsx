@@ -35,6 +35,7 @@ describe("MobileMenu", () => {
     await user.click(await screen.findByRole("button", { name: "Menu" }))
 
     const links: [string, string][] = [
+      ["Home", "/"],
       ["2026 recap", "/recap"],
       ["Leaderboard", "/leaderboard"],
       ["Duel", "/vs"],
