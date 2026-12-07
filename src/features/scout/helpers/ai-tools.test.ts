@@ -68,6 +68,8 @@ describe("aiToolsOf", () => {
         me,
         { name: "Cursor Agent", email: "cursoragent@cursor.com" },
         { name: "Copilot", email: "198982749+Copilot@users.noreply.github.com" },
+        { name: "Sundar", email: "sundar@google.com" },
+        { name: "Sam", email: "sam@openai.com" },
         { name: "dependabot", email: "49699333+dependabot[bot]@users.noreply.github.com" }
       ])
     ).toEqual([

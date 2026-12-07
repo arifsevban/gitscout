@@ -19,21 +19,23 @@ export type AiTool = (typeof AI_TOOLS)[number]
  */
 export const AI_TOOL_EMAILS: readonly { tool: AiTool; email: RegExp }[] = [
   { tool: "claude", email: /^noreply@anthropic\.com$/ },
-  { tool: "cursor", email: /@cursor\.com$/ },
+  // Exact addresses, never a whole domain: the companies' own people commit from it too.
+  { tool: "cursor", email: /^(cursoragent|noreply)@cursor\.com$/ },
   {
     tool: "copilot",
     email: /^\d+\+(copilot|copilot-swe-agent\[bot\])@users\.noreply\.github\.com$/
   },
   {
     tool: "codex",
-    email: /@openai\.com$|^\d+\+chatgpt-codex-connector\[bot\]@users\.noreply\.github\.com$/
+    email:
+      /^(codex|noreply)@openai\.com$|^\d+\+chatgpt-codex-connector\[bot\]@users\.noreply\.github\.com$/
   },
   {
     tool: "gemini",
     email:
-      /@(antigravity\.)?google\.com$|^\d+\+(google-antigravity|google-labs-jules\[bot\])@users\.noreply\.github\.com$/
+      /^(noreply|gemini|antigravity)@google\.com$|^noreply@antigravity\.google\.com$|^\d+\+(google-antigravity|google-labs-jules\[bot\])@users\.noreply\.github\.com$/
   },
-  { tool: "grok", email: /@x\.ai$/ },
+  { tool: "grok", email: /^noreply@x\.ai$/ },
   { tool: "aider", email: /^aider@aider\.chat$/ },
   { tool: "qwen", email: /^qwen-coder@alibabacloud\.com$/ },
   { tool: "devin", email: /^\d+\+devin-ai-integration\[bot\]@users\.noreply\.github\.com$/ }
