@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { getCompanyLeagueSlugs } from "@/features/scout/api/company-league.functions"
 import { getTopPageSlugs } from "@/features/scout/api/home-top.functions"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
 import { sitemapResponse } from "@/features/scout/api/sitemap.api"
@@ -7,6 +8,10 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 
 vi.mock("@/features/scout/api/list-cache", () => ({
   cachedPlayers: vi.fn()
+}))
+
+vi.mock("@/features/scout/api/company-league.functions", () => ({
+  getCompanyLeagueSlugs: vi.fn()
 }))
 
 vi.mock("@/features/scout/api/home-top.functions", () => ({
@@ -21,6 +26,18 @@ describe("sitemapResponse", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(getTopPageSlugs).mockResolvedValue(["turkey"])
+    vi.mocked(getCompanyLeagueSlugs).mockResolvedValue(["github"])
+  })
+
+  it("lists the leagues page and every company league in both languages", async () => {
+    vi.mocked(cachedPlayers).mockResolvedValue([])
+
+    const body = await (await sitemapResponse()).text()
+
+    expect(body).toContain("/league</loc>")
+    expect(body).toContain("/tr/league</loc>")
+    expect(body).toContain("/league/c/github</loc>")
+    expect(body).toContain("/tr/league/c/github</loc>")
   })
 
   it("lists profiles under lowercase logins with the fetch date", async () => {

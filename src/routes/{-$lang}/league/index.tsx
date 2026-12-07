@@ -21,7 +21,7 @@ export const Route = createFileRoute("/{-$lang}/league/")({
     await context.queryClient.ensureQueryData(leagueBoardQueryOptions())
   },
   head: () => ({
-    meta: pageMeta(m.league_board_title(), m.league_board_lead(), "league"),
+    meta: pageMeta(m.meta_leagues(), m.league_board_lead(), "league"),
     links: hreflangLinks("/league")
   }),
   pendingComponent: LeagueBoardSkeleton,

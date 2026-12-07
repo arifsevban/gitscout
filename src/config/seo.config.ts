@@ -33,6 +33,8 @@ const defaultSeo = {
 /** Pages with their own static preview image in `public/og-pages/`, one file per locale. */
 export type PageOgImage =
   | "about"
+  | "github-stars"
+  | "hall-of-fame"
   | "leaderboard"
   | "league"
   | "login"

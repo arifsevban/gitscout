@@ -65,6 +65,15 @@ describe("top-text", () => {
     expect(topFullTable(unlocked)).toBe("Full Türkiye table (120)")
   })
 
+  it("describes a country page that shows everyone without a top-of-total count", () => {
+    const all = { ...countryTop(true), total: 2 }
+
+    expect(topMeta(all).description).toBe(
+      "All 2 rated developers in Türkiye, ranked by Gitscout rating from public GitHub data."
+    )
+    expect(topMeta(countryTop(true)).description).toContain("of 120")
+  })
+
   it("formats titles, intros, and metadata for unlocked and locked language pages", () => {
     const unlocked = languageTop(true)
     const locked = languageTop(false)

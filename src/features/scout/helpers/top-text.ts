@@ -66,7 +66,11 @@ export function topMeta(top: Top): { title: string; description: string } {
   return top.kind === "country"
     ? {
         title: m.meta_top_country({ country: name, count }),
-        description: m.meta_top_country_description({ country: name, count, total: top.total })
+        // When everyone fits on the page, "the 51 highest-rated of 51" reads oddly.
+        description:
+          count >= top.total
+            ? m.meta_top_country_description_all({ country: name, total: top.total })
+            : m.meta_top_country_description({ country: name, count, total: top.total })
       }
     : {
         title: m.meta_top_language({ language: name, count }),

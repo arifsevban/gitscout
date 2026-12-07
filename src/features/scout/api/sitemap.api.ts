@@ -1,5 +1,6 @@
 import { localizedUrl } from "@/helpers/localized-url"
 
+import { getCompanyLeagueSlugs } from "@/features/scout/api/company-league.functions"
 import { getTopPageSlugs } from "@/features/scout/api/home-top.functions"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
 import { locales } from "@/paraglide/runtime.js"
@@ -11,6 +12,7 @@ const PATHS = [
   "/risers",
   "/top",
   "/vs",
+  "/league",
   "/special-cards",
   "/hall-of-fame",
   "/github-stars",
@@ -34,8 +36,9 @@ const toUrls = (entries: Entry[]) =>
   )
 
 /**
- * Static pages and every player's profile page; a profile's date is the day its data was fetched. Players come
- * from the shared cached list, so crawlers never trigger a database read of their own.
+ * Static pages, company leagues and every player's profile page; a profile's date is the day its data was fetched. Players come
+ * from the shared cached list and leagues from the league pages' own 30-minute cache, so a crawler reads the database only
+ * when that cache has run out, and the sitemap itself stays at the CDN for hours.
  */
 export async function sitemapResponse(): Promise<Response> {
   const now = new Date().toISOString()
@@ -49,6 +52,11 @@ export async function sitemapResponse(): Promise<Response> {
     lastmod: now,
     priority: "0.6"
   }))
+  const leagues: Entry[] = (await getCompanyLeagueSlugs()).map((slug) => ({
+    path: `/league/c/${slug}`,
+    lastmod: now,
+    priority: "0.5"
+  }))
   const players: Entry[] = (await cachedPlayers()).map((player) => {
     const fetched = new Date(player.fetchedAt)
     return {
@@ -60,7 +68,7 @@ export async function sitemapResponse(): Promise<Response> {
   })
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${toUrls([...pages, ...tops, ...players]).join("\n")}
+${toUrls([...pages, ...tops, ...leagues, ...players]).join("\n")}
 </urlset>
 `
 

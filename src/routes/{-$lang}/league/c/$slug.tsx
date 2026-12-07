@@ -13,10 +13,13 @@ export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(companyLeagueQueryOptions(params.slug)),
   head: ({ loaderData, params }) => ({
-    meta: pageMeta(
-      loaderData ? m.meta_company_league({ name: loaderData.name }) : m.league_board_title(),
-      m.league_board_lead()
-    ),
+    meta: loaderData
+      ? pageMeta(
+          m.meta_company_league({ name: loaderData.name }),
+          m.meta_company_league_description({ name: loaderData.name }),
+          "league"
+        )
+      : pageMeta(m.meta_leagues(), m.league_board_lead(), "league"),
     links: hreflangLinks(`/league/c/${params.slug}`)
   }),
   pendingComponent: () => <LeagueBoardSkeleton ranked={false} />,
