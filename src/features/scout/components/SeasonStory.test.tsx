@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
@@ -167,6 +167,27 @@ describe("SeasonStory", () => {
     expect(screen.getByText("contributions")).toBeInTheDocument()
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+  })
+
+  it("turns the page with a sideways swipe but not with a downward one", () => {
+    renderStory()
+    // The tap and swipe zone is the screen's body under the top bar.
+    const zone = screen.getByRole("dialog").querySelector(".touch-pan-y")
+    if (!zone) throw new Error("No tap zone")
+    const swipe = (from: [number, number], to: [number, number]) => {
+      fireEvent.pointerDown(zone, { button: 0, clientX: from[0], clientY: from[1] })
+      fireEvent.pointerUp(zone, { button: 0, clientX: to[0], clientY: to[1] })
+    }
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+
+    swipe([300, 400], [100, 410])
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
+
+    swipe([100, 400], [300, 390])
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+
+    swipe([200, 200], [230, 500])
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
   })
 

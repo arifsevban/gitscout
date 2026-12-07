@@ -67,6 +67,8 @@ const WAIT_FOR_ENTRANCE = import.meta.env.MODE !== "development"
 
 /** The left part of the frame goes back, the rest goes forward, as in story apps. */
 const BACK_ZONE = 0.3
+/** How far a finger has to travel sideways before a press counts as a swipe rather than a tap. */
+const SWIPE_PX = 40
 type SeasonStoryProps = {
   report: SeasonReport
   voice: "own" | "other"
@@ -86,7 +88,7 @@ type SeasonStoryProps = {
 /**
  * The recap as a full-screen story over the report: one large fact per screen, the card's own colour behind
  * it, ending on the summary around the card; any screen can be saved as an image. Screens move on by themselves; a tap on the right goes on, on
- * the left goes back, a press holds. Arrow keys, Space and Esc do the same from a keyboard, and the report
+ * the left goes back, a swipe turns the page and a press holds. Arrow keys, Space and Esc do the same from a keyboard, and the report
  * stays underneath for the details.
  */
 export function SeasonStory({
@@ -118,7 +120,7 @@ export function SeasonStory({
   const frameRef = useRef<HTMLDivElement>(null)
   // True while the current screen's entrance still plays; the arrows wait for it.
   const settlingRef = useRef(false)
-  const press = useRef<{ at: number; x: number } | null>(null)
+  const press = useRef<{ at: number; x: number; y: number } | null>(null)
 
   const last = slides.length - 1
   const slide = slides[Math.min(index, last)]
@@ -285,14 +287,24 @@ export function SeasonStory({
 
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isControl(event) || event.button !== 0) return
-    press.current = { at: performance.now(), x: event.clientX }
+    press.current = { at: performance.now(), x: event.clientX, y: event.clientY }
     setHeld(true)
   }
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const start = press.current
     press.current = null
     setHeld(false)
-    if (!start || performance.now() - start.at > TAP_MS) return
+    if (!start) return
+    // A sideways swipe turns the page however long it took: right to left goes on, as in story apps.
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) next()
+      else previous()
+      return
+    }
+    // A long press, or an upward or downward drag, only held the screen.
+    if (performance.now() - start.at > TAP_MS || Math.abs(dy) >= SWIPE_PX) return
     const box = event.currentTarget.getBoundingClientRect()
     if (start.x - box.left < box.width * BACK_ZONE) previous()
     else next()
@@ -497,8 +509,9 @@ export function SeasonStory({
           onPointerCancel={pointerCancel}
           onPointerLeave={pointerCancel}
           onContextMenu={(event) => event.preventDefault()}
-          // Sized by the frame, not its content, so a screen can size its type and charts to it.
-          className="[container-type:size] relative min-h-0 flex-1 touch-manipulation overflow-clip px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none"
+          // Sized by the frame, not its content, so a screen can size its type and charts to it. Sideways
+          // moves stay with the story, so the browser doesn't take a swipe over and cancel the press.
+          className="[container-type:size] relative min-h-0 flex-1 touch-pan-y touch-pinch-zoom overflow-clip px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none"
         >
           {slide ? (
             <div key={`${index}-${run}`} className="h-full">
