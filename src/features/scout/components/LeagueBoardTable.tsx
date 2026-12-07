@@ -218,8 +218,19 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
           <LeagueMark entry={entry} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium">{entry.name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              <MemberCount entry={entry} />
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="truncate">
+                <MemberCount entry={entry} />
+              </span>
+              {/* Below the active line the table has no verified column, so the few who joined show here. */}
+              {entry.verified > 0 ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span className="shrink-0 font-medium text-verified">
+                    {m.league_board_verified({ count: entry.verified })}
+                  </span>
+                </>
+              ) : null}
             </span>
           </span>
           <Faces entry={entry} />

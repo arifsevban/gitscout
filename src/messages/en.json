@@ -1530,7 +1530,6 @@
   },
   "league_board_yours": "Your leagues",
   "company_league_eyebrow": "Company league",
-  "company_league_meta": "{members} people · {verified} verified",
   "company_league_people_heading": "People",
   "company_league_people_meta": "By card rating",
   "company_league_rules": "The list comes from the company field on GitHub profiles and is ordered by card rating. Only this company's verified members see the monthly contribution race. The race counts at most 10 contributions a day and doesn't change anyone's rating.",
