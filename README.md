@@ -1,21 +1,54 @@
-[![Gitscout: a collectible GitHub card, radar chart, top repos and the leaderboard](.github/assets/gitscout-preview.png)](https://gitscout.io)
+[![Gitscout: a gold developer card, the radar chart, scouting report panels and the leaderboard with rank changes and trends](.github/assets/gitscout-preview.png)](https://gitscout.io)
 
 # Gitscout
 
 **Turn any GitHub profile into a collectible card and see where it ranks.**
 
-Type a GitHub username and Gitscout reads the public profile: contributions, repos, stars, followers and merged pull requests. A few seconds later you get a card with an overall rating, six stats, a role and a spot on the leaderboard.
+[Website](https://gitscout.io) · [Leaderboard](https://gitscout.io/leaderboard) · [Risers](https://gitscout.io/risers) · [2026 recap](https://gitscout.io/recap) · [How ratings work](https://gitscout.io/rating)
 
-- **Six stats:** Activity, Impact, Community, Reputation, Consistency and Experience, each from 0 to 100.
-- **Card tiers:** Icon (90+), Gold (75–89), Silver (65–74), Bronze (0–64).
-- **Role, title and badges:** Your role comes from the languages you use; your title from your strongest stat.
-- **Duels:** Pick two developers and compare them stat by stat.
+Type a GitHub username and Gitscout reads the public profile: contributions, repos, stars, followers, pull requests and reviews. A few seconds later you get a card with an overall rating, six stats, a role and a spot on the leaderboard.
 
-Scores come from simple formulas, not AI. They measure visible GitHub activity, not how good a developer is.
+## What you get
+
+- **A card with six stats:** Activity, Impact, Community, Reputation, Consistency and Experience, each from 0 to 100, plus an overall rating.
+- **Card tiers:** Icon (90+), Gold (75–89), Silver (65–74) and Bronze (0–64).
+- **Role, title and badges:** your role comes from the languages you use, your title from your strongest stat.
+- **A scouting report:** activity over the last year, teamwork, consistency and impact, compared with developers in the same role, and a note on what would raise your rating.
+- **A leaderboard:** filter by role, country, language and tier; follow weekly rank changes and six-month trends.
+- **Duels and friend leagues:** put two developers side by side, or rank your team in a friend league.
+- **A yearly recap:** your year on GitHub as a short story with shareable pictures.
+
+Ratings come from simple, published formulas, not AI. They measure visible GitHub activity, not how good a developer is. See [how ratings work](https://gitscout.io/rating).
+
+## Add your card to your profile README
+
+Your card updates itself whenever your rating refreshes. Replace `USERNAME` with your GitHub username:
+
+<!-- prettier-ignore -->
+```html
+<a href="https://gitscout.io/u/USERNAME"><img src="https://gitscout.io/badge/USERNAME.png" alt="Gitscout card" width="220" /></a>
+```
+
+Add `?size=full` for the full card or `?lang=tr` for Turkish. Your profile page also has a ready-made prompt for coding agents.
 
 [![Hundreds of GitHub avatars around the words "Thank you, scouts."](.github/assets/gitscout-scouts.webp)](https://gitscout.io)
 
 Every face above turned their GitHub into a card. [Make yours](https://gitscout.io) and see where you rank.
+
+## Contributing
+
+The site runs on sample data out of the box: no database, token or account needed.
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Built with TanStack Start, React 19, Tailwind CSS 4 and Supabase. See [CONTRIBUTING.md](CONTRIBUTING.md) for sample pages and checks.
+
+## Privacy
+
+Everything comes from GitHub's public API. Private repos are never read and no contact details are stored. Anyone can add any username; if you'd rather not be listed, [open an issue](https://github.com/omergulcicek/gitscout/issues/new) and your card will be removed.
 
 ## Top 100
 
@@ -41,7 +74,7 @@ The 100 highest-rated developers on Gitscout, refreshed every day from [the lead
 | 12 | <img src="https://avatars.githubusercontent.com/u/45469?u=6ab74b3b934f9659a90b588062c2c4328e40c6be&v=4&s=40" width="20" height="20" alt="" /> [ljharb](https://gitscout.io/u/ljharb) |  | **93** | Icon | Frontend | 93 | 92 | 84 | 96 | 98 | 98 |
 | 13 | <img src="https://avatars.githubusercontent.com/u/3797675?u=994ad74f368b53597fc3039c358c67fc140834ef&v=4&s=40" width="20" height="20" alt="" /> [stefanprodan](https://gitscout.io/u/stefanprodan) |  | **93** | Icon | Backend | 97 | 89 | 84 | 99 | 94 | 95 |
 | 14 | <img src="https://avatars.githubusercontent.com/u/1951866?v=4&s=40" width="20" height="20" alt="" /> [crazy-max](https://gitscout.io/u/crazy-max) | 🇫🇷 | **93** | Icon | DevOps | 99 | 89 | 80 | 99 | 94 | 97 |
-| 15 | <img src="https://avatars.githubusercontent.com/u/9582?u=c00cf4c84840538f31a3a8a46fec9dcc7b0ff132&v=4&s=40" width="20" height="20" alt="" /> [josevalim](https://gitscout.io/u/josevalim) | 🇵🇱 | **93** | Icon | Backend | 94 | 88 | 87 | 98 | 96 | 97 |
+| 15 | <img src="https://avatars.githubusercontent.com/u/9582?u=c00cf4c84840538f31a3a8a46fec9dcc7b0ff132&v=4&s=40" width="20" height="20" alt="" /> [josevalim](https://gitscout.io/u/josevalim) | 🇧🇷 | **93** | Icon | Backend | 94 | 88 | 87 | 98 | 96 | 97 |
 | 16 | <img src="https://avatars.githubusercontent.com/u/245435?u=016c628e1a5b95034b2b1af297827b7f545809bc&v=4&s=40" width="20" height="20" alt="" /> [caarlos0](https://gitscout.io/u/caarlos0) | 🇧🇷 | **93** | Icon | Backend | 97 | 88 | 82 | 97 | 99 | 98 |
 | 17 | <img src="https://avatars.githubusercontent.com/u/1315101?u=0072fd0322e6b282bba91092eb379f985377a1f0&v=4&s=40" width="20" height="20" alt="" /> [yangshun](https://gitscout.io/u/yangshun) | 🇸🇬 | **93** | Icon | Frontend | 95 | 95 | 86 | 91 | 96 | 94 |
 | 18 | <img src="https://avatars.githubusercontent.com/u/526301?u=0e496f56d7e1c7798e77a1f59a6f54b94cc38d69&v=4&s=40" width="20" height="20" alt="" /> [yegor256](https://gitscout.io/u/yegor256) | 🇨🇳 | **93** | Icon | Backend | 99 | 86 | 83 | 97 | 99 | 98 |
@@ -138,14 +171,6 @@ The 100 highest-rated developers on Gitscout, refreshed every day from [the lead
 <!-- prettier-ignore-end -->
 
 <!-- LEADERBOARD:END -->
-
-## Contributing
-
-The site runs on sample data out of the box, no database needed. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Privacy
-
-Everything comes from GitHub's public API. Private repos are never read and no contact details are stored. Anyone can add any username; if you'd rather not be listed, [open an issue](https://github.com/omergulcicek/gitscout/issues/new) and your card will be removed.
 
 ---
 
