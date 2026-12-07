@@ -52,38 +52,36 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label={m.nav_label()}
-          className="relative z-10 ml-2 flex flex-1 items-center gap-3 min-[360px]:gap-4 md:ml-4 lg:ml-6 lg:gap-5"
+          className="relative z-10 flex flex-1 items-center md:ml-4 lg:ml-6"
         >
-          {/* The season leads while it runs, in the same colour as the rest; on phones it takes its short name and
-              the logo drops its wordmark, so the bar never overflows. */}
-          <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
-            <Snowflake aria-hidden className="size-4 shrink-0" />
-            <span className="max-sm:hidden">{m.nav_season()}</span>
-            <span className="sm:hidden">{m.nav_season_short()}</span>
-          </SeasonNavLink>
-          <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
-            {m.nav_leaderboard()}
-          </Link>
-          <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
-            {m.nav_duel()}
-          </Link>
-          <Link
-            to="/{-$lang}/league"
-            params={{ lang }}
-            className={cn(navLinkClass, "max-md:hidden")}
-          >
-            {m.nav_league()}
-          </Link>
-          {/* Below md the main links stay visible; secondary items move into one menu. The card pages live in
-              the footer and the mobile menu, so the bar keeps room for the main links. Content links sit by the
-              logo; the tools are pushed to the right edge. */}
-          <div className="ml-auto flex items-center gap-4 max-md:hidden lg:gap-5">
-            <LanguageSwitcher />
-            <GithubStarButton />
-            <AccountButton />
+          {/* Below md the links move into the bottom sheet, so the bar keeps only the logo, the account and the
+              menu button. The card pages live in the footer and that sheet. */}
+          <div className="hidden items-center gap-4 md:flex lg:gap-5">
+            {/* The season leads while it runs, in the same colour as the rest. */}
+            <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
+              <Snowflake aria-hidden className="size-4 shrink-0" />
+              {m.nav_season()}
+            </SeasonNavLink>
+            <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
+              {m.nav_leaderboard()}
+            </Link>
+            <Link to="/{-$lang}/vs" params={{ lang }} className={navLinkClass}>
+              {m.nav_duel()}
+            </Link>
+            <Link to="/{-$lang}/league" params={{ lang }} className={navLinkClass}>
+              {m.nav_league()}
+            </Link>
           </div>
-          <div className="ml-auto md:hidden">
-            <MobileMenu />
+          {/* Content links sit by the logo; the tools are pushed to the right edge. */}
+          <div className="ml-auto flex items-center gap-3 md:gap-4 lg:gap-5">
+            <div className="hidden md:contents">
+              <LanguageSwitcher />
+              <GithubStarButton />
+            </div>
+            <AccountButton />
+            <div className="md:hidden">
+              <MobileMenu />
+            </div>
           </div>
         </nav>
       </div>

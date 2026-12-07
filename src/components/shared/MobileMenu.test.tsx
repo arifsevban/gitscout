@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -28,53 +28,39 @@ function renderMenu() {
 describe("MobileMenu", () => {
   beforeEach(() => {
     mockUseViewer.mockReset()
-  })
-
-  it("lists the recap, all three card showcases, league, and sign-in when signed out", async () => {
-    const user = userEvent.setup()
     mockUseViewer.mockReturnValue({ data: null } as unknown as ReturnType<typeof useViewer>)
-
-    renderMenu()
-
-    await user.click(await screen.findByRole("button", { name: "Open menu" }))
-
-    expect(await screen.findByRole("menuitem", { name: "2026 recap" })).toHaveAttribute(
-      "href",
-      "/recap"
-    )
-    expect(screen.getByRole("menuitem", { name: "Special cards" })).toHaveAttribute(
-      "href",
-      "/special-cards"
-    )
-    expect(screen.getByRole("menuitem", { name: "Hall of Fame" })).toHaveAttribute(
-      "href",
-      "/hall-of-fame"
-    )
-    expect(screen.getByRole("menuitem", { name: "GitHub Stars" })).toHaveAttribute(
-      "href",
-      "/github-stars"
-    )
-    expect(screen.getByRole("menuitem", { name: "Friend league" })).toHaveAttribute(
-      "href",
-      "/league"
-    )
-    expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/login")
   })
 
-  it("shows the league once and account items instead of sign-in when signed in", async () => {
+  it("opens a sheet with the main pages, the card showcases and the tools", async () => {
     const user = userEvent.setup()
-    mockUseViewer.mockReturnValue({
-      data: { login: "octocat", avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4" }
-    } as unknown as ReturnType<typeof useViewer>)
 
     renderMenu()
 
-    await user.click(await screen.findByRole("button", { name: "Account menu: @octocat" }))
+    await user.click(await screen.findByRole("button", { name: "Menu" }))
 
-    expect(await screen.findByText("@octocat")).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Hall of Fame" })).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "GitHub Stars" })).toBeInTheDocument()
-    expect(screen.getAllByRole("menuitem", { name: "Friend league" })).toHaveLength(1)
-    expect(screen.queryByRole("menuitem", { name: "Sign in" })).toBeNull()
+    const links: [string, string][] = [
+      ["2026 recap", "/recap"],
+      ["Leaderboard", "/leaderboard"],
+      ["Duel", "/vs"],
+      ["League", "/league"],
+      ["Special cards", "/special-cards"],
+      ["Hall of Fame", "/hall-of-fame"],
+      ["GitHub Stars", "/github-stars"]
+    ]
+    for (const [name, href] of links) {
+      expect(await screen.findByRole("link", { name })).toHaveAttribute("href", href)
+    }
+    expect(screen.getByRole("button", { name: "Türkçe" })).toBeInTheDocument()
+  })
+
+  it("closes the sheet once a link is chosen", async () => {
+    const user = userEvent.setup()
+
+    renderMenu()
+
+    await user.click(await screen.findByRole("button", { name: "Menu" }))
+    await user.click(await screen.findByRole("link", { name: "Leaderboard" }))
+
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Leaderboard" })).toBeNull())
   })
 })
