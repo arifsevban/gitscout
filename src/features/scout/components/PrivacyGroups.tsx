@@ -1,14 +1,4 @@
-import {
-  BarChart3,
-  Clock,
-  Eye,
-  EyeOff,
-  FolderGit2,
-  Lock,
-  Target,
-  UserRound,
-  Users
-} from "lucide-react"
+import { BarChart3, FolderGit2, UserRound } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
@@ -17,16 +7,17 @@ import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
 import * as m from "@/paraglide/messages.js"
 
-type Visibility = "public" | "limited" | "you" | "nobody"
+type Visibility = "public" | "link" | "gitscout" | "you" | "nobody"
 
 type PrivacyRow = {
   id: string
   name: string
   /** What exactly is kept, when the name alone doesn't say it. */
   detail?: string
-  why: string
   visibility: Visibility
-  who: string
+  /** A short qualifier the badge can't carry. */
+  note?: string
+  why: string
   keep: string
 }
 
@@ -36,22 +27,24 @@ type PrivacyGroup = {
   lead: string
   icon: LucideIcon
   rows: PrivacyRow[]
+  /** Longer exceptions, kept out of the table so its cells stay short. */
+  footnote?: string
 }
 
-const VISIBILITY: Record<Visibility, { icon: LucideIcon; tone: string }> = {
-  public: {
-    icon: Eye,
-    tone: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400"
-  },
-  limited: { icon: Users, tone: "bg-sky-500/10 text-sky-600 ring-sky-500/25 dark:text-sky-400" },
-  you: { icon: Lock, tone: "bg-amber-500/10 text-amber-600 ring-amber-500/25 dark:text-amber-400" },
-  nobody: { icon: EyeOff, tone: "bg-muted text-muted-foreground ring-border" }
+/** Same hues as the rest of the page: everyone green, limited audiences blue, only you amber, nobody grey. */
+const VISIBILITY_TONES: Record<Visibility, string> = {
+  public: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400",
+  link: "bg-sky-500/10 text-sky-600 ring-sky-500/25 dark:text-sky-400",
+  gitscout: "bg-sky-500/10 text-sky-600 ring-sky-500/25 dark:text-sky-400",
+  you: "bg-amber-500/10 text-amber-600 ring-amber-500/25 dark:text-amber-400",
+  nobody: "bg-muted text-muted-foreground ring-border"
 }
 
 const visibilityLabel = (visibility: Visibility): string =>
   ({
     public: m.about_privacy_vis_public,
-    limited: m.about_privacy_vis_limited,
+    link: m.about_privacy_vis_link,
+    gitscout: m.about_privacy_vis_gitscout,
     you: m.about_privacy_vis_you,
     nobody: m.about_privacy_vis_nobody
   })[visibility]()
@@ -67,32 +60,32 @@ function privacyGroups(): PrivacyGroup[] {
       title: m.about_privacy_group_github(),
       lead: m.about_privacy_group_github_lead(),
       icon: FolderGit2,
+      footnote: m.about_privacy_group_github_note(),
       rows: [
         {
           id: "github",
           name: m.about_privacy_github_name(),
           detail: m.about_privacy_github(),
-          why: m.about_privacy_github_why(),
           visibility: "public",
-          who: m.about_privacy_github_who(),
+          why: m.about_privacy_github_why(),
           keep: m.about_privacy_github_keep()
         },
         {
           id: "ai-assist",
           name: m.about_privacy_ai_name(),
           detail: m.about_privacy_ai(),
-          why: m.about_privacy_ai_why(),
           visibility: "public",
-          who: m.about_privacy_ai_who(),
+          note: m.about_privacy_ai_note(),
+          why: m.about_privacy_ai_why(),
           keep: m.about_privacy_ai_keep()
         },
         {
           id: "company",
           name: m.about_privacy_company_name(),
           detail: m.about_privacy_company(),
-          why: m.about_privacy_company_why(),
           visibility: "public",
-          who: m.about_privacy_company_who(),
+          note: m.about_privacy_company_note(),
+          why: m.about_privacy_company_why(),
           keep: m.about_privacy_company_keep()
         }
       ]
@@ -102,38 +95,35 @@ function privacyGroups(): PrivacyGroup[] {
       title: m.about_privacy_group_given(),
       lead: m.about_privacy_group_given_lead(),
       icon: UserRound,
+      footnote: m.about_privacy_group_given_note({ count: FRIEND_LEAGUE_PUBLIC_MIN }),
       rows: [
         {
           id: "email",
           name: m.about_privacy_email_name(),
-          why: m.about_privacy_email_why(),
           visibility: "nobody",
-          who: m.about_privacy_email_who(),
+          why: m.about_privacy_email_why(),
           keep: m.about_privacy_email_keep()
         },
         {
           id: "public-fields",
           name: m.about_privacy_public_fields_name(),
-          why: m.about_privacy_public_fields_why(),
           visibility: "public",
-          who: m.about_privacy_public_fields_who(),
+          why: m.about_privacy_public_fields_why(),
           keep: m.about_privacy_public_fields_keep()
         },
         {
           id: "private-fields",
           name: m.about_privacy_private_fields_name(),
-          why: m.about_privacy_private_fields_why(),
           visibility: "you",
-          who: m.about_privacy_private_fields_who(),
+          why: m.about_privacy_private_fields_why(),
           keep: m.about_privacy_private_fields_keep()
         },
         {
           id: "league",
           name: m.about_privacy_league_name(),
           detail: m.about_privacy_league(),
+          visibility: "link",
           why: m.about_privacy_league_why(),
-          visibility: "limited",
-          who: m.about_privacy_league_who({ count: FRIEND_LEAGUE_PUBLIC_MIN }),
           keep: m.about_privacy_league_keep()
         }
       ]
@@ -147,44 +137,42 @@ function privacyGroups(): PrivacyGroup[] {
         {
           id: "session",
           name: m.about_privacy_session_name(),
-          why: m.about_privacy_session_why(),
+          detail: m.about_privacy_session_detail(),
           visibility: "you",
-          who: m.about_privacy_session_who(),
+          note: m.about_privacy_session_note(),
+          why: m.about_privacy_session_why(),
           keep: m.about_privacy_session_keep({ days: SESSION.maxAgeDays })
         },
         {
           id: "ip",
           name: m.about_privacy_ip_name(),
           detail: m.about_privacy_ip(),
-          why: m.about_privacy_ip_why(),
           visibility: "nobody",
-          who: m.about_privacy_ip_who(),
+          why: m.about_privacy_ip_why(),
           keep: m.about_privacy_ip_keep()
         },
         {
           id: "visits",
           name: m.about_privacy_visits_name(),
+          detail: m.about_privacy_visits_detail(),
+          visibility: "gitscout",
           why: m.about_privacy_visits_why(),
-          visibility: "limited",
-          who: m.about_privacy_visits_who(),
           keep: m.about_privacy_visits_keep()
         },
         {
           id: "days",
           name: m.about_privacy_days_name(),
           detail: m.about_privacy_days(),
+          visibility: "gitscout",
           why: m.about_privacy_days_why(),
-          visibility: "limited",
-          who: m.about_privacy_days_who(),
           keep: m.about_privacy_days_keep()
         },
         {
           id: "rating-lookups",
           name: m.about_privacy_lookups_name(),
           detail: m.about_privacy_lookups(),
+          visibility: "gitscout",
           why: m.about_privacy_lookups_why(),
-          visibility: "limited",
-          who: m.about_privacy_lookups_who(),
           keep: m.about_privacy_lookups_keep()
         }
       ]
@@ -193,118 +181,130 @@ function privacyGroups(): PrivacyGroup[] {
 }
 
 function VisibilityBadge({ visibility }: { visibility: Visibility }) {
-  const { icon: Icon, tone } = VISIBILITY[visibility]
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
-        tone
+        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
+        VISIBILITY_TONES[visibility]
       )}
     >
-      <Icon aria-hidden className="size-3" />
       {visibilityLabel(visibility)}
     </span>
   )
 }
 
-/** One line under a row: an icon the legend explains, with the same label kept for screen readers. */
-function RowLine({ icon: Icon, label, text }: { icon: LucideIcon; label: string; text: string }) {
+function RowName({ row }: { row: PrivacyRow }) {
   return (
-    <p className="flex items-start gap-1.5 text-pretty text-foreground/70">
-      <Icon aria-hidden className="mt-1 size-3 shrink-0 text-muted-foreground" />
-      <span>
-        <span className="sr-only">{label}: </span>
-        {text}
-      </span>
-    </p>
+    <>
+      <p className="text-sm font-medium text-balance">{row.name}</p>
+      {row.detail ? (
+        <p className="text-xs/5 text-pretty text-muted-foreground">{row.detail}</p>
+      ) : null}
+    </>
   )
 }
 
-function PrivacyRowItem({ row }: { row: PrivacyRow }) {
-  const label = visibilityLabel(row.visibility)
-  return (
-    <li className="flex flex-col gap-1 px-4 py-3 text-xs/5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-balance">{row.name}</p>
-        <span className="flex">
-          <span className="sr-only">{m.about_privacy_col_who()}: </span>
-          <VisibilityBadge visibility={row.visibility} />
-        </span>
-      </div>
-      {row.detail ? <p className="text-pretty text-muted-foreground">{row.detail}</p> : null}
-      {row.who === label ? null : (
-        <RowLine
-          icon={VISIBILITY[row.visibility].icon}
-          label={m.about_privacy_col_who()}
-          text={row.who}
-        />
-      )}
-      <RowLine icon={Target} label={m.about_privacy_col_why()} text={row.why} />
-      <RowLine icon={Clock} label={m.about_privacy_col_keep()} text={row.keep} />
-    </li>
-  )
+function RowNote({ row }: { row: PrivacyRow }) {
+  return row.note ? <p className="text-xs/5 text-pretty text-muted-foreground">{row.note}</p> : null
 }
 
-/** Explains the badges and the two row icons once, above the cards. */
-function PrivacyLegend() {
-  return (
-    <div
-      aria-hidden
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
-    >
-      <span className="flex flex-wrap items-center gap-1.5">
-        {m.about_privacy_col_who()}:
-        {(["public", "limited", "you", "nobody"] as const).map((visibility) => (
-          <VisibilityBadge key={visibility} visibility={visibility} />
-        ))}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <Target className="size-3.5" />
-        {m.about_privacy_col_why()}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <Clock className="size-3.5" />
-        {m.about_privacy_col_keep()}
-      </span>
-    </div>
-  )
-}
+const headClass = "px-4 py-2 text-left text-xs font-medium text-muted-foreground"
+const cellClass = "px-4 py-3 align-top text-sm text-pretty"
 
 /**
- * What Gitscout keeps, in three always-open group cards: each row tells what, who sees it, why and for how long,
- * and a legend above explains the badges and icons.
+ * What Gitscout keeps: three groups stacked full width, each a table with text column headings (data, who sees
+ * it, why, how long). On phones each row stacks into the name and a small label grid instead.
  */
 export function PrivacyGroups() {
   return (
-    <div className="flex flex-col gap-4">
-      <PrivacyLegend />
-      {/* Columns rather than a grid: the cards differ in length, and a grid would leave a gap under the shorter one. */}
-      <div className="gap-4 md:columns-2">
-        {privacyGroups().map((group) => (
-          <section
-            key={group.id}
-            aria-labelledby={`privacy-${group.id}`}
-            className="surface mb-4 break-inside-avoid"
-          >
-            <header className="flex items-center gap-3 border-b px-4 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
-                <group.icon aria-hidden className="size-4.5" />
-              </span>
-              <span className="flex flex-col">
-                <h2 id={`privacy-${group.id}`} className="text-sm font-semibold text-balance">
-                  {group.title}
-                </h2>
-                <span className="text-xs text-pretty text-muted-foreground">{group.lead}</span>
-              </span>
-            </header>
-            <ul className="divide-y">
+    <div className="flex flex-col gap-6">
+      {privacyGroups().map((group) => (
+        <section
+          key={group.id}
+          aria-labelledby={`privacy-${group.id}`}
+          className="surface overflow-hidden"
+        >
+          <header className="flex items-center gap-3 border-b px-4 py-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+              <group.icon aria-hidden className="size-4.5" />
+            </span>
+            <span className="flex flex-col">
+              <h2 id={`privacy-${group.id}`} className="text-sm font-semibold text-balance">
+                {group.title}
+              </h2>
+              <span className="text-xs text-pretty text-muted-foreground">{group.lead}</span>
+            </span>
+          </header>
+
+          <table className="w-full table-fixed border-collapse max-md:hidden">
+            <colgroup>
+              <col className="w-[34%]" />
+              <col className="w-[22%]" />
+              <col className="w-[26%]" />
+              <col className="w-[18%]" />
+            </colgroup>
+            <thead className="border-b bg-muted/30">
+              <tr>
+                <th scope="col" className={headClass}>
+                  {m.about_privacy_col_data()}
+                </th>
+                <th scope="col" className={headClass}>
+                  {m.about_privacy_col_who()}
+                </th>
+                <th scope="col" className={headClass}>
+                  {m.about_privacy_col_why()}
+                </th>
+                <th scope="col" className={headClass}>
+                  {m.about_privacy_col_keep()}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
               {group.rows.map((row) => (
-                <PrivacyRowItem key={row.id} row={row} />
+                <tr key={row.id}>
+                  <th scope="row" className={cn(cellClass, "text-left font-normal")}>
+                    <RowName row={row} />
+                  </th>
+                  <td className={cellClass}>
+                    <span className="flex flex-col items-start gap-1">
+                      <VisibilityBadge visibility={row.visibility} />
+                      <RowNote row={row} />
+                    </span>
+                  </td>
+                  <td className={cn(cellClass, "text-foreground/80")}>{row.why}</td>
+                  <td className={cn(cellClass, "text-foreground/80")}>{row.keep}</td>
+                </tr>
               ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+            </tbody>
+          </table>
+
+          <ul className="divide-y md:hidden">
+            {group.rows.map((row) => (
+              <li key={row.id} className="flex flex-col gap-2 px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-0.5">
+                    <RowName row={row} />
+                  </div>
+                  <VisibilityBadge visibility={row.visibility} />
+                </div>
+                <RowNote row={row} />
+                <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-xs/5">
+                  <dt className="text-muted-foreground">{m.about_privacy_col_why()}</dt>
+                  <dd className="text-pretty text-foreground/80">{row.why}</dd>
+                  <dt className="text-muted-foreground">{m.about_privacy_col_keep()}</dt>
+                  <dd className="text-pretty text-foreground/80">{row.keep}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          {group.footnote ? (
+            <p className="border-t bg-muted/20 px-4 py-2.5 text-xs/5 text-pretty text-muted-foreground">
+              {group.footnote}
+            </p>
+          ) : null}
+        </section>
+      ))}
     </div>
   )
 }
