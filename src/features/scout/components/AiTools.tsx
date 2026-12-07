@@ -1,5 +1,5 @@
-import { AI_MIN_SAMPLE, AI_TOOL_ICONS } from "@/features/scout/constants/ai-tools.constants"
-import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
+import { AI_MIN_SAMPLE, AI_MODEL_FAMILIES } from "@/features/scout/constants/ai-tools.constants"
+import type { AiModelFamily } from "@/features/scout/constants/ai-tools.constants"
 import { namedModels } from "@/features/scout/helpers/ai-tools"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -9,11 +9,11 @@ type AiToolsProps = {
   usage: AiToolUsage | undefined
 }
 
-/** The tool's svgl.app icon (dark theme variant); decorative, since the name is written beside it. */
-function AiToolIcon({ tool }: { tool: AiTool }) {
+/** The model family's svgl.app icon (dark theme variant); decorative, since the name is written beside it. */
+function ModelIcon({ family }: { family: AiModelFamily }) {
   return (
     <img
-      src={`/icons/ai/${AI_TOOL_ICONS[tool]}.svg`}
+      src={`/icons/ai/${AI_MODEL_FAMILIES[family].icon}.svg`}
       alt=""
       width={16}
       height={16}
@@ -56,7 +56,7 @@ export function AiTools({ usage }: AiToolsProps) {
           {models.map((item) => (
             <li key={item.name} className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-sm">
-                <AiToolIcon tool={item.tool} />
+                <ModelIcon family={item.family} />
                 <span lang="en" className="min-w-0 flex-1 truncate font-medium">
                   {item.name}
                 </span>

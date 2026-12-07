@@ -1,28 +1,106 @@
-import { AI_TOOL_EMAILS, AI_TOOL_NAMES } from "@/features/scout/constants/ai-tools.constants"
-import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
+import {
+  AI_MODEL_FAMILIES,
+  AI_TOOL_EMAILS,
+  AI_TOOL_NAMES
+} from "@/features/scout/constants/ai-tools.constants"
+import type { AiModelFamily, AiTool } from "@/features/scout/constants/ai-tools.constants"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 
 type CommitAuthor = { name: string | null; email: string | null }
 
-/** The trailer's name is free text, so only a plain "Claude <Model> <version>" is kept as the model. */
-const CLAUDE_MODEL = /^Claude(?: (?:Opus|Sonnet|Haiku|Fable))?(?: \d+(?:\.\d+)?)?$/
+const CLAUDE_TIERS = ["opus", "sonnet", "haiku", "fable"]
+const VERSION = /^\d+(\.\d+)?$/
+const WORD = /^[a-z]+$/
+/** Product names some tools put before the model ("Antigravity gemini-4-neon", "Codex gpt-6.2-sol"). */
+const TOOL_PREFIX = /^(antigravity|google|openai|codex|cursor)\s+/i
 
-// Git keeps the email as typed, so the match ignores case.
-const TOOL_BY_EMAIL = new Map<string, AiTool>(
-  Object.entries(AI_TOOL_EMAILS).map(([email, tool]) => [email.toLowerCase(), tool])
-)
+const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 
-/** The AI tools among a commit's authors, as `tool` plus the model name shown on the profile. */
+/** Up to three plain words after the version, title-cased ("flash lite" → "Flash Lite"). */
+const suffix = (tokens: string[]) =>
+  tokens
+    .filter((token) => WORD.test(token))
+    .slice(0, 3)
+    .map(title)
+
+/**
+ * A model name as each tool writes it ("Claude Opus 5.5", "gemini-3.5-flash-lite", "gpt-6.2-sol",
+ * "deepseek-v4-flash") in one display form, or null when it isn't a model we know. The trailer's name is free
+ * text, so anything outside these shapes is dropped rather than shown.
+ */
+export function canonicalModel(raw: string): { family: AiModelFamily; name: string } | null {
+  const tokens = raw
+    .toLowerCase()
+    .replaceAll("_", "-")
+    .split(/[\s-]+/)
+    .filter(Boolean)
+  const [head = "", next = "", ...rest] = tokens
+  const join = (...parts: string[]) => parts.filter(Boolean).join(" ")
+
+  if (head === "claude") {
+    const tier = tokens.find((token) => CLAUDE_TIERS.includes(token))
+    if (!tier) return null
+    // Older ids spell the version in pieces ("claude-sonnet-4-5") and may end in a date.
+    const version = tokens
+      .filter((token) => VERSION.test(token) && Number(token) < 100)
+      .slice(0, 2)
+      .join(".")
+    return { family: "claude", name: join("Claude", title(tier), version) }
+  }
+  if (head === "gpt" && /^\d[\w.]*$/.test(next)) {
+    return { family: "gpt", name: join(`GPT-${next}`, ...suffix(rest)) }
+  }
+  if ((head === "gemini" || head === "grok") && VERSION.test(next)) {
+    return { family: head, name: join(AI_MODEL_FAMILIES[head].label, next, ...suffix(rest)) }
+  }
+  if (head === "deepseek" && /^[a-z]?\d+(\.\d+)?$/.test(next)) {
+    return { family: "deepseek", name: join("DeepSeek", next.toUpperCase(), ...suffix(rest)) }
+  }
+  const qwen = /^qwen(\d+(\.\d+)?)?$/.exec(head)
+  if (qwen) {
+    const version = qwen[1] ?? (VERSION.test(next) ? next : "")
+    if (!version) return null
+    return {
+      family: "qwen",
+      name: join("Qwen", version, ...suffix(qwen[1] ? [next, ...rest] : rest))
+    }
+  }
+  return null
+}
+
+/** The model part of a trailer's name: "aider (gemini/gemini-3.5-flash)", "Grok 4 via Cursor". */
+function modelPart(tool: AiTool, name: string): string {
+  if (tool === "aider") {
+    const inner = /^aider \((.+)\)$/i.exec(name)?.[1] ?? ""
+    return (inner.split("/").at(-1) ?? "").replace(/:.*$/, "")
+  }
+  let part = name.replace(/\s+via\s+.+$/i, "")
+  while (TOOL_PREFIX.test(part)) part = part.replace(TOOL_PREFIX, "")
+  return part
+}
+
+/** The AI tool behind an author's email, if any. Git keeps the email as typed, so the match ignores case. */
+function toolOf(email: string | null): AiTool | undefined {
+  const lower = email?.toLowerCase() ?? ""
+  return AI_TOOL_EMAILS.find((item) => item.email.test(lower))?.tool
+}
+
+/** The AI tools among a commit's authors, as `tool` plus the model name, or the tool's name when none. */
 export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string }[] {
   const found = new Map<string, { tool: AiTool; name: string }>()
   for (const author of authors) {
-    const tool = TOOL_BY_EMAIL.get(author.email?.toLowerCase() ?? "")
+    const tool = toolOf(author.email)
     if (!tool) continue
-    const trimmed = author.name?.trim() ?? ""
-    const name = tool === "claude" && CLAUDE_MODEL.test(trimmed) ? trimmed : AI_TOOL_NAMES[tool]
+    const raw = (author.name ?? "").trim().slice(0, 80)
+    const name = canonicalModel(modelPart(tool, raw))?.name ?? AI_TOOL_NAMES[tool]
     found.set(name, { tool, name })
   }
   return [...found.values()]
+}
+
+/** The family of a model name written by `canonicalModel`, for its icon. */
+export function modelFamily(name: string): AiModelFamily | null {
+  return canonicalModel(name)?.family ?? null
 }
 
 /**
@@ -31,8 +109,11 @@ export function aiToolsOf(authors: CommitAuthor[]): { tool: AiTool; name: string
  */
 export function namedModels(
   usage: AiToolUsage
-): (AiToolUsage["tools"][number] & { share: number })[] {
-  const models = usage.tools.filter((item) => item.name !== AI_TOOL_NAMES[item.tool])
+): (AiToolUsage["tools"][number] & { family: AiModelFamily; share: number })[] {
+  const models = usage.tools.flatMap((item) => {
+    const family = item.name === AI_TOOL_NAMES[item.tool] ? null : modelFamily(item.name)
+    return family ? [{ ...item, family }] : []
+  })
   const total = models.reduce((sum, item) => sum + item.commits, 0)
   return models.map((item) => ({ ...item, share: item.commits / total }))
 }
