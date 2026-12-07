@@ -281,9 +281,10 @@ export function SeasonStory({
     }
   }
 
-  // Buttons and links inside a screen keep their own clicks; everywhere else is a tap zone.
+  // Buttons, links and rows that scroll on their own keep their presses; everywhere else is a tap zone.
   const isControl = (event: PointerEvent) =>
-    event.target instanceof HTMLElement && event.target.closest("button, a") !== null
+    event.target instanceof HTMLElement &&
+    event.target.closest("button, a, [data-story-control]") !== null
 
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isControl(event) || event.button !== 0) return
@@ -418,7 +419,8 @@ export function SeasonStory({
                 >
                   <Share2 aria-hidden />
                 </button>
-              ) : slide ? (
+              ) : slide && !(slide.kind === "finale" && !wide) ? (
+                // An upright finale has its own download under the pictures.
                 <button
                   type="button"
                   onClick={() =>

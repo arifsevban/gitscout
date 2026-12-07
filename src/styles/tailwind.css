@@ -2198,6 +2198,12 @@
     animation-delay: 1950ms;
   }
 
+  /* The last screen's pictures first, then their colours, then the buttons. */
+  .season-story-picker > [style*="--i"] {
+    animation: season-story-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(100ms + var(--i, 0) * 180ms);
+  }
+
   .season-story-bento-live .season-bento-tile {
     animation: season-enter-pop 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(300ms + var(--i, 0) * 90ms);

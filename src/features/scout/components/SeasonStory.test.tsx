@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
@@ -274,6 +274,27 @@ describe("SeasonStory", () => {
     const bar = saving.container.querySelector<HTMLElement>(".season-story-progress")
     expect(bar?.style.animationPlayState).toBe("paused")
     screenSaver.capturing = null
+  })
+
+  it("ends on the four pictures to pick a style and colour from, with their own download", async () => {
+    const user = userEvent.setup()
+    // jsdom draws nothing, so the row has nothing to scroll.
+    Element.prototype.scrollTo = vi.fn()
+    renderStory(vi.fn(), { initialScreen: "summary" })
+
+    expect(screen.getByRole("group", { name: "Picture styles" })).toBeInTheDocument()
+    // The picture's own download replaces the top bar's on an upright finale.
+    expect(screen.queryByRole("button", { name: "Save this screen" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Download: Card" })).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Terminal" }))
+    expect(screen.getByRole("button", { name: "Terminal" })).toHaveAttribute("aria-current", "true")
+    expect(screen.getByRole("button", { name: "Download: Terminal" })).toBeInTheDocument()
+
+    const colours = screen.getByRole("group", { name: "Colour options" })
+    const green = within(colours).getByRole("button", { name: "Commit Green" })
+    await user.click(green)
+    expect(green).toHaveAttribute("aria-pressed", "true")
   })
 
   it("counts the recap as watched once the last screen is reached", async () => {

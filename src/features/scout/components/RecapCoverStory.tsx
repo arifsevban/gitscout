@@ -6,13 +6,11 @@ import { trackRecapEventOnce } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
-import { RecapBentoStill } from "@/features/scout/components/RecapBentoStill"
-import { RecapCardStill } from "@/features/scout/components/RecapCardStill"
 import { RecapCoverStill } from "@/features/scout/components/RecapCoverStill"
 import { FRAMED_SIZES, RecapFramedStill } from "@/features/scout/components/RecapFramedStill"
 import type { FramedFormat } from "@/features/scout/components/RecapFramedStill"
-import { RecapPosterStill } from "@/features/scout/components/RecapPosterStill"
-import { RecapTerminalStill } from "@/features/scout/components/RecapTerminalStill"
+import { RecapPicture } from "@/features/scout/components/RecapPicture"
+import { RecapThemeSwatch } from "@/features/scout/components/RecapThemeSwatch"
 import {
   RECAP_DEFAULT_THEMES,
   RECAP_THEMES
@@ -20,6 +18,7 @@ import {
 import type { RecapStyle, RecapTheme } from "@/features/scout/constants/recap-theme.constants"
 import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
+import { recapStyleLabel, recapThemeLabel } from "@/features/scout/helpers/recap-picture-text"
 import type { SeasonStorySlide } from "@/features/scout/helpers/season-story"
 import { STORY_FRAME } from "@/features/scout/helpers/story-frame"
 import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
@@ -71,16 +70,7 @@ export function RecapCoverStory({
   const busy = capturing !== null
   const story = format === "story"
   const status = busy ? "busy" : failed ? "failed" : "idle"
-  const picture =
-    variant === "bento" ? (
-      <RecapBentoStill report={report} slides={slides} theme={theme} />
-    ) : variant === "showcase" ? (
-      <RecapCardStill report={report} slides={slides} theme={theme} />
-    ) : variant === "terminal" ? (
-      <RecapTerminalStill report={report} slides={slides} theme={theme} />
-    ) : (
-      <RecapPosterStill report={report} slides={slides} theme={theme} />
-    )
+  const picture = <RecapPicture report={report} slides={slides} variant={variant} theme={theme} />
 
   return (
     <figure className="flex w-full flex-col gap-3">
@@ -115,15 +105,15 @@ export function RecapCoverStory({
         {/* The picture's name over its colour choices. */}
         <div className={cn("flex min-w-0 flex-col gap-2.5", story && "items-center")}>
           <figcaption className="max-w-full truncate font-mono text-sm font-semibold">
-            {STYLE_LABELS[variant]()}
-            <span className="text-muted-foreground"> · {themeLabel(theme, rarity)}</span>
+            {recapStyleLabel(variant)}
+            <span className="text-muted-foreground"> · {recapThemeLabel(theme, rarity)}</span>
           </figcaption>
           <div role="group" aria-label={m.recap_theme_label()} className="flex gap-3">
             {themes.map((item) => (
-              <ThemeSwatch
+              <RecapThemeSwatch
                 key={item.id}
                 theme={item}
-                label={themeLabel(item, rarity)}
+                label={recapThemeLabel(item, rarity)}
                 tier={SEASON_SHARE_TIER[report.card.rarity]}
                 selected={item.id === theme.id}
                 onSelect={() => setTheme(item)}
@@ -137,7 +127,7 @@ export function RecapCoverStory({
           disabled={busy}
           aria-busy={busy}
           // The short label leans on the picture above; the accessible name says which one it saves.
-          aria-label={busy ? undefined : `${m.recap_download_short()}: ${STYLE_LABELS[variant]()}`}
+          aria-label={busy ? undefined : `${m.recap_download_short()}: ${recapStyleLabel(variant)}`}
           onClick={() => void save(index, "finale")}
         >
           {busy ? (
@@ -174,66 +164,3 @@ const DOWNLOAD_LABELS = [
   { state: "busy", label: m.recap_downloading },
   { state: "failed", label: m.recap_download_failed }
 ] as const
-
-const STYLE_LABELS: Record<RecapStyle, () => string> = {
-  showcase: m.recap_style_showcase,
-  poster: m.recap_style_poster,
-  terminal: m.recap_style_terminal,
-  bento: m.recap_style_bento
-}
-
-/**
- * A colour choice's name, one short word where it can be: the card's own colours by the rarity's name, and
- * the same colour by the same name in every picture.
- */
-function themeLabel(theme: RecapTheme, rarity: string): string {
-  switch (theme.id) {
-    case "rarity":
-      return rarity
-    case "paper":
-      return m.recap_theme_paper()
-    case "black":
-      return m.recap_theme_black()
-    case "green":
-      return m.recap_theme_green()
-    case "volt":
-      return m.recap_theme_volt()
-    case "graphite":
-      return m.recap_theme_graphite()
-  }
-}
-
-/**
- * One colour choice as a small round swatch filled with its colour, with a gap between it and its ring when
- * chosen.
- */
-function ThemeSwatch({
-  theme,
-  label,
-  tier,
-  selected,
-  onSelect
-}: {
-  theme: RecapTheme
-  label: string
-  tier: string
-  selected: boolean
-  onSelect: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={selected}
-      title={label}
-      onClick={onSelect}
-      style={{ backgroundColor: theme.swatch ?? tier }}
-      className={cn(
-        // The hit area stays a comfortable 24px around the small dot; the faint edge keeps a black or white
-        // swatch visible on a page of the same colour.
-        "relative size-4 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgb(128_128_128/0.45)] outline-none after:absolute after:-inset-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        selected && "ring-1 ring-foreground ring-offset-[3px] ring-offset-background"
-      )}
-    />
-  )
-}

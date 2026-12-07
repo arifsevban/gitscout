@@ -25,6 +25,7 @@ import { RecapEmbed } from "@/features/scout/components/RecapEmbed"
 import { RecapShareButton } from "@/features/scout/components/RecapShareButton"
 import { RecapWideStill, WIDE_FRAME } from "@/features/scout/components/RecapWideStill"
 import { SeasonSnow } from "@/features/scout/components/SeasonSnow"
+import { RECAP_STYLES } from "@/features/scout/constants/recap-theme.constants"
 import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.constants"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
@@ -194,9 +195,6 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
 }
 
 type RecapFormat = "story" | "square" | "wide"
-
-/** The four pictures in the order they are shown: the card first, the bento last. */
-const RECAP_STYLES = ["showcase", "poster", "terminal", "bento"] as const
 
 /** A place a picture is made for: its name, by the platform's own spelling, and its logo. */
 type Place = { name: () => string; icon: ReactNode }
