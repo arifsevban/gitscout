@@ -243,36 +243,60 @@ function summaryFacts(
   return facts.sort((a, b) => SUMMARY_ORDER.indexOf(a.kind) - SUMMARY_ORDER.indexOf(b.kind))
 }
 
-/** How long a screen stays: screens with a sentence to read get longer than a single number. */
-const SLIDE_MS = 3500
-const READING_SLIDE_MS = 5000
-const READING_SLIDES: readonly SeasonStoryKind[] = [
-  "languages",
-  "repos",
-  "place",
-  "rival",
-  "mentors",
-  "scout"
-]
-
 /**
- * Screens tuned by eye: the year, weekday and streak screens end on a small card, the languages and the
- * scout note are long lists, the duel reads fast.
+ * How long each kind of screen stays at the least: a single number reads in 3.5s, a screen that ends on a
+ * small card or chart gets more.
  */
-const SLIDE_MS_BY_KIND: Partial<Record<SeasonStoryKind, number>> = {
-  volume: 4000,
-  career: 4500,
+const SLIDE_BASE_MS: Record<SeasonStoryKind, number> = {
+  open: 3500,
+  volume: 3750,
+  month: 3500,
   weekday: 4750,
   rhythm: 4750,
-  languages: 5250,
-  repos: 4750,
-  place: 5500,
-  rival: 4750,
-  scout: 5250
+  career: 4500,
+  languages: 3750,
+  repos: 3500,
+  mentors: 4000,
+  start: 3500,
+  scout: 3500,
+  place: 4250,
+  rival: 4250,
+  finale: 3500
 }
+/**
+ * Added for each further item in a list. The bar starts as the screen opens, so it also covers the item's
+ * staggered entrance (about 110ms) on top of the time to read it.
+ */
+const SLIDE_ITEM_MS = 350
+/** Added for each extra line of text: a growth line, a second rank, the reason people were picked. */
+const SLIDE_LINE_MS = 500
+/** The longest any screen stays on its own; a tap or a hold is there for anyone who wants longer. */
+const SLIDE_MAX_MS = 6000
 
-export function seasonStorySlideMs(kind: SeasonStoryKind): number {
-  return SLIDE_MS_BY_KIND[kind] ?? (READING_SLIDES.includes(kind) ? READING_SLIDE_MS : SLIDE_MS)
+/** How long a screen stays before moving on, by what it has to read: more items and lines, more time. */
+export function seasonStorySlideMs(slide: SeasonStorySlide): number {
+  const base = SLIDE_BASE_MS[slide.kind]
+  const items = (count: number) => SLIDE_ITEM_MS * Math.max(0, count)
+  const line = (shown: boolean) => (shown ? SLIDE_LINE_MS : 0)
+  const extra = (() => {
+    switch (slide.kind) {
+      case "volume":
+        return line(slide.growth !== null)
+      case "languages":
+        return items(slide.languages.length - 1)
+      case "repos":
+        return items(slide.repos.length - 1)
+      case "scout":
+        return items(slide.strengths.length + slide.growth.length)
+      case "mentors":
+        return items(slide.mentors.length - 1) + line(slide.gaps.length > 0)
+      case "place":
+        return line(slide.language !== null) + line(Boolean(slide.world))
+      default:
+        return 0
+    }
+  })()
+  return Math.min(SLIDE_MAX_MS, base + extra)
 }
 
 /** Width of one character of the story's display figures, in ems; digits and "#" stay under it. */
