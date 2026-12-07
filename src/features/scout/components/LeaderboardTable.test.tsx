@@ -24,14 +24,8 @@ describe("LeaderboardTable headers", () => {
     ).toBeInTheDocument()
   })
 
-  it("shows the rank change unless it is hidden", () => {
-    const { unmount } = render(<LeaderboardTable players={[]} />)
-    expect(
-      screen.getByRole("columnheader", { name: "Change Rank change (since last week)" })
-    ).toBeInTheDocument()
-    unmount()
-
-    render(<LeaderboardTable players={[]} hiddenColumns={["change"]} />)
+  it("has no change column: the change sits under the rank", () => {
+    render(<LeaderboardTable players={[]} />)
     expect(screen.queryByRole("columnheader", { name: /^Change/ })).not.toBeInTheDocument()
   })
 })

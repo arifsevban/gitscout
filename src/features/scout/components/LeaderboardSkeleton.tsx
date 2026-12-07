@@ -34,7 +34,7 @@ export function LeaderboardSkeleton() {
       </div>
 
       <div aria-hidden>
-        <LeaderboardTableSkeleton rows={12} change />
+        <LeaderboardTableSkeleton rows={12} />
       </div>
     </PageSkeleton>
   )

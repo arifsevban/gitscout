@@ -103,14 +103,6 @@ const columns = helper.columns([
     // The body draws the rank itself: it depends on the row's place in the current sort.
     cell: () => null
   }),
-  // Beside the rank it is about.
-  helper.display({
-    id: "change",
-    header: () => <AbbreviatedHeader short={m.col_change()} label={m.col_change_label()} />,
-    enableSorting: false,
-    meta: { align: "center" },
-    cell: ({ row }) => <RankChangeBadge change={row.original.change} />
-  }),
   helper.accessor("name", {
     id: "name",
     header: () => m.col_player(),
@@ -201,7 +193,7 @@ const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" } as const
 type RankCellProps = {
   rank: number
   medals: boolean
-  /** The change shown under the rank on phones, where its own column would push the rating off screen. */
+  /** Shown under the rank: a column of its own pushed the names inward. */
   change?: RankChange
 }
 
@@ -216,10 +208,10 @@ function RankCell({ rank, medals, change }: RankCellProps) {
   if (typeof change !== "number" || change === 0) return place
   return (
     // Hung below the rank so rows with and without a change keep the same height.
-    <span className="relative inline-grid max-sm:-translate-y-1.5">
+    <span className="relative inline-grid -translate-y-1.5">
       {place}
-      <span className="absolute top-full left-1/2 -translate-x-1/2 sm:hidden">
-        <RankChangeBadge change={change} compact />
+      <span className="absolute top-full left-1/2 -translate-x-1/2">
+        <RankChangeBadge change={change} />
       </span>
     </span>
   )
@@ -356,7 +348,6 @@ export function LeaderboardTable({
   const tight = full && languageShown
   const changeShown = !hiddenColumns.includes("change")
   const columnVisibility: ColumnVisibilityState = Object.fromEntries([
-    ["change", changeShown],
     ["position", !hiddenColumns.includes("role")],
     ["language", languageShown],
     ...STAT_ORDER.map((stat) => [stat, statsShown]),
@@ -416,8 +407,6 @@ export function LeaderboardTable({
                       sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
                     }
                     className={cn(
-                      // On phones the change sits under the rank instead.
-                      header.column.id === "change" && "max-sm:hidden",
                       // Yapışan başlığın altından satırlar geçer; zemin opak olmalı. Köşeler kutuyla aynı yuvarlaklıkta.
                       "border-b bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] first:rounded-tl-xl last:rounded-tr-xl",
                       align === "center"
@@ -480,7 +469,6 @@ export function LeaderboardTable({
                     <td
                       key={cell.id}
                       className={cn(
-                        cell.column.id === "change" && "max-sm:hidden",
                         isRank
                           ? cn(
                               "w-12 py-3 font-mono text-muted-foreground tabular-nums",
@@ -497,21 +485,16 @@ export function LeaderboardTable({
                         // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
                         // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
                         // On phones the rating must fit beside the name before the table scrolls.
-                        cell.column.id === "name" && "relative isolate max-w-64 max-sm:max-w-52",
+                        cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",
                         // With many columns on, a narrower name keeps the table inside the page.
                         cell.column.id === "name" &&
                           statsShown &&
                           languageShown &&
                           extraColumns.length === MAX_EXTRA_COLUMNS - 1 &&
-                          "max-w-52",
-                        // The change column beside the rank takes a little more from the name.
+                          "max-w-60",
                         cell.column.id === "name" &&
                           full &&
-                          (tight && changeShown
-                            ? "max-w-44"
-                            : tight || extraColumns.includes("trend")
-                              ? "max-w-48"
-                              : "max-w-52"),
+                          (tight || extraColumns.includes("trend") ? "max-w-56" : "max-w-60"),
                         mine && index === 0 && "shadow-[inset_3px_0_0_var(--color-primary)]"
                       )}
                     >
