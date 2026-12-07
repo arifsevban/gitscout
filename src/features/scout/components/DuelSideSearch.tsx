@@ -50,7 +50,8 @@ export function DuelSideSearch({
           placeholder={m.duel_placeholder()}
           // The list is anchored to the box; keep the component's `data-chips` rule from shrinking it.
           contentClassName="min-w-80 data-[chips=true]:min-w-80"
-          inputClassName="w-full"
+          // Solid like the home page box, so the backdrop dots don't show through.
+          inputClassName="w-full bg-card dark:bg-card"
           align={side === "right" ? "end" : "start"}
         />
       </div>

@@ -47,10 +47,8 @@ export function LeaguesPage() {
     >
       <PageBackdrop />
       <PageHeader title={m.league_board_title()}>
-        <p className="flex max-w-prose flex-col font-mono text-pretty text-muted-foreground">
-          <span>{m.league_board_lead()}</span>
-          {/* Phones skip it: the company leagues section below says the same. */}
-          <span className="max-sm:hidden">{m.league_board_lead_company()}</span>
+        <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+          {m.league_board_lead()}
         </p>
       </PageHeader>
       <OwnLeagues />

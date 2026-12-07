@@ -8,7 +8,6 @@ import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
 import { LanguageFilterMenu } from "@/features/scout/components/LanguageFilterMenu"
 import { LeaderboardColumnsMenu } from "@/features/scout/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/scout/components/LeaderboardFilters"
-import { LeaderboardLead } from "@/features/scout/components/LeaderboardLead"
 import { LeaderboardResultStatus } from "@/features/scout/components/LeaderboardResultStatus"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
@@ -50,7 +49,9 @@ export function LeaderboardPage() {
       <PageBackdrop />
       <PageHeader title={m.leaderboard_title()}>
         {facets.total > 0 ? (
-          <LeaderboardLead total={facets.total} rarityCounts={facets.rarityCounts} />
+          <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+            {m.leaderboard_lead({ total: number(facets.total) })}
+          </p>
         ) : null}
       </PageHeader>
 
