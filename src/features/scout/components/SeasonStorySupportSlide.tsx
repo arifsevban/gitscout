@@ -73,7 +73,9 @@ export function SeasonStorySupportSlide({
                 href={siteConfig.links.github}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => trackEvent({ name: "github_star_clicked", placement: "recap" })}
+                onClick={() =>
+                  trackEvent({ name: "github_star_clicked", placement: "recap_story" })
+                }
                 className={cn(
                   "inline-flex h-12 items-center gap-2.5 rounded-full bg-white pr-2 pl-5 text-base font-bold text-black",
                   "outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
@@ -99,7 +101,11 @@ export function SeasonStorySupportSlide({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() =>
-                  trackEvent({ name: "outbound_clicked", target: "sponsor", placement: "recap" })
+                  trackEvent({
+                    name: "outbound_clicked",
+                    target: "sponsor",
+                    placement: "recap_story"
+                  })
                 }
                 className="inline-flex h-9 items-center gap-2 rounded-full bg-[#ffdd00] px-4 text-sm font-bold text-[#0d0c22] outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
