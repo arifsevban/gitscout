@@ -3625,3 +3625,63 @@
     translate: 0 0.75rem;
   }
 }
+
+/* Removal card: the card slides out of its empty slot and crumbles away at the bottom. */
+.removed-card {
+  rotate: 5deg;
+  translate: 18px -6px;
+  mask-image: linear-gradient(to bottom, #000 68%, rgb(0 0 0 / 0.4) 86%, transparent 98%);
+}
+
+.removed-card-bit {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--frame-2);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .removed-card {
+    animation: removed-card-drift 7s ease-in-out infinite;
+  }
+
+  .removed-card-bit {
+    animation: removed-card-bit 3.2s ease-in infinite;
+    animation-delay: var(--delay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .removed-card-bit {
+    opacity: 0.35;
+    translate: var(--dx) calc(var(--dy) * 0.5);
+  }
+}
+
+@keyframes removed-card-drift {
+  0%,
+  100% {
+    translate: 18px -6px;
+    rotate: 5deg;
+  }
+  50% {
+    translate: 22px -14px;
+    rotate: 6.5deg;
+  }
+}
+
+@keyframes removed-card-bit {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    rotate: 140deg;
+  }
+}
