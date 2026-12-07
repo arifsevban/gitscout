@@ -25,6 +25,7 @@ export function LeaguePage({ code }: { code: string }) {
   const { data: league } = useLeague(code)
   const { data: viewer, isPending } = useViewer()
   const isMember = league.members.some((member) => member.login === viewer?.login)
+  const showJoin = !isPending && !isMember
   const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
   const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
   const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
@@ -40,7 +41,12 @@ export function LeaguePage({ code }: { code: string }) {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {!isPending && !isMember ? <LeagueJoinBox league={league} /> : null}
+      {/* Beside the leader on wide screens; first thing on narrow ones, where that column doesn't show. */}
+      {showJoin ? (
+        <div className={leader ? "md:hidden" : undefined}>
+          <LeagueJoinBox league={league} />
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PageHeader eyebrow={`${m.league_title()} · ${month}`} title={league.name}>
@@ -57,10 +63,14 @@ export function LeaguePage({ code }: { code: string }) {
       </div>
 
       <div
-        className={leader ? "grid gap-5 md:grid-cols-[1fr_15rem] md:items-start" : "flex flex-col"}
+        className={
+          leader
+            ? "grid gap-5 md:grid-cols-[1fr_18rem] md:items-start lg:grid-cols-[1fr_20rem]"
+            : "flex flex-col"
+        }
       >
         {/* A label of the same height as the leader's, so the table and the card start level. */}
-        <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           {leader ? (
             <p className={`${COLUMN_LABEL} max-md:hidden`}>{m.league_board_heading()}</p>
           ) : null}
@@ -99,6 +109,7 @@ export function LeaguePage({ code }: { code: string }) {
                 <PlayerCardMedium player={leader.player} />
               </div>
             </figure>
+            {showJoin ? <LeagueJoinBox league={league} className="p-5" /> : null}
             {isMember ? (
               <div className="surface flex w-full flex-col gap-3 p-4">
                 <p className="text-xs text-balance text-muted-foreground">
