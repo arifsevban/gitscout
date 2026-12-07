@@ -12,6 +12,7 @@ import { LeaderboardLead } from "@/features/scout/components/LeaderboardLead"
 import { LeaderboardResultStatus } from "@/features/scout/components/LeaderboardResultStatus"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
+import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityFilterChips } from "@/features/scout/components/RarityFilterChips"
 import { RoleFilterMenu } from "@/features/scout/components/RoleFilterMenu"
@@ -46,6 +47,7 @@ export function LeaderboardPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
+      <PageBackdrop />
       <PageHeader title={m.leaderboard_title()}>
         {facets.total > 0 ? (
           <LeaderboardLead total={facets.total} rarityCounts={facets.rarityCounts} />

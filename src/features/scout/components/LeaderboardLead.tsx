@@ -39,8 +39,12 @@ export function LeaderboardLead({ total, rarityCounts }: LeaderboardLeadProps) {
           </span>
         )
       })}{" "}
-      {m.leaderboard_lead_cards()} {m.leaderboard_lead_refresh({ days: REFRESH.maxAgeDays })}{" "}
-      {m.leaderboard_lead_risers()}
+      {m.leaderboard_lead_cards()}
+      {/* Phones skip the schedule notes, so the table starts within the first screen. */}
+      <span className="max-sm:hidden">
+        {" "}
+        {m.leaderboard_lead_refresh({ days: REFRESH.maxAgeDays })} {m.leaderboard_lead_risers()}
+      </span>
     </p>
   )
 }

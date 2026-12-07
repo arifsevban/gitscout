@@ -2790,6 +2790,19 @@
   mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
 }
 
+/* The main pages' backdrop (`PageBackdrop`): the same ground, hung from the top of the page instead of sized by a
+   hero. Gold is pinned, since rarity chips and cards on those pages would otherwise pick the tint. */
+.home-hero-bg.page-backdrop {
+  --tier: #e9bf55;
+  top: 0;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 36rem;
+  translate: none;
+}
+
 /* The profile foot's get-your-card band: the home hero's dots, boxed in a band; the viewed card's tier only
    colours the count line. */
 .cta-band {
