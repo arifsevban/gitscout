@@ -8,6 +8,7 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { buttonVariants } from "@/components/ui/button"
 import { AiTools } from "@/features/scout/components/AiTools"
 import { BadgeList } from "@/features/scout/components/BadgeList"
@@ -226,6 +227,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} placement="profile" />
           <SeasonLinks login={player.login} seasons={player.seasons} />
+          {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
+          <GithubStarLink placement="profile" className="self-center" />
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
