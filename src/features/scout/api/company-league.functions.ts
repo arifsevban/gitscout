@@ -40,11 +40,11 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import { usesSampleData } from "@/env.server"
 
 /**
- * Points come from calendars that refresh daily at best, so the companies and friend leagues are read together
+ * Company points come from calendars that refresh daily at best, so the companies and friend leagues are read together
  * twice an hour, for every server through the shared cache. Joins, leaves and requests are read on every request.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v2"
+const SHARED_KEY = "company-leagues:v3"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),

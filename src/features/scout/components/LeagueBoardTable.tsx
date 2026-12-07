@@ -156,7 +156,7 @@ function Legend() {
     }
   ]
   return (
-    <dl className="grid gap-1.5 px-1 text-xs text-muted-foreground sm:grid-cols-3 sm:gap-4">
+    <dl className="flex flex-col gap-1.5 px-1 text-xs text-muted-foreground">
       {items.map((item) => (
         <div key={item.term} className="flex gap-1.5">
           <dt className="flex h-4 shrink-0 items-center gap-1 font-medium text-foreground">
