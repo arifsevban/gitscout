@@ -15,7 +15,6 @@ import { cn } from "cn"
 import { SESSION } from "@/constants/account.constants"
 import { FRIEND_LEAGUE_PUBLIC_MIN } from "@/constants/league.constants"
 
-import { FieldInfo } from "@/features/scout/components/FieldInfo"
 import * as m from "@/paraglide/messages.js"
 
 type Visibility = "public" | "limited" | "you" | "nobody"
@@ -193,84 +192,119 @@ function privacyGroups(): PrivacyGroup[] {
   ]
 }
 
+function VisibilityBadge({ visibility }: { visibility: Visibility }) {
+  const { icon: Icon, tone } = VISIBILITY[visibility]
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
+        tone
+      )}
+    >
+      <Icon aria-hidden className="size-3" />
+      {visibilityLabel(visibility)}
+    </span>
+  )
+}
+
+/** One line under a row: an icon the legend explains, with the same label kept for screen readers. */
+function RowLine({ icon: Icon, label, text }: { icon: LucideIcon; label: string; text: string }) {
+  return (
+    <p className="flex items-start gap-1.5 text-pretty text-foreground/70">
+      <Icon aria-hidden className="mt-1 size-3 shrink-0 text-muted-foreground" />
+      <span>
+        <span className="sr-only">{label}: </span>
+        {text}
+      </span>
+    </p>
+  )
+}
+
 function PrivacyRowItem({ row }: { row: PrivacyRow }) {
   const label = visibilityLabel(row.visibility)
-  const { icon: VisibilityIcon, tone } = VISIBILITY[row.visibility]
-  const whoDetail = row.who === label ? null : row.who
   return (
-    <li className="flex flex-col gap-0.5 px-4 py-2.5 text-xs/5">
-      <div className="flex items-center justify-between gap-2">
+    <li className="flex flex-col gap-1 px-4 py-3 text-xs/5">
+      <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-balance">{row.name}</p>
-        <span className="flex shrink-0 items-center gap-0.5">
-          {/* The full answer opens over the page, so nothing below moves. */}
-          {row.detail || whoDetail ? (
-            <FieldInfo label={row.name}>
-              <span className="flex flex-col gap-2">
-                {row.detail ? <span>{row.detail}</span> : null}
-                {whoDetail ? (
-                  <span className="flex items-start gap-1.5">
-                    <VisibilityIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
-                    {whoDetail}
-                  </span>
-                ) : null}
-              </span>
-            </FieldInfo>
-          ) : null}
-          <span
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium whitespace-nowrap ring-1 ring-inset",
-              tone
-            )}
-          >
-            <span className="sr-only">{m.about_privacy_col_who()}: </span>
-            <VisibilityIcon aria-hidden className="size-3" />
-            {label}
-          </span>
+        <span className="flex">
+          <span className="sr-only">{m.about_privacy_col_who()}: </span>
+          <VisibilityBadge visibility={row.visibility} />
         </span>
       </div>
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-pretty text-muted-foreground">
-        <span className="inline-flex items-start gap-1.5">
-          <Target aria-hidden className="mt-1 size-3 shrink-0" />
-          <span className="sr-only">{m.about_privacy_col_why()}: </span>
-          {row.why}
-        </span>
-        <span className="inline-flex items-start gap-1.5">
-          <Clock aria-hidden className="mt-1 size-3 shrink-0" />
-          <span className="sr-only">{m.about_privacy_col_keep()}: </span>
-          {row.keep}
-        </span>
-      </p>
+      {row.detail ? <p className="text-pretty text-muted-foreground">{row.detail}</p> : null}
+      {row.who === label ? null : (
+        <RowLine
+          icon={VISIBILITY[row.visibility].icon}
+          label={m.about_privacy_col_who()}
+          text={row.who}
+        />
+      )}
+      <RowLine icon={Target} label={m.about_privacy_col_why()} text={row.why} />
+      <RowLine icon={Clock} label={m.about_privacy_col_keep()} text={row.keep} />
     </li>
   )
 }
 
+/** Explains the badges and the two row icons once, above the cards. */
+function PrivacyLegend() {
+  return (
+    <div
+      aria-hidden
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
+    >
+      <span className="flex flex-wrap items-center gap-1.5">
+        {m.about_privacy_col_who()}:
+        {(["public", "limited", "you", "nobody"] as const).map((visibility) => (
+          <VisibilityBadge key={visibility} visibility={visibility} />
+        ))}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Target className="size-3.5" />
+        {m.about_privacy_col_why()}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <Clock className="size-3.5" />
+        {m.about_privacy_col_keep()}
+      </span>
+    </div>
+  )
+}
+
 /**
- * What Gitscout keeps, in three always-open group cards with compact rows: each row shows what, who sees it,
- * why and for how long; longer notes open in a popover so the page never shifts.
+ * What Gitscout keeps, in three always-open group cards: each row tells what, who sees it, why and for how long,
+ * and a legend above explains the badges and icons.
  */
 export function PrivacyGroups() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      {privacyGroups().map((group) => (
-        <section key={group.id} aria-labelledby={`privacy-${group.id}`} className="surface">
-          <header className="flex items-center gap-3 border-b px-4 py-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
-              <group.icon aria-hidden className="size-4.5" />
-            </span>
-            <span className="flex flex-col">
-              <h2 id={`privacy-${group.id}`} className="text-sm font-semibold text-balance">
-                {group.title}
-              </h2>
-              <span className="text-xs text-pretty text-muted-foreground">{group.lead}</span>
-            </span>
-          </header>
-          <ul className="divide-y">
-            {group.rows.map((row) => (
-              <PrivacyRowItem key={row.id} row={row} />
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div className="flex flex-col gap-4">
+      <PrivacyLegend />
+      {/* Columns rather than a grid: the cards differ in length, and a grid would leave a gap under the shorter one. */}
+      <div className="gap-4 md:columns-2">
+        {privacyGroups().map((group) => (
+          <section
+            key={group.id}
+            aria-labelledby={`privacy-${group.id}`}
+            className="surface mb-4 break-inside-avoid"
+          >
+            <header className="flex items-center gap-3 border-b px-4 py-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+                <group.icon aria-hidden className="size-4.5" />
+              </span>
+              <span className="flex flex-col">
+                <h2 id={`privacy-${group.id}`} className="text-sm font-semibold text-balance">
+                  {group.title}
+                </h2>
+                <span className="text-xs text-pretty text-muted-foreground">{group.lead}</span>
+              </span>
+            </header>
+            <ul className="divide-y">
+              {group.rows.map((row) => (
+                <PrivacyRowItem key={row.id} row={row} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   )
 }
