@@ -1,4 +1,4 @@
-import { Mail } from "lucide-react"
+import { LoaderCircle, Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
@@ -12,6 +12,8 @@ import * as m from "@/paraglide/messages.js"
 export function EmailPrefsSection() {
   const { prefs, loaded } = useEmailPrefs()
   const update = useUpdateEmailPrefs()
+  // The ticks show the new choice at once while it saves, so the click never looks ignored.
+  const shown = update.isPending ? { ...prefs, ...update.variables } : prefs
 
   return (
     <section
@@ -23,11 +25,20 @@ export function EmailPrefsSection() {
         <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
           <Mail aria-hidden className="size-4" />
           {m.settings_email_title()}
+          {update.isPending ? (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
+            >
+              <LoaderCircle aria-hidden className="size-3 motion-safe:animate-spin" />
+              {m.settings_saving()}
+            </span>
+          ) : null}
         </h2>
         <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>
       </div>
       <EmailPrefsFields
-        value={prefs}
+        value={shown}
         disabled={!loaded || update.isPending}
         onChange={(change) =>
           update.mutate(change, {
