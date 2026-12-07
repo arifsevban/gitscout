@@ -52,7 +52,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label={m.nav_label()}
-          className="relative z-10 flex flex-1 items-center gap-3 min-[360px]:gap-4 md:ml-4 lg:ml-6 lg:gap-5"
+          className="relative z-10 ml-2 flex flex-1 items-center gap-3 min-[360px]:gap-4 md:ml-4 lg:ml-6 lg:gap-5"
         >
           {/* The season leads while it runs, in the same colour as the rest; on phones it takes its short name and
               the logo drops its wordmark, so the bar never overflows. */}
