@@ -3,6 +3,7 @@ import { useEffect } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 
+import { COMPANY_LEAGUE_MIN } from "@/constants/league.constants"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
@@ -11,7 +12,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { Button } from "@/components/ui/button"
 import { AiToolIcon } from "@/features/scout/components/AiToolIcon"
 import { PageHeader } from "@/features/scout/components/PageHeader"
-import { PrivacyTable } from "@/features/scout/components/PrivacyTable"
+import { PrivacyGroups } from "@/features/scout/components/PrivacyGroups"
 import { RemovedCard } from "@/features/scout/components/RemovedCard"
 import { RichInlineText } from "@/features/scout/components/RichText"
 import {
@@ -50,8 +51,8 @@ export function PrivacyPage() {
         <p className="font-mono text-pretty text-muted-foreground">{m.about_privacy_intro()}</p>
       </PageHeader>
 
-      <div className="flex max-w-3xl flex-col gap-4">
-        <PrivacyTable />
+      <div className="flex flex-col gap-4">
+        <PrivacyGroups />
         <p className={bodyClass}>
           <RichInlineText text={m.about_privacy_processors()} />
         </p>
@@ -91,6 +92,23 @@ export function PrivacyPage() {
           >
             {m.about_privacy_ai_settings()}
           </Link>
+        </p>
+      </section>
+
+      {/* The company FAQ links here. */}
+      <section
+        id="company-leagues"
+        aria-labelledby="company-leagues-title"
+        className="flex max-w-3xl scroll-mt-6 flex-col gap-1"
+      >
+        <h2 id="company-leagues-title" className="text-base font-semibold text-balance">
+          {m.about_privacy_company_title()}
+        </h2>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_privacy_company_body({ min: COMPANY_LEAGUE_MIN })} />
+        </p>
+        <p className={bodyClass}>
+          <RichInlineText text={m.about_privacy_company_leave()} />
         </p>
       </section>
 
