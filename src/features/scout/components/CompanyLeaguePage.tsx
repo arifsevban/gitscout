@@ -1,4 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
+import { BadgeCheck } from "lucide-react"
+import { cn } from "cn"
+
+import { avatarSrc } from "@/helpers/avatar-src"
+import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -6,20 +12,20 @@ import { GithubMark } from "@/components/shared/GithubMark"
 import { companyLeagueQueryOptions } from "@/features/scout/api/league.queries"
 import { CompanyJoinBox } from "@/features/scout/components/CompanyJoinBox"
 import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
-import { LeagueRow } from "@/features/scout/components/LeagueRow"
 import { PageHeader } from "@/features/scout/components/PageHeader"
+import { RarityChip } from "@/features/scout/components/RarityChip"
 import { sameLogin } from "@/features/scout/helpers/same-login"
+import type { CompanyMember } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * A company's league: everyone whose GitHub profile names it, ranked by this month's points. The table is the
- * same for everyone; where the viewer stands in it is asked for in the browser.
+ * A company's league: everyone whose GitHub profile names it, highest card first, with no monthly points. The
+ * list is the same for everyone; the race among verified members is asked for in the browser, by them only.
  */
 export function CompanyLeaguePage({ slug }: { slug: string }) {
   const { data: league } = useSuspenseQuery(companyLeagueQueryOptions(slug))
   const { data: viewer } = useViewer()
-  const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
   const month = new Intl.DateTimeFormat(getLocale(), {
     month: "long",
     year: "numeric",
@@ -45,8 +51,7 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
           <p>
             {m.company_league_meta({
               members: league.members.length,
-              verified: league.verified,
-              days: league.daysLeft
+              verified: league.verified
             })}
           </p>
           {league.org ? (
@@ -70,10 +75,9 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
 
       <ol className="surface flex flex-col divide-y overflow-hidden">
         {league.members.map((member) => (
-          <LeagueRow
+          <MemberRow
             key={member.login}
             member={member}
-            max={max}
             isViewer={sameLogin(member.login, viewer?.login)}
           />
         ))}
@@ -81,5 +85,45 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
 
       <p className="text-xs text-balance text-muted-foreground">{m.company_league_rules()}</p>
     </main>
+  )
+}
+
+/** A person and their card, without a place number: the order is by rating, not a race. */
+function MemberRow({ member, isViewer }: { member: CompanyMember; isViewer: boolean }) {
+  const { player, login } = member
+  return (
+    <li>
+      <Link
+        to="/{-$lang}/u/$username"
+        params={{ lang: getLangParam(), username: login }}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset sm:px-4",
+          isViewer && "bg-muted/60"
+        )}
+      >
+        <img
+          src={avatarSrc(player.avatarUrl, 36)}
+          alt=""
+          width={36}
+          height={36}
+          loading="lazy"
+          className="size-9 shrink-0 rounded-full bg-muted"
+        />
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="truncate text-sm font-medium">{player.name}</span>
+          {player.verified ? (
+            <BadgeCheck
+              role="img"
+              aria-label={m.league_verified_member()}
+              className="size-3.5 shrink-0 self-center text-verified"
+            />
+          ) : null}
+          {isViewer ? (
+            <span className="shrink-0 text-xs text-muted-foreground">{m.league_you()}</span>
+          ) : null}
+        </span>
+        <RarityChip ovr={player.ovr} rarity={player.rarity} size="sm" />
+      </Link>
+    </li>
   )
 }

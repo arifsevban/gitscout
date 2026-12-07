@@ -46,10 +46,14 @@ export type LeagueBoardEntry = {
   members: number
   /** Members with a verified account: how many people are really taking part. */
   verified: number
-  /** The average of the best `LEAGUE_SCORE_TOP` members' points this month. */
-  score: number
-  rank: number
-  /** The top members' faces; empty for a friend league. */
+  /**
+   * The average of the best `LEAGUE_SCORE_TOP` taking part this month; null for a company league with fewer than
+   * `LEAGUE_ACTIVE_MIN` verified members, whose people never chose to race.
+   */
+  score: number | null
+  /** Null with the score: those leagues are listed alphabetically after the ranked ones. */
+  rank: number | null
+  /** The highest-rated members' faces; empty for a friend league. */
   faces: LeagueFace[]
   /** A friend league's top members as one letter each, so the row isn't empty without giving them away. */
   initials: string[]
@@ -63,7 +67,13 @@ export type LeagueBoard = {
   entries: LeagueBoardEntry[]
 }
 
-/** A company's league as anyone sees it. */
+/** One person on a company's public list: who they are and their card, never their monthly points. */
+export type CompanyMember = {
+  login: string
+  player: ListPlayer
+}
+
+/** A company's league as anyone sees it: its people by card rating, with no monthly points or places. */
 export type CompanyLeague = {
   slug: string
   name: string
@@ -72,8 +82,14 @@ export type CompanyLeague = {
   /** That GitHub account's login. */
   org: string | null
   month: string
-  daysLeft: number
   verified: number
+  members: CompanyMember[]
+}
+
+/** The monthly race among a company's verified members, only for one of them. */
+export type CompanyRace = {
+  month: string
+  daysLeft: number
   members: LeagueMember[]
 }
 
@@ -96,6 +112,7 @@ export type PlayerCompanyLeague = {
   slug: string
   name: string
   logo: string | null
-  rank: number
+  /** Their place among the company's verified members; only the person themselves gets it. */
+  rank: number | null
   members: number
 }

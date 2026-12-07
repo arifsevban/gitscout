@@ -13,20 +13,23 @@ vi.mock("@/hooks/use-viewer", () => ({
   useStartGithubLogin: vi.fn()
 }))
 
+vi.mock("@/features/scout/components/CompanyRace", () => ({
+  CompanyRace: () => <p>race</p>
+}))
+
 const league: CompanyLeague = {
   slug: "trendyol",
   name: "Trendyol",
   logo: null,
   org: "Trendyol",
   month: "2026-12-01",
-  daysLeft: 24,
   verified: 2,
-  members: [{ login: "ada", player: {} as ListPlayer, points: 12, rank: 1 }]
+  members: [{ login: "ada", player: {} as ListPlayer }]
 }
 
-const viewing = (login: string | undefined) =>
+const viewing = (login: string | undefined, eligible = false) =>
   vi.mocked(useViewer).mockReturnValue({
-    data: login ? { login } : undefined,
+    data: login ? { login, eligible } : undefined,
     isPending: false
   } as unknown as ReturnType<typeof useViewer>)
 
@@ -39,12 +42,27 @@ describe("CompanyJoinBox", () => {
     } as unknown as ReturnType<typeof useStartGithubLogin>)
   })
 
-  it("tells someone in the table their GitHub profile put them there", () => {
+  it("tells someone on the list their GitHub profile put them there", () => {
     viewing("ada")
     renderWithProviders(<CompanyJoinBox league={league} />)
 
     expect(screen.getByText(/github profile says trendyol/i)).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.queryByText("race")).not.toBeInTheDocument()
+  })
+
+  it("shows the race only to a verified member", () => {
+    viewing("ada", true)
+    renderWithProviders(<CompanyJoinBox league={league} />)
+
+    expect(screen.getByText("race")).toBeInTheDocument()
+  })
+
+  it("keeps the race from a verified person outside the company", () => {
+    viewing("linus", true)
+    renderWithProviders(<CompanyJoinBox league={league} />)
+
+    expect(screen.queryByText("race")).not.toBeInTheDocument()
   })
 
   it("points someone outside the table to the company field", () => {
@@ -59,7 +77,7 @@ describe("CompanyJoinBox", () => {
     renderWithProviders(<CompanyJoinBox league={league} />)
 
     expect(screen.getByRole("button", { name: /github/i })).toBeInTheDocument()
-    expect(screen.getByText(/verified check/i)).toBeInTheDocument()
+    expect(screen.getByText(/monthly contribution race/i)).toBeInTheDocument()
   })
 
   it("invites a visitor to be the first verified member of a league without one", () => {

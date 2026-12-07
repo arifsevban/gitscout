@@ -7,14 +7,15 @@ import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 import { GithubMark } from "@/components/shared/GithubMark"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CompanyRace } from "@/features/scout/components/CompanyRace"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import type { CompanyLeague } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Where the viewer stands in a company's league, worked out from the table itself: the GitHub company field
- * is the only way in, so there is nothing to ask the server. A visitor gets what signing in adds.
+ * Where the viewer stands in a company's league, worked out from the public list: the GitHub company field is
+ * the only way in. A verified member gets the monthly race; a visitor gets what signing in adds.
  */
 export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   const { data: viewer, isPending } = useViewer()
@@ -22,6 +23,7 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   if (isPending) return <Skeleton className="h-20 w-full max-w-2xl rounded-xl" />
   if (!viewer) return <SignIn league={league} />
   if (league.members.some((member) => sameLogin(member.login, viewer.login))) {
+    if (viewer.eligible) return <CompanyRace slug={league.slug} />
     return <Note text={m.company_join_github({ name: league.name })} />
   }
   return <Note text={m.company_join_outside({ org: league.org ?? league.name })} />
