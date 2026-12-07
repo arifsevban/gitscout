@@ -2815,6 +2815,101 @@
   }
 }
 
+/* The profile foot's small cards: each one keeps a single accent, so the column reads as a set of different
+   suggestions rather than a grid of identical boxes. Like `--tier` above, the hues are fixed brand colours. */
+@layer components {
+  .prompt-card {
+    --tone: var(--muted-foreground);
+    /* A soft glow behind the big corner icon; it stays faint so the copy keeps its contrast. */
+    background-image: radial-gradient(
+      120% 90% at 100% 100%,
+      color-mix(in oklab, var(--tone) 10%, transparent),
+      transparent 60%
+    );
+  }
+
+  .prompt-card[data-tone="dream-team"] {
+    --tone: #8fd14f;
+  }
+
+  /* Teal rather than trophy gold: gold would sit next to the support card's yellow in the owner's column. */
+  .prompt-card[data-tone="league"] {
+    --tone: #2fcdbd;
+  }
+
+  .prompt-card[data-tone="duel"] {
+    --tone: #f2643d;
+  }
+
+  .prompt-card[data-tone="birthday"] {
+    --tone: #f17fb0;
+  }
+
+  .prompt-card[data-tone="email"] {
+    --tone: #4ea4f5;
+  }
+
+  /* Buy Me a Coffee's yellow, with an edge that shows at rest: it is the one ask on the page. */
+  .prompt-card[data-tone="support"] {
+    --tone: #ffdd00;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--tone) 32%, transparent),
+      0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .prompt-card-icon {
+    rotate: -12deg;
+    transition:
+      rotate 400ms var(--ease-out),
+      scale 400ms var(--ease-out);
+  }
+
+  /* Touch screens get no hover, so a press darkens the card instead. Only the card moves, never the link,
+     so the stretched link keeps covering the whole card mid-press. */
+  .prompt-card:active {
+    background-color: color-mix(in oklab, var(--card) 88%, var(--background));
+  }
+
+  /* The whole column lifts the same way, the get-your-card box included, so it reads as one system. */
+  .prompt-lift {
+    transition:
+      transform 300ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-lift:active {
+      translate: 0 1px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .prompt-lift:hover {
+      transform: translateY(-2px) rotate(-0.4deg);
+    }
+
+    /* Inside the hover query too, so the tinted edge doesn't stick after a tap on a touch screen. */
+    .prompt-card:hover {
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--tone) 45%, transparent),
+        0 12px 28px -18px color-mix(in oklab, var(--tone) 60%, transparent);
+    }
+
+    .prompt-card:hover .prompt-card-icon {
+      /* Small enough that even the turned icon stays inside the corner the copy's end padding leaves free. */
+      rotate: -16deg;
+      scale: 1.04;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prompt-lift,
+    .prompt-card-icon {
+      transition: none;
+    }
+  }
+}
+
 /* The home and recap heroes draw the same dots on a canvas that reacts to the pointer, so the CSS texture steps aside. */
 .home-hero-bg:has(.home-hero-dots)::after {
   content: none;
