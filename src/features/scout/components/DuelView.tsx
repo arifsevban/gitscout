@@ -318,7 +318,7 @@ function DuelCorner({ player, isWinner, side, picker, socialLinks, animateIn }: 
     // Geniş ekranda kartlar yerinde kalır, ortadaki maç özeti kayar.
     <div
       className={cn(
-        "flex-col items-center gap-3 max-lg:hidden lg:sticky lg:top-6 lg:flex",
+        "flex-col items-center gap-3 max-lg:hidden lg:sticky lg:top-[calc(var(--site-header-h)+--spacing(6))] lg:flex",
         animateIn && (side === "left" ? "duel-enter-left" : "duel-enter-right")
       )}
     >

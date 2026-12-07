@@ -383,7 +383,7 @@ export function LeaderboardTable({
     <div className="surface relative overflow-x-auto lg:overflow-visible">
       <table className={cn("w-full text-sm", statsShown && "min-w-180")}>
         <caption className="sr-only">{m.table_caption()}</caption>
-        <thead className="text-xs text-muted-foreground uppercase lg:sticky lg:top-0 lg:z-10">
+        <thead className="text-xs text-muted-foreground uppercase lg:sticky lg:top-(--site-header-h) lg:z-10">
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => {

@@ -175,8 +175,20 @@
     @apply border-border outline-ring;
   }
 
+  /* The sticky site header's height: page anchors and other sticky parts sit below it. */
+  :root {
+    --site-header-h: 3.5rem;
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --site-header-h: 3.75rem;
+    }
+  }
+
   html {
     @apply scroll-smooth;
+    scroll-padding-top: var(--site-header-h);
     /* Short and tall pages keep the same width, so the layout does not shift between them. */
     scrollbar-gutter: stable;
   }
@@ -2923,6 +2935,21 @@
   color: var(--foreground);
   /* Down past the card, fading gradually from the top. */
   mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
+}
+
+/* Behind the header the dots step back, so the pointer's glow never sits under the nav links. The header ends
+   5.5rem below the canvas top; from there the dots fade in as gradually as they fade out at the bottom. */
+.home-hero-bg .home-hero-dots {
+  mask-image:
+    linear-gradient(
+      transparent 3.5rem,
+      rgb(0 0 0 / 0.1) 5.5rem,
+      rgb(0 0 0 / 0.3) 7.5rem,
+      rgb(0 0 0 / 0.6) 10rem,
+      #000 13rem
+    ),
+    linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
+  mask-composite: intersect;
 }
 
 /*
