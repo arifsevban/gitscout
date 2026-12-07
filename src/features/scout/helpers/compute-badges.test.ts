@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { ACT } from "@/features/scout/constants/scoring.constants"
+import { summarizeCommits } from "@/features/scout/helpers/commit-summary"
 import { computeBadges } from "@/features/scout/helpers/compute-badges"
 import type {
   ActiveRepo,
@@ -233,5 +234,41 @@ describe("computeBadges — threshold badges", () => {
     expect(badges).toContainEqual({ id: "documenter", values: { total: 5, documented: 4 } })
     expect(badges).toContainEqual({ id: "veteran", values: { years: 10 } })
     expect(badges).toContainEqual({ id: "regular", values: { weeks: 40 } })
+  })
+})
+
+describe("computeBadges — stored commit summary", () => {
+  const sample = [
+    ...Array.from({ length: 12 }, (_, i) => makeCommit(`2026-11-0${(i % 5) + 2}T02:00:00Z`)),
+    ...Array.from({ length: 10 }, (_, i) => makeCommit(`2026-11-0${(i % 5) + 2}T07:00:00Z`, "wip")),
+    ...Array.from({ length: 10 }, (_, i) => makeCommit(`2026-11-${(i % 2) + 21}T14:00:00Z`))
+  ]
+
+  it("gives the same badges from the summary as from the commits it was counted from", () => {
+    const clock = { offsetMinutes: 0 }
+    const fromCommits = computeBadges(makeFacts({ commits: sample }), clock, NOW)
+    const fromSummary = computeBadges(
+      makeFacts({ commits: undefined, commitSummary: summarizeCommits(sample, clock) }),
+      clock,
+      NOW
+    )
+
+    expect(fromSummary).toEqual(fromCommits)
+    expect(fromSummary.map((badge) => badge.id)).toEqual(
+      expect.arrayContaining(["night-owl", "early-bird", "weekend-warrior"])
+    )
+  })
+
+  it("gives no time badge from a summary counted without a local offset", () => {
+    const facts = makeFacts({ commits: undefined, commitSummary: summarizeCommits(sample, null) })
+
+    const ids = computeBadges(facts, { offsetMinutes: 0 }, NOW).map((badge) => badge.id)
+
+    expect(ids).not.toContain("night-owl")
+    expect(ids).not.toContain("weekend-warrior")
+  })
+
+  it("handles a record with neither commits nor a summary", () => {
+    expect(() => computeBadges(makeFacts({ commits: undefined }), null, NOW)).not.toThrow()
   })
 })

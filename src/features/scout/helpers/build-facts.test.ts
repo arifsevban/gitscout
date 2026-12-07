@@ -309,7 +309,7 @@ describe("buildFacts", () => {
       checkStates: ["SUCCESS"]
     })
     // Sorted newest-first, merge/other-author commits dropped, sliced to commitSampleSize=1.
-    expect(facts.commits.map((c) => c.sha)).toEqual(["444"])
+    expect(facts.commits?.map((c) => c.sha)).toEqual(["444"])
     expect(facts.calendar).toEqual([
       { date: "2026-11-22", count: 2 },
       { date: "2026-11-23", count: 0 }

@@ -92,16 +92,28 @@ const playerFactsSchema = z.object({
       userCommitsLastYear: z.number()
     })
   ),
-  commits: z.array(
-    z.object({
-      repo: z.string(),
-      sha: z.string().default(""),
-      isMerge: z.boolean().default(false),
-      message: z.string(),
-      date: z.string(),
-      changedFiles: z.number().nullable()
+  commits: z
+    .array(
+      z.object({
+        repo: z.string(),
+        sha: z.string().default(""),
+        isMerge: z.boolean().default(false),
+        message: z.string(),
+        date: z.string(),
+        changedFiles: z.number().nullable()
+      })
+    )
+    .optional(),
+  commitSummary: z
+    .object({
+      sampled: z.number(),
+      night: z.number(),
+      early: z.number(),
+      weekend: z.number(),
+      conventional: z.number(),
+      timed: z.boolean()
     })
-  ),
+    .optional(),
   calendar: z.array(z.object({ date: z.string(), count: z.number() })),
   yearly: z.array(
     z.object({ year: z.number(), total: z.number(), reviews: z.number().optional() })

@@ -57,7 +57,7 @@ describe("storedPlayerSchema", () => {
       facts: minimalFacts
     })
 
-    expect(parsed.facts.commits[0]).toMatchObject({ sha: "", isMerge: false })
+    expect(parsed.facts.commits?.[0]).toMatchObject({ sha: "", isMerge: false })
   })
 })
 
