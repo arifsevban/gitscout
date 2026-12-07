@@ -27,11 +27,7 @@ vi.mock("@/features/scout/api/league.functions", () => ({
 vi.mock("@/features/scout/api/company-league.functions", () => ({
   getLeagueBoard: vi.fn(),
   getCompanyLeague: vi.fn(),
-  getCompanyMembership: vi.fn(),
-  getPlayerCompanyLeague: vi.fn(),
-  requestCompanyLeague: vi.fn(),
-  leaveCompanyLeague: vi.fn(),
-  answerCompanyRequest: vi.fn()
+  getPlayerCompanyLeague: vi.fn()
 }))
 
 const face = (login: string) => ({

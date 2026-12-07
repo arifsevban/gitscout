@@ -25,14 +25,6 @@ export type FriendLeagueRow = {
   members: { githubId: number; login: string; points: number }[]
 }
 
-export type CompanyException = {
-  slug: string
-  githubId: number
-  login: string
-  status: "member" | "pending" | "left"
-  points: number
-}
-
 const pointsSql = (month: string, next: string) => getDb()`
   coalesce((
     select sum(least((d ->> 'count')::int, ${LEAGUE_DAILY_CAP}::int))
@@ -118,86 +110,4 @@ export async function getFriendLeagueRows(
       points: member.points
     }))
   }))
-}
-
-/** Postgres' "relation does not exist": the table's migration hasn't run where this build does. */
-const isMissingTable = (error: unknown) =>
-  typeof error === "object" && error !== null && "code" in error && error.code === "42P01"
-
-/**
- * Everyone let in, waiting or left out, for one company or all of them. The leagues work from the GitHub field
- * alone until the table exists, so a build that reaches a database before its migration still answers.
- */
-export async function getCompanyExceptions(
-  month: string,
-  next: string,
-  slug?: string
-): Promise<CompanyException[]> {
-  if (usesSampleData) return []
-  const sql = getDb()
-  try {
-    const rows = z
-      .array(
-        z.object({
-          slug: z.string(),
-          github_id: z.coerce.number(),
-          login: z.string(),
-          status: z.enum(["member", "pending", "left"]),
-          points: z.coerce.number()
-        })
-      )
-      .parse(
-        await sql`
-          select c.slug, c.github_id, a.login, c.status, ${pointsSql(month, next)} as points
-          from company_members c
-          join accounts a on a.github_id = c.github_id
-          left join players p on p.github_id = c.github_id
-          where a.login is not null ${slug ? sql`and c.slug = ${slug}` : sql``}
-          order by c.created_at
-        `
-      )
-    return rows.map((row) => ({
-      slug: row.slug,
-      githubId: row.github_id,
-      login: row.login,
-      status: row.status,
-      points: row.points
-    }))
-  } catch (error) {
-    if (!isMissingTable(error)) throw error
-    console.error("[company] company_members is missing; run its migration", error)
-    return []
-  }
-}
-
-/** Sets the person's standing in a company's league; `null` removes it, back to what GitHub says. */
-export async function setCompanyStatus(
-  slug: string,
-  githubId: number,
-  status: CompanyException["status"] | null,
-  approvedBy: number | null = null
-): Promise<void> {
-  const sql = getDb()
-  if (status === null) {
-    await sql`delete from company_members where slug = ${slug} and github_id = ${githubId}`
-    return
-  }
-  await sql`
-    insert into company_members (slug, github_id, status, approved_by)
-    values (${slug}, ${githubId}, ${status}, ${approvedBy})
-    on conflict (slug, github_id) do update
-      set status = excluded.status, approved_by = excluded.approved_by, created_at = now()
-  `
-}
-
-/** What the person's own GitHub profile says about where they work, from their saved card. */
-export async function getOwnCompany(githubId: number): Promise<string | null> {
-  if (usesSampleData) return null
-  const sql = getDb()
-  const [row] = z
-    .array(z.object({ company: z.string().nullable() }))
-    .parse(
-      await sql`select p.facts ->> 'company' as company from players p where p.github_id = ${githubId}`
-    )
-  return row?.company ?? null
 }

@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query"
 
 import {
   getCompanyLeague,
-  getCompanyMembership,
   getLeagueBoard,
   getPlayerCompanyLeague
 } from "@/features/scout/api/company-league.functions"
@@ -39,14 +38,6 @@ export const companyLeagueQueryOptions = (slug: string) =>
     queryKey: leagueKeys.company(slug),
     queryFn: ({ signal }) => getCompanyLeague({ data: { slug }, signal }),
     staleTime: 5 * MINUTE_MS
-  })
-
-/** Only in the browser and only for a signed-in person, like their own leagues. */
-export const companyMembershipQueryOptions = (slug: string) =>
-  queryOptions({
-    queryKey: leagueKeys.membership(slug),
-    queryFn: ({ signal }) => getCompanyMembership({ data: { slug }, signal }),
-    staleTime: MINUTE_MS
   })
 
 export const playerCompanyLeagueQueryOptions = (login: string) =>

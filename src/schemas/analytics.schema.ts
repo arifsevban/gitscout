@@ -129,15 +129,7 @@ export const DUEL_START_VIAS = [
 export type DuelStartVia = (typeof DUEL_START_VIAS)[number]
 
 /** A change to a friend league, as seen by the person making it. */
-export const LEAGUE_ACTIONS = [
-  "created",
-  "joined",
-  "left",
-  "deleted",
-  "company_requested",
-  "company_left",
-  "company_answered"
-] as const
+export const LEAGUE_ACTIONS = ["created", "joined", "left", "deleted"] as const
 
 export type LeagueAction = (typeof LEAGUE_ACTIONS)[number]
 

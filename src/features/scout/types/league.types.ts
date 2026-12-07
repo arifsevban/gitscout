@@ -63,11 +63,6 @@ export type LeagueBoard = {
   entries: LeagueBoardEntry[]
 }
 
-export type CompanyLeagueMember = LeagueMember & {
-  /** In because their GitHub profile names the company, rather than let in by a member. */
-  viaGithub: boolean
-}
-
 /** A company's league as anyone sees it. */
 export type CompanyLeague = {
   slug: string
@@ -79,20 +74,7 @@ export type CompanyLeague = {
   month: string
   daysLeft: number
   verified: number
-  members: CompanyLeagueMember[]
-}
-
-/** Where the signed-in person stands in one company's league; never cached between people. */
-export type CompanyMembership = {
-  /**
-   * `github`: their GitHub profile names the company. `member`: a member let them in. `pending`: waiting for
-   * one. `left`: GitHub puts them in but they asked to be left out. `none`: none of these.
-   */
-  state: "github" | "member" | "pending" | "left" | "none"
-  /** A verified member can let people in. */
-  canApprove: boolean
-  /** Requests waiting, only for someone who can approve them. */
-  requests: LeagueFace[]
+  members: LeagueMember[]
 }
 
 /** One company on a player's profile; `slug` is set when the company has a league to link to. */

@@ -8,18 +8,12 @@ import { useHintedSignedIn } from "@/hooks/use-signed-in-hint"
 import { useViewer } from "@/hooks/use-viewer"
 
 import {
-  answerCompanyRequest,
-  leaveCompanyLeague,
-  requestCompanyLeague
-} from "@/features/scout/api/company-league.functions"
-import {
   createLeague,
   deleteLeague,
   joinLeague,
   leaveLeague
 } from "@/features/scout/api/league.functions"
 import {
-  companyMembershipQueryOptions,
   leagueQueryOptions,
   myLeaguesQueryOptions,
   playerCompanyLeagueQueryOptions
@@ -83,25 +77,6 @@ export function useDeleteLeague() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: leagueKeys.mine() })
   })
 }
-
-/** Where the signed-in person stands in a company's league; asked only once someone is signed in. */
-export function useCompanyMembership(slug: string) {
-  const { data: viewer } = useViewer()
-  return useQuery({ ...companyMembershipQueryOptions(slug), enabled: Boolean(viewer) })
-}
-
-export const useRequestCompanyLeague = () =>
-  useLeagueMutation((slug: string) => requestCompanyLeague({ data: { slug } }), "company_requested")
-
-export const useLeaveCompanyLeague = () =>
-  useLeagueMutation((slug: string) => leaveCompanyLeague({ data: { slug } }), "company_left")
-
-export const useAnswerCompanyRequest = () =>
-  useLeagueMutation(
-    (input: { slug: string; login: string; accept: boolean }) =>
-      answerCompanyRequest({ data: input }),
-    "company_answered"
-  )
 
 /** The company league a player's GitHub profile puts them in, with their place in it. */
 export const usePlayerCompanyLeague = (login: string) =>

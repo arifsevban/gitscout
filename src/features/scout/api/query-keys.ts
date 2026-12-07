@@ -4,7 +4,6 @@ export const leagueKeys = {
   detail: (code: string) => [...leagueKeys.all, "detail", code] as const,
   board: () => [...leagueKeys.all, "board"] as const,
   company: (slug: string) => [...leagueKeys.all, "company", slug] as const,
-  membership: (slug: string) => [...leagueKeys.all, "membership", slug] as const,
   companyOf: (login: string) => [...leagueKeys.all, "company-of", login.toLowerCase()] as const
 }
 

@@ -1,6 +1,5 @@
 import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
-import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import {
@@ -10,20 +9,10 @@ import {
   LEAGUE_SCORE_TOP
 } from "@/constants/league.constants"
 
-import { getCurrentViewer } from "@/lib/auth.functions"
-import type { Viewer } from "@/lib/session"
 import { readShared, writeShared } from "@/lib/shared-cache"
 
-import {
-  getCompanyExceptions,
-  getCompanyPlayerRows,
-  getFriendLeagueRows,
-  getOwnCompany,
-  setCompanyStatus
-} from "@/features/scout/api/company-store"
-import type { CompanyException } from "@/features/scout/api/company-store"
+import { getCompanyPlayerRows, getFriendLeagueRows } from "@/features/scout/api/company-store"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
-import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewer-guard"
 import {
   companyLogo,
   companyName,
@@ -35,11 +24,10 @@ import { daysLeft, monthStart, rankMembers } from "@/features/scout/helpers/leag
 import { companySlugSchema } from "@/features/scout/schemas/league.schema"
 import type {
   CompanyLeague,
-  CompanyLeagueMember,
-  CompanyMembership,
   LeagueBoard,
   LeagueBoardEntry,
   LeagueFace,
+  LeagueMember,
   PlayerCompanies,
   PlayerCompanyLeague,
   ProfileCompany
@@ -49,7 +37,7 @@ import { usesSampleData } from "@/env.server"
 
 /**
  * Company points come from calendars that refresh daily at best, so the companies and friend leagues are read together
- * twice an hour, for every server through the shared cache. Joins, leaves and requests are read on every request.
+ * twice an hour, for every server through the shared cache.
  */
 const DATA_MS = 30 * 60_000
 const SHARED_KEY = "company-leagues:v6"
@@ -87,7 +75,7 @@ type DataPlayer = z.infer<typeof playerSchema>
 
 const nextMonth = (month: string) => monthStart(new Date(`${month}T00:00:00Z`), 1)
 
-/** Groups players by the company their GitHub field names. Small companies are kept: a guarantor can grow them. */
+/** Groups players by the company their GitHub field names; small companies are kept for their profiles. */
 async function loadData(month: string): Promise<CompanyData> {
   const next = nextMonth(month)
   // One after the other: the pooler connection can't take overlapping queries.
@@ -146,29 +134,6 @@ const cachedData = createServerOnlyFn(async (): Promise<CompanyData> => {
   local = await loading
   return local
 })
-
-type ResolvedMember = { githubId: number | null; login: string; points: number; viaGithub: boolean }
-
-/** Who is in a company: what GitHub says, minus those who left, plus those a member let in. */
-function resolveMembers(
-  players: readonly DataPlayer[],
-  exceptions: readonly CompanyException[]
-): ResolvedMember[] {
-  const left = new Set(exceptions.filter((row) => row.status === "left").map((row) => row.githubId))
-  const fromGithub = players
-    .filter((player) => player.githubId === null || !left.has(player.githubId))
-    .map((player) => ({ ...player, viaGithub: true }))
-  const known = new Set(fromGithub.map((player) => player.login.toLowerCase()))
-  const letIn = exceptions
-    .filter((row) => row.status === "member" && !known.has(row.login.toLowerCase()))
-    .map((row) => ({
-      githubId: row.githubId,
-      login: row.login,
-      points: row.points,
-      viaGithub: false
-    }))
-  return [...fromGithub, ...letIn]
-}
 
 const byLogin = (players: readonly ListPlayer[]) =>
   new Map(players.map((player) => [player.login.toLowerCase(), player]))
@@ -230,24 +195,17 @@ function boardEntry(
 export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
   async (): Promise<LeagueBoard> => {
     const data = await cachedData()
-    const next = nextMonth(data.month)
-    // One after the other: the pooler connection can't take overlapping queries.
-    const exceptions = await getCompanyExceptions(data.month, next)
     const players = byLogin(await cachedPlayers())
-    const companies = data.companies.flatMap((company) => {
-      const members = resolveMembers(
-        company.players,
-        exceptions.filter((row) => row.slug === company.slug)
-      )
-      return members.length >= COMPANY_LEAGUE_MIN
+    const companies = data.companies.flatMap((company) =>
+      company.players.length >= COMPANY_LEAGUE_MIN
         ? [
             {
-              ...boardEntry("company", company.slug, company.name, members, players),
+              ...boardEntry("company", company.slug, company.name, company.players, players),
               logo: companyLogo(company.org)
             }
           ]
         : []
-    })
+    )
     const friends = data.friends.map((league) => ({
       ...boardEntry("friend", league.key, league.name, league.members, players),
       logo: null
@@ -269,10 +227,8 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
 const findCompanyLeague = createServerOnlyFn(async (slug: string) => {
   const data = await cachedData()
   const company = data.companies.find((row) => row.slug === slug)
-  const exceptions = await getCompanyExceptions(data.month, nextMonth(data.month), slug)
-  const members = resolveMembers(company?.players ?? [], exceptions)
-  if (!company || members.length < COMPANY_LEAGUE_MIN) return null
-  return { data, company, exceptions, members }
+  if (!company || company.players.length < COMPANY_LEAGUE_MIN) return null
+  return { data, company, members: company.players }
 })
 
 const slugInput = z.object({ slug: companySlugSchema })
@@ -285,11 +241,9 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
     if (!found) throw notFound()
     const players = byLogin(await cachedPlayers())
     const members = rankMembers(
-      found.members.flatMap((member): Omit<CompanyLeagueMember, "rank">[] => {
+      found.members.flatMap((member): Omit<LeagueMember, "rank">[] => {
         const player = players.get(member.login.toLowerCase())
-        return player
-          ? [{ login: player.login, player, points: member.points, viaGithub: member.viaGithub }]
-          : []
+        return player ? [{ login: player.login, player, points: member.points }] : []
       })
     )
     return {
@@ -302,103 +256,6 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
       verified: members.filter((member) => member.player.verified).length,
       members
     }
-  })
-
-/** Whether the person's own GitHub profile names this company. */
-const namesCompany = createServerOnlyFn(
-  async (viewer: Viewer, slug: string) =>
-    companyName(await getOwnCompany(viewer.githubId))?.slug === slug
-)
-
-function standing(
-  viewer: Viewer,
-  exceptions: readonly CompanyException[],
-  fromGithub: boolean
-): CompanyMembership["state"] {
-  const own = exceptions.find((row) => row.githubId === viewer.githubId)
-  if (fromGithub) return own?.status === "left" ? "left" : "github"
-  if (own?.status === "member" || own?.status === "pending") return own.status
-  return "none"
-}
-
-/** Where the signed-in person stands in a company's league, with the requests they can answer. */
-export const getCompanyMembership = createServerFn({ method: "GET" })
-  .validator(slugInput)
-  .handler(async ({ data: input }): Promise<CompanyMembership> => {
-    setResponseHeader("Cache-Control", "private, no-store")
-    const viewer = await getCurrentViewer()
-    if (!viewer) return { state: "none", canApprove: false, requests: [] }
-    const found = await findCompanyLeague(input.slug)
-    if (!found) throw notFound()
-    const state = standing(viewer, found.exceptions, await namesCompany(viewer, input.slug))
-    const canApprove = viewer.eligible && (state === "github" || state === "member")
-    const players = byLogin(await cachedPlayers())
-    const requests = canApprove
-      ? found.exceptions
-          .filter((row) => row.status === "pending")
-          .map((row) => {
-            const player = players.get(row.login.toLowerCase())
-            return { login: row.login, avatarUrl: player?.avatarUrl ?? "" }
-          })
-      : []
-    return { state, canApprove, requests }
-  })
-
-/**
- * Asks to be let in, or comes back after leaving. Someone whose GitHub profile names the company is simply in
- * again; anyone else waits for a verified member, so a request needs one to exist.
- */
-export const requestCompanyLeague = createServerFn({ method: "POST" })
-  .validator(slugInput)
-  .handler(async ({ data: input }): Promise<void> => {
-    const viewer = await requireEligibleViewer()
-    const found = await findCompanyLeague(input.slug)
-    if (!found) throw new Error("company:not-found")
-    if (await namesCompany(viewer, input.slug)) {
-      await setCompanyStatus(input.slug, viewer.githubId, null)
-      return
-    }
-    const players = byLogin(await cachedPlayers())
-    const hasApprover = found.members.some(
-      (member) => players.get(member.login.toLowerCase())?.verified
-    )
-    if (!hasApprover) throw new Error("company:no-approver")
-    const own = found.exceptions.find((row) => row.githubId === viewer.githubId)
-    if (own?.status === "member") return
-    await setCompanyStatus(input.slug, viewer.githubId, "pending")
-  })
-
-/** Leaves a company's league, or takes back a request; leaving never needs a verified account. */
-export const leaveCompanyLeague = createServerFn({ method: "POST" })
-  .validator(slugInput)
-  .handler(async ({ data: input }): Promise<void> => {
-    const viewer = await requireViewer()
-    await setCompanyStatus(
-      input.slug,
-      viewer.githubId,
-      (await namesCompany(viewer, input.slug)) ? "left" : null
-    )
-  })
-
-/** A member lets someone in, or turns the request down; any verified member can, there are no ranks. */
-export const answerCompanyRequest = createServerFn({ method: "POST" })
-  .validator(slugInput.extend({ login: z.string().min(1).max(39), accept: z.boolean() }))
-  .handler(async ({ data: input }): Promise<void> => {
-    const viewer = await requireEligibleViewer()
-    const found = await findCompanyLeague(input.slug)
-    if (!found) throw new Error("company:not-found")
-    const state = standing(viewer, found.exceptions, await namesCompany(viewer, input.slug))
-    if (state !== "github" && state !== "member") throw new Error("company:not-member")
-    const request = found.exceptions.find(
-      (row) => row.status === "pending" && row.login.toLowerCase() === input.login.toLowerCase()
-    )
-    if (!request) throw new Error("company:not-found")
-    await setCompanyStatus(
-      input.slug,
-      request.githubId,
-      input.accept ? "member" : null,
-      input.accept ? viewer.githubId : null
-    )
   })
 
 /** The company league a player's GitHub profile puts them in, with their place in it; null without one. */
