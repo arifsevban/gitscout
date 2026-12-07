@@ -59,7 +59,7 @@ export function PrivacyPage() {
       <section
         id="ai-assist"
         aria-labelledby="ai-assist-title"
-        className="flex max-w-3xl scroll-mt-24 flex-col gap-1"
+        className="flex max-w-3xl scroll-mt-6 flex-col gap-1"
       >
         <h2 id="ai-assist-title" className="text-base font-semibold text-balance">
           {m.about_privacy_ai_title()}
@@ -96,7 +96,7 @@ export function PrivacyPage() {
       <section
         id="remove-card"
         aria-labelledby="remove-card-title"
-        className="flex max-w-3xl scroll-mt-24 flex-col gap-1"
+        className="flex max-w-3xl scroll-mt-6 flex-col gap-1"
       >
         <h2
           id="remove-card-title"

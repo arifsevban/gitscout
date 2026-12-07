@@ -257,7 +257,7 @@ function SettingsContent({
       {/* Onaylı hesapta dar ekranda kart formun önüne geçmez; buton çubuğundaki "Kartımı gör" ile açılır. */}
       <aside
         className={cn(
-          "flex flex-col items-center gap-3 md:sticky md:top-6",
+          "flex flex-col items-center gap-3 md:sticky md:top-[calc(var(--site-header-h)+--spacing(6))]",
           eligible && "max-md:hidden"
         )}
       >

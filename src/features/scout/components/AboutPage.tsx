@@ -117,7 +117,7 @@ export function AboutPage() {
               key={item.id}
               id={`${FAQ_HASH_PREFIX}${item.id}`}
               value={item.id}
-              className="scroll-mt-24"
+              className="scroll-mt-6"
             >
               <AccordionTrigger className="group/faq gap-3 hover:no-underline">
                 <span className="flex items-baseline gap-3">

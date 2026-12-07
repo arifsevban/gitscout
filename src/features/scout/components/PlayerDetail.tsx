@@ -186,7 +186,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
 
       <div className="grid gap-6 md:grid-cols-[20rem_1fr] md:items-start">
         {/* Sticky only where the whole column fits the screen; on shorter ones it scrolls with the page. */}
-        <aside className="flex flex-col items-center gap-4 md:top-6 md:[@media(min-height:40rem)]:sticky">
+        <aside className="flex flex-col items-center gap-4 md:top-[calc(var(--site-header-h)+--spacing(6))] md:[@media(min-height:40rem)]:sticky">
           {birthday ? <BirthdayConfetti /> : null}
           <div
             data-rarity={shownCard.rarity}
@@ -307,7 +307,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             id={README_BADGE_ID}
             player={player}
             size="lg"
-            className="w-full scroll-mt-20 p-5"
+            className="w-full scroll-mt-6 p-5"
           />
           <ProfilePrompts player={player} />
         </div>

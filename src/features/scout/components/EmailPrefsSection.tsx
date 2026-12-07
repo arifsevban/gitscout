@@ -19,7 +19,7 @@ export function EmailPrefsSection() {
     <section
       id="email-prefs"
       aria-labelledby="email-prefs-heading"
-      className="surface flex scroll-mt-20 flex-col gap-3 p-4"
+      className="surface flex scroll-mt-6 flex-col gap-3 p-4"
     >
       <div className="flex flex-col gap-1">
         <h2 id="email-prefs-heading" className="flex items-center gap-2 text-base font-semibold">

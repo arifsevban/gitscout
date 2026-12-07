@@ -125,7 +125,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 md:sticky md:top-6">
+        <div className="flex min-w-0 flex-col gap-4 md:sticky md:top-[calc(var(--site-header-h)+--spacing(6))]">
           <InputGroup className="sm:max-w-sm">
             <InputGroupAddon>
               <Search aria-hidden />

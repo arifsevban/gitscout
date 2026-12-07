@@ -19,7 +19,7 @@ export function AiToolsPrefsSection() {
     <section
       id="ai-tools-prefs"
       aria-labelledby="ai-tools-prefs-heading"
-      className="surface flex scroll-mt-20 flex-col gap-3 p-4"
+      className="surface flex scroll-mt-6 flex-col gap-3 p-4"
     >
       <h2 id="ai-tools-prefs-heading" className="flex items-center gap-2 text-base font-semibold">
         <Sparkles aria-hidden className="size-4" />
