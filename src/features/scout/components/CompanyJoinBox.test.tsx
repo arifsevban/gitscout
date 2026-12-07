@@ -127,6 +127,7 @@ describe("CompanyJoinBox", () => {
     renderWithProviders(<CompanyJoinBox league={league} />)
 
     expect(await screen.findByRole("button", { name: /github/i })).toBeInTheDocument()
+    expect(screen.getByText(/verified check/i)).toBeInTheDocument()
     expect(getCompanyMembership).not.toHaveBeenCalled()
   })
 })

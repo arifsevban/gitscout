@@ -31,7 +31,7 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
   const membership = useCompanyMembership(league.slug)
 
   if (isViewerPending) return <Skeleton className="h-14 w-full rounded-xl" />
-  if (!viewer) return <SignIn slug={league.slug} />
+  if (!viewer) return <SignIn league={league} />
   if (membership.isPending) {
     // With no verified member and the viewer not in the table, the answer is already known: no one could
     // take a request, so the GitHub field is the way in. Only the other cases wait for the membership call.
@@ -67,10 +67,13 @@ function Bar({ text, children }: { text: string; children?: ReactNode }) {
   )
 }
 
-function SignIn({ slug }: { slug: string }) {
-  const signIn = useStartGithubLogin("company_league", `company:${slug}`)
+function SignIn({ league }: { league: CompanyLeague }) {
+  const signIn = useStartGithubLogin("company_league", `company:${league.slug}`)
+  // Most people here are in the table already; signing in is worth it for what it adds, said plainly.
   return (
-    <Bar text={m.company_join_signed_out()}>
+    <Bar
+      text={league.verified === 0 ? m.company_join_signed_out_first() : m.company_join_signed_out()}
+    >
       <Button
         size="sm"
         disabled={signIn.isPending || signIn.isSuccess}
