@@ -182,3 +182,30 @@ export async function updateAccountProfileDetails(
     return "ok"
   })
 }
+
+/** Whether the verified owner hid the AI assist card on their profile; false for anyone else. */
+export async function getAccountAiToolsHidden(githubId: number): Promise<boolean> {
+  if (usesSampleData) return false
+  const sql = getDb()
+  const [row] = z.array(z.object({ hidden: z.boolean() })).parse(
+    await sql`
+      select p.ai_tools_hidden as hidden
+      from players p join accounts a on a.github_id = p.github_id
+      where a.github_id = ${githubId} and a.eligible
+    `
+  )
+  return row?.hidden ?? false
+}
+
+/** Hides or shows the verified owner's AI assist card. Returns `false` when nothing was written. */
+export async function setAccountAiToolsHidden(githubId: number, hidden: boolean): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    update players as p
+    set ai_tools_hidden = ${hidden}
+    from accounts a
+    where a.github_id = p.github_id and a.github_id = ${githubId} and a.eligible
+    returning p.login
+  `
+  return rows.length > 0
+}

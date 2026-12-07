@@ -91,7 +91,13 @@ const commitNode = z.object({
   committedDate: z.string(),
   changedFilesIfAvailable: z.number().nullable(),
   parents: z.object({ totalCount: z.number() }),
-  author: z.object({ user: z.object({ login: z.string() }).nullable() }).nullable()
+  author: z.object({ user: z.object({ login: z.string() }).nullable() }).nullable(),
+  // Includes the co-authors from `Co-Authored-By` trailers, which is where AI tools sign.
+  authors: z
+    .object({
+      nodes: z.array(z.object({ name: z.string().nullable(), email: z.string().nullable() }))
+    })
+    .optional()
 })
 
 const activeRepoNodeSchema = z

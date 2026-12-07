@@ -371,6 +371,12 @@ const ACTIVE_REPO_FIELDS = /* GraphQL */ `
                   login
                 }
               }
+              authors(first: 6) {
+                nodes {
+                  name
+                  email
+                }
+              }
             }
           }
         }

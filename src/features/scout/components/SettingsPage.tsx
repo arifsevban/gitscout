@@ -17,6 +17,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
+import { AiToolsPrefsSection } from "@/features/scout/components/AiToolsPrefsSection"
 import { CardOccasionPicker } from "@/features/scout/components/CardOccasionPicker"
 import { EmailPrefsSection } from "@/features/scout/components/EmailPrefsSection"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
@@ -304,6 +305,7 @@ function SettingsContent({
           </p>
         )}
         <EmailPrefsSection />
+        {eligible ? <AiToolsPrefsSection /> : null}
 
         {player ? <ReadmeBadgeTeaser player={player} /> : null}
       </div>

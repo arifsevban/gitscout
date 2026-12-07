@@ -12,6 +12,8 @@ import * as m from "@/paraglide/messages.js"
 export function EmailPrefsSection() {
   const { prefs, loaded } = useEmailPrefs()
   const update = useUpdateEmailPrefs()
+  // The ticks show the new choice at once while it saves, so the click never looks ignored.
+  const shown = update.isPending ? { ...prefs, ...update.variables } : prefs
 
   return (
     <section
@@ -27,8 +29,11 @@ export function EmailPrefsSection() {
         <p className="text-sm text-balance text-muted-foreground">{m.settings_email_body()}</p>
       </div>
       <EmailPrefsFields
-        value={prefs}
+        value={shown}
         disabled={!loaded || update.isPending}
+        saving={
+          update.isPending ? (update.variables.weekly !== undefined ? "weekly" : "news") : undefined
+        }
         onChange={(change) =>
           update.mutate(change, {
             onSuccess: () => {

@@ -9,6 +9,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { buttonVariants } from "@/components/ui/button"
+import { AiTools } from "@/features/scout/components/AiTools"
 import { BadgeList } from "@/features/scout/components/BadgeList"
 import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
@@ -269,6 +270,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
             isOwner={isOwner && !revealing}
           />
+          <AiTools usage={player.aiTools} />
           <BadgeList badges={player.badges} />
           <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
         </div>

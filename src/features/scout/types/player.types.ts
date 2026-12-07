@@ -1,5 +1,6 @@
 import type { Team } from "@/constants/team.constants"
 
+import type { AiTool } from "@/features/scout/constants/ai-tools.constants"
 import type { Language } from "@/features/scout/constants/language.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
@@ -139,6 +140,15 @@ export type PlayerFacts = {
   ownOrgPrs?: OrgPrCount[]
   /** Missing on cards fetched before it was stored. */
   socialLinks?: SocialLinks
+  /** AI tools seen in the sampled commits' authors; missing on cards fetched before it was stored. */
+  aiTools?: AiToolUsage
+}
+
+/** How many sampled commits had an AI tool as author or co-author, and which models, most used first. */
+export type AiToolUsage = {
+  commits: number
+  assisted: number
+  tools: { tool: AiTool; name: string; commits: number }[]
 }
 
 export type StoredPlayer = {
@@ -348,6 +358,8 @@ export type ScoredPlayer = {
   socialLinks?: SocialLinks
   /** The last year's public commits per repo, boiled down; only on profile reads, never stored. */
   workStyle?: WorkStyle
+  /** AI tools seen in the sampled commits; only on profile reads, never stored in the score summary. */
+  aiTools?: AiToolUsage
 }
 
 /**
