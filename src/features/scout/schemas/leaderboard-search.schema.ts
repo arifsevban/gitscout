@@ -13,15 +13,18 @@ export const SORTABLE_EXTRA_COLUMNS = [
 
 export type SortableExtraColumn = (typeof SORTABLE_EXTRA_COLUMNS)[number]
 
-/** Every column the menu offers; the trend is a drawing and the change has no value for new cards, so neither sorts. */
-export const EXTRA_COLUMNS = [...SORTABLE_EXTRA_COLUMNS, "trend", "change"] as const
+/** Every column the menu can add; the trend is a drawing, so it doesn't sort. */
+export const EXTRA_COLUMNS = [...SORTABLE_EXTRA_COLUMNS, "trend"] as const
 
 export type ExtraColumn = (typeof EXTRA_COLUMNS)[number]
 
 export const MAX_EXTRA_COLUMNS = 3
 
-/** Columns that are on unless the reader hides them; the six stats go together. The name and score always stay. */
-export const HIDEABLE_COLUMNS = ["role", "language", "stats"] as const
+/**
+ * Columns that are on unless the reader hides them; the six stats go together. The name and score always stay.
+ * The rank change belongs to the rank beside it, so it is one of these and not an added column.
+ */
+export const HIDEABLE_COLUMNS = ["change", "role", "language", "stats"] as const
 
 export type HideableColumn = (typeof HIDEABLE_COLUMNS)[number]
 
@@ -93,7 +96,7 @@ export const leaderboardSearchSchema = z.object({
   hof: z.literal(1).optional().catch(undefined),
   /** Extra columns, comma separated: `?cols=prs,stars`; `none` hides them all, missing means the default. */
   cols: z.string().optional().catch(undefined),
-  /** Hidden columns, comma separated: `?hide=role,language,stats`. */
+  /** Hidden columns, comma separated: `?hide=change,role,language,stats`. */
   hide: z.string().optional().catch(undefined),
   sort: z
     .enum(LEADERBOARD_SORT_KEYS)

@@ -1,5 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { SavingStatus } from "@/features/scout/components/SavingStatus"
 import type { EmailPrefs } from "@/features/scout/schemas/email-prefs.schema"
 import * as m from "@/paraglide/messages.js"
 
@@ -7,6 +8,8 @@ type EmailPrefsFieldsProps = {
   value: EmailPrefs
   onChange: (change: Partial<EmailPrefs>) => void
   disabled?: boolean
+  /** The choice being saved, which shows "Saving…" beside its label. */
+  saving?: keyof EmailPrefs
 }
 
 const OPTIONS = [
@@ -15,7 +18,7 @@ const OPTIONS = [
 ] as const
 
 /** The two opt-in email choices, each with what it sends and how often; used in setup and in settings. */
-export function EmailPrefsFields({ value, onChange, disabled }: EmailPrefsFieldsProps) {
+export function EmailPrefsFields({ value, onChange, disabled, saving }: EmailPrefsFieldsProps) {
   return (
     <div className="flex flex-col gap-3">
       {OPTIONS.map(({ key, label, hint }) => (
@@ -27,7 +30,10 @@ export function EmailPrefsFields({ value, onChange, disabled }: EmailPrefsFields
             className="mt-0.5"
           />
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">{label()}</span>
+            <span className="flex items-center gap-2 text-sm font-medium">
+              {label()}
+              {saving === key ? <SavingStatus /> : null}
+            </span>
             <span className="text-xs text-pretty text-muted-foreground">{hint()}</span>
           </span>
         </Label>

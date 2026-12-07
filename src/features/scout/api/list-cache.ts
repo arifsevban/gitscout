@@ -258,7 +258,7 @@ const languageMixes = createSharedSnapshot<Record<string, [string, number][]>>({
   update: async () => Object.fromEntries(await getLanguageMixes())
 })
 
-/** Like the trends: read whole, and only when someone turns the rank change column on. */
+/** Read whole only when a newer snapshot becomes the baseline; between those only its date is checked. */
 const rankBaseline = createSharedSnapshot<RankBaseline>({
   freshMs: SNAPSHOT_MS,
   fullMs: WEEK_MS,

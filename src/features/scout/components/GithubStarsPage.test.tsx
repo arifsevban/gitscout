@@ -5,6 +5,7 @@ import {
   RouterProvider
 } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getPlayersByLogin } from "@/features/scout/api/player-list.functions"
@@ -80,4 +81,32 @@ describe("GithubStarsPage", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/u/angiejones", "/u/antfu"])
     expect(container.querySelectorAll('[data-occasion="github-star"]')).toHaveLength(2)
   }, 15_000)
+
+  it("narrows the cards by role and clears the filter", async () => {
+    vi.mocked(getPlayersByLogin).mockImplementation(async ({ data }) =>
+      data.logins.includes("antfu")
+        ? [
+            starPlayer("antfu", "Anthony Fu"),
+            { ...starPlayer("angiejones", "Angie Jones"), position: "Backend" }
+          ]
+        : []
+    )
+    const user = userEvent.setup()
+    renderGithubStars()
+    const section = await screen.findByRole("region", { name: "GitHub Stars" })
+    await screen.findByRole("link", { name: "Open Anthony Fu's card" })
+
+    await user.click(within(section).getByRole("button", { name: "Role" }))
+    await user.click(await screen.findByRole("menuitemradio", { name: /Backend/ }))
+
+    expect(
+      within(section)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+    ).toEqual(["/u/angiejones"])
+    expect(within(section).getByText("1 / 2 developers")).toBeInTheDocument()
+
+    await user.click(within(section).getByRole("button", { name: "Clear filters" }))
+    expect(within(section).getAllByRole("link")).toHaveLength(2)
+  })
 })

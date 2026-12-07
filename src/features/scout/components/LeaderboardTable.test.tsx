@@ -23,4 +23,9 @@ describe("LeaderboardTable headers", () => {
       screen.getByRole("columnheader", { name: "Trend Trend (last 6 months)" })
     ).toBeInTheDocument()
   })
+
+  it("has no change column: the change sits under the rank", () => {
+    render(<LeaderboardTable players={[]} />)
+    expect(screen.queryByRole("columnheader", { name: /^Change/ })).not.toBeInTheDocument()
+  })
 })

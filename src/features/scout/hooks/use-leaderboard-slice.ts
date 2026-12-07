@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import { leaderboardSliceQueryOptions } from "@/features/scout/api/players.queries"
-import { showsChange, showsTrend } from "@/features/scout/helpers/extra-columns"
+import { showsTrend } from "@/features/scout/helpers/extra-columns"
+import { showsChange } from "@/features/scout/helpers/hidden-columns"
 import { useDebouncedValue } from "@/features/scout/hooks/use-debounced-value"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -31,7 +32,7 @@ export function useLeaderboardSlice() {
       dir,
       limit,
       trend: showsTrend(search.cols),
-      change: showsChange(search.cols),
+      change: showsChange(search.hide),
       locale: getLocale()
     }),
     placeholderData: keepPreviousData

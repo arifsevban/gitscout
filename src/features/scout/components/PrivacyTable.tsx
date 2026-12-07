@@ -36,6 +36,13 @@ function privacyRows(): PrivacyRow[] {
       keep: m.about_privacy_private_fields_keep()
     },
     {
+      id: "ai-assist",
+      data: m.about_privacy_ai(),
+      why: m.about_privacy_ai_why(),
+      who: m.about_privacy_ai_who(),
+      keep: m.about_privacy_ai_keep()
+    },
+    {
       id: "session",
       data: m.about_privacy_session(),
       why: m.about_privacy_session_why(),

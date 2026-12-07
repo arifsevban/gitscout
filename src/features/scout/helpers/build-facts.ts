@@ -1,4 +1,5 @@
 import { ACTIVE_REPOS } from "@/features/scout/constants/scoring.constants"
+import { aiToolsOf, summarizeAiTools } from "@/features/scout/helpers/ai-tools"
 import { detectCi, detectTests } from "@/features/scout/helpers/detect-tests"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { socialLinks } from "@/features/scout/helpers/social-links"
@@ -138,6 +139,8 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
 
   const activeRepos: ActiveRepo[] = []
   const commits: CommitSample[] = []
+  // Every sampled commit counts here, not only the ones kept in `commits` below.
+  const commitTools: ReturnType<typeof aiToolsOf>[] = []
 
   activeRefs.forEach((ref, index) => {
     const node = activeNodes[`r${index}`]
@@ -175,6 +178,7 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
       // GitHub'ın yazar filtresi oyuncunun birleştirdiği başkalarının commit'lerini de döndürebiliyor.
       const authorLogin = commit.author?.user?.login
       if (!sameLogin(authorLogin, user.login)) continue
+      commitTools.push(aiToolsOf(commit.authors?.nodes ?? []))
       commits.push({
         repo: node.nameWithOwner,
         sha: commit.oid,
@@ -226,6 +230,7 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
       commits: item.contributions.totalCount,
       stars: item.repository.stargazerCount
     })),
-    ownOrgPrs: input.ownOrgPrs
+    ownOrgPrs: input.ownOrgPrs,
+    aiTools: summarizeAiTools(commitTools)
   }
 }

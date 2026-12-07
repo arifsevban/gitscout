@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { CalendarDays, Users } from "lucide-react"
+import { ArrowRight, CalendarDays, Crown, Star, Users } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -30,7 +31,7 @@ type OccasionInfo = {
 }
 
 /** Kişiye özel kart önce, sonra dünyada ve Türkiye'de en çok ilgi çekeceklerden aza. Mesajlar render sırasında okunur, dil değişince güncellenir. */
-function occasionInfos(settingsLink: ReactNode): OccasionInfo[] {
+function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionInfo[] {
   const programmersDate = new Intl.DateTimeFormat(getLocale(), {
     dateStyle: "long",
     timeZone: "UTC"
@@ -49,7 +50,11 @@ function occasionInfos(settingsLink: ReactNode): OccasionInfo[] {
     {
       occasion: "github-star",
       when: m.special_github_star_when(),
-      who: m.special_github_star_who({ count: GITHUB_STARS.size })
+      who: (
+        <>
+          {m.special_github_star_who({ count: GITHUB_STARS.size })} {starsLink}
+        </>
+      )
     },
     {
       occasion: "new-year",
@@ -108,6 +113,16 @@ export function SpecialCardsPage() {
     </Link>
   )
 
+  const starsLink = (
+    <Link
+      to="/{-$lang}/github-stars"
+      params={{ lang }}
+      className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+    >
+      {m.special_cards_github_stars_link()}
+    </Link>
+  )
+
   return (
     <main
       id="main-content"
@@ -124,7 +139,7 @@ export function SpecialCardsPage() {
       </PageHeader>
 
       <ul className={GRID_CLASS}>
-        {occasionInfos(settingsLink).map((info) => (
+        {occasionInfos(settingsLink, starsLink).map((info) => (
           <OccasionItem key={info.occasion} info={info} sample={sample} />
         ))}
       </ul>
@@ -132,18 +147,27 @@ export function SpecialCardsPage() {
       {/* Takım kartları bir güne bağlı değil; kutlama kartlarından ayrı, en altta. */}
       {sample ? <TeamCardShowcase sample={sample} settingsLink={settingsLink} /> : null}
 
-      <section className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-8">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">{m.special_cards_hall_of_fame_title()}</h2>
-          <p className="text-sm text-muted-foreground">{m.special_cards_hall_of_fame_lead()}</p>
-        </div>
-        <Link
-          to="/{-$lang}/hall-of-fame"
-          params={{ lang }}
-          className="rounded-sm text-sm font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-[3px] focus-visible:ring-ring"
-        >
-          {m.nav_hall_of_fame()} →
-        </Link>
+      <section
+        aria-labelledby="more-card-pages"
+        className="flex flex-col gap-4 border-t border-border/60 pt-8"
+      >
+        <h2 id="more-card-pages" className="text-lg font-semibold">
+          {m.special_cards_more_title()}
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <ShowcaseLink
+            to="/{-$lang}/hall-of-fame"
+            icon={Crown}
+            title={m.nav_hall_of_fame()}
+            lead={m.special_cards_hall_of_fame_lead()}
+          />
+          <ShowcaseLink
+            to="/{-$lang}/github-stars"
+            icon={Star}
+            title={m.nav_github_stars()}
+            lead={m.special_cards_github_stars_lead()}
+          />
+        </ul>
       </section>
     </main>
   )
@@ -188,6 +212,37 @@ function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionI
           </div>
         </dl>
       </div>
+    </li>
+  )
+}
+
+type ShowcaseLinkProps = {
+  to: "/{-$lang}/hall-of-fame" | "/{-$lang}/github-stars"
+  icon: LucideIcon
+  title: string
+  lead: string
+}
+
+/** One of the card showcase pages at the foot of the page, as a whole-row link. */
+function ShowcaseLink({ to, icon: Icon, title, lead }: ShowcaseLinkProps) {
+  const lang = getLangParam()
+  return (
+    <li>
+      <Link
+        to={to}
+        params={{ lang }}
+        className="group flex h-full items-start gap-3 rounded-xl border border-border/60 p-4 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <span className="flex flex-1 flex-col gap-1">
+          <span className="font-medium">{title}</span>
+          <span className="text-sm text-pretty text-muted-foreground">{lead}</span>
+        </span>
+        <ArrowRight
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        />
+      </Link>
     </li>
   )
 }

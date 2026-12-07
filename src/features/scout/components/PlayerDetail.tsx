@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { Link } from "@tanstack/react-router"
+import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
@@ -8,7 +8,9 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { buttonVariants } from "@/components/ui/button"
+import { AiTools } from "@/features/scout/components/AiTools"
 import { BadgeList } from "@/features/scout/components/BadgeList"
 import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
@@ -110,7 +112,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     : player
   // Right after creation the card flips in, its score counts up and gold or better gets confetti.
   const revealing = useCardReveal()
-  const { data: viewer, isPending: isViewerPending } = useViewer()
+  const viewerQuery = useViewer()
+  // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
+  // it has hydrated it renders as the server did, with the viewer unknown, so the markup matches.
+  const hydrated = useHydrated()
+  const viewer = hydrated ? viewerQuery.data : undefined
+  const isViewerPending = !hydrated || viewerQuery.isPending
   // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
@@ -220,6 +227,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {revealDone ? <OwnerNudge player={player} /> : null}
           <PrivateContributionsTip login={player.login} placement="profile" />
           <SeasonLinks login={player.login} seasons={player.seasons} />
+          {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
+          <GithubStarLink placement="profile" className="self-center" />
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -264,16 +273,21 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             strong={showScoreNotes ? strongStat(player.stats, player.rarity) : null}
             isOwner={isOwner && !revealing}
           />
+          <AiTools usage={player.aiTools} />
           <BadgeList badges={player.badges} />
           <PositionBreakdown position={player.position} breakdown={player.positionBreakdown} />
         </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-6">
-        {/* A Turkish page suggests players in Türkiye first, as its leaderboard does. */}
+        {/* A Turkish page suggests players in Türkiye first for a card from Türkiye. */}
         <SimilarPlayers
           login={player.login}
-          players={getLocale() === "tr" ? player.similarTr : player.similar}
+          players={
+            getLocale() === "tr" && playerCountry(player) === "TR"
+              ? player.similarTr
+              : player.similar
+          }
         />
         <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />

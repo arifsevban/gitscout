@@ -26,7 +26,10 @@ import { TopViewSwitch } from "@/features/scout/components/TopViewSwitch"
 import type { TopView } from "@/features/scout/components/TopViewSwitch"
 import { number } from "@/features/scout/helpers/player-text"
 import { useHome } from "@/features/scout/hooks/use-home"
-import type { ExtraColumn } from "@/features/scout/schemas/leaderboard-search.schema"
+import type {
+  ExtraColumn,
+  HideableColumn
+} from "@/features/scout/schemas/leaderboard-search.schema"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
@@ -34,6 +37,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 const HOME_LIMIT = 10
 
 const HOME_EXTRA_COLUMNS: readonly ExtraColumn[] = ["trend"]
+/** The home page's top ten doesn't load the rank change. */
+const HOME_HIDDEN_COLUMNS: readonly HideableColumn[] = ["change"]
 
 const routeApi = getRouteApi("/{-$lang}/")
 
@@ -116,7 +121,11 @@ export function ScoutHome() {
           <EmptyLeaderboard />
         ) : (
           <>
-            <LeaderboardTable players={players} extraColumns={HOME_EXTRA_COLUMNS} />
+            <LeaderboardTable
+              players={players}
+              extraColumns={HOME_EXTRA_COLUMNS}
+              hiddenColumns={HOME_HIDDEN_COLUMNS}
+            />
             <RarityLegend className="justify-center" />
           </>
         )}

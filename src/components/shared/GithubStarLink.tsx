@@ -9,14 +9,15 @@ import * as m from "@/paraglide/messages.js"
 
 type GithubStarLinkProps = {
   /** Metni ve analitikte tıklanan yerleşimi seçer. */
-  placement: "hero" | "recap"
+  placement: "hero" | "recap" | "profile"
   className?: string
 }
 
 /** Dillerde sözcük sırası farklı; yıldız ikonu cümlenin içinde, iki parçanın arasında durur. */
 const TEXT = {
   hero: { before: m.github_star_hero_before, after: m.github_star_hero_after },
-  recap: { before: m.github_star_hero_before, after: m.github_star_hero_after }
+  recap: { before: m.github_star_hero_before, after: m.github_star_hero_after },
+  profile: { before: m.github_star_hero_before, after: m.github_star_hero_after }
 } as const
 
 /** Sayfa içindeki sakin "GitHub'da ⭐ ver" çağrısı; asıl eylemle yarışmasın diye soluk renkte. */

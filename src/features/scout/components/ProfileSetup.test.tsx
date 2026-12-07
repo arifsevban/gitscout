@@ -46,8 +46,7 @@ const viewer = {
   favoriteTeam: null,
   city: null,
   gender: null,
-  birthDate: null,
-  birthDateChangesLeft: 2
+  birthDate: null
 } as unknown as PublicViewer
 
 function renderSetup(preview = false, country = "TR") {

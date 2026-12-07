@@ -10,8 +10,8 @@ import type { EmailPrefs } from "@/features/scout/schemas/email-prefs.schema"
 import { usesSampleData } from "@/env.server"
 
 /**
- * Onaylı hesabın doğum tarihini yazar. İlk kayıt ve bir düzeltme: en fazla iki kez yazılabilir.
- * Aynı tarihi yeniden göndermek hak harcatmaz. Yazılamadıysa `false`.
+ * Writes the verified account's birth date; it can be changed any number of times. `birth_date_changes` only
+ * counts the writes. Returns `false` when nothing was written (the account isn't verified).
  */
 export async function updateAccountBirthDate(
   githubId: number,
@@ -23,8 +23,6 @@ export async function updateAccountBirthDate(
     set birth_date = ${birthDate}::date, birth_date_changes = birth_date_changes + 1, updated_at = now()
     where github_id = ${githubId}
       and eligible
-      and birth_date_changes < 2
-      and birth_date is distinct from ${birthDate}::date
     returning github_id
   `
   return rows.length > 0
@@ -183,4 +181,31 @@ export async function updateAccountProfileDetails(
     await tx`update accounts set profile_updated_at = now(), updated_at = now() where github_id = ${githubId}`
     return "ok"
   })
+}
+
+/** Whether the verified owner hid the AI assist card on their profile; false for anyone else. */
+export async function getAccountAiToolsHidden(githubId: number): Promise<boolean> {
+  if (usesSampleData) return false
+  const sql = getDb()
+  const [row] = z.array(z.object({ hidden: z.boolean() })).parse(
+    await sql`
+      select p.ai_tools_hidden as hidden
+      from players p join accounts a on a.github_id = p.github_id
+      where a.github_id = ${githubId} and a.eligible
+    `
+  )
+  return row?.hidden ?? false
+}
+
+/** Hides or shows the verified owner's AI assist card. Returns `false` when nothing was written. */
+export async function setAccountAiToolsHidden(githubId: number, hidden: boolean): Promise<boolean> {
+  const sql = getDb()
+  const rows = await sql`
+    update players as p
+    set ai_tools_hidden = ${hidden}
+    from accounts a
+    where a.github_id = p.github_id and a.github_id = ${githubId} and a.eligible
+    returning p.login
+  `
+  return rows.length > 0
 }
