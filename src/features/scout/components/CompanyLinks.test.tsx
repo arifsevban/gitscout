@@ -9,7 +9,10 @@ describe("CompanyLinks", () => {
     renderWithProviders(
       <CompanyLinks companies={[{ name: "Acme", org: "acme", logo: null, slug: null }]} />
     )
-    expect(screen.getByRole("link", { name: /Acme/ })).toHaveAttribute("href", "https://github.com/acme")
+    expect(screen.getByRole("link", { name: /Acme/ })).toHaveAttribute(
+      "href",
+      "https://github.com/acme"
+    )
   })
 
   it("shows no plain text for a company with nothing to link to", () => {
