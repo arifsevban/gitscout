@@ -45,7 +45,7 @@ function storyFontEmbedCSS(node: HTMLElement): Promise<string> {
 }
 
 /**
- * Draws one still screen at twice its size on the page: a story screen (540×960) as 1080×1920, a square or
+ * Draws one still screen at twice its size on the page: a story screen (540×960) as 1080×1920, a 4:5 or
  * 4:3 recap picture at its own size doubled.
  */
 async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement> {
@@ -87,7 +87,7 @@ type StoryScreenOptions = {
    * should only ever do what it says.
    */
   shareOnPhones?: boolean
-  /** The picture's part of the file name, in place of the screen's ("summary-square"). */
+  /** The picture's part of the file name, in place of the screen's ("summary-portrait"). */
   fileName?: string
 }
 

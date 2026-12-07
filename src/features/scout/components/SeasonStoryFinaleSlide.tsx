@@ -6,6 +6,7 @@ import { LanguageIcon } from "@/features/scout/components/LanguageIcon"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { RecapBentoStill } from "@/features/scout/components/RecapBentoStill"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
+import { SeasonStoryPicker } from "@/features/scout/components/SeasonStoryPicker"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
 import { PLAYER_CARD_SIZE } from "@/features/scout/constants/card-size.constants"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
@@ -43,7 +44,9 @@ export function SeasonStoryFinaleSlide({
   actions
 }: SeasonStoryFinaleSlideProps) {
   const { card, season } = report
-  // Upright, the summary is the recap's bento picture, scaled to the room above the share button.
+  // Upright in the live story, the recap's four pictures to pick from and save, beside the share button.
+  if (!wide && actions) return <SeasonStoryPicker report={report} share={actions.share} />
+  // A saved upright summary is the recap's bento picture, scaled to the room it has.
   if (!wide) {
     return (
       <div className="flex h-full flex-col">

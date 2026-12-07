@@ -11,6 +11,7 @@ import {
   storyFigureSize,
   storyScreenName
 } from "@/features/scout/helpers/season-story"
+import type { SeasonStorySlide } from "@/features/scout/helpers/season-story"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
@@ -280,16 +281,28 @@ describe("seasonStorySlides", () => {
 })
 
 describe("seasonStorySlideMs", () => {
-  it("gives screens with a sentence to read more time than a single number", () => {
-    expect(seasonStorySlideMs("volume")).toBe(4000)
-    expect(seasonStorySlideMs("weekday")).toBe(4750)
-    expect(seasonStorySlideMs("month")).toBe(3500)
-    expect(seasonStorySlideMs("rhythm")).toBe(4750)
-    expect(seasonStorySlideMs("languages")).toBe(5250)
-    expect(seasonStorySlideMs("repos")).toBe(4750)
-    expect(seasonStorySlideMs("place")).toBe(5500)
-    expect(seasonStorySlideMs("rival")).toBe(4750)
-    expect(seasonStorySlideMs("scout")).toBe(5250)
+  // Only the fields the timing reads; the rest of each screen doesn't change how long it stays.
+  const slide = (fields: object) => fields as SeasonStorySlide
+
+  it("gives a single number the base time and charts a little more", () => {
+    expect(seasonStorySlideMs(slide({ kind: "month" }))).toBe(3500)
+    expect(seasonStorySlideMs(slide({ kind: "weekday" }))).toBe(4750)
+    expect(seasonStorySlideMs(slide({ kind: "rival" }))).toBe(4250)
+  })
+
+  it("adds time for every further item and extra line to read", () => {
+    expect(seasonStorySlideMs(slide({ kind: "languages", languages: [1] }))).toBe(3750)
+    expect(seasonStorySlideMs(slide({ kind: "languages", languages: [1, 2, 3, 4, 5] }))).toBe(5150)
+    expect(seasonStorySlideMs(slide({ kind: "volume", growth: null }))).toBe(3750)
+    expect(seasonStorySlideMs(slide({ kind: "volume", growth: 12 }))).toBe(4250)
+    expect(seasonStorySlideMs(slide({ kind: "place", language: null, world: null }))).toBe(4250)
+    expect(seasonStorySlideMs(slide({ kind: "place", language: {}, world: {} }))).toBe(5250)
+    expect(seasonStorySlideMs(slide({ kind: "scout", strengths: [1, 2], growth: [3] }))).toBe(4550)
+  })
+
+  it("never keeps a screen longer than six seconds", () => {
+    const mentors = slide({ kind: "mentors", gaps: [1], mentors: Array.from({ length: 8 }) })
+    expect(seasonStorySlideMs(mentors)).toBe(6000)
   })
 })
 

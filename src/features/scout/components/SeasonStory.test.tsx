@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
@@ -170,6 +170,27 @@ describe("SeasonStory", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
   })
 
+  it("turns the page with a sideways swipe but not with a downward one", () => {
+    renderStory()
+    // The tap and swipe zone is the screen's body under the top bar.
+    const zone = screen.getByRole("dialog").querySelector(".touch-pan-y")
+    if (!zone) throw new Error("No tap zone")
+    const swipe = (from: [number, number], to: [number, number]) => {
+      fireEvent.pointerDown(zone, { button: 0, clientX: from[0], clientY: from[1] })
+      fireEvent.pointerUp(zone, { button: 0, clientX: to[0], clientY: to[1] })
+    }
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+
+    swipe([300, 400], [100, 410])
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 7:/)
+
+    swipe([100, 400], [300, 390])
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+
+    swipe([200, 200], [230, 500])
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 7:/)
+  })
+
   it("opens on the screen the address names and reports each screen it moves to", async () => {
     const user = userEvent.setup()
     const onScreenChange = vi.fn()
@@ -253,6 +274,28 @@ describe("SeasonStory", () => {
     const bar = saving.container.querySelector<HTMLElement>(".season-story-progress")
     expect(bar?.style.animationPlayState).toBe("paused")
     screenSaver.capturing = null
+  })
+
+  it("ends on the four pictures to pick a style and colour from, with their own download", async () => {
+    const user = userEvent.setup()
+    // jsdom draws nothing, so the row has nothing to scroll.
+    Element.prototype.scrollTo = vi.fn()
+    renderStory(vi.fn(), { initialScreen: "summary" })
+
+    expect(screen.getByRole("group", { name: "Picture styles" })).toBeInTheDocument()
+    // The picture's own download replaces the top bar's on an upright finale.
+    expect(screen.queryByRole("button", { name: "Save this screen" })).toBeNull()
+    // The bento opens first.
+    expect(screen.getByRole("button", { name: "Download: Bento" })).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Terminal" }))
+    expect(screen.getByRole("button", { name: "Terminal" })).toHaveAttribute("aria-current", "true")
+    expect(screen.getByRole("button", { name: "Download: Terminal" })).toBeInTheDocument()
+
+    const colours = screen.getByRole("group", { name: "Colour options" })
+    const green = within(colours).getByRole("button", { name: "Commit Green" })
+    await user.click(green)
+    expect(green).toHaveAttribute("aria-pressed", "true")
   })
 
   it("counts the recap as watched once the last screen is reached", async () => {
