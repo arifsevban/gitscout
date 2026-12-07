@@ -1150,7 +1150,7 @@
   "league_create_title": "Create a league",
   "league_create": "Create league",
   "league_name_label": "League name",
-  "league_name_ideas": "Coffee Crew, Night Owls, Bug Hunters, Merge Mafia, After Hours, Campus Gang, Monday Club, Tea Break, The Usual Suspects, Side Project Squad, Commit Club, Pizza & Pull Requests",
+  "league_name_placeholder": "Besties, Night Crew, Campus Gang",
   "league_name_error": "Enter a name between 2 and 30 characters.",
   "league_limits": "A league has up to {members} members. You can be in up to 3 leagues at a time.",
   "league_leave": "Leave league",

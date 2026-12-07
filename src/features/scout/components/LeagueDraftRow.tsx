@@ -1,5 +1,3 @@
-import { useState } from "react"
-
 import { useNavigate } from "@tanstack/react-router"
 import { Trophy, X } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -10,7 +8,6 @@ import { getLangParam } from "@/helpers/localized-url"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { errorText } from "@/features/scout/helpers/error-text"
-import { pickNameIdeas } from "@/features/scout/helpers/pick-name-ideas"
 import { useCreateLeague } from "@/features/scout/hooks/use-league"
 import { createLeagueSchema } from "@/features/scout/schemas/league.schema"
 import * as m from "@/paraglide/messages.js"
@@ -27,8 +24,6 @@ export function LeagueDraftRow({ onClose }: { onClose: () => void }) {
     defaultValues: { name: "" }
   })
   const { isSubmitting, errors } = form.formState
-  // Friend-group names rather than companies: company leagues form on their own. Picked once per open row.
-  const [placeholder] = useState(() => pickNameIdeas(m.league_name_ideas(), 3).join(", "))
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -69,7 +64,7 @@ export function LeagueDraftRow({ onClose }: { onClose: () => void }) {
                 autoFocus
                 maxLength={30}
                 autoComplete="off"
-                placeholder={placeholder}
+                placeholder={m.league_name_placeholder()}
                 aria-invalid={fieldState.invalid || Boolean(errors.root?.server)}
                 aria-describedby={message ? "league-draft-error" : undefined}
                 className="h-8 min-w-0 flex-1"

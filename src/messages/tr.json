@@ -1122,7 +1122,7 @@
   "league_create_title": "Yeni lig kur",
   "league_create": "Ligi kur",
   "league_name_label": "Ligin adı",
-  "league_name_ideas": "Kankalar, Gece Kuşları, Çaycılar, Bug Avcıları, Merge Mafyası, Mesai Sonrası, Kampüs Çetesi, Pazartesi Kulübü, Kahve Molası, Yan Proje Ekibi, Commit Kardeşliği, Hafta Sonu Kodcuları",
+  "league_name_placeholder": "Kankalar, Gece Tayfası, Kampüs Çetesi",
   "league_name_error": "2 ile 30 karakter arasında bir ad yaz.",
   "league_limits": "Bir ligde en çok {members} üye olur. Aynı anda en çok {leagues} ligde olabilirsin.",
   "league_leave": "Ligden ayrıl",
