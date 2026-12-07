@@ -7,7 +7,6 @@ import { cn } from "cn"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
-import { CardsMenu } from "@/components/shared/CardsMenu"
 import { GithubStarButton } from "@/components/shared/GithubStarButton"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { MobileMenu } from "@/components/shared/MobileMenu"
@@ -73,8 +72,8 @@ export function SiteHeader() {
           >
             {m.nav_league()}
           </Link>
-          {/* Below md the main links stay visible; secondary items move into one menu. */}
-          <CardsMenu className={cn(navLinkClass, "max-md:hidden")} />
+          {/* Below md the main links stay visible; secondary items move into one menu. The card pages live in
+              the footer and the mobile menu, so the bar keeps room for the main links. */}
           <div className="flex items-center gap-4 max-md:hidden lg:gap-5">
             <LanguageSwitcher />
             <GithubStarButton />
