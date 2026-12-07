@@ -53,8 +53,8 @@ const board: LeagueBoard = {
       name: "Trendyol",
       members: 25,
       verified: 0,
-      score: 61,
-      rank: 1,
+      score: null,
+      rank: null,
       faces: [face("ada")],
       initials: [],
       logo: "https://github.com/Trendyol.png"
@@ -66,7 +66,7 @@ const board: LeagueBoard = {
       members: 8,
       verified: 8,
       score: 55,
-      rank: 2,
+      rank: 1,
       faces: [],
       initials: ["L", "G"],
       logo: null
@@ -78,7 +78,7 @@ const board: LeagueBoard = {
       members: 4,
       verified: 4,
       score: 40,
-      rank: 3,
+      rank: 2,
       faces: [],
       initials: ["G"],
       logo: null
@@ -113,8 +113,12 @@ describe("LeaguesPage", () => {
 
     const company = await screen.findByRole("link", { name: /trendyol/i })
     expect(company).toHaveAttribute("href", "/league/c/trendyol")
-    expect(within(company).getByText(/automatic/i)).toBeInTheDocument()
-    expect(screen.getByText("8 verified")).toBeInTheDocument()
+    const waiting = screen.getByRole("region", { name: /company leagues/i })
+    expect(within(waiting).getByRole("link", { name: /trendyol/i })).toBe(company)
+    expect(within(waiting).getByText(/automatic/i)).toBeInTheDocument()
+    const ranked = screen.getByRole("region", { name: /this month's ranking/i })
+    expect(within(ranked).queryByText("Trendyol")).not.toBeInTheDocument()
+    expect(within(ranked).getByText("8 verified")).toBeInTheDocument()
   })
 
   it("links a friend league only for its members; the code stays out for everyone else", async () => {

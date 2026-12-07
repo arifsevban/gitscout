@@ -19,7 +19,7 @@ export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
     ),
     links: hreflangLinks(`/league/c/${params.slug}`)
   }),
-  pendingComponent: LeagueBoardSkeleton,
+  pendingComponent: () => <LeagueBoardSkeleton ranked={false} />,
   component: CompanyLeagueRoute
 })
 
