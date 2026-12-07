@@ -112,8 +112,8 @@ function MemberCard({ member, isViewer }: { member: CompanyMember; isViewer: boo
         to="/{-$lang}/u/$username"
         params={{ lang: getLangParam(), username: login }}
         className={cn(
-          "surface flex h-full items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring",
-          isViewer && "bg-muted/60"
+          "surface flex h-full items-center gap-3 px-3 py-2.5 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring",
+          isViewer && "bg-muted"
         )}
       >
         <img

@@ -132,7 +132,7 @@ function RowLink({
       <Link
         to="/{-$lang}/league/c/$slug"
         params={{ lang, slug: entry.id }}
-        className={cn(className, LINK_CLASS)}
+        className={cn(LINK_CLASS, className)}
       >
         {children(chevron)}
       </Link>
@@ -143,7 +143,7 @@ function RowLink({
       <Link
         to="/{-$lang}/league/$code"
         params={{ lang, code }}
-        className={cn(className, LINK_CLASS)}
+        className={cn(LINK_CLASS, className)}
       >
         {children(chevron)}
       </Link>
@@ -187,7 +187,7 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
             <span className="truncate text-sm font-medium">{entry.name}</span>
             <span className="truncate text-xs text-muted-foreground">
               {entry.kind === "company" ? m.league_board_company() : m.league_board_friend()} ·{" "}
-              {m.league_members({ count: entry.members })}
+              <MemberCount entry={entry} />
             </span>
           </span>
           <Faces entry={entry} className={FACES_CLASS} />
@@ -208,14 +208,18 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
 /** A league with no score yet: its name, size and faces, nothing to rank it by. */
 function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | undefined }) {
   return (
-    <RowLink entry={entry} code={code} className="surface flex h-full items-center gap-3 px-3 py-3">
+    <RowLink
+      entry={entry}
+      code={code}
+      className="surface flex h-full items-center gap-3 px-3 py-3 hover:bg-muted"
+    >
       {(end) => (
         <>
           <LeagueMark entry={entry} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-medium">{entry.name}</span>
             <span className="truncate text-xs text-muted-foreground">
-              {m.league_members({ count: entry.members })}
+              <MemberCount entry={entry} />
             </span>
           </span>
           <Faces entry={entry} />
@@ -224,6 +228,13 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
       )}
     </RowLink>
   )
+}
+
+/** People for a company, as its own page counts them; members for a friend league, who joined it. */
+function MemberCount({ entry }: { entry: LeagueBoardEntry }) {
+  return entry.kind === "company"
+    ? m.league_board_people({ count: entry.members })
+    : m.league_members({ count: entry.members })
 }
 
 /** Verified members; a friend league below the active line still shows its count, only without the mark. */

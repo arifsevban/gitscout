@@ -1459,9 +1459,24 @@
   "league_board_lead": "Companies and friend groups race for the most contributions each month.",
   "league_board_lead_company": "Company leagues form on their own from the company field on GitHub profiles.",
   "league_board_heading": "This month's ranking",
-  "league_board_meta": "{count} leagues · {days} days left this month",
+  "league_board_meta": {
+    "declarations": ["input count", "input days", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} league · {days} days left this month",
+      "countPlural=other": "{count} leagues · {days} days left this month"
+    }
+  },
   "league_board_company": "Company",
   "league_board_friend": "Friend league",
+  "league_board_people": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} person",
+      "countPlural=other": "{count} people"
+    }
+  },
   "league_board_verified": "{count} verified",
   "league_board_auto": "Automatic",
   "league_board_private": "Invite only",
@@ -1474,7 +1489,14 @@
   "league_board_empty": "No league in the ranking yet this month.",
   "league_board_column_league": "League",
   "league_board_waiting_heading": "Company leagues",
-  "league_board_waiting_meta": "{count} leagues · A–Z",
+  "league_board_waiting_meta": {
+    "declarations": ["input count", "local countPlural = count: plural"],
+    "selectors": ["countPlural"],
+    "match": {
+      "countPlural=one": "{count} league · A–Z",
+      "countPlural=other": "{count} leagues · A–Z"
+    }
+  },
   "league_board_yours": "Your leagues",
   "company_league_eyebrow": "Company league",
   "company_league_meta": "{members} people · {verified} verified",

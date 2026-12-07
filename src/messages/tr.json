@@ -1420,6 +1420,7 @@
   "league_board_meta": "{count} lig · Ayın bitmesine {days} gün",
   "league_board_company": "Şirket",
   "league_board_friend": "Arkadaş ligi",
+  "league_board_people": "{count} kişi",
   "league_board_verified": "{count} onaylı",
   "league_board_auto": "Otomatik",
   "league_board_private": "Davetle girilir",
