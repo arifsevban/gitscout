@@ -185,6 +185,8 @@ export const OUTBOUND_PLACEMENTS = [
   "special_cards",
   "github_stars",
   "recap",
+  // The support screen inside the recap story, apart from the recap landing page.
+  "recap_story",
   "footer"
 ] as const
 
@@ -290,7 +292,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   z.object({
     name: z.literal("github_star_clicked"),
-    placement: z.enum(["header", "hero", "recap", "footer", "profile"])
+    placement: z.enum(["header", "hero", "recap", "recap_story", "footer", "profile"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
   z.object({
