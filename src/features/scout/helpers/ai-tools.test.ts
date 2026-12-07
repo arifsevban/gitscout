@@ -121,14 +121,17 @@ describe("toolShares", () => {
     ])
   })
 
-  it("gives no breakdown to a tool seen in few commits", () => {
+  it("breaks down a tool seen in only a few commits", () => {
     const [claude] = toolShares(
       usage([
-        { tool: "claude", name: "Claude Opus 5.5", commits: 5 },
-        { tool: "claude", name: "Claude Opus 5", commits: 4 }
+        { tool: "claude", name: "Claude Opus 5.5", commits: 1 },
+        { tool: "claude", name: "Claude Opus 5", commits: 1 }
       ])
     )
-    expect(claude).toMatchObject({ label: "Claude", models: [], other: 0 })
+    expect(claude?.models).toEqual([
+      { name: "Claude Opus 5.5", share: 0.5 },
+      { name: "Claude Opus 5", share: 0.5 }
+    ])
   })
 
   it("gives no breakdown when most of the tool's commits name no model", () => {
