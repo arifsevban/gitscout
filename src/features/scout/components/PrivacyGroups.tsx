@@ -198,18 +198,20 @@ function RowName({ row }: { row: PrivacyRow }) {
     <>
       <p className="text-sm font-medium text-balance">{row.name}</p>
       {row.detail ? (
-        <p className="text-xs/5 text-pretty text-muted-foreground">{row.detail}</p>
+        <p className="text-xs/5 text-balance text-muted-foreground">{row.detail}</p>
       ) : null}
     </>
   )
 }
 
 function RowNote({ row }: { row: PrivacyRow }) {
-  return row.note ? <p className="text-xs/5 text-pretty text-muted-foreground">{row.note}</p> : null
+  return row.note ? (
+    <p className="text-xs/5 text-balance text-muted-foreground">{row.note}</p>
+  ) : null
 }
 
-const headClass = "px-4 py-2 text-left text-xs font-medium text-muted-foreground"
-const cellClass = "px-4 py-3 align-top text-sm text-pretty"
+const headClass = "px-4 py-2 text-left text-xs font-medium text-balance text-muted-foreground"
+const cellClass = "px-4 py-3 align-top text-sm text-balance"
 
 /**
  * What Gitscout keeps: three groups stacked full width, each a table with text column headings (data, who sees
@@ -232,7 +234,7 @@ export function PrivacyGroups() {
               <h2 id={`privacy-${group.id}`} className="text-sm font-semibold text-balance">
                 {group.title}
               </h2>
-              <span className="text-xs text-pretty text-muted-foreground">{group.lead}</span>
+              <span className="text-xs text-balance text-muted-foreground">{group.lead}</span>
             </span>
           </header>
 
@@ -288,11 +290,11 @@ export function PrivacyGroups() {
                   <VisibilityBadge visibility={row.visibility} />
                 </div>
                 <RowNote row={row} />
-                <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-xs/5">
+                <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1 text-xs/5 text-balance">
                   <dt className="text-muted-foreground">{m.about_privacy_col_why()}</dt>
-                  <dd className="text-pretty text-foreground/80">{row.why}</dd>
+                  <dd className="text-balance text-foreground/80">{row.why}</dd>
                   <dt className="text-muted-foreground">{m.about_privacy_col_keep()}</dt>
-                  <dd className="text-pretty text-foreground/80">{row.keep}</dd>
+                  <dd className="text-balance text-foreground/80">{row.keep}</dd>
                 </dl>
               </li>
             ))}
