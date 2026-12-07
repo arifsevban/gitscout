@@ -117,7 +117,7 @@ function SlideBody({
     case "scout":
       return <SeasonStoryScoutSlide slide={slide} report={report} own={own} wide={wide} />
     case "support":
-      return <SeasonStorySupportSlide still={still} />
+      return <SeasonStorySupportSlide report={report} still={still} />
     case "finale":
       return (
         <SeasonStoryFinaleSlide

@@ -1,31 +1,42 @@
 import { useQuery } from "@tanstack/react-query"
-import { Star } from "lucide-react"
+import { ArrowRight, Star } from "lucide-react"
 import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
 import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
+import { avatarSrc } from "@/helpers/avatar-src"
 
 import { Bmc } from "@/components/ui/svgs/bmc"
 import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
 import { SeasonStoryEyebrow as Eyebrow } from "@/features/scout/components/SeasonStoryEyebrow"
 import { SeasonStoryPart as Part } from "@/features/scout/components/SeasonStoryPart"
 import { SeasonStoryScreen as Screen } from "@/features/scout/components/SeasonStoryScreen"
+import { SeasonStoryTiltCard as TiltCard } from "@/features/scout/components/SeasonStoryTiltCard"
 import { step } from "@/features/scout/helpers/season-story-step"
+import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * The screen before the summary: a short ask for a star on the project's GitHub, with a coffee link under
- * it. The live story only; a saved copy shows the repo's address instead of buttons.
+ * The screen before the summary: a short ask for a star on the project's GitHub, then a coffee link. A
+ * small card in the free top corner says the summary is still to come, so the question doesn't read as
+ * the story's end. The live story only; a saved copy shows the repo's address instead of buttons.
  */
-export function SeasonStorySupportSlide({ still }: { still: boolean }) {
+export function SeasonStorySupportSlide({
+  report,
+  still
+}: {
+  report: SeasonReport
+  still: boolean
+}) {
   const { data: stars } = useQuery(repoStarsQueryOptions())
   const count = typeof stars === "number" ? stars.toLocaleString(getLocale()) : null
 
   return (
     <Screen wide={false}>
+      <UpNext report={report} />
       <Part kind="lead" alone className="justify-center">
         <div
           style={step(0)}
@@ -49,14 +60,16 @@ export function SeasonStorySupportSlide({ still }: { still: boolean }) {
         <p style={step(3)} className="max-w-[30ch] text-base text-pretty text-(--ink-soft)">
           {m.season_story_support_text()}
         </p>
-        <div style={step(4)} data-enter="pop" className="mt-3 flex flex-col items-start gap-3">
+        <div data-enter="none" className="mt-3 flex flex-col items-start gap-3">
           {still ? (
-            <span className="font-mono text-sm text-(--ink-soft)">
+            <span style={step(4)} className="font-mono text-sm text-(--ink-soft)">
               {siteConfig.links.github.replace(/^https:\/\//, "")}
             </span>
           ) : (
             <>
               <a
+                style={step(4)}
+                data-enter="pop"
                 href={siteConfig.links.github}
                 target="_blank"
                 rel="noreferrer"
@@ -78,7 +91,10 @@ export function SeasonStorySupportSlide({ still }: { still: boolean }) {
                 </span>
                 <span className="sr-only"> {m.new_tab()}</span>
               </a>
+              {/* The coffee comes a beat after the star, so the two asks don't land at once. */}
               <a
+                style={step(COFFEE_STEP)}
+                data-enter="pop"
                 href={siteConfig.links.buyMeACoffee}
                 target="_blank"
                 rel="noreferrer"
@@ -96,5 +112,43 @@ export function SeasonStorySupportSlide({ still }: { still: boolean }) {
         </div>
       </Part>
     </Screen>
+  )
+}
+
+/** The coffee link's entrance step (100ms a step): well after the star button has settled. */
+const COFFEE_STEP = 14
+
+/** When the up-next card rises, after the star and the coffee have both come in. */
+const UP_NEXT_DELAY_MS = 2000
+
+/** The summary still ahead: the player's face and rating on a small tilted card, top right. */
+function UpNext({ report }: { report: SeasonReport }) {
+  const { card } = report
+  return (
+    <TiltCard
+      label={m.season_story_support_next()}
+      tilt="right"
+      align="end"
+      delay={UP_NEXT_DELAY_MS}
+      idle="float"
+      className="absolute top-[4%] right-0 z-10"
+    >
+      <span className="flex items-center gap-3">
+        <img
+          src={avatarSrc(card.avatarUrl, 40)}
+          alt=""
+          width={40}
+          height={40}
+          className="size-10 rounded-full bg-white/10 ring-2 ring-(--tier)"
+        />
+        <span className="flex flex-col leading-tight">
+          <span className="season-share-headline text-2xl text-(--tier)">{card.ovr}</span>
+          <span className="text-xs font-semibold text-white/70">
+            {m.season_story_support_next_text()}
+          </span>
+        </span>
+        <ArrowRight aria-hidden className="size-4 text-white/60" />
+      </span>
+    </TiltCard>
   )
 }

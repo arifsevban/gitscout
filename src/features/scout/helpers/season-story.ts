@@ -260,7 +260,7 @@ const SLIDE_BASE_MS: Record<SeasonStoryKind, number> = {
   mentors: 4000,
   start: 3500,
   scout: 3500,
-  support: 5000,
+  support: 6000,
   place: 4250,
   rival: 4250,
   finale: 3500
