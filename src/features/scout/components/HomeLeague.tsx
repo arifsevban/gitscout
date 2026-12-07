@@ -24,7 +24,7 @@ export function HomeLeague() {
           <h2 id="home-league-heading" className="text-xl font-semibold">
             {m.league_board_title()}
           </h2>
-          <p className="text-sm text-pretty text-muted-foreground">{m.league_board_lead()}</p>
+          <p className="text-sm text-balance text-muted-foreground">{m.league_board_lead()}</p>
         </div>
         <Link
           to="/{-$lang}/league"

@@ -44,7 +44,7 @@ export function HomeDuel({ players, pair }: HomeDuelProps) {
           <h2 id="home-duel-heading" className="text-xl font-semibold">
             {m.duel_title()}
           </h2>
-          <p className="text-sm text-pretty text-muted-foreground">{m.home_duel_lead()}</p>
+          <p className="text-sm text-balance text-muted-foreground">{m.home_duel_lead()}</p>
         </div>
         <Link
           to="/{-$lang}/vs"

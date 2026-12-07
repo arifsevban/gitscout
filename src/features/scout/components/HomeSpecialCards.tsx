@@ -45,7 +45,7 @@ export function HomeSpecialCards({ player: sample }: { player: ListPlayer | null
           <h2 id="home-special-heading" className="text-xl font-semibold">
             {m.special_cards_title()}
           </h2>
-          <p className="text-sm text-pretty text-muted-foreground">{m.home_special_lead()}</p>
+          <p className="text-sm text-balance text-muted-foreground">{m.home_special_lead()}</p>
         </div>
         <Link
           to="/{-$lang}/special-cards"
