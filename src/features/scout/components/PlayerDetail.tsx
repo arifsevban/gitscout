@@ -15,7 +15,7 @@ import { BadgeList } from "@/features/scout/components/BadgeList"
 import { BirthdayConfetti } from "@/features/scout/components/BirthdayConfetti"
 import { CardActions } from "@/features/scout/components/CardActions"
 import { CardTilt } from "@/features/scout/components/CardTilt"
-import { CompanyLink } from "@/features/scout/components/CompanyLink"
+import { CompanyLinks } from "@/features/scout/components/CompanyLinks"
 import { CountryLink } from "@/features/scout/components/CountryLink"
 import { DreamTeamSection } from "@/features/scout/components/DreamTeamSection"
 import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
@@ -102,7 +102,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               : null
   const setup = useProfileSetupOffer(username)
   // Asked after the page: the company league is shared data, but the profile shouldn't wait for it.
-  const { data: company } = usePlayerCompanyLeague(player.login)
+  const companies = usePlayerCompanyLeague(player.login).data?.companies ?? []
   // The team picked in the setup shows on the card at once, before the save lands.
   const [setupFace, setSetupFace] = useState<CardOccasion | null>(null)
   // A Hall of Fame card is made for that one person, so it outranks the GitHub Star card that all
@@ -168,9 +168,9 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               <span aria-hidden className="h-4 w-px bg-border" />
             </>
           ) : null}
-          {company ? (
+          {companies.length > 0 ? (
             <>
-              <CompanyLink company={company} />
+              <CompanyLinks companies={companies} />
               <span aria-hidden className="h-4 w-px bg-border" />
             </>
           ) : null}

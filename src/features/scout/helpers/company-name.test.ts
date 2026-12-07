@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   companyName,
+  companyNames,
   pickCompanyLabel,
   pickCompanyOrg
 } from "@/features/scout/helpers/company-name"
@@ -78,5 +79,23 @@ describe("pickCompanyOrg", () => {
     expect(companyName("Trendyol Group")?.org).toBeNull()
     expect(pickCompanyOrg(["Trendyol", "trendyol", null])).toBe("Trendyol")
     expect(pickCompanyOrg(["Trendyol", null, null])).toBeNull()
+  })
+})
+
+describe("companyNames", () => {
+  it("lists every @org in the field, or the one name without a handle", () => {
+    expect(companyNames("@homeruntech @armutcom @ProntoPro ").map((name) => name.org)).toEqual([
+      "homeruntech",
+      "armutcom",
+      "ProntoPro"
+    ])
+    expect(companyNames("@iyilang @kemalcr").map((name) => name.slug)).toEqual([
+      "iyilang",
+      "kemalcr"
+    ])
+    expect(companyNames("Trendyol Group")).toEqual([
+      { slug: "trendyol", label: "Trendyol", org: null }
+    ])
+    expect(companyNames("Freelancer")).toEqual([])
   })
 })

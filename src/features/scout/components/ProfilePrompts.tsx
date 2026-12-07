@@ -129,7 +129,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
  * otherwise the friend league. The company is looked up after the page, so the friend card shows meanwhile.
  */
 function LeagueCard({ login }: { login: string }) {
-  const { data: company } = usePlayerCompanyLeague(login)
+  const company = usePlayerCompanyLeague(login).data?.league
   const lang = getLangParam()
   if (company) {
     return (

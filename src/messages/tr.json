@@ -1433,6 +1433,7 @@
   "company_league_eyebrow": "Şirket ligi",
   "company_league_meta": "{members} üye · {verified} onaylı · Ayın bitmesine {days} gün",
   "company_league_rules": "Üyeler GitHub profilindeki şirket alanından gelir. Puanlar kartla kaydedilen katkı takviminden hesaplanır, en geç bir haftalıktır. Gün başına en çok 10 katkı sayılır. Genel puanını etkilemez.",
+  "company_links_label": "Çalıştığı şirketler",
   "company_link_label": "{name} ligi",
   "company_github_link": "GitHub'da {name}",
   "company_join_github": "GitHub profilinde {name} yazdığı için bu ligdesin.",

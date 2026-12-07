@@ -27,6 +27,7 @@ import { requireEligibleViewer, requireViewer } from "@/features/scout/api/viewe
 import {
   companyLogo,
   companyName,
+  companyNames,
   pickCompanyLabel,
   pickCompanyOrg
 } from "@/features/scout/helpers/company-name"
@@ -39,7 +40,9 @@ import type {
   LeagueBoard,
   LeagueBoardEntry,
   LeagueFace,
-  PlayerCompanyLeague
+  PlayerCompanies,
+  PlayerCompanyLeague,
+  ProfileCompany
 } from "@/features/scout/types/league.types"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { usesSampleData } from "@/env.server"
@@ -49,7 +52,7 @@ import { usesSampleData } from "@/env.server"
  * twice an hour, for every server through the shared cache. Joins, leaves and requests are read on every request.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v5"
+const SHARED_KEY = "company-leagues:v6"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
@@ -68,6 +71,8 @@ const dataSchema = z.object({
       players: z.array(playerSchema)
     })
   ),
+  /** Every player's raw company field by lowercased login, for the companies on their profile. */
+  people: z.record(z.string(), z.string()),
   friends: z.array(
     z.object({
       key: z.string(),
@@ -92,7 +97,9 @@ async function loadData(month: string): Promise<CompanyData> {
     string,
     { labels: string[]; orgs: (string | null)[]; players: DataPlayer[] }
   >()
+  const people: Record<string, string> = {}
   for (const player of players) {
+    people[player.login.toLowerCase()] = player.company
     const company = companyName(player.company)
     if (!company) continue
     const group = groups.get(company.slug) ?? { labels: [], orgs: [], players: [] }
@@ -112,6 +119,7 @@ async function loadData(month: string): Promise<CompanyData> {
         ? [{ slug, name: pickCompanyLabel(group.labels), org, players: group.players }]
         : []
     }),
+    people,
     friends
   }
 }
@@ -394,11 +402,8 @@ export const answerCompanyRequest = createServerFn({ method: "POST" })
   })
 
 /** The company league a player's GitHub profile puts them in, with their place in it; null without one. */
-export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
-  .validator(z.object({ login: z.string().min(1).max(39) }))
-  .handler(async ({ data: input }): Promise<PlayerCompanyLeague | null> => {
-    const data = await cachedData()
-    const login = input.login.toLowerCase()
+const findPlayerLeague = createServerOnlyFn(
+  async (data: CompanyData, login: string): Promise<PlayerCompanyLeague | null> => {
     const company = data.companies.find((row) =>
       row.players.some((player) => player.login.toLowerCase() === login)
     )
@@ -415,4 +420,29 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
       rank: index + 1,
       members: ranked.length
     }
+  }
+)
+
+/**
+ * The companies a player's GitHub profile names, each linked to its league when it has one, and their place in
+ * the league their first company puts them in. Companies without a league still show, linked to GitHub.
+ */
+export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
+  .validator(z.object({ login: z.string().min(1).max(39) }))
+  .handler(async ({ data: input }): Promise<PlayerCompanies> => {
+    const data = await cachedData()
+    const login = input.login.toLowerCase()
+    const league = await findPlayerLeague(data, login)
+    const companies = companyNames(data.people[login]).map((company): ProfileCompany => {
+      const row = data.companies.find((entry) => entry.slug === company.slug)
+      const hasLeague =
+        row !== undefined && (row.slug === league?.slug || row.players.length >= COMPANY_LEAGUE_MIN)
+      return {
+        name: row?.name ?? pickCompanyLabel([company.label]),
+        org: company.org,
+        logo: companyLogo(row?.org ?? company.org),
+        slug: hasLeague ? row.slug : null
+      }
+    })
+    return { league, companies }
   })

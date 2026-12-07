@@ -1475,6 +1475,7 @@
   "company_league_eyebrow": "Company league",
   "company_league_meta": "{members} members · {verified} verified · {days} days left this month",
   "company_league_rules": "Members come from the company field on their GitHub profiles. Points come from the contribution calendar saved with each card, at most a week old. At most 10 contributions a day count. It doesn't change your rating.",
+  "company_links_label": "Companies",
   "company_link_label": "{name} league",
   "company_github_link": "{name} on GitHub",
   "company_join_github": "You're in this league because your GitHub profile says {name}.",

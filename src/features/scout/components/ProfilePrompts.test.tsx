@@ -22,7 +22,7 @@ vi.mock("@/hooks/use-viewer", () => ({
 }))
 
 vi.mock("@/features/scout/hooks/use-league", () => ({
-  usePlayerCompanyLeague: () => ({ data: state.company })
+  usePlayerCompanyLeague: () => ({ data: { league: state.company, companies: [] } })
 }))
 
 vi.mock("@/features/scout/hooks/use-email-prefs", () => ({

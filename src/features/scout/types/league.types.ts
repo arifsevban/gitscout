@@ -95,6 +95,20 @@ export type CompanyMembership = {
   requests: LeagueFace[]
 }
 
+/** One company on a player's profile; `slug` is set when the company has a league to link to. */
+export type ProfileCompany = {
+  name: string
+  org: string | null
+  logo: string | null
+  slug: string | null
+}
+
+/** The companies a player's GitHub profile names, and the league the first one puts them in. */
+export type PlayerCompanies = {
+  league: PlayerCompanyLeague | null
+  companies: ProfileCompany[]
+}
+
 /** The company league a player's GitHub profile puts them in, for their profile. */
 export type PlayerCompanyLeague = {
   slug: string

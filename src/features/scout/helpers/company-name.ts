@@ -87,6 +87,28 @@ export function companyName(raw: string | null | undefined): CompanyName | null 
   return { slug, label, org: handle && candidate === handle ? handle : null }
 }
 
+const HANDLES = /(?:^|[\s(,|/;&])@([a-z0-9][\w.-]*)/gi
+
+/**
+ * Every company a GitHub profile's "company" field names, for the profile: each `@org` in order, or the one
+ * name when there is no handle. Several employers often sit in one field (`@homeruntech @armutcom`).
+ */
+export function companyNames(raw: string | null | undefined, max = 3): CompanyName[] {
+  const text = raw?.trim() ?? ""
+  if (text === "" || NOT_A_COMPANY.test(text)) return []
+  const handles = [...text.matchAll(HANDLES)].flatMap((match) => (match[1] ? [match[1]] : []))
+  if (handles.length === 0) {
+    const single = companyName(text)
+    return single ? [single] : []
+  }
+  const names = new Map<string, CompanyName>()
+  for (const handle of handles) {
+    const name = companyName(`@${handle}`)
+    if (name && !names.has(name.slug)) names.set(name.slug, name)
+  }
+  return [...names.values()].slice(0, max)
+}
+
 /**
  * The GitHub account most people in a company link to with `@org`, or null when fewer than two do: one
  * person's handle could be a side project, and a guess from the name could be someone else's account.
