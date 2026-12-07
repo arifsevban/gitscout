@@ -12,7 +12,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { Button } from "@/components/ui/button"
 import { AiToolIcon } from "@/features/scout/components/AiToolIcon"
 import { PageHeader } from "@/features/scout/components/PageHeader"
-import { PrivacyTable } from "@/features/scout/components/PrivacyTable"
+import { PrivacyGroups } from "@/features/scout/components/PrivacyGroups"
 import { RemovedCard } from "@/features/scout/components/RemovedCard"
 import { RichInlineText } from "@/features/scout/components/RichText"
 import {
@@ -51,8 +51,8 @@ export function PrivacyPage() {
         <p className="font-mono text-pretty text-muted-foreground">{m.about_privacy_intro()}</p>
       </PageHeader>
 
-      <div className="flex max-w-3xl flex-col gap-4">
-        <PrivacyTable />
+      <div className="flex flex-col gap-4">
+        <PrivacyGroups />
         <p className={bodyClass}>
           <RichInlineText text={m.about_privacy_processors()} />
         </p>
