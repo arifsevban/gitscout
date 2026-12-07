@@ -419,8 +419,8 @@ export function SeasonStory({
                 >
                   <Share2 aria-hidden />
                 </button>
-              ) : slide && !(slide.kind === "finale" && !wide) ? (
-                // An upright finale has its own download under the pictures.
+              ) : slide && slide.kind !== "support" && !(slide.kind === "finale" && !wide) ? (
+                // An upright finale has its own download under the pictures; the support screen is no picture to keep.
                 <button
                   type="button"
                   onClick={() =>

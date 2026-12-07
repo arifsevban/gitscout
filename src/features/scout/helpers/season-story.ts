@@ -132,6 +132,7 @@ export type SeasonStorySlide =
       /** How alike the two are by languages, 0 to 1, as on the profile's similar cards; null without data. */
       match: number | null
     }
+  | { kind: "support" }
   | { kind: "finale"; facts: SummaryFact[] }
 
 export type SeasonStoryKind = SeasonStorySlide["kind"]
@@ -259,6 +260,7 @@ const SLIDE_BASE_MS: Record<SeasonStoryKind, number> = {
   mentors: 4000,
   start: 3500,
   scout: 3500,
+  support: 5000,
   place: 4250,
   rival: 4250,
   finale: 3500
@@ -431,10 +433,11 @@ export function seasonStorySlides(report: SeasonReport): SeasonStorySlide[] {
     })
   }
 
-  slides.push({
-    kind: "finale",
-    facts: summaryFacts(slides, report.repos.slice(0, MAX_SUMMARY_REPOS))
-  })
+  // Facts are taken before the support screen goes in, since it adds none.
+  const facts = summaryFacts(slides, report.repos.slice(0, MAX_SUMMARY_REPOS))
+  // Just before the summary: a short ask for a star on GitHub, the site's own and only "ad".
+  slides.push({ kind: "support" })
+  slides.push({ kind: "finale", facts })
   return slides
 }
 

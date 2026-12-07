@@ -139,6 +139,8 @@ export function seasonStorySlideTitle(
         ...slide.strengths.map((key) => strengthText(report.player.stats[key].summary)),
         ...slide.growth.map((key) => growthText(report.player.stats[key].summary))
       ].join(". ")
+    case "support":
+      return plainText(m.season_story_support_title())
     case "finale":
       return [
         own

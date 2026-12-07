@@ -109,6 +109,7 @@ describe("seasonStorySlides", () => {
       "place",
       "rival",
       "scout",
+      "support",
       "finale"
     ])
   })
@@ -251,6 +252,7 @@ describe("seasonStorySlides", () => {
       "rhythm",
       "place",
       "scout",
+      "support",
       "finale"
     ])
   })
@@ -275,6 +277,7 @@ describe("seasonStorySlides", () => {
       "open",
       "place",
       "scout",
+      "support",
       "finale"
     ])
   })

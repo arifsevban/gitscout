@@ -263,6 +263,7 @@ const RECAP_IMAGES = [
   "mentors",
   "start",
   "scout",
+  "support",
   "summary"
 ] as const
 

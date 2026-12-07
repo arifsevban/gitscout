@@ -83,6 +83,7 @@ export function storyScreenColor(slide: SeasonStorySlide, report: SeasonReport):
       case "mentors":
       case "start":
       case "scout":
+      case "support":
       case "open":
       case "finale":
         return { color: tier }
