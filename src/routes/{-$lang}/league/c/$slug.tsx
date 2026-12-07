@@ -17,7 +17,7 @@ export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
       ? pageMeta(
           m.meta_company_league({ name: loaderData.name }),
           m.meta_company_league_description({ name: loaderData.name }),
-          "league"
+          "company-league"
         )
       : pageMeta(m.meta_leagues(), m.league_board_lead(), "league"),
     links: hreflangLinks(`/league/c/${params.slug}`)
