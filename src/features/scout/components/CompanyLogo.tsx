@@ -18,13 +18,13 @@ export function CompanyLogo({ name, logo, size, className }: CompanyLogoProps) {
     className
   )
   if (logo) {
-    // The white tile keeps a black transparent logo visible in dark mode. Its edge would show as a light fringe
-    // around a dark logo's antialiased corners, so a hairline drawn over the image covers it.
+    // The white tile keeps a black transparent logo visible in dark mode. It stops a pixel short of the edge:
+    // flush with the rounded corners it would bleed through the image's antialiased rim as a light fringe.
     return (
       <span
         style={{ width: size, height: size }}
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-[22%] bg-white after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-black/10 after:ring-inset dark:after:ring-white/10",
+          "relative isolate shrink-0 overflow-hidden rounded-[22%] before:absolute before:inset-px before:-z-10 before:rounded-[inherit] before:bg-white",
           className
         )}
       >
