@@ -10,7 +10,7 @@ import * as m from "@/paraglide/messages.js"
 const state = vi.hoisted(() => ({
   viewer: null as { login: string; birthDate: string | null } | null,
   weekly: false,
-  company: null as { slug: string; name: string; rank: number; members: number } | null
+  company: null as { slug: string; name: string; rank: number | null; members: number } | null
 }))
 
 vi.mock("@tanstack/react-router", () => ({
@@ -50,7 +50,15 @@ describe("ProfilePrompts", () => {
     render(<ProfilePrompts player={player} />)
 
     expect(screen.getByRole("heading", { name: "Trendyol league" })).toBeInTheDocument()
-    expect(screen.getByText(/You're #3 this month/)).toBeInTheDocument()
+    expect(screen.getByText(/You're #3 among its verified members this month/)).toBeInTheDocument()
+  })
+
+  it("leaves the place out when the race has none for the owner", () => {
+    state.viewer = { login: "octocat", birthDate: null }
+    state.company = { slug: "trendyol", name: "Trendyol", rank: null, members: 25 }
+    render(<ProfilePrompts player={player} />)
+
+    expect(screen.getByText("25 people are in the Trendyol league.")).toBeInTheDocument()
   })
 
   it("sends a signed-out visitor to the home page, a duel and the support card", () => {

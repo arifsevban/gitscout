@@ -81,8 +81,12 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
       <Faces entry={entry} />
       <Standing entry={entry} />
       <span className="w-10 shrink-0 text-end font-mono text-sm font-semibold tabular-nums">
-        {entry.score}
-        <span className="sr-only"> {m.league_points()}</span>
+        {entry.score === null ? null : (
+          <>
+            {entry.score}
+            <span className="sr-only"> {m.league_points()}</span>
+          </>
+        )}
       </span>
       {end}
     </>

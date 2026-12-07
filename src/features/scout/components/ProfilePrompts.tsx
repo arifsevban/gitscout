@@ -137,11 +137,15 @@ function LeagueCard({ login }: { login: string }) {
         tone="league"
         icon={Building2}
         title={m.company_prompt_title({ name: company.name })}
-        text={m.company_prompt_text({
-          name: company.name,
-          count: company.members,
-          rank: company.rank
-        })}
+        text={
+          company.rank === null
+            ? m.company_prompt_text_plain({ name: company.name, count: company.members })
+            : m.company_prompt_text({
+                name: company.name,
+                count: company.members,
+                rank: company.rank
+              })
+        }
       >
         <Link
           to="/{-$lang}/league/c/$slug"
