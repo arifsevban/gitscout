@@ -69,13 +69,10 @@ export function MobileMenu() {
           <Star aria-hidden />
           {m.nav_github_stars()}
         </DropdownMenuItem>
-        {/* Signed-in people have it among their account items below. */}
-        {viewer ? null : (
-          <DropdownMenuItem render={<Link to="/{-$lang}/league" params={{ lang }} />}>
-            <Trophy aria-hidden />
-            {m.league_title()}
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem render={<Link to="/{-$lang}/league" params={{ lang }} />}>
+          <Trophy aria-hidden />
+          {m.league_title()}
+        </DropdownMenuItem>
         <DropdownMenuItem lang={next} onClick={() => void setLocale(next)}>
           <Languages aria-hidden />
           {m.language_switch()}

@@ -48,16 +48,18 @@ export function SiteHeader() {
           className="relative z-10 inline-flex items-center gap-2 rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring sm:gap-2.5 sm:text-xl"
         >
           <img src="/logo-flat.svg" alt="" width={28} height={28} className="size-6 sm:size-7" />
-          Gitscout
+          <span className="max-sm:sr-only">Gitscout</span>
         </Link>
         <nav
           aria-label={m.nav_label()}
           className="relative z-10 flex flex-1 items-center gap-3 min-[360px]:gap-4 md:ml-4 lg:ml-6 lg:gap-5"
         >
-          {/* The season leads while it runs, in the same colour as the rest; on phones it shrinks to its snowflake so the bar never overflows. */}
+          {/* The season leads while it runs, in the same colour as the rest; on phones it takes its short name and
+              the logo drops its wordmark, so the bar never overflows. */}
           <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
             <Snowflake aria-hidden className="size-4 shrink-0" />
-            <span className="max-sm:sr-only">{m.nav_season()}</span>
+            <span className="max-sm:hidden">{m.nav_season()}</span>
+            <span className="sm:hidden">{m.nav_season_short()}</span>
           </SeasonNavLink>
           <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
             {m.nav_leaderboard()}

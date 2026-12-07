@@ -61,7 +61,7 @@ describe("MobileMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/login")
   })
 
-  it("shows account items instead of duplicate top-level league and sign-in links when signed in", async () => {
+  it("shows the league once and account items instead of sign-in when signed in", async () => {
     const user = userEvent.setup()
     mockUseViewer.mockReturnValue({
       data: { login: "octocat", avatarUrl: "https://avatars.githubusercontent.com/u/583231?v=4" }
@@ -74,6 +74,7 @@ describe("MobileMenu", () => {
     expect(await screen.findByText("@octocat")).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "Hall of Fame" })).toBeInTheDocument()
     expect(screen.getByRole("menuitem", { name: "GitHub Stars" })).toBeInTheDocument()
+    expect(screen.getAllByRole("menuitem", { name: "Friend league" })).toHaveLength(1)
     expect(screen.queryByRole("menuitem", { name: "Sign in" })).toBeNull()
   })
 })
