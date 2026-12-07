@@ -2963,8 +2963,8 @@
   mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
 }
 
-/* Behind the header the dots step back, so the pointer's glow never sits under the nav links. The header spans
-   about 1.75rem to 5.5rem of the canvas; the fade starts in it and is done soon after, so the hero keeps its dots. */
+/* Behind the header's see-through ground the dots step back, so the pointer's glow never sits under the nav links.
+   The fade starts behind the header and is done soon after it, so the hero keeps its dots. */
 .home-hero-bg .home-hero-dots {
   mask-image:
     linear-gradient(
