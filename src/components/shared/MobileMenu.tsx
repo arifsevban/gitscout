@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Menu } from "lucide-react"
+import { Globe, Info, Menu, Shield, Snowflake, Swords, TrendingUp, Trophy } from "lucide-react"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -9,13 +9,14 @@ import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer"
 import * as m from "@/paraglide/messages.js"
 
-// The header's own link look: mono, muted until hovered, the active page in brackets (`site-nav-link`).
+// The header's own link look: mono, muted until hovered. The whole row is the touch target; the active page's
+// brackets wrap only its name (`site-nav-label`), so the icon column stays aligned.
 const linkClass =
-  "site-nav-link inline-flex min-h-10 items-center self-start rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground"
+  "flex min-h-11 w-full items-center gap-4 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 /**
- * The header's links on narrow screens, in a sheet that rises from the bottom: the main pages, then a few explore
- * pages from the footer. Card showcases stay in the footer; language and GitHub sit in the bar.
+ * The header's links on narrow screens, in a sheet that rises from the bottom: the brand (home), the main pages,
+ * then a few explore pages from the footer. Card showcases stay in the footer; language and GitHub sit in the bar.
  */
 export function MobileMenu() {
   const lang = getLangParam()
@@ -25,7 +26,8 @@ export function MobileMenu() {
 
   return (
     <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
-      <DrawerTrigger className="inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
+      {/* The hit area reaches past the label so the small button is still a full-size touch target. */}
+      <DrawerTrigger className="relative inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm text-muted-foreground transition-colors outline-none after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-popup-open:text-foreground">
         <Menu aria-hidden className="size-4" />
         {m.nav_menu()}
       </DrawerTrigger>
@@ -33,11 +35,22 @@ export function MobileMenu() {
         <DrawerTitle className="sr-only">{m.nav_label()}</DrawerTitle>
         <nav
           aria-label={m.nav_label()}
-          className="flex flex-col gap-3 overflow-y-auto px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+          className="flex flex-col gap-2 overflow-y-auto px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         >
-          <div className="flex flex-col">
+          <Link
+            to="/{-$lang}"
+            params={{ lang }}
+            lang="en"
+            onClick={close}
+            className="flex min-h-12 items-center gap-2.5 self-start rounded-sm font-mono text-base font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+          >
+            <img src="/logo-flat.svg" alt="" width={24} height={24} className="size-6" />
+            Gitscout
+          </Link>
+          <div className="flex flex-col border-t pt-2">
             <SeasonNavLink onClick={close} className={linkClass}>
-              {m.nav_season()}
+              <Snowflake aria-hidden />
+              <span className="site-nav-label">{m.nav_season()}</span>
             </SeasonNavLink>
             <Link
               to="/{-$lang}/leaderboard"
@@ -45,24 +58,30 @@ export function MobileMenu() {
               onClick={close}
               className={linkClass}
             >
-              {m.nav_leaderboard()}
+              <Trophy aria-hidden />
+              <span className="site-nav-label">{m.nav_leaderboard()}</span>
             </Link>
             <Link to="/{-$lang}/vs" params={{ lang }} onClick={close} className={linkClass}>
-              {m.nav_duel()}
+              <Swords aria-hidden />
+              <span className="site-nav-label">{m.nav_duel()}</span>
             </Link>
             <Link to="/{-$lang}/league" params={{ lang }} onClick={close} className={linkClass}>
-              {m.nav_league()}
+              <Shield aria-hidden />
+              <span className="site-nav-label">{m.nav_league()}</span>
             </Link>
           </div>
-          <div className="flex flex-col border-t pt-3">
+          <div className="flex flex-col border-t pt-2">
             <Link to="/{-$lang}/top" params={{ lang }} onClick={close} className={linkClass}>
-              {m.footer_top_hub()}
+              <Globe aria-hidden />
+              <span className="site-nav-label">{m.footer_top_hub()}</span>
             </Link>
             <Link to="/{-$lang}/risers" params={{ lang }} onClick={close} className={linkClass}>
-              {m.nav_risers()}
+              <TrendingUp aria-hidden />
+              <span className="site-nav-label">{m.nav_risers()}</span>
             </Link>
             <Link to="/{-$lang}/about" params={{ lang }} onClick={close} className={linkClass}>
-              {m.nav_about()}
+              <Info aria-hidden />
+              <span className="site-nav-label">{m.nav_about()}</span>
             </Link>
           </div>
         </nav>

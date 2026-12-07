@@ -1205,21 +1205,28 @@
 
 /* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler.
    Parantezler mutlak konumda metnin dışına taşar, böylece link genişliği değişmez ve menü kaymaz. */
-.site-nav-link {
+.site-nav-link,
+.site-nav-label {
   position: relative;
 }
+/* In a row with an icon the link carries the state and its `.site-nav-label` gets the brackets, so they wrap only
+   the name and the icon column stays aligned. */
 .site-nav-link[data-status="active"]::before,
-.site-nav-link[data-status="active"]::after {
+.site-nav-link[data-status="active"]::after,
+[data-status="active"] > .site-nav-label::before,
+[data-status="active"] > .site-nav-label::after {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
   pointer-events: none;
 }
-.site-nav-link[data-status="active"]::before {
+.site-nav-link[data-status="active"]::before,
+[data-status="active"] > .site-nav-label::before {
   content: "[" / "";
   right: 100%;
 }
-.site-nav-link[data-status="active"]::after {
+.site-nav-link[data-status="active"]::after,
+[data-status="active"] > .site-nav-label::after {
   content: "]" / "";
   left: 100%;
 }
