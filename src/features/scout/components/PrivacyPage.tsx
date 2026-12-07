@@ -8,9 +8,11 @@ import { siteConfig } from "@/config/site.config"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { Button } from "@/components/ui/button"
 import { AiToolIcon } from "@/features/scout/components/AiToolIcon"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PrivacyTable } from "@/features/scout/components/PrivacyTable"
+import { RemovedCard } from "@/features/scout/components/RemovedCard"
 import { RichInlineText } from "@/features/scout/components/RichText"
 import {
   AI_TOOL_ICONS,
@@ -96,30 +98,46 @@ export function PrivacyPage() {
       <section
         id="remove-card"
         aria-labelledby="remove-card-title"
-        className="flex max-w-3xl scroll-mt-6 flex-col gap-1"
+        className="mt-10 grid scroll-mt-6 items-center gap-4 md:grid-cols-[auto_1fr] md:gap-20 lg:gap-28"
       >
-        <h2
-          id="remove-card-title"
-          className="text-base font-semibold text-balance text-destructive"
-        >
-          {m.remove_card_link()}
-        </h2>
-        <p className={bodyClass}>
-          <RichInlineText text={m.about_privacy_removal()} />{" "}
-          <a
-            href={`${siteConfig.links.github}/issues/new`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() =>
-              trackEvent({ name: "outbound_clicked", target: "github_issue", placement: "privacy" })
-            }
-            className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 hover:no-underline"
+        <div className="flex justify-center pb-14 md:pb-20">
+          <RemovedCard />
+        </div>
+        <div className="flex flex-col gap-4 max-md:text-center md:pb-12">
+          <h2
+            id="remove-card-title"
+            className="text-3xl font-semibold tracking-tight text-balance text-destructive sm:text-4xl"
           >
-            {m.about_privacy_issue()}
-            <ExternalLink aria-hidden className="size-3.5" />
-            <span className="sr-only">{m.new_tab()}</span>
-          </a>
-        </p>
+            {m.remove_card_link()}
+          </h2>
+          <p className="max-w-md text-base/7 text-balance text-muted-foreground max-md:mx-auto">
+            <RichInlineText text={m.about_privacy_removal()} />
+          </p>
+          <div className="mt-2 flex max-md:justify-center">
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={
+                <a
+                  href={`${siteConfig.links.github}/issues/new`}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() =>
+                    trackEvent({
+                      name: "outbound_clicked",
+                      target: "github_issue",
+                      placement: "privacy"
+                    })
+                  }
+                />
+              }
+            >
+              {m.about_privacy_issue()}
+              <ExternalLink aria-hidden />
+              <span className="sr-only">{m.new_tab()}</span>
+            </Button>
+          </div>
+        </div>
       </section>
     </main>
   )
