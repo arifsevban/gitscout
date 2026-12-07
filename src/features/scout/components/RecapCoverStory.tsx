@@ -28,7 +28,7 @@ import * as m from "@/paraglide/messages.js"
 type RecapCoverStoryProps = {
   report: SeasonReport
   slides: readonly SeasonStorySlide[]
-  /** Which of the four pictures: the player card up front, the poster, the terminal or the bento. */
+  /** Which of the four pictures: the bento, the poster, the terminal or the player card. */
   variant: RecapStyle
   /** The upright story, or the same picture set in a 4:5 or 4:3 frame. */
   format?: "story" | FramedFormat

@@ -30,6 +30,8 @@ import * as m from "@/paraglide/messages.js"
 const GAP = 12
 /** The most of the row's width one picture takes, so the next one's edge always shows beside it. */
 const PICTURE_SHARE = 0.72
+/** Room kept above and below a picture, so the row never cuts its edge or shadow. */
+const PICTURE_AIR = 20
 
 type SeasonStoryPickerProps = {
   report: SeasonReport
@@ -51,7 +53,7 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
   const [themes, setThemes] = useState<Record<RecapStyle, RecapTheme>>(() => ({
     ...RECAP_DEFAULT_THEMES
   }))
-  const variant = RECAP_STYLES[open] ?? "showcase"
+  const variant = RECAP_STYLES[open] ?? RECAP_STYLES[0]
   const theme = themes[variant]
   const rarity = rarityLabel(report.card.rarity)
   const tier = SEASON_SHARE_TIER[report.card.rarity]
@@ -76,7 +78,7 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
     if (!row) return
     const measure = () => {
       const width = Math.min(
-        row.clientHeight * (STORY_FRAME.width / STORY_FRAME.height),
+        (row.clientHeight - PICTURE_AIR * 2) * (STORY_FRAME.width / STORY_FRAME.height),
         row.clientWidth * PICTURE_SHARE
       )
       // A row with no room yet draws no pictures rather than drawing them at nothing.
@@ -116,7 +118,7 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
           gap: GAP,
           paddingInline: size?.inset
         }}
-        className="-mx-6 flex min-h-0 w-[calc(100%+3rem)] flex-1 snap-x snap-mandatory [scrollbar-width:none] items-center overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
+        className="-mx-6 flex min-h-0 w-[calc(100%+3rem)] flex-1 snap-x snap-mandatory [scrollbar-width:none] items-center overflow-x-auto overflow-y-hidden overscroll-x-contain [&::-webkit-scrollbar]:hidden"
       >
         {size
           ? RECAP_STYLES.map((item, index) => (
@@ -127,10 +129,7 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
                 aria-hidden={index !== open}
                 onClick={() => show(index)}
                 style={{ width: size.width }}
-                className={cn(
-                  "shrink-0 cursor-pointer snap-center transition-[opacity,scale] duration-300",
-                  index !== open && "scale-[0.94] opacity-55"
-                )}
+                className="shrink-0 cursor-pointer snap-center"
               >
                 <RecapCoverStill
                   frame={STORY_FRAME}

@@ -285,7 +285,8 @@ describe("SeasonStory", () => {
     expect(screen.getByRole("group", { name: "Picture styles" })).toBeInTheDocument()
     // The picture's own download replaces the top bar's on an upright finale.
     expect(screen.queryByRole("button", { name: "Save this screen" })).toBeNull()
-    expect(screen.getByRole("button", { name: "Download: Card" })).toBeInTheDocument()
+    // The bento opens first.
+    expect(screen.getByRole("button", { name: "Download: Bento" })).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Terminal" }))
     expect(screen.getByRole("button", { name: "Terminal" })).toHaveAttribute("aria-current", "true")

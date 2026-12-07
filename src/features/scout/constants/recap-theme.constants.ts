@@ -62,12 +62,12 @@ export const RECAP_DEFAULT_THEMES = {
 /** The four recap pictures, each with its own colour choices. */
 export type RecapStyle = keyof typeof RECAP_THEMES
 
-/** The four pictures in the order they are shown: the card first, the bento last. */
+/** The four pictures in the order they are shown: the bento first, as the one picked most, the card last. */
 export const RECAP_STYLES = [
-  "showcase",
+  "bento",
   "poster",
   "terminal",
-  "bento"
+  "showcase"
 ] as const satisfies readonly RecapStyle[]
 
 export const DEFAULT_RECAP_THEME = THEMES.rarity
