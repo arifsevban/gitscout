@@ -35,10 +35,11 @@ export function SiteHeader() {
   const scrolled = usePageScrolled()
 
   return (
-    // At the top it stays clear over the hero; once the page scrolls it takes a ground so the links read over the content.
+    // At the top a ground-coloured fade darkens the hero's top light behind the links and melts into it; once the
+    // page scrolls the header takes a solid ground so the links read over the content.
     <header
       data-scrolled={scrolled || undefined}
-      className="sticky top-0 z-30 border-b border-transparent transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background/85 data-scrolled:backdrop-blur-md"
+      className="sticky top-0 z-30 border-b border-transparent transition-colors duration-200 not-data-scrolled:bg-linear-to-b not-data-scrolled:from-background not-data-scrolled:via-background/70 not-data-scrolled:to-transparent data-scrolled:border-border data-scrolled:bg-background/85 data-scrolled:backdrop-blur-md"
     >
       <div className="mx-auto flex h-(--site-header-h) w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* On phones the menu opens from the left edge of the bar, before the logo. */}
