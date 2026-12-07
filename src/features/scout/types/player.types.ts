@@ -63,6 +63,23 @@ export type CommitSample = {
   changedFiles: number | null
 }
 
+/**
+ * Counts from the recent commit sample, worked out when the card is fetched. Only these are stored: the commits'
+ * times, messages and ids never leave the fetch.
+ */
+export type CommitSummary = {
+  sampled: number
+  /** Commits before 06:00 local time; 0 when the local offset wasn't known (`timed` false). */
+  night: number
+  /** Commits from 05:00 to 09:00 local time. */
+  early: number
+  /** Commits on Saturday or Sunday, local time. */
+  weekend: number
+  conventional: number
+  /** Whether the three time counts used a known local offset. */
+  timed: boolean
+}
+
 type ContributionDay = {
   date: string
   count: number
@@ -131,7 +148,9 @@ export type PlayerFacts = {
   lastYear: LastYearTotals
   ownedRepos: OwnedRepo[]
   activeRepos: ActiveRepo[]
-  commits: CommitSample[]
+  /** Only in records fetched before `commitSummary`; dropped on their next refresh. */
+  commits?: CommitSample[]
+  commitSummary?: CommitSummary
   calendar: ContributionDay[]
   yearly: YearlyContribution[]
   /** Aşağıdaki üç alan sonradan eklendi; yenilenmemiş kayıtlarda yoksa eski hesap kullanılır. */

@@ -1,11 +1,12 @@
 import { DOCUMENTED_README_BYTES } from "@/features/scout/constants/scoring.constants"
+import type { BadgeClock } from "@/features/scout/helpers/commit-summary"
+import { summarizeCommits } from "@/features/scout/helpers/commit-summary"
 import {
   activeWeeks,
   automatedCommits,
   checkSuccessRate,
   creditedStars,
   externalPrs,
-  isConventional,
   longestStreak,
   significantLanguages
 } from "@/features/scout/helpers/compute-stats"
@@ -16,54 +17,31 @@ const percent = (value: number) => Math.round(value * 100)
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000
 const TEAM_MIN_COMMITS = 10
 
-type LocalTime = { hour: number; weekday: number }
-
-/** Saatler ya bir IANA saat dilimiyle ya da commit'lerden çıkarılan sabit UTC farkıyla yerelleştirilir. */
-export type BadgeClock = { timeZone: string } | { offsetMinutes: number }
-
-function localTime(date: string, clock: BadgeClock): LocalTime {
-  if ("offsetMinutes" in clock) {
-    const shifted = new Date(new Date(date).getTime() + clock.offsetMinutes * 60_000)
-    return { hour: shifted.getUTCHours(), weekday: shifted.getUTCDay() }
-  }
-  const timeZone = clock.timeZone
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hour: "numeric",
-    hourCycle: "h23",
-    weekday: "short"
-  }).formatToParts(new Date(date))
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0)
-  const weekdayName = parts.find((p) => p.type === "weekday")?.value ?? "Mon"
-  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(weekdayName)
-  return { hour, weekday }
-}
-
 /**
  * Kural tabanlı rozetler; yalnızca başarıları ödüllendirir, genel puanı etkilemez. Metinler arayüzde dile göre yazılır.
  * Saat bazlı rozetler oyuncunun saat dilimine göre hesaplanır.
  */
 export function computeBadges(facts: PlayerFacts, clock: BadgeClock | null, now: Date): Badge[] {
   const badges: Badge[] = []
-  const commits = facts.commits
-  const n = commits.length
-  if (clock && n >= 30) {
-    const times = commits.map((commit) => localTime(commit.date, clock))
-    const night = times.filter((time) => time.hour < 6).length / n
+  // Records fetched before the summary still carry their commits; those are counted here until they refresh.
+  const summary = facts.commitSummary ?? summarizeCommits(facts.commits ?? [], clock)
+  const n = summary.sampled
+  if (summary.timed && n >= 30) {
+    const night = summary.night / n
     if (night >= 0.2) {
       badges.push({
         id: "night-owl",
         values: { pct: percent(night) }
       })
     }
-    const early = times.filter((time) => time.hour >= 5 && time.hour < 9).length / n
+    const early = summary.early / n
     if (early >= 0.2) {
       badges.push({
         id: "early-bird",
         values: { pct: percent(early) }
       })
     }
-    const weekend = times.filter((time) => time.weekday === 0 || time.weekday === 6).length / n
+    const weekend = summary.weekend / n
     if (weekend >= 0.3) {
       badges.push({
         id: "weekend-warrior",
@@ -100,7 +78,7 @@ export function computeBadges(facts: PlayerFacts, clock: BadgeClock | null, now:
   }
 
   if (n >= 30) {
-    const conventional = commits.filter((commit) => isConventional(commit.message)).length / n
+    const conventional = summary.conventional / n
     if (conventional >= 0.8) {
       badges.push({
         id: "conventional-disciple",

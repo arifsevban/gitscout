@@ -6,8 +6,8 @@ import {
   STAT_WEIGHTS
 } from "@/features/scout/constants/scoring.constants"
 import { computeArchetype } from "@/features/scout/helpers/archetype"
+import type { BadgeClock } from "@/features/scout/helpers/commit-summary"
 import { computeBadges } from "@/features/scout/helpers/compute-badges"
-import type { BadgeClock } from "@/features/scout/helpers/compute-badges"
 import {
   computeStats,
   creditedStars,

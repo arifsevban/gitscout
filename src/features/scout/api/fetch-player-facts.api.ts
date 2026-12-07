@@ -9,10 +9,11 @@ import {
 } from "@/features/scout/api/get-github-data.api"
 import { COMMIT_SAMPLE_SIZE, CON, IMP } from "@/features/scout/constants/scoring.constants"
 import { buildFacts, pickActiveRepos } from "@/features/scout/helpers/build-facts"
+import { summarizeCommits } from "@/features/scout/helpers/commit-summary"
 import { orgCommitShare } from "@/features/scout/helpers/compute-stats"
 import type { ActiveRepoNode } from "@/features/scout/schemas/github.schema"
 import type { ScoutingStage } from "@/features/scout/types/add-player.types"
-import type { PlayerFacts } from "@/features/scout/types/player.types"
+import type { CommitSample, PlayerFacts } from "@/features/scout/types/player.types"
 
 /**
  * Bir oyuncunun bütün verisini toplar: profil, sayfalı repolar, aktif repolar ve hesabın açıldığı yıldan bu yana yıllık katkılar.
@@ -78,9 +79,15 @@ export async function fetchPlayerFacts(
     commitSampleSize: COMMIT_SAMPLE_SIZE
   })
 
-  const utcOffsetMinutes = await detectUtcOffset(facts.commits)
+  const { commits = [], ...kept } = facts
+  const utcOffsetMinutes = await detectUtcOffset(commits)
   onStage?.({ stage: "activity" })
-  return { ...facts, utcOffsetMinutes }
+  // The sample is only counted: its times, messages and ids are not stored.
+  const commitSummary = summarizeCommits(
+    commits,
+    utcOffsetMinutes === null ? null : { offsetMinutes: utcOffsetMinutes }
+  )
+  return { ...kept, commitSummary, utcOffsetMinutes }
 }
 
 /**
@@ -111,7 +118,7 @@ function maintainedOrgs(nodes: Record<string, ActiveRepoNode>): string[] {
 const OFFSET_SAMPLE = 10
 
 /** Son commit'lerin en sık görülen saat farkı; seyahat ya da tek bir sapma sonucu değiştirmez. */
-async function detectUtcOffset(commits: PlayerFacts["commits"]): Promise<number | null> {
+async function detectUtcOffset(commits: readonly CommitSample[]): Promise<number | null> {
   const sample = commits.filter((commit) => commit.sha && !commit.isMerge).slice(0, OFFSET_SAMPLE)
   const offsets = (
     await Promise.all(sample.map((commit) => fetchCommitUtcOffset(commit.repo, commit.sha)))
