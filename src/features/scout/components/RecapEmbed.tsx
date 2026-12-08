@@ -1,6 +1,5 @@
 import { useState } from "react"
 
-import { Check, Copy } from "lucide-react"
 import { toast } from "sonner"
 
 import { siteConfig } from "@/config/site.config"
@@ -10,6 +9,7 @@ import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
 import { recapOgPath } from "@/features/scout/helpers/og-version"
 import * as m from "@/paraglide/messages.js"
 
@@ -141,7 +141,7 @@ export function RecapEmbed({ login, name, year }: RecapEmbedProps) {
             </TabsList>
           </Tabs>
           <Button size="sm" variant="ghost" onClick={copy}>
-            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+            <CopyStateIcon copied={copied} />
             {copied ? m.recap_embed_copied() : m.recap_embed_copy()}
           </Button>
         </div>

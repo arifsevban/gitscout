@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { Bot, Check, Code, Copy, FileText } from "lucide-react"
+import { Bot, Code, FileText } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -12,6 +12,7 @@ import { reportAndToast } from "@/lib/report-error"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
+import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
 import { BADGE_CARD_SIZES, BADGE_SIZES } from "@/features/scout/constants/badge.constants"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import { readmeBadgeParts, readmeBadgeSnippet } from "@/features/scout/helpers/readme-badge"
@@ -224,7 +225,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
                 onClick={() => copy("markdown")}
                 className="size-8 shrink-0"
               >
-                {copied ? <Check aria-hidden className="text-success" /> : <Copy aria-hidden />}
+                <CopyStateIcon copied={copied} checkClassName="text-success" />
               </Button>
             </div>
           </div>
