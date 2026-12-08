@@ -114,7 +114,10 @@ export function RecapShareButton({
         close(true)
       }}
       onBlur={(event) => {
-        if (open && !rootRef.current?.contains(event.relatedTarget)) setOpen(false)
+        // Only focus moving elsewhere (Tab) closes it. iOS doesn't focus a tapped button, so a tap on a
+        // choice blurs with no target; closing then would drop the tap. Taps outside close it above.
+        const next = event.relatedTarget
+        if (open && next && !rootRef.current?.contains(next)) setOpen(false)
       }}
     >
       <button

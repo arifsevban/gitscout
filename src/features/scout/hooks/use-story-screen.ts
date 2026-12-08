@@ -164,7 +164,7 @@ export function useStoryScreen({
       if (!response.ok) throw new Error(`The picture answered ${response.status}`)
       const file = new File(
         [await response.blob()],
-        storyScreenFileName(login, year, storyScreenName(kind)),
+        storyScreenFileName(login, year, fileName ?? storyScreenName(kind)),
         {
           type: "image/png"
         }

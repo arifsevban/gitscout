@@ -171,16 +171,14 @@ describe("SeasonPage", () => {
     expect(screen.getByRole("img", { name: "The Octocat's 2026 recap image" })).not.toHaveAttribute(
       "src"
     )
-    expect(screen.getByRole("link", { name: "Download image" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/og/recap/octocat")
-    )
+    // A button, so phones can hand the server's PNG to the share sheet and save it to Photos.
+    expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument()
 
     await user.click(screen.getByRole("tab", { name: /Portrait/ }))
     expect(await screen.findByText("LinkedIn")).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
-    expect(screen.getByRole("link", { name: "Download image" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Embed it anywhere" })).toBeInTheDocument()
   })
 
