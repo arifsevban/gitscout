@@ -72,7 +72,7 @@ export type CardRequestSource = (typeof CARD_REQUEST_SOURCES)[number]
 export const CARD_SHARE_TARGETS = ["whatsapp", "x", "linkedin", "link", "challenge"] as const
 
 /** Where a year recap was shared: the phone's share sheet, X, LinkedIn or WhatsApp. */
-const RECAP_SHARE_TARGETS = ["native", "x", "linkedin", "whatsapp"] as const
+const RECAP_SHARE_TARGETS = ["x", "linkedin", "whatsapp", "link"] as const
 
 /** How an invite to a top page or a league left the page. */
 const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const

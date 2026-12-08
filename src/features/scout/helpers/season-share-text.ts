@@ -35,7 +35,7 @@ export function poolLabel(standing: SeasonStanding, locale: ShareLocale): string
 }
 
 /** The recap's full address in this language; a past year carries its year in the query. */
-function seasonRecapUrl(login: string, year: number, locale: ShareLocale): string {
+export function seasonRecapUrl(login: string, year: number, locale: ShareLocale): string {
   const query = year === SEASON_YEAR ? "" : `?year=${year}`
   return `${localizedUrl(`/u/${login}/recap`, locale)}${query}`
 }
