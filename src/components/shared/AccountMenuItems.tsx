@@ -3,6 +3,7 @@ import { History, IdCard, LogOut, Settings } from "lucide-react"
 
 import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
+import { historyOpen } from "@/helpers/year-end"
 
 import { useLogout } from "@/hooks/use-viewer"
 
@@ -30,10 +31,13 @@ export function AccountMenuItems({ login }: { login: string }) {
           <IdCard aria-hidden />
           {m.account_my_profile()}
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to="/{-$lang}/history" params={{ lang }} />}>
-          <History aria-hidden />
-          {m.history_title()}
-        </DropdownMenuItem>
+        {/* Hidden until the first year's card is kept: before that the page holds only today's card. */}
+        {historyOpen(new Date()) ? (
+          <DropdownMenuItem render={<Link to="/{-$lang}/history" params={{ lang }} />}>
+            <History aria-hidden />
+            {m.history_title()}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem render={<Link to="/{-$lang}/settings" params={{ lang }} />}>
           <Settings aria-hidden />
           {m.account_settings()}

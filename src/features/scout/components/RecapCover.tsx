@@ -2,11 +2,13 @@ import { useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Download, IdCard, Play, Presentation } from "lucide-react"
+import { Download, History, IdCard, Play, Presentation } from "lucide-react"
 import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
+
+import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -65,6 +67,9 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
   const style = { "--tier": SEASON_SHARE_TIER[card.rarity] } as CSSProperties
+  const { data: viewer } = useViewer()
+  // Once the year is frozen, the person's own cover leads to where that year's card is kept.
+  const ownFinal = report.final && viewer?.login.toLowerCase() === player.login.toLowerCase()
 
   return (
     <main
@@ -108,6 +113,16 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             <IdCard aria-hidden />
             {m.recap_cover_card()}
           </Link>
+          {ownFinal ? (
+            <Link
+              to="/{-$lang}/history"
+              params={{ lang }}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <History aria-hidden />
+              {m.history_title()}
+            </Link>
+          ) : null}
         </div>
         <GithubStarLink placement="recap_cover" className="-mt-2" />
       </section>
