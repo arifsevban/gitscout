@@ -44,13 +44,19 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
         {/* Weekdays against the weekend, once the bars have shown the week day by day. */}
         <WeekSplit weekend={slide.weekend} />
       </Part>
-      <Part kind="visual">
+      {/* Portrait: no tail, so the bars may use the foot band too and keep their gaps on a short phone. */}
+      <Part kind="visual" deep={!wide}>
         {/* Bars lie down here, so the week reads apart from the month's columns; they fill the visual band. */}
         <ol
           aria-hidden
           data-enter="none"
           // Portrait: a little below the split card, so it has room without pushing the bars to the foot.
-          className={cn("flex flex-col", wide ? "gap-2.5" : "min-h-0 flex-1 gap-2 pt-8")}
+          className={cn(
+            "flex flex-col",
+            wide
+              ? "gap-2.5"
+              : "min-h-0 flex-1 gap-[clamp(0.25rem,1.2cqh,0.5rem)] pt-[clamp(0.75rem,4cqh,2rem)]"
+          )}
         >
           {slide.weekdays.map((count, day) => (
             <li
@@ -59,12 +65,12 @@ export function SeasonStoryWeekdaySlide({ slide, wide }: SeasonStoryWeekdaySlide
               data-enter="right"
               className={cn(
                 "grid grid-cols-[2.75rem_1fr] items-center gap-3",
-                !wide && "max-h-7 min-h-0 flex-1"
+                !wide && "max-h-7 min-h-3.5 flex-1"
               )}
             >
               <span
                 className={cn(
-                  "font-mono text-sm",
+                  "font-mono text-sm leading-none",
                   day === slide.best ? "font-bold" : "text-(--ink-soft)"
                 )}
               >

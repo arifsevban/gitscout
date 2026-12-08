@@ -1562,8 +1562,8 @@
   }
 
   .season-story-face {
-    width: min(4.75rem, 24cqw);
-    height: min(4.75rem, 24cqw);
+    width: min(4.25rem, 22cqw);
+    height: min(4.25rem, 22cqw);
   }
 }
 

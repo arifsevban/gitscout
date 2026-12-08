@@ -21,7 +21,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 /**
  * The screen before the summary: a short ask for a star on the project's GitHub, then a coffee link. A
- * small card in the free top corner says the summary is still to come, so the question doesn't read as
+ * small card beside the star says the summary is still to come, so the question doesn't read as
  * the story's end. The live story only; a saved copy shows the repo's address instead of buttons.
  */
 export function SeasonStorySupportSlide({
@@ -36,18 +36,18 @@ export function SeasonStorySupportSlide({
 
   return (
     <Screen wide={false}>
-      <UpNext report={report} />
       <Part kind="lead" alone className="justify-center">
-        <div
-          style={step(0)}
-          data-enter="pop"
-          className="relative mb-2 flex size-24 items-center justify-center self-start rounded-[1.75rem] bg-white/10 ring-1 ring-white/15"
-        >
-          <span
-            aria-hidden
-            className="absolute inset-0 rounded-[1.75rem] bg-github-star/25 blur-2xl"
-          />
-          <Star aria-hidden className="relative size-12 fill-github-star text-github-star" />
+        {/* The up-next card shares the star's row, so on a short screen it can't drift over the words. */}
+        <div data-enter="none" className="mb-2 flex items-center justify-between gap-3">
+          <div
+            style={step(0)}
+            data-enter="pop"
+            className="relative flex size-20 shrink-0 items-center justify-center rounded-3xl bg-white/10 ring-1 ring-white/15"
+          >
+            <span aria-hidden className="absolute inset-0 rounded-3xl bg-github-star/25 blur-2xl" />
+            <Star aria-hidden className="relative size-10 fill-github-star text-github-star" />
+          </div>
+          <UpNext report={report} />
         </div>
         <Eyebrow index={1}>{m.season_story_support_eyebrow()}</Eyebrow>
         <div style={step(2)} data-enter="reveal">
@@ -127,7 +127,7 @@ const COFFEE_STEP = 6
 /** When the up-next card rises, after the star and the coffee have both come in. */
 const UP_NEXT_DELAY_MS = 2000
 
-/** The summary still ahead: the player's face and rating on a small tilted card, top right. */
+/** The summary still ahead: the player's face and rating on a small tilted card beside the star. */
 function UpNext({ report }: { report: SeasonReport }) {
   const { card } = report
   return (
@@ -137,9 +137,9 @@ function UpNext({ report }: { report: SeasonReport }) {
       align="end"
       delay={UP_NEXT_DELAY_MS}
       idle="float"
-      className="absolute top-[4%] right-0 z-10"
+      className="min-w-0"
     >
-      <span className="flex items-center gap-3">
+      <span className="flex items-center gap-2.5">
         <img
           src={avatarSrc(card.avatarUrl, 40)}
           alt=""
@@ -149,7 +149,7 @@ function UpNext({ report }: { report: SeasonReport }) {
         />
         <span className="flex flex-col leading-tight">
           <span className="season-share-headline text-2xl text-(--tier)">{card.ovr}</span>
-          <span className="text-xs font-semibold text-white/70">
+          <span className="text-xs font-semibold whitespace-nowrap text-white/70">
             {m.season_story_support_next_text()}
           </span>
         </span>

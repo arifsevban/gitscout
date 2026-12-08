@@ -108,7 +108,7 @@ export function SeasonStoryRivalSlide({
             stays a surprise. */}
         {slide.match !== null ? (
           // Centred in the room between the faces and the duel button below.
-          <div data-enter="none" className="flex min-h-0 flex-1 items-center justify-center py-2">
+          <div data-enter="none" className="flex min-h-0 flex-1 items-center justify-center py-1">
             <TiltCard idle="pulse" className="season-story-match self-center py-2">
               {/* One row with its caption inline, so the card stays short and clear of the duel button. */}
               <span className="flex items-center gap-3">
@@ -153,19 +153,25 @@ function Face({
     <div
       style={{ "--side": side }}
       data-enter="clash"
-      className="flex min-w-0 flex-col items-center gap-2 text-center"
+      className="flex min-w-0 flex-col items-center gap-1.5 text-center"
     >
-      <img
-        src={avatarSrc(avatar, 288)}
-        alt=""
-        width={144}
-        height={144}
-        className="season-story-face size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
-      />
+      {/* The rating sits on the face's lower edge as a badge, so the pair stays short enough to leave room
+          for the match card and the duel button on a short phone. */}
+      <span className="relative mb-3 flex justify-center">
+        <img
+          src={avatarSrc(avatar, 288)}
+          alt=""
+          width={144}
+          height={144}
+          className="season-story-face size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
+        />
+        <span className="absolute -bottom-3 left-1/2 -translate-x-1/2">
+          <RarityChip ovr={ovr} rarity={rarity} />
+        </span>
+      </span>
       <span className="line-clamp-2 w-full text-lg leading-tight font-bold text-balance break-words">
         {name}
       </span>
-      <RarityChip ovr={ovr} rarity={rarity} />
     </div>
   )
 }
