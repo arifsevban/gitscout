@@ -2,13 +2,13 @@ type LastSnapshot = { takenAt: Date; scoreVersion: number }
 
 /**
  * - `due`: kayıt alınmalı.
- * - `not-due`: son kayıt güncel formülle alınmış ve sıradaki haftalık an gelmemiş.
+ * - `not-due`: son kayıt güncel formülle alınmış ve sıradaki aylık an gelmemiş.
  * - `pending-rescore`: kayıt alınmalı ama bazı oyuncuların puanı henüz güncel formülle hesaplanmadı;
  *   karışık sürümlü bir tur yazılmasın diye beklenir.
  */
 export type SnapshotDecision = "due" | "not-due" | "pending-rescore"
 
-type SnapshotSchedule = { weekday: number; hourUtc: number; minGapDays: number }
+type SnapshotSchedule = { dayOfMonth: number; hourUtc: number; minGapDays: number }
 
 type SnapshotState = {
   last: LastSnapshot | null
@@ -24,27 +24,30 @@ const DAY_MS = 24 * HOUR_MS
 
 type SnapshotCatchUp = { hoursBefore: number; maxWaitHours: number }
 
-/** The latest weekly slot (weekday at the hour, UTC) at or before `now`. */
-export function latestSnapshotSlot(now: Date, { weekday, hourUtc }: SnapshotSchedule): Date {
-  const slot = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hourUtc)
-  )
-  const daysBack = (now.getUTCDay() - weekday + 7) % 7
-  slot.setUTCDate(slot.getUTCDate() - daysBack)
-  if (slot.getTime() > now.getTime()) slot.setUTCDate(slot.getUTCDate() - 7)
-  return slot
+/** The slot (`dayOfMonth` at the hour, UTC) of the month `offset` months after `date`'s. */
+const monthSlot = (date: Date, offset: number, { dayOfMonth, hourUtc }: SnapshotSchedule) =>
+  new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, dayOfMonth, hourUtc))
+
+/** The latest monthly slot at or before `now`. */
+export function latestSnapshotSlot(now: Date, schedule: SnapshotSchedule): Date {
+  const slot = monthSlot(now, 0, schedule)
+  return slot.getTime() > now.getTime() ? monthSlot(now, -1, schedule) : slot
 }
 
-/** The first weekly slot after `last` that the schedule takes; what the site shows as the next update. */
+/** The first monthly slot after `last` that the schedule takes; what the site shows as the next update. */
 export function nextSnapshotSlot(last: Date, schedule: SnapshotSchedule): Date {
-  let slot = latestSnapshotSlot(last, schedule)
-  do slot = new Date(slot.getTime() + 7 * DAY_MS)
-  while (slot.getTime() - last.getTime() < schedule.minGapDays * DAY_MS)
-  return slot
+  const latest = latestSnapshotSlot(last, schedule)
+  let offset = 1
+  while (
+    monthSlot(latest, offset, schedule).getTime() - last.getTime() <
+    schedule.minGapDays * DAY_MS
+  )
+    offset += 1
+  return monthSlot(latest, offset, schedule)
 }
 
 /**
- * While the refresh before the next weekly snapshot runs, its start: cards fetched before it are due, and the
+ * While the refresh before the next monthly snapshot runs, its start: cards fetched before it are due, and the
  * snapshot waits for them. Null outside that window, or before the first snapshot.
  */
 export function catchUpStart(

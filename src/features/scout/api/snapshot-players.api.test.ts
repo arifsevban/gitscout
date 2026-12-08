@@ -51,29 +51,29 @@ describe("snapshotPlayers", () => {
     expect(await snapshotPlayers(clock)).toEqual({ status: "pending-rescore" })
   })
 
-  it("haftalık kayıt, önceden yenilenmesi gereken kartlar bitene kadar bekler", async () => {
-    // Previous snapshot Monday 7 December; the next slot is Monday 14 December 10:00 UTC.
+  it("aylık kayıt, önceden yenilenmesi gereken kartlar bitene kadar bekler", async () => {
+    // Previous snapshot 1 January; the next slot is 1 February 12:00 UTC.
     vi.mocked(getLatestSnapshot).mockResolvedValue({
-      takenAt: new Date("2026-12-07T10:00:00Z"),
+      takenAt: new Date("2027-01-01T12:00:00Z"),
       scoreVersion: SCORE_VERSION
     })
     vi.mocked(countStaleBefore).mockResolvedValue(12)
-    const monday = () => Date.parse("2026-12-14T11:00:00Z")
+    const first = () => Date.parse("2027-02-01T13:00:00Z")
 
-    expect(await snapshotPlayers(monday)).toEqual({ status: "pending-refresh", cards: 12 })
-    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2026-12-13T22:00:00Z"))
+    expect(await snapshotPlayers(first)).toEqual({ status: "pending-refresh", cards: 12 })
+    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2027-02-01T00:00:00Z"))
     expect(insertSnapshot).not.toHaveBeenCalled()
   })
 
   it("bekleme süresi dolunca kalan kartlara rağmen kaydı alır", async () => {
     vi.mocked(getLatestSnapshot).mockResolvedValue({
-      takenAt: new Date("2026-12-07T10:00:00Z"),
+      takenAt: new Date("2027-01-01T12:00:00Z"),
       scoreVersion: SCORE_VERSION
     })
     vi.mocked(countStaleBefore).mockResolvedValue(3)
     vi.mocked(insertSnapshot).mockResolvedValue(2000)
 
-    expect(await snapshotPlayers(() => Date.parse("2026-12-14T16:00:00Z"))).toEqual({
+    expect(await snapshotPlayers(() => Date.parse("2027-02-01T18:00:00Z"))).toEqual({
       status: "taken",
       players: 2000
     })

@@ -17,7 +17,7 @@ import { RiserItem } from "@/features/scout/components/RiserItem"
 import { number } from "@/features/scout/helpers/player-text"
 import { groupRisers } from "@/features/scout/helpers/riser-groups"
 import type { RiserGroup } from "@/features/scout/helpers/riser-groups"
-import { snapshotDate } from "@/features/scout/helpers/snapshot-date"
+import { periodEndDate, snapshotDate } from "@/features/scout/helpers/snapshot-date"
 import type { RiserWeekOption } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -28,7 +28,7 @@ const routeApi = getRouteApi("/{-$lang}/risers")
 const weekLabel = ({ previousAt, takenAt }: RiserWeekOption, locale: Locale) =>
   m.risers_week_option({
     from: snapshotDate(previousAt, locale),
-    to: snapshotDate(takenAt, locale)
+    to: snapshotDate(periodEndDate(takenAt), locale)
   })
 
 const groupTitle = ({ min, max }: RiserGroup) => {
@@ -36,7 +36,7 @@ const groupTitle = ({ min, max }: RiserGroup) => {
   return max === min ? m.risers_group_single({ min }) : m.risers_group_range({ min, max })
 }
 
-/** Every card whose rating rose in one week; the newest week anyone rose in unless another is picked. */
+/** Every card whose rating rose in one month; the newest month anyone rose in unless another is picked. */
 export function RisersPage() {
   const { week } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
@@ -44,16 +44,16 @@ export function RisersPage() {
   const locale = getLocale()
   const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
   const [newest] = data.weeks
-  // The verified owners' daily gains sit with the newest week only; an older week picked from the list stands alone.
+  // The verified owners' daily gains sit with the newest month only; an older month picked from the list stands alone.
   const liveSince = !newest || data.week === newest.id ? data.live.since : null
-  // The picker names the shown week, even when there is only one, so the line below leaves its dates out.
+  // The picker names the shown month, even when there is only one, so the line below leaves its dates out.
   const showPicker = items.length > 0 && data.week !== null
-  // The week the next snapshot closes, shown first but not selectable until it is in.
+  // The month the next snapshot closes, shown first but not selectable until it is in.
   const upcoming =
     newest && data.nextAt
       ? m.risers_week_upcoming({
           from: snapshotDate(newest.takenAt, locale),
-          to: snapshotDate(data.nextAt, locale)
+          to: snapshotDate(periodEndDate(data.nextAt), locale)
         })
       : null
 
@@ -65,13 +65,13 @@ export function RisersPage() {
     >
       <PageHeader title={m.risers_title()} className="max-w-3xl">
         <p className="max-w-prose font-mono text-pretty text-muted-foreground">{m.risers_lead()}</p>
-        {/* The shown week on its own line, then the schedule balanced so it doesn't leave one word behind. */}
+        {/* The shown month on its own line, then the schedule balanced so it doesn't leave one word behind. */}
         <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
           {!showPicker && data.previousAt && data.takenAt ? (
             <p>
               {m.risers_period({
                 from: snapshotDate(data.previousAt, locale),
-                to: snapshotDate(data.takenAt, locale)
+                to: snapshotDate(periodEndDate(data.takenAt), locale)
               })}
             </p>
           ) : null}
@@ -87,7 +87,7 @@ export function RisersPage() {
             value={data.week}
             onValueChange={(value) => {
               if (typeof value !== "string") return
-              // The newest week is the page's own address, so it has no parameter.
+              // The newest month is the page's own address, so it has no parameter.
               void navigate({
                 search: { week: value === newest?.id ? undefined : value },
                 resetScroll: false
@@ -97,7 +97,7 @@ export function RisersPage() {
             <SelectTrigger aria-label={m.risers_week_label()} className="min-w-56">
               <SelectValue />
             </SelectTrigger>
-            {/* Opens below the trigger like a menu, instead of laying the chosen week over it. */}
+            {/* Opens below the trigger like a menu, instead of laying the chosen month over it. */}
             <SelectContent alignItemWithTrigger={false} align="start">
               {upcoming ? (
                 <SelectItem value="upcoming" disabled>
@@ -118,7 +118,7 @@ export function RisersPage() {
       </PageHeader>
 
       {liveSince ? (
-        // A side note to the weekly list, not a list of its own: the weekly list counts everyone.
+        // A side note to the monthly list, not a list of its own: the monthly list counts everyone.
         <section
           className="flex flex-col gap-4 rounded-xl border bg-muted/40 p-4"
           aria-labelledby="risers-live"

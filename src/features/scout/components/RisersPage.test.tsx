@@ -54,14 +54,14 @@ describe("RisersPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Risers" })).toBeInTheDocument()
     expect(
-      screen.getByText("No card's rating has risen yet. Check back on Monday.")
+      screen.getByText("No card's rating has risen yet. Check back on the 1st.")
     ).toBeInTheDocument()
     expect(screen.getByText(/Next update: Monday, December 7\./)).toBeInTheDocument()
     // Without a week to name there is no picker.
-    expect(screen.queryByRole("combobox", { name: "Week" })).toBeNull()
+    expect(screen.queryByRole("combobox", { name: "Month" })).toBeNull()
   })
 
-  it("groups risers by weekly gain and names the shown week in the picker", async () => {
+  it("groups risers by gain and names the shown period in the picker", async () => {
     const data: RisersPageData = {
       entries: [
         { player: makePlayer("ada", "Ada Dev", 91), before: 79, after: 91 },
@@ -88,11 +88,11 @@ describe("RisersPage", () => {
     expect(screen.getByRole("heading", { name: "+1" })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "+2 to +4" })).toBeNull()
 
-    expect(screen.getByRole("combobox", { name: "Week" })).toHaveTextContent(
-      "November 23 – November 30"
+    expect(screen.getByRole("combobox", { name: "Month" })).toHaveTextContent(
+      "November 23 – November 29"
     )
     // The picker names the week, so the line below keeps only the schedule.
-    expect(screen.queryByText("November 23 to November 30")).toBeNull()
+    expect(screen.queryByText("November 23 to November 29")).toBeNull()
     expect(screen.getByText(/Next update: Monday, December 7\./)).toBeInTheDocument()
     expect(screen.queryByText(/latest week with risers is shown/)).toBeNull()
     expect(screen.getByText("79 → 91")).toBeInTheDocument()
@@ -127,7 +127,7 @@ describe("RisersPage", () => {
     renderRisers()
 
     expect(
-      await screen.findByRole("heading", { name: "Verified accounts · this week" })
+      await screen.findByRole("heading", { name: "Verified accounts · this month" })
     ).toBeInTheDocument()
     expect(screen.getByText(/rose since the November 30 update/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Get your card verified" })).toBeInTheDocument()

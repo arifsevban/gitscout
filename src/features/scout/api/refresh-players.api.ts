@@ -50,7 +50,7 @@ export async function refreshStalePlayers(
   clock: () => number = Date.now,
   timeBudgetMs: number = REFRESH.timeBudgetMs,
   concurrency: number = REFRESH.concurrency,
-  /** Cards fetched before this are stale; `maxAgeDays` ago by default, later before the weekly snapshot. */
+  /** Cards fetched before this are stale; `maxAgeDays` ago by default, later before the monthly snapshot. */
   staleBefore: Date = new Date(clock() - REFRESH.maxAgeDays * DAY_MS)
 ): Promise<RefreshResult> {
   const result: RefreshResult = {
@@ -61,7 +61,7 @@ export async function refreshStalePlayers(
     reserved: false
   }
   const startedAt = clock()
-  // Before the weekly snapshot `staleBefore` can be later than a day ago; verified cards follow it then too.
+  // Before the monthly snapshot `staleBefore` can be later than a day ago; verified cards follow it then too.
   const verifiedBefore = new Date(
     Math.max(staleBefore.getTime(), clock() - REFRESH.verifiedMaxAgeDays * DAY_MS)
   )

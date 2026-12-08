@@ -114,7 +114,7 @@ describe("ProfileSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }))
-    fireEvent.click(await screen.findByRole("checkbox", { name: /Weekly report/ }))
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Monthly report/ }))
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
     fireEvent.click(await screen.findByRole("button", { name: "Done" }))
 
@@ -185,7 +185,7 @@ describe("ProfileSetup", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
     fireEvent.click(await screen.findByRole("button", { name: "Skip" }))
 
-    const weekly = await screen.findByRole("checkbox", { name: /Weekly report/ })
+    const weekly = await screen.findByRole("checkbox", { name: /Monthly report/ })
     expect(weekly).not.toBeChecked()
     expect(screen.getByRole("checkbox", { name: /Gitscout news/ })).not.toBeChecked()
     fireEvent.click(weekly)

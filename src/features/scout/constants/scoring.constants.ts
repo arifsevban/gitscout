@@ -37,7 +37,11 @@ export const NOT_FOUND_TTL_MS = 10 * 60_000
  * Süre sınırı yeni bir karta başlamadan önce kontrol edilir; son kart bu sürenin biraz üstüne taşabilir.
  */
 export const REFRESH = {
-  maxAgeDays: 7,
+  /**
+   * Every card is refreshed before the monthly snapshot (`SNAPSHOT_CATCH_UP`); this only catches a card that
+   * missed it, so it is a little longer than the longest month.
+   */
+  maxAgeDays: 32,
   /**
    * Verified owners' cards refresh daily: a perk of verifying, and cheap at ~9 quota points a card, so even
    * 1,000 verified accounts take ~9,000 of the day's ~84,000 refresh points.
@@ -74,15 +78,15 @@ export const SEASON_FREEZE = {
 }
 
 /**
- * Score and rank history: the hourly job records every player's score and rank once a week, on `weekday`
- * (0 = Sunday) from `hourUtc` on, so the weekly risers change on a day people can remember (Monday 13:00 in
- * Türkiye). A slot closer than `minGapDays` to the previous snapshot is skipped, so a snapshot taken off
- * schedule is not followed by a near-empty week. A `SCORE_VERSION` change still takes one at once.
+ * Score and rank history: the hourly job records every player's score and rank once a month, on `dayOfMonth`
+ * from `hourUtc` on (the 1st, 15:00 in Türkiye), so the risers and the cards change on a day people can
+ * remember. A slot closer than `minGapDays` to the previous snapshot is skipped, so a snapshot taken off
+ * schedule is not followed by a near-empty month. A `SCORE_VERSION` change still takes one at once.
  */
-export const SNAPSHOT_SCHEDULE = { weekday: 1, hourUtc: 10, minGapDays: 5 }
+export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 12, minGapDays: 3 }
 
 /**
- * Before each weekly snapshot every card is refreshed, so the snapshot holds this week's ratings rather than
+ * Before each monthly snapshot every card is refreshed, so the snapshot holds this month's ratings rather than
  * ones up to `REFRESH.maxAgeDays` old. From `hoursBefore` the slot on, cards not refreshed since then are due;
  * the snapshot waits for them, at most `maxWaitHours` past the slot, so a card that keeps failing can't hold it
  * back. The refresh manages ~350 cards an hour, so 12 hours cover ~4,000 cards.
@@ -90,11 +94,11 @@ export const SNAPSHOT_SCHEDULE = { weekday: 1, hourUtc: 10, minGapDays: 5 }
 export const SNAPSHOT_CATCH_UP = { hoursBefore: 12, maxWaitHours: 6 }
 
 /**
- * Age of the snapshot the leaderboard's change column compares with. With a weekly snapshot it is four to eleven
- * days old: comparing with the newest one would empty the column on the day it is taken. The maximum only keeps
- * a stopped job from passing an old ranking off as last week's.
+ * The leaderboard's change column compares with the snapshot before the newest: comparing with the newest one
+ * would empty the column on the day it is taken. The maximum age only keeps a stopped job from passing an old
+ * ranking off as last month's.
  */
-export const RANK_CHANGE_DAYS = { min: 4, max: 14 }
+export const RANK_CHANGE_MAX_DAYS = 70
 
 export const STAT_WEIGHTS: Record<StatKey, number> = {
   act: 0.2,

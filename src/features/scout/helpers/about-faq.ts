@@ -7,26 +7,11 @@ import {
   FULL_STACK_MIN_SHARE,
   IMP,
   RARITY_THRESHOLDS,
-  REFRESH,
-  REP,
-  SNAPSHOT_SCHEDULE
+  REP
 } from "@/features/scout/constants/scoring.constants"
 import { number, percent } from "@/features/scout/helpers/player-text"
 import { verifiedBenefits } from "@/features/scout/helpers/verified-benefits"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/** Name of the weekday ratings are recorded on, read from the snapshot schedule so the copy can't drift. */
-function snapshotWeekday(): string {
-  const locale = getLocale()
-  // 1 January 2023 was a Sunday, so adding `weekday` days lands on the scheduled day (0 = Sunday).
-  const day = new Date(Date.UTC(2023, 0, 1) + SNAPSHOT_SCHEDULE.weekday * DAY_MS)
-  const name = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(day)
-  // Turkish writes weekday names in lower case mid-sentence; English keeps the capital.
-  return locale === "tr" ? name.toLocaleLowerCase(locale) : name
-}
 
 const iconMin = () => RARITY_THRESHOLDS.find((threshold) => threshold.rarity === "icon")?.min ?? 0
 
@@ -81,7 +66,7 @@ export function aboutFaqItems(): AboutFaqItem[] {
     {
       id: "refresh",
       question: m.about_faq_refresh_q(),
-      answer: m.about_faq_refresh_a({ days: REFRESH.maxAgeDays, weekday: snapshotWeekday() })
+      answer: m.about_faq_refresh_a()
     },
     {
       id: "verify",
