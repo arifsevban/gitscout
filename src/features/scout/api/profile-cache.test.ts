@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { readShared, writeShared } from "@/lib/shared-cache"
 
-import { getCacheableProfiles, getProfile } from "@/features/scout/api/player-store"
+import { getCacheableProfiles, getChangedAt, getProfile } from "@/features/scout/api/player-store"
 import type { CacheableProfile, Profile } from "@/features/scout/api/player-store"
 import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 vi.mock("@/features/scout/api/player-store", () => ({
   getCacheableProfiles: vi.fn(),
+  getChangedAt: vi.fn(async () => null),
   getProfile: vi.fn()
 }))
 vi.mock("@/env.server", () => ({ serverEnv: {}, usesSampleData: false }))
@@ -52,6 +53,17 @@ describe("cachedProfile", () => {
     expect((await cachedProfile("ADA", list()))?.player.name).toBe("kept")
     expect(getCacheableProfiles).toHaveBeenCalledTimes(1)
     expect(getProfile).not.toHaveBeenCalled()
+  })
+
+  it("reads a player whose change the list hasn't seen yet", async () => {
+    vi.mocked(getCacheableProfiles)
+      .mockResolvedValueOnce({ profiles: { ada: profile("Ada", "kept") }, complete: true })
+      .mockResolvedValueOnce({ profiles: { ada: profile("Ada", "changed") }, complete: true })
+    const cachedProfile = await load()
+    await cachedProfile("ada", list())
+    vi.mocked(getChangedAt).mockResolvedValueOnce(Date.now() + 10 * 60_000)
+
+    expect((await cachedProfile("ada", list()))?.player.name).toBe("changed")
   })
 
   it("reads a player that changed after the group was read", async () => {

@@ -3,6 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import { getCurrentViewer } from "@/lib/auth.functions"
+import { purgePlayerPages } from "@/lib/cdn-cache"
 
 import {
   getAccountAiToolsHidden,
@@ -32,4 +33,6 @@ export const updateAiToolsHidden = createServerFn({ method: "POST" })
     const updated = await setAccountAiToolsHidden(viewer.githubId, data.hidden)
     if (!updated) throw new Error("account:not-eligible")
     markListStale()
+    // The AI card shows on the public profile: the owner sees the change on the next load.
+    await purgePlayerPages([viewer.login], "delete")
   })

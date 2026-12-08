@@ -141,6 +141,24 @@ export async function getListPlayers(
 }
 
 /**
+ * When the player's row or account last changed, read live. A server's list notices changes only every few
+ * minutes, and a page drawn from it right after a purge would go back into the CDN for a month.
+ */
+export async function getChangedAt(login: string): Promise<number | null> {
+  if (usesSampleData) return null
+  const sql = getDb()
+  const [row] = z.array(z.object({ changed_at: z.date().nullable() })).parse(
+    await sql`
+      select greatest(p.updated_at, a.updated_at) as changed_at
+      from players p
+      left join accounts a on a.github_id = p.github_id
+      where p.login = ${keyOf(login)}
+    `
+  )
+  return row?.changed_at?.getTime() ?? null
+}
+
+/**
  * Kayıtlı kart yüzünü profilde gösterilecek karta çevirir. Koşul artık geçerli değilse (takım kaldırıldı,
  * kişi GitHub Stars listesinden çıktı) gerçek karta düşer.
  */

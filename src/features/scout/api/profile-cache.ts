@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { readShared, writeShared } from "@/lib/shared-cache"
 
-import { getCacheableProfiles, getProfile } from "@/features/scout/api/player-store"
+import { getCacheableProfiles, getChangedAt, getProfile } from "@/features/scout/api/player-store"
 import type { Profile } from "@/features/scout/api/player-store"
 import { SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { createKeyedCache } from "@/features/scout/helpers/keyed-cache"
@@ -144,7 +144,9 @@ export async function cachedProfile(login: string, list: ListState): Promise<Pro
   if (!entry || usesSampleData) return getProfile(key)
   const group = await cachedGroup(groupOf(key), list.players)
   const grouped = group.profiles[key]
-  const changedAt = list.changedAt[key] ?? 0
+  // The page this feeds stays in the CDN until the card changes again, so the change time is read live
+  // rather than from a list that may be minutes behind; pages are drawn rarely, so the extra read is cheap.
+  const changedAt = Math.max(list.changedAt[key] ?? 0, (await getChangedAt(key)) ?? 0)
   const kept =
     grouped && changedAt <= group.at - CLOCK_MARGIN_MS
       ? { at: group.at, stored: grouped }
