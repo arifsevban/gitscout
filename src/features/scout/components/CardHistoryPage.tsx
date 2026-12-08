@@ -4,6 +4,7 @@ import { History } from "lucide-react"
 import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
+import { historyYears, yearCardPending } from "@/helpers/year-end"
 
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -12,7 +13,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
-import { historyYears } from "@/features/scout/helpers/year-end"
 import { useMyYearCards } from "@/features/scout/hooks/use-year-cards"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import type { YearCard } from "@/features/scout/types/year-card.types"
@@ -20,7 +20,7 @@ import * as m from "@/paraglide/messages.js"
 
 /**
  * The signed-in person's card, one per year, as it stood when each year ended. The live card leads, so the
- * page is never empty; a year not kept yet shows an empty slot of the card's size next to it.
+ * page is never empty; until the first year is kept, an empty slot of the card's size stands next to it.
  */
 export function CardHistoryPage() {
   const { data: viewer, isPending } = useViewer()
@@ -64,6 +64,7 @@ function Shelf({ login }: { login: string }) {
   if (isPending || live.isPending) return <Skeleton className="h-120 w-80 rounded-[28px]" />
 
   const byYear = new Map((cards ?? []).map((card) => [card.year, card]))
+  const now = new Date()
   return (
     <ol className="flex flex-wrap justify-center gap-x-8 gap-y-10 sm:justify-start">
       {live.data ? (
@@ -71,8 +72,10 @@ function Shelf({ login }: { login: string }) {
           <LiveCard player={live.data} />
         </li>
       ) : null}
-      {historyYears(new Date()).map((year) => {
+      {historyYears(now).map((year) => {
         const kept = byYear.get(year)
+        // A year that ended without a card (the account joined later) is left out rather than shown empty.
+        if (!kept && !yearCardPending(year, now)) return null
         return (
           <li key={year} className="flex flex-col items-center gap-3">
             {kept ? <KeptCard card={kept} /> : <EmptySlot year={year} />}
