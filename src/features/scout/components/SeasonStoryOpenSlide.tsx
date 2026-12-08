@@ -45,13 +45,16 @@ export function SeasonStoryOpenSlide({
         {own ? m.season_story_open_text_own() : m.season_story_open_text_other()}
       </p>
       <div style={step(3)} data-enter="below" className="mt-auto flex items-center gap-3">
-        <img
-          src={avatarSrc(card.avatarUrl, 112)}
-          alt=""
-          width={56}
-          height={56}
-          className="size-14 rounded-full bg-white/10 ring-2 ring-(--tier)"
-        />
+        {/* A border on a wrapper, not a ring: Safari's image export draws box-shadow rings shifted and clipped. */}
+        <span className="-m-0.5 shrink-0 rounded-full border-2 border-(--tier)">
+          <img
+            src={avatarSrc(card.avatarUrl, 112)}
+            alt=""
+            width={56}
+            height={56}
+            className="block size-14 rounded-full bg-white/10"
+          />
+        </span>
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-lg font-bold">{card.name}</span>
           <span className="truncate font-mono text-sm text-(--ink-soft)">

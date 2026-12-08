@@ -140,13 +140,16 @@ function UpNext({ report }: { report: SeasonReport }) {
       className="min-w-0"
     >
       <span className="flex items-center gap-2.5">
-        <img
-          src={avatarSrc(card.avatarUrl, 40)}
-          alt=""
-          width={40}
-          height={40}
-          className="size-10 rounded-full bg-white/10 ring-2 ring-(--tier)"
-        />
+        {/* A border on a wrapper, not a ring: Safari's image export draws box-shadow rings shifted and clipped. */}
+        <span className="-m-0.5 shrink-0 rounded-full border-2 border-(--tier)">
+          <img
+            src={avatarSrc(card.avatarUrl, 40)}
+            alt=""
+            width={40}
+            height={40}
+            className="block size-10 rounded-full bg-white/10"
+          />
+        </span>
         <span className="flex flex-col leading-tight">
           <span className="season-share-headline text-2xl text-(--tier)">{card.ovr}</span>
           <span className="text-xs font-semibold whitespace-nowrap text-white/70">
