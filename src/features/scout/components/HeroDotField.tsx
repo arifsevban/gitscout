@@ -9,7 +9,7 @@ const REACH = 180
 const PUSH = 7
 const BASE_ALPHA = 0.12
 /** Lit dots brighten in the ink colour and keep only a hint of the rarity, so the card carries the colour and the ground stays neutral. */
-const LIT_ALPHA = 0.6
+const LIT_ALPHA = 0.78
 const TINT_ALPHA = 0.22
 
 /**
