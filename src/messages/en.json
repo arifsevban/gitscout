@@ -399,6 +399,7 @@
   "settings_ai_tools_hidden": "AI assist is hidden on your profile",
   "settings_ai_tools_delay": "It reaches your profile within a few minutes.",
   "ai_tools_info": "Where does this come from?",
+  "ai_tools_info_body": "Calculated from AI co-author lines in recent commits, details on the [privacy](/privacy#ai-assist) page.",
   "about_privacy_ai": "Tools and models read from the co-author lines on commits",
   "about_privacy_ai_why": "To show the AI assist card on the profile",
   "about_privacy_ai_keep": "Until hidden or removed",

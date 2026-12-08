@@ -378,6 +378,7 @@
   "settings_ai_tools_hidden": "Yapay zekâ desteği profilinde gizlendi",
   "settings_ai_tools_delay": "Profiline birkaç dakika içinde yansır.",
   "ai_tools_info": "Bu veri nereden geliyor?",
+  "ai_tools_info_body": "Son commit'lerdeki yapay zekâ ortak yazar satırlarından hesaplanır, ayrıntılar [gizlilik](/privacy#ai-assist) sayfasında.",
   "about_privacy_ai": "Commit'lerdeki ortak yazar satırlarından okunan araçlar ve modeller",
   "about_privacy_ai_why": "Profildeki yapay zekâ desteği kartını göstermek",
   "about_privacy_ai_keep": "Gizlenene ya da kaldırılana kadar",
