@@ -158,13 +158,16 @@ function Face({
       {/* The rating sits on the face's lower edge as a badge, so the pair stays short enough to leave room
           for the match card and the duel button on a short phone. */}
       <span className="relative mb-3 flex justify-center">
-        <img
-          src={avatarSrc(avatar, 288)}
-          alt=""
-          width={144}
-          height={144}
-          className="season-story-face size-[min(8.5rem,32cqw)] rounded-full bg-white/10 ring-2 ring-(--tier)"
-        />
+        {/* A border on a wrapper, not a ring: Safari's image export draws box-shadow rings shifted and clipped. */}
+        <span className="-m-0.5 rounded-full border-2 border-(--tier)">
+          <img
+            src={avatarSrc(avatar, 288)}
+            alt=""
+            width={144}
+            height={144}
+            className="season-story-face block size-[min(8.5rem,32cqw)] rounded-full bg-white/10"
+          />
+        </span>
         <span className="absolute -bottom-3 left-1/2 -translate-x-1/2">
           <RarityChip ovr={ovr} rarity={rarity} />
         </span>

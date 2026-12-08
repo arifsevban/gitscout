@@ -138,14 +138,17 @@ export function RecapBentoStill({
         {/* The photo, the name and under it the handle and the field, with no rating: the cells below are
           the numbers, the heading only says whose they are. */}
         <div className="season-bento-head flex h-24 items-center gap-5">
-          <img
-            src={avatarSrc(card.avatarUrl, 192)}
-            alt=""
-            crossOrigin="anonymous"
-            width={96}
-            height={96}
-            className="size-24 shrink-0 rounded-3xl object-cover ring-2 ring-(--tier) ring-offset-4 ring-offset-neutral-950"
-          />
+          {/* A border on a wrapper, not a ring: Safari's image export draws box-shadow rings shifted and clipped. */}
+          <span className="-m-1.5 shrink-0 rounded-[1.875rem] border-2 border-(--tier) p-1">
+            <img
+              src={avatarSrc(card.avatarUrl, 192)}
+              alt=""
+              crossOrigin="anonymous"
+              width={96}
+              height={96}
+              className="block size-24 rounded-3xl object-cover"
+            />
+          </span>
           <div className="flex min-w-0 flex-col">
             <p
               // The headline style sets line-height 1 outside the utility layers; a little more room keeps
