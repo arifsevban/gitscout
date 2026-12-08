@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
+import { isWebKit } from "@/features/scout/helpers/is-webkit"
 import { copyOrDownloadPng, saveImage, shareImage } from "@/features/scout/helpers/save-image"
 import type { SaveImageResult } from "@/features/scout/helpers/save-image"
 
@@ -14,7 +15,10 @@ function renderShareCanvas(node: HTMLElement): Promise<HTMLCanvasElement> {
   // Freeze only once the module is here, so the card's animations don't stall while it downloads.
   return import("html-to-image").then(({ toCanvas }) => {
     const restore = freezeForCapture(node)
-    return toCanvas(node, { pixelRatio: PIXEL_RATIO, cacheBust: true }).finally(restore)
+    const options = { pixelRatio: PIXEL_RATIO, cacheBust: true }
+    // WebKit's first draw leaves the avatar blank; the second one has it.
+    const warmUp = isWebKit() ? toCanvas(node, options) : Promise.resolve()
+    return warmUp.then(() => toCanvas(node, options)).finally(restore)
   })
 }
 

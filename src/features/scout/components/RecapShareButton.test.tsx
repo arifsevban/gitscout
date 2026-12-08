@@ -160,19 +160,21 @@ describe("RecapShareButton", () => {
     )
   })
 
-  it("stays open when a tap blurs with no target, as iOS does, and closes when focus moves out", async () => {
+  it("stays open when a tap moves focus to nothing or an ancestor, as Safari does, and closes when focus moves out", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }))
     const user = userEvent.setup()
     render(
-      <>
+      <main tabIndex={-1} data-testid="page">
         <RecapShareButton input={INPUT} />
         <button type="button">Outside</button>
-      </>
+      </main>
     )
 
     await user.click(screen.getByRole("button", { name: "Share" }))
     const first = screen.getByRole("button", { name: "Share on X" })
     fireEvent.blur(first, { relatedTarget: null })
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy()
+    fireEvent.blur(first, { relatedTarget: screen.getByTestId("page") })
     expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy()
 
     fireEvent.blur(first, { relatedTarget: screen.getByRole("button", { name: "Outside" }) })
