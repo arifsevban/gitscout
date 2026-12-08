@@ -76,21 +76,22 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
       id="main-content"
       tabIndex={-1}
       style={style}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-20 px-4 pt-10 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-20 px-4 pt-6 pb-20 outline-none sm:px-6 sm:pt-10"
     >
       <SeasonSnow count={SNOW_FLAKES} />
       {/* The home hero's glow and pointer-following dots, tinted by the stat cards' rarity through `:has()`. */}
-      <section className="home-hero relative isolate flex w-full flex-col items-center gap-8">
+      {/* Tighter on a phone, so the buttons and the star link show without scrolling. */}
+      <section className="home-hero relative isolate flex w-full flex-col items-center gap-6 sm:gap-8">
         <div aria-hidden className="home-hero-bg">
           <HeroDotField />
         </div>
-        <header className="flex flex-col items-center gap-4 text-center">
+        <header className="flex flex-col items-center gap-3 text-center sm:gap-4">
           <img
             src={card.avatarUrl}
             alt=""
             width={96}
             height={96}
-            className="size-20 rounded-3xl bg-muted ring-2 ring-(--tier) ring-offset-4 ring-offset-background sm:size-24"
+            className="size-16 rounded-[1.25rem] bg-muted ring-2 ring-(--tier) ring-offset-4 ring-offset-background sm:size-24 sm:rounded-3xl"
           />
           <p className="font-mono text-xs font-medium tracking-[0.2em] text-muted-foreground">
             {m.season_story_open_eyebrow({ year: season.year })}

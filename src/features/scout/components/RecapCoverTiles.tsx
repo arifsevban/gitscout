@@ -155,7 +155,8 @@ function StatCard({ card, rarity }: { card: StatCardData; rarity: Rarity }) {
   return (
     <div
       data-rarity={rarity}
-      className="scout-card relative flex aspect-3/2 w-full flex-col overflow-hidden rounded-[16px] p-1"
+      // Flatter on a phone, so the whole first block (down to the star link) fits the first screen.
+      className="scout-card relative flex aspect-2/1 w-full flex-col overflow-hidden rounded-[16px] p-1 sm:aspect-3/2"
     >
       <div
         aria-hidden

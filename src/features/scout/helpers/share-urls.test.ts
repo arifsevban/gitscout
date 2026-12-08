@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 
@@ -29,12 +29,28 @@ describe("xIntentUrl", () => {
 })
 
 describe("whatsappShareUrl", () => {
-  it("encodes spaces as %20 and keeps the emoji-free text intact", () => {
-    const url = whatsappShareUrl("*87 overall* · Full Stack\nhttps://gitscout.io/u/octocat")
+  const TEXT = "*87 overall* · Full Stack\nhttps://gitscout.io/u/octocat"
+  const pointer = (fine: boolean) =>
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(pointer: fine)" && fine
+    }))
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("opens wa.me on touch devices, encoding spaces as %20", () => {
+    pointer(false)
+    const url = whatsappShareUrl(TEXT)
     expect(url.startsWith("https://wa.me/?text=")).toBe(true)
     expect(url).not.toContain("+")
-    expect(decodeURIComponent(url.slice("https://wa.me/?text=".length))).toBe(
-      "*87 overall* · Full Stack\nhttps://gitscout.io/u/octocat"
-    )
+    expect(decodeURIComponent(url.slice("https://wa.me/?text=".length))).toBe(TEXT)
+  })
+
+  it("goes straight to WhatsApp Web with a mouse", () => {
+    pointer(true)
+    const url = new URL(whatsappShareUrl(TEXT))
+    expect(url.origin + url.pathname).toBe("https://web.whatsapp.com/send")
+    expect(url.searchParams.get("text")).toBe(TEXT)
   })
 })
