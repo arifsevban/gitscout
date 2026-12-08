@@ -4,9 +4,11 @@ import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { AiToolIcon } from "@/features/scout/components/AiToolIcon"
 import { AI_MIN_SAMPLE } from "@/features/scout/constants/ai-tools.constants"
 import { toolShares } from "@/features/scout/helpers/ai-tools"
+import { parseInline } from "@/features/scout/helpers/rich-text"
 import type { AiToolUsage } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -43,20 +45,44 @@ export function AiTools({ usage }: AiToolsProps) {
 
   return (
     <section className="surface flex flex-col gap-4 p-4" aria-labelledby="ai-tools-heading">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="ai-tools-heading" className="flex items-center gap-1.5 text-sm font-medium">
-          {m.ai_tools_heading()}
-          <Link
-            to="/{-$lang}/privacy"
-            params={{ lang: getLangParam() }}
-            hash="ai-assist"
-            title={m.ai_tools_info()}
-            className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            <Info aria-hidden className="size-3.5" />
-            <span className="sr-only">{m.ai_tools_info()}</span>
-          </Link>
-        </h2>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5">
+          <h2 id="ai-tools-heading" className="text-sm font-medium">
+            {m.ai_tools_heading()}
+          </h2>
+          <Popover>
+            <PopoverTrigger
+              type="button"
+              aria-label={m.ai_tools_info()}
+              className="inline-flex size-5 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              <Info aria-hidden className="size-3.5" />
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              className="w-64 gap-0 p-3 text-xs leading-relaxed text-pretty"
+            >
+              <p>
+                {parseInline(m.ai_tools_info_body()).map((part, index) =>
+                  // A router link, so the privacy page opens scrolled to its AI assist section.
+                  part.kind === "link" ? (
+                    <Link
+                      key={index}
+                      to="/{-$lang}/privacy"
+                      params={{ lang: getLangParam() }}
+                      hash="ai-assist"
+                      className="font-medium text-foreground underline underline-offset-4 hover:no-underline"
+                    >
+                      {part.value}
+                    </Link>
+                  ) : "value" in part ? (
+                    part.value
+                  ) : null
+                )}
+              </p>
+            </PopoverContent>
+          </Popover>
+        </div>
         <span className="text-xs text-muted-foreground tabular-nums">
           {m.ai_tools_sample({ total: count.format(usage.commits) })}
         </span>
