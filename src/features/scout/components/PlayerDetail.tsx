@@ -134,7 +134,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     revealing && !birthday
       ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr) }
       : cardPlayer
-  const { cardRef, download, isDownloading } = useCardDownload(
+  const { cardRef, download, isDownloading, isSaveReady } = useCardDownload(
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
   )
 
@@ -230,6 +230,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             player={player}
             onDownload={download}
             isDownloading={isDownloading}
+            isSaveReady={isSaveReady}
             readmeBadgeId={README_BADGE_ID}
             isOwner={isOwner}
             isOwnerPending={!revealing && isViewerPending}

@@ -1,7 +1,8 @@
 import { useRef, useState } from "react"
 
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
-import { copyOrDownloadPng } from "@/features/scout/helpers/save-image"
+import { copyOrDownloadPng, saveImage, shareImage } from "@/features/scout/helpers/save-image"
+import type { SaveImageResult } from "@/features/scout/helpers/save-image"
 
 const PIXEL_RATIO = 2
 
@@ -23,26 +24,40 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   })
 }
 
-function saveFile(href: string, fileName: string) {
-  const link = document.createElement("a")
-  link.href = href
-  link.download = `${fileName}.png`
-  link.click()
-}
-
-/** Kartı paylaşılabilir bir PNG olarak indirir ya da panoya kopyalar. */
+/**
+ * Kartı paylaşılabilir bir PNG olarak indirir ya da panoya kopyalar. On phones `download` opens the share
+ * sheet so the card can go to the photo library; when drawing outlasted the tap, `isSaveReady` turns on and
+ * the next `download` call, from a fresh tap, opens the sheet with the file already made.
+ */
 export function useCardDownload(fileName: string) {
   const cardRef = useRef<HTMLElement>(null)
   const [isDownloading, setIsDownloading] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
+  // The file made for a share tap; it belongs to the card it was drawn from.
+  const [ready, setReady] = useState<File | null>(null)
+  const readyFile = ready?.name === `${fileName}.png` ? ready : null
 
-  const download = async () => {
+  const download = async (): Promise<SaveImageResult | "skipped"> => {
+    if (readyFile) {
+      try {
+        const result = await shareImage(readyFile)
+        // Closing the sheet keeps the file for another try.
+        if (result !== "cancelled") setReady(null)
+        return result
+      } catch (error) {
+        setReady(null)
+        throw new Error("Kart görseli paylaşılamadı", { cause: error })
+      }
+    }
     const node = cardRef.current
-    if (!node) return
+    if (!node) return "skipped"
     setIsDownloading(true)
     try {
-      const canvas = await renderShareCanvas(node)
-      saveFile(canvas.toDataURL("image/png"), fileName)
+      const blob = await canvasToBlob(await renderShareCanvas(node))
+      const file = new File([blob], `${fileName}.png`, { type: "image/png" })
+      const result = await saveImage(file)
+      if (result === "needs-tap") setReady(file)
+      return result
     } catch (error) {
       throw new Error("Kart görseli oluşturulamadı", { cause: error })
     } finally {
@@ -65,5 +80,5 @@ export function useCardDownload(fileName: string) {
     }
   }
 
-  return { cardRef, download, isDownloading, copy, isCopying }
+  return { cardRef, download, isDownloading, isSaveReady: readyFile !== null, copy, isCopying }
 }

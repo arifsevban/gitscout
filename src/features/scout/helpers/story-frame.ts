@@ -7,8 +7,3 @@ export const STORY_IMAGE_SIZE = { width: 1080, height: 1920 } as const
 export function storyScreenFileName(login: string, year: number, kind: string): string {
   return `gitscout-${login.toLowerCase()}-${year}-${kind}.png`
 }
-
-/** Phones that can share files get the share sheet; everything else downloads the screen. */
-export function shouldShareScreen(canShareFiles: boolean, coarsePointer: boolean): boolean {
-  return canShareFiles && coarsePointer
-}

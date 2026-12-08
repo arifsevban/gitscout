@@ -3,11 +3,11 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
-import { downloadBlob } from "@/features/scout/helpers/save-image"
+import { saveImage, shareImage } from "@/features/scout/helpers/save-image"
+import type { SaveImageResult } from "@/features/scout/helpers/save-image"
 import { storyScreenName } from "@/features/scout/helpers/season-story"
 import type { SeasonStoryKind } from "@/features/scout/helpers/season-story"
 import {
-  shouldShareScreen,
   STORY_FRAME,
   STORY_IMAGE_SIZE,
   storyScreenFileName
@@ -82,30 +82,27 @@ type StoryScreenOptions = {
   current: number
   /** Called once a screen has been shared or downloaded. */
   onSaved?: (kind: SeasonStoryKind) => void
-  /**
-   * Whether phones get the two-step share sheet; false downloads at once everywhere, for a button that
-   * should only ever do what it says.
-   */
-  shareOnPhones?: boolean
   /** The picture's part of the file name, in place of the screen's ("summary-portrait"). */
   fileName?: string
+  /** What the screen shows (style, colour); a file waiting for its share tap is dropped once this changes. */
+  look?: string
 }
 
-type ReadyScreen = { index: number; kind: SeasonStoryKind; file: File }
+type ReadyScreen = { index: number; kind: SeasonStoryKind; file: File; look?: string }
 
 /**
  * Saves the story screen on show as a 1080×1920 PNG: the screen is drawn still off-screen and captured.
- * Phones that share files get it in two steps, because drawing takes longer than a tap stays "fresh" and
- * the share sheet then refuses to open: first the file is made, then a "share" button opens the sheet
- * with a new tap. Everywhere else the file downloads at once.
+ * Phones that share files get the share sheet, so the picture can go to the photo library; when drawing
+ * outlasted the tap and the sheet refuses to open, `shareReady` asks for a second tap that calls `share`.
+ * Everywhere else the file downloads at once.
  */
 export function useStoryScreen({
   login,
   year,
   current,
   onSaved,
-  shareOnPhones = true,
-  fileName
+  fileName,
+  look
 }: StoryScreenOptions) {
   // The screen being captured; its still copy is on the page only while this is set.
   const [capturing, setCapturing] = useState<number | null>(null)
@@ -117,6 +114,12 @@ export function useStoryScreen({
     setFailedAt(index)
     // Reported, not swallowed: the button says it failed, the console keeps the cause.
     console.error(new Error("The story screen could not be saved", { cause: error }))
+  }
+
+  /** Shared or downloaded counts as saved; a sheet that needs a fresh tap keeps the file for it. */
+  const settle = (result: SaveImageResult, screen: ReadyScreen) => {
+    if (result === "needs-tap") setReady(screen)
+    if (result === "shared" || result === "downloaded") onSaved?.(screen.kind)
   }
 
   const save = async (index: number, kind: SeasonStoryKind) => {
@@ -139,14 +142,7 @@ export function useStoryScreen({
           type: "image/png"
         }
       )
-      const coarse = matchMedia("(pointer: coarse)").matches
-      const canShareFile = "canShare" in navigator && navigator.canShare({ files: [file] })
-      if (shareOnPhones && shouldShareScreen(canShareFile, coarse)) {
-        setReady({ index, kind, file })
-        return
-      }
-      downloadBlob(file, file.name)
-      onSaved?.(kind)
+      settle(await saveImage(file), { index, kind, file, look })
     } catch (error) {
       fail(index, error)
     } finally {
@@ -173,8 +169,7 @@ export function useStoryScreen({
           type: "image/png"
         }
       )
-      downloadBlob(file, file.name)
-      onSaved?.(kind)
+      settle(await saveImage(file), { index, kind, file, look })
     } catch (error) {
       fail(index, error)
     } finally {
@@ -184,23 +179,14 @@ export function useStoryScreen({
 
   /** Opens the share sheet for the file made last; called from its own tap. */
   const share = async () => {
-    if (!ready) return
+    if (!ready || ready.look !== look) return
     try {
-      await navigator.share({ files: [ready.file] })
+      const result = await shareImage(ready.file)
+      // Closing the sheet keeps the file ready for another try.
+      if (result === "cancelled") return
       setReady(null)
       onSaved?.(ready.kind)
     } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        // Closing the sheet is a choice: the file stays ready for another try.
-        return
-      }
-      if (error instanceof DOMException && error.name === "NotAllowedError") {
-        // The browser still refuses the sheet; the file is saved instead of being lost.
-        setReady(null)
-        downloadBlob(ready.file, ready.file.name)
-        onSaved?.(ready.kind)
-        return
-      }
       setReady(null)
       fail(ready.index, error)
     }
@@ -210,7 +196,7 @@ export function useStoryScreen({
     capturing,
     failed: failedAt === current,
     /** Whether the screen on show has a file waiting for its share tap. */
-    shareReady: ready?.index === current,
+    shareReady: ready?.index === current && ready.look === look,
     stillRef,
     save,
     download,

@@ -82,7 +82,7 @@ describe("useStoryScreen", () => {
     Object.defineProperty(navigator, "share", { configurable: true, value: vi.fn(share) })
   }
 
-  it("on a phone, makes the file first and shares it on a second tap", async () => {
+  it("on a phone, opens the share sheet right after drawing", async () => {
     phoneThatShares(() => Promise.resolve())
     toCanvas.mockResolvedValue(pngCanvas())
     const onSaved = vi.fn()
@@ -92,11 +92,31 @@ describe("useStoryScreen", () => {
     withStill(result)
     await act(() => result.current.save(2, "rhythm"))
 
+    expect(navigator.share).toHaveBeenCalledOnce()
+    expect(onSaved).toHaveBeenCalledWith("rhythm")
+    expect(result.current.shareReady).toBe(false)
+  })
+
+  it("asks for a second tap when the sheet refuses to open after drawing", async () => {
+    let calls = 0
+    phoneThatShares(() =>
+      ++calls === 1
+        ? Promise.reject(new DOMException("late", "NotAllowedError"))
+        : Promise.resolve()
+    )
+    toCanvas.mockResolvedValue(pngCanvas())
+    const onSaved = vi.fn()
+    const { result } = renderHook(() =>
+      useStoryScreen({ login: "octocat", year: 2026, current: 2, onSaved })
+    )
+    withStill(result)
+    await act(() => result.current.save(2, "rhythm"))
+
     expect(result.current.shareReady).toBe(true)
-    expect(navigator.share).not.toHaveBeenCalled()
+    expect(onSaved).not.toHaveBeenCalled()
 
     await act(() => result.current.share())
-    expect(navigator.share).toHaveBeenCalledOnce()
+    expect(navigator.share).toHaveBeenCalledTimes(2)
     expect(onSaved).toHaveBeenCalledWith("rhythm")
     expect(result.current.shareReady).toBe(false)
   })
@@ -106,12 +126,15 @@ describe("useStoryScreen", () => {
     const clicks = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
     vi.stubGlobal("URL", { ...URL, createObjectURL: () => "blob:x", revokeObjectURL: vi.fn() })
 
-    phoneThatShares(() => Promise.reject(new DOMException("closed", "AbortError")))
+    phoneThatShares(() => Promise.reject(new DOMException("late", "NotAllowedError")))
     const { result } = renderHook(() =>
       useStoryScreen({ login: "octocat", year: 2026, current: 1 })
     )
     withStill(result)
     await act(() => result.current.save(1, "volume"))
+    expect(result.current.shareReady).toBe(true)
+
+    phoneThatShares(() => Promise.reject(new DOMException("closed", "AbortError")))
     await act(() => result.current.share())
     expect(result.current.shareReady).toBe(true)
     expect(clicks).not.toHaveBeenCalled()

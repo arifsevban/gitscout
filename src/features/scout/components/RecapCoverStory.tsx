@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { Download, LoaderCircle, TriangleAlert } from "lucide-react"
+import { Download, LoaderCircle, Share2, TriangleAlert } from "lucide-react"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
@@ -47,7 +47,9 @@ export function RecapCoverStory({
 }: RecapCoverStoryProps) {
   const index = slides.findIndex((slide) => slide.kind === "finale")
   const finale = slides[index]
-  const { capturing, failed, stillRef, save } = useStoryScreen({
+  const themes: readonly RecapTheme[] = RECAP_THEMES[variant]
+  const [theme, setTheme] = useState<RecapTheme>(RECAP_DEFAULT_THEMES[variant])
+  const { capturing, failed, shareReady, stillRef, save, share } = useStoryScreen({
     login: report.card.login,
     year: report.season.year,
     current: index,
@@ -57,19 +59,16 @@ export function RecapCoverStory({
         { name: "recap_image_downloaded", login: report.card.login, image: "summary" },
         `cover:${variant}`
       ),
-    // A button that says "Download" downloads; a share sheet on a second tap is not what anyone expects.
-    shareOnPhones: false,
-    fileName: format === "story" ? undefined : `${variant}-${format}`
+    fileName: format === "story" ? undefined : `${variant}-${format}`,
+    look: theme.id
   })
 
-  const themes: readonly RecapTheme[] = RECAP_THEMES[variant]
-  const [theme, setTheme] = useState<RecapTheme>(RECAP_DEFAULT_THEMES[variant])
   const rarity = rarityLabel(report.card.rarity)
 
   if (!finale) return null
   const busy = capturing !== null
   const story = format === "story"
-  const status = busy ? "busy" : failed ? "failed" : "idle"
+  const status = busy ? "busy" : shareReady ? "ready" : failed ? "failed" : "idle"
   const picture = <RecapPicture report={report} slides={slides} variant={variant} theme={theme} />
 
   return (
@@ -128,10 +127,12 @@ export function RecapCoverStory({
           aria-busy={busy}
           // The short label leans on the picture above; the accessible name says which one it saves.
           aria-label={busy ? undefined : `${m.recap_download_short()}: ${recapStyleLabel(variant)}`}
-          onClick={() => void save(index, "finale")}
+          onClick={() => void (shareReady ? share() : save(index, "finale"))}
         >
           {busy ? (
             <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+          ) : shareReady ? (
+            <Share2 aria-hidden />
           ) : failed ? (
             <TriangleAlert aria-hidden />
           ) : (
@@ -162,5 +163,6 @@ export function RecapCoverStory({
 const DOWNLOAD_LABELS = [
   { state: "idle", label: m.recap_download_short },
   { state: "busy", label: m.recap_downloading },
+  { state: "ready", label: m.save_image_ready },
   { state: "failed", label: m.recap_download_failed }
 ] as const
