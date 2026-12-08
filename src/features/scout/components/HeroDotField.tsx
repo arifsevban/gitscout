@@ -8,9 +8,12 @@ const REACH = 180
 /** How far a dot at the pointer is pushed away, in CSS px. */
 const PUSH = 7
 const BASE_ALPHA = 0.12
+/** Lit dots brighten in the ink colour and keep only a hint of the rarity, so the card carries the colour and the ground stays neutral. */
+const LIT_ALPHA = 0.6
+const TINT_ALPHA = 0.22
 
 /**
- * The home hero's dot texture on a canvas: dots near the pointer grow, brighten into the rarity tint and
+ * The home hero's dot texture on a canvas: dots near the pointer grow, brighten with a faint rarity tint and
  * lean away from it, then ease back. At rest, with reduced motion or on touch screens it is the plain grid.
  */
 export function HeroDotField() {
@@ -107,12 +110,12 @@ export function HeroDotField() {
         const x = homeX + (dx / distance) * k * PUSH
         const y = homeY + (dy / distance) * k * PUSH
         const r = RADIUS * (1 + k * 1.6)
-        ctx.globalAlpha = BASE_ALPHA + k * 0.5
+        ctx.globalAlpha = BASE_ALPHA + k * LIT_ALPHA
         ctx.fillStyle = ink
         ctx.beginPath()
         ctx.arc(x, y, r, 0, Math.PI * 2)
         ctx.fill()
-        ctx.globalAlpha = k * 0.9
+        ctx.globalAlpha = k * TINT_ALPHA
         ctx.fillStyle = tier
         ctx.fill()
       }
@@ -120,7 +123,13 @@ export function HeroDotField() {
       return moving
     }
 
+    let staleColors = false
+
     function loop() {
+      if (staleColors) {
+        staleColors = false
+        readColors()
+      }
       frame = visible && draw() ? requestAnimationFrame(loop) : 0
     }
 
@@ -175,6 +184,20 @@ export function HeroDotField() {
       if (visible) kick()
     })
     seen.observe(canvas)
+    // "Another card" swaps the card while the dots may still be lit, and `:has()` then changes `--tier`;
+    // the colour is re-read on the next frame instead of waiting for the dots to settle.
+    const swap = new MutationObserver(() => {
+      staleColors = true
+    })
+    const hero = canvas.closest(".home-hero")
+    if (hero) {
+      swap.observe(hero, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["data-rarity"]
+      })
+    }
     window.addEventListener("pointermove", onMove, { passive: true })
     document.documentElement.addEventListener("pointerleave", onLeave)
 
@@ -183,6 +206,7 @@ export function HeroDotField() {
       resize.disconnect()
       theme.disconnect()
       seen.disconnect()
+      swap.disconnect()
       window.removeEventListener("pointermove", onMove)
       document.documentElement.removeEventListener("pointerleave", onLeave)
     }
