@@ -3,6 +3,7 @@ import { useRef, useState } from "react"
 import { flushSync } from "react-dom"
 
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
+import { isWebKit } from "@/features/scout/helpers/is-webkit"
 import { saveImage, shareImage } from "@/features/scout/helpers/save-image"
 import type { SaveImageResult } from "@/features/scout/helpers/save-image"
 import { storyScreenName } from "@/features/scout/helpers/season-story"
@@ -55,7 +56,7 @@ async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement
   const { toCanvas } = await import("html-to-image")
   const restore = freezeForCapture(screen)
   try {
-    return await toCanvas(screen, {
+    const options = {
       pixelRatio: STORY_IMAGE_SIZE.width / STORY_FRAME.width,
       width: screen.offsetWidth,
       height: screen.offsetHeight,
@@ -63,7 +64,10 @@ async function captureStoryFrame(screen: HTMLElement): Promise<HTMLCanvasElement
       // The avatars are already in the browser's cache from the page's <img>, fetched without CORS; a fresh
       // address makes the capture fetch them again with CORS, or the canvas could not read them.
       cacheBust: true
-    })
+    }
+    // WebKit's first draw leaves the avatar blank; the second one has it.
+    if (isWebKit()) await toCanvas(screen, options)
+    return await toCanvas(screen, options)
   } finally {
     restore()
   }
