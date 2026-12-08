@@ -138,13 +138,20 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
   )
 
+  const updatedLabel = m.last_updated({
+    date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(
+      new Date(player.fetchedAt)
+    )
+  })
+
   return (
     <main
       id="main-content"
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 overflow-x-clip px-4 pt-2 pb-20 outline-none sm:px-6"
     >
-      {/* Identity links sit beside the back link, so the column under the card stays short. */}
+      {/* Identity links sit beside the back link, so the column under the card stays short.
+          On narrow screens the date moves up beside the back link and the links get their own centered row. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link
           to="/{-$lang}/leaderboard"
@@ -158,29 +165,23 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <ArrowLeft aria-hidden />
           {m.back_to_leaderboard()}
         </Link>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-xs text-muted-foreground md:hidden">{updatedLabel}</span>
+        <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 md:w-auto md:justify-end">
           <SocialLinks login={player.login} links={player.socialLinks} owner={player.name} />
-          <span aria-hidden className="h-4 w-px bg-border" />
-          {/* Without a country, one divider is enough between the links and the date. */}
           {playerCountry(player) ? (
             <>
-              <CountryLink player={player} />
               <span aria-hidden className="h-4 w-px bg-border" />
+              <CountryLink player={player} />
             </>
           ) : null}
           {companies.length > 0 ? (
             <>
-              <CompanyLinks companies={companies} />
               <span aria-hidden className="h-4 w-px bg-border" />
+              <CompanyLinks companies={companies} />
             </>
           ) : null}
-          <span className="text-xs text-muted-foreground">
-            {m.last_updated({
-              date: new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium" }).format(
-                new Date(player.fetchedAt)
-              )
-            })}
-          </span>
+          <span aria-hidden className="hidden h-4 w-px bg-border md:block" />
+          <span className="hidden text-xs text-muted-foreground md:inline">{updatedLabel}</span>
         </div>
       </div>
 
