@@ -23,6 +23,7 @@ function setup() {
       },
       loadFull,
       update,
+      shareMs: 20 * MINUTE,
       clock: () => state.now,
       random: () => 0
     })

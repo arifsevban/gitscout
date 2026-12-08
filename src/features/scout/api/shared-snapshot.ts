@@ -17,6 +17,8 @@ type SharedSnapshotOptions<T> = {
   loadFull: (previous: T | null) => Promise<T>
   /** Brings `data` up to date with only what changed since `since`. */
   update: (data: T, since: Date) => Promise<T>
+  /** How long a server keeps its updates to itself before writing them to the shared copy. */
+  shareMs?: number
   clock?: () => number
   random?: () => number
 }
@@ -24,8 +26,11 @@ type SharedSnapshotOptions<T> = {
 /** Changes are read from a little before the last look: the database's clock and this server's can differ. */
 const OVERLAP_MS = 2 * 60_000
 
-/** Updates are shared this often; a server starting from an older copy reads the few changes itself. */
-const SHARE_MS = 20 * 60_000
+/**
+ * Updates are shared this often; a server starting from an older copy reads the few changes itself. Each write
+ * of the list is metered per 8 KB and the list is over 1 MB, while the change read it saves is a few rows.
+ */
+const SHARE_MS = 6 * 60 * 60_000
 
 /**
  * Data every server needs, read from the database once and shared. A server first uses its memory, then the
@@ -38,6 +43,7 @@ export function createSharedSnapshot<T>({
   write,
   loadFull,
   update,
+  shareMs = SHARE_MS,
   clock = Date.now,
   random = Math.random
 }: SharedSnapshotOptions<T>) {
@@ -82,7 +88,7 @@ export function createSharedSnapshot<T>({
             data: await update(base.data, new Date(base.at - OVERLAP_MS))
           }
     covered = mark
-    if (full || at - sharedAt >= SHARE_MS) {
+    if (full || at - sharedAt >= shareMs) {
       sharedAt = at
       await write(local)
     }
