@@ -1,4 +1,4 @@
-[![Gitscout: a gold developer card, the radar chart, scouting report panels and the leaderboard with rank changes and trends](.github/assets/gitscout-preview.png)](https://gitscout.io)
+[![Gitscout: a gold developer card counting up from 0 to 80 beside the radar chart, scouting report panels and the leaderboard](.github/assets/gitscout-preview.webp)](https://gitscout.io)
 
 # Gitscout
 
