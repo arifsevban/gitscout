@@ -10,7 +10,7 @@ import { reportAndToast } from "@/lib/report-error"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { XDark } from "@/components/ui/svgs/xDark"
-import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
+import { shareOnLinkedIn } from "@/features/scout/helpers/linkedin-share-url"
 import { seasonRecapUrl, seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
@@ -76,9 +76,9 @@ export function RecapShareButton({
 
   const onLinkedIn = () => {
     close(true)
-    const text = seasonShareText(input, "linkedin", locale)
-    window.open(linkedInShareUrl(text), "_blank", "noopener,noreferrer")
-    track("linkedin")
+    void shareOnLinkedIn(seasonShareText(input, "linkedin", locale)).then((result) => {
+      if (result === "opened") track("linkedin")
+    })
   }
 
   const onWhatsapp = () => {
@@ -114,7 +114,10 @@ export function RecapShareButton({
         close(true)
       }}
       onBlur={(event) => {
-        if (open && !rootRef.current?.contains(event.relatedTarget)) setOpen(false)
+        // Only focus moving elsewhere (Tab) closes it. iOS doesn't focus a tapped button, so a tap on a
+        // choice blurs with no target; closing then would drop the tap. Taps outside close it above.
+        const next = event.relatedTarget
+        if (open && next && !rootRef.current?.contains(next)) setOpen(false)
       }}
     >
       <button

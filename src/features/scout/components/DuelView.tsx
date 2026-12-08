@@ -34,7 +34,7 @@ import { computeDuel } from "@/features/scout/helpers/duel"
 import type { Duel, DuelSide } from "@/features/scout/helpers/duel"
 import { duelShareText } from "@/features/scout/helpers/duel-share-text"
 import { errorText } from "@/features/scout/helpers/error-text"
-import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
+import { shareOnLinkedIn } from "@/features/scout/helpers/linkedin-share-url"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
@@ -143,11 +143,10 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
 
   // The duel link inside the text becomes LinkedIn's OG image preview.
   const shareOnLinkedin = () => {
-    duelEvent("linkedin")
-    window.open(
-      linkedInShareUrl(duelShareText(left, right, duel, "linkedin", getLocale())),
-      "_blank",
-      "noopener,noreferrer"
+    void shareOnLinkedIn(duelShareText(left, right, duel, "linkedin", getLocale())).then(
+      (result) => {
+        if (result === "opened") duelEvent("linkedin")
+      }
     )
   }
 

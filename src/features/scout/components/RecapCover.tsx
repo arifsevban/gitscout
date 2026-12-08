@@ -2,7 +2,16 @@ import { useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 
 import { Link } from "@tanstack/react-router"
-import { Download, History, IdCard, Play, Presentation } from "lucide-react"
+import {
+  Download,
+  History,
+  IdCard,
+  ImageDown,
+  LoaderCircle,
+  Play,
+  Presentation,
+  TriangleAlert
+} from "lucide-react"
 import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
@@ -33,7 +42,7 @@ import { SEASON_SHARE_TIER } from "@/features/scout/constants/season-share.const
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import { seasonStorySlides } from "@/features/scout/helpers/season-story"
-import { storyScreenFileName } from "@/features/scout/helpers/story-frame"
+import { useStoryScreen } from "@/features/scout/hooks/use-story-screen"
 import type { SeasonReport } from "@/features/scout/types/season.types"
 import * as m from "@/paraglide/messages.js"
 import { localizeHref } from "@/paraglide/runtime.js"
@@ -63,6 +72,20 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
   const lang = getLangParam()
   const { player, card, season } = report
   const image = localizeHref(`${recapOgPath(player.login)}?v=${recapOgVersion(player.fetchedAt)}`)
+  // The server draws this picture; on phones it goes to the share sheet, so it can be saved to Photos.
+  const wideImage = useStoryScreen({
+    login: player.login,
+    year: season.year,
+    current: 0,
+    onSaved: () =>
+      trackRecapEventOnce(
+        season.year,
+        { name: "recap_image_downloaded", login: player.login, image: "summary" },
+        "cover:summary"
+      ),
+    fileName: "summary-wide"
+  })
+  const wideBusy = wideImage.capturing !== null
   const title = m.recap_cover_title({ name: player.name, year: season.year })
   // The same lines as the story's last screen and the picture, so the three never disagree.
   const slides = seasonStorySlides(report)
@@ -183,21 +206,34 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             {m.recap_cover_image_meta()}
           </figcaption>
           <div className="flex flex-wrap justify-center gap-3">
-            <a
-              href={image}
-              download={storyScreenFileName(player.login, season.year, "summary-wide")}
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={wideBusy}
+              aria-busy={wideBusy}
               onClick={() =>
-                trackRecapEventOnce(
-                  season.year,
-                  { name: "recap_image_downloaded", login: player.login, image: "summary" },
-                  "cover:summary"
-                )
+                void (wideImage.shareReady
+                  ? wideImage.share()
+                  : wideImage.download(image, 0, "finale"))
               }
-              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
-              <Download aria-hidden />
-              {m.recap_cover_download()}
-            </a>
+              {wideBusy ? (
+                <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+              ) : wideImage.shareReady ? (
+                <ImageDown aria-hidden />
+              ) : wideImage.failed ? (
+                <TriangleAlert aria-hidden />
+              ) : (
+                <Download aria-hidden />
+              )}
+              {wideBusy
+                ? m.recap_downloading()
+                : wideImage.shareReady
+                  ? m.save_image_ready()
+                  : wideImage.failed
+                    ? m.recap_download_failed()
+                    : m.recap_cover_download()}
+            </Button>
             {/* It shares the page's link, not a file, so it says so and stays quieter than the download. */}
             <RecapShareButton
               input={shareInput}
