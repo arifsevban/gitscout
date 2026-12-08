@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
-import { ArrowLeftRight, ImageIcon, Link2, Share2, Smartphone } from "lucide-react"
+import { ArrowLeftRight, Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
+import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { CardTilt } from "@/features/scout/components/CardTilt"
@@ -36,12 +37,10 @@ import { errorText } from "@/features/scout/helpers/error-text"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { toListPlayer } from "@/features/scout/helpers/list-player"
 import { number, statLabel } from "@/features/scout/helpers/player-text"
-import { xIntentUrl } from "@/features/scout/helpers/share-urls"
+import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
 import { statTier } from "@/features/scout/helpers/stat-tier"
 import { useAddPlayer } from "@/features/scout/hooks/use-add-player"
-import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import { useCountUp } from "@/features/scout/hooks/use-count-up"
-import { useImageCopy } from "@/features/scout/hooks/use-image-copy"
 import { usePlayer } from "@/features/scout/hooks/use-player"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -56,15 +55,8 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const { data: left } = usePlayer(leftLogin)
   const { data: right } = usePlayer(rightLogin)
   const duel = computeDuel(left, right)
-  const {
-    ref: contentRef,
-    copy,
-    isCopying,
-    excludeProps
-  } = useImageCopy(`gitscout-${leftLogin}-vs-${rightLogin}`)
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
-  const canShareNatively = useCanShareNatively()
   const addPlayer = useAddPlayer({ source: "duel_swap" })
   // Seçim sayfasından geçişle gelindiyse kartlar zaten yerine kaydı; giriş animasyonu ikinci kez oynamaz.
   const fromPicker = useLocation({ select: (location) => location.state.duelTransition === true })
@@ -102,7 +94,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     const other = side === "left" ? right : left
     const id = `duel-${side}${idSuffix}`
     return (
-      <div {...excludeProps} className="w-full max-w-80">
+      <div className="w-full max-w-80">
         <label htmlFor={id} className="sr-only">
           {side === "left" ? m.duel_home() : m.duel_away()}
         </label>
@@ -125,24 +117,14 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const socialLinks = (side: DuelSide) => {
     const player = side === "left" ? left : right
     return (
-      <div {...excludeProps} className="flex justify-center">
+      <div className="flex justify-center">
         <SocialLinks login={player.login} links={player.socialLinks} />
       </div>
     )
   }
 
-  const duelEvent = (via: "image" | "link" | "x" | "linkedin" | "native") =>
+  const duelEvent = (via: "link" | "x" | "linkedin" | "whatsapp") =>
     trackEvent({ name: "duel_shared", left: left.login, right: right.login, via })
-
-  const copyImage = () => {
-    duelEvent("image")
-    copy()
-      .then((result) => {
-        if (result === "copied") toast.success(m.duel_image_copied())
-        if (result === "downloaded") toast.success(m.duel_image_downloaded())
-      })
-      .catch(() => toast.error(m.duel_image_failed()))
-  }
 
   const copyLink = () => {
     duelEvent("link")
@@ -169,22 +151,20 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     )
   }
 
-  const shareNatively = () => {
-    duelEvent("native")
-    navigator
-      .share({ text: duelShareText(left, right, duel, "x", getLocale()) })
-      .catch((error: unknown) => {
-        // Closing the share sheet rejects with AbortError; that's the user's choice, not a failure.
-        if (error instanceof DOMException && error.name === "AbortError") return
-        toast.error(m.share_failed())
-      })
+  // The duel link at the end of the text becomes the chat's OG image preview.
+  const shareOnWhatsapp = () => {
+    duelEvent("whatsapp")
+    window.open(
+      whatsappShareUrl(duelShareText(left, right, duel, "whatsapp", getLocale())),
+      "_blank",
+      "noopener,noreferrer"
+    )
   }
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      ref={contentRef}
       className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       {/* Mobilde isimler hem aramada hem kartlarda görünüyor: başlık skoru aşağı itmesin diye gizli,
@@ -237,7 +217,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
           <DuelRadar left={left} right={right} />
           <Rounds duel={duel} />
           <Receipts left={left} right={right} />
-          <div {...excludeProps} className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
                 <Share2 aria-hidden />
@@ -247,15 +227,6 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
                 align="center"
                 className="w-auto overscroll-contain whitespace-nowrap"
               >
-                {canShareNatively ? (
-                  <>
-                    <DropdownMenuItem onClick={shareNatively}>
-                      <Smartphone aria-hidden />
-                      {m.share_native()}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                ) : null}
                 <DropdownMenuItem onClick={shareOnX}>
                   <X aria-hidden className="dark:hidden" />
                   <XDark aria-hidden className="hidden dark:block" />
@@ -265,14 +236,14 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
                   <Linkedin aria-hidden />
                   {m.share_on_linkedin()}
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={shareOnWhatsapp}>
+                  <Whatsapp aria-hidden />
+                  {m.share_on_whatsapp()}
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={copyLink}>
                   <Link2 aria-hidden />
                   {m.duel_copy_link()}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={copyImage} disabled={isCopying}>
-                  <ImageIcon aria-hidden />
-                  {isCopying ? m.duel_copying_image() : m.duel_copy_image()}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -285,8 +256,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
               {m.duel_swap()}
             </Link>
           </div>
-          {/* Kept out of the shared image, like the buttons above it. */}
-          <div {...excludeProps} className="-mt-3 flex justify-center">
+          <div className="-mt-3 flex justify-center">
             <GithubStarLink placement="duel" />
           </div>
         </section>
@@ -302,7 +272,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       </div>
 
       {/* 80px under the star link on wide screens: the main gap (32px) plus this margin. */}
-      <div {...excludeProps} className="lg:mt-12">
+      <div className="lg:mt-12">
         <DuelMore total={left.ranking.total} rarity={left.rarity} />
       </div>
     </main>

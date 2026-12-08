@@ -36,4 +36,20 @@ describe("duelShareText", () => {
     expect(text).toContain("3–3")
     expect(text).not.toContain("Winner")
   })
+
+  it("writes the WhatsApp text without emoji, bolding the score and the winner", () => {
+    const text = duelShareText(left, right, won, "whatsapp", "tr")
+    expect(text).toContain("Linus Torvalds *4–2* dan")
+    expect(text).toContain("Kazanan: *Linus Torvalds*")
+    expect(text).toContain("/tr/vs/torvalds/gaearon")
+    expect(text).not.toContain("@")
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
+
+  it("calls a WhatsApp tie a draw without emoji", () => {
+    const text = duelShareText(left, right, draw, "whatsapp", "en")
+    expect(text).toContain("Linus Torvalds *3–3* dan")
+    expect(text).toContain("It's a draw. Rematch needed!")
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
 })
