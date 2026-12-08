@@ -40,3 +40,11 @@
 | `testing` | Writing tests with Vitest, Testing Library and MSW. |
 | `performance` | Improving Core Web Vitals (LCP, INP, CLS): images, fonts, scripts, bundle size. |
 <!-- END:virastack-ai -->
+
+## Merging and deploys
+
+Every merge to `master` triggers a paid Vercel production build, so merges are batched into release days (once or twice a week).
+
+- Finish work by pushing the branch and opening a PR. Never merge it on your own.
+- When the user asks to merge, even in passing ("merge it", "ship it"), ask for explicit confirmation first and merge only after a clear yes. Approval for one PR does not cover others.
+- Do nothing else that triggers a production deploy (pushing to `master`, redeploying, deploy hooks) without the same confirmation.
