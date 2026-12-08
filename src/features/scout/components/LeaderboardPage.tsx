@@ -72,7 +72,7 @@ export function LeaderboardPage() {
                 onChange={(event) => update({ q: event.target.value || undefined })}
                 placeholder={m.search_placeholder()}
                 aria-label={m.search_label()}
-                className="h-8 ps-8"
+                className="h-8 bg-card ps-8"
               />
             </div>
             <div className="-mx-4 -my-1 flex items-center gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0">
