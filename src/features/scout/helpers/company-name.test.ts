@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   companyName,
   companyNames,
+  handleRoot,
   pickCompanyLabel,
   pickCompanyOrg
 } from "@/features/scout/helpers/company-name"
@@ -70,6 +71,21 @@ describe("pickCompanyLabel", () => {
     expect(pickCompanyLabel(["vercel", "vercel", "Vercel"])).toBe("Vercel")
     expect(pickCompanyLabel(["laravel", "laravel"])).toBe("Laravel")
     expect(pickCompanyLabel(["openai", "OpenAI", "Google"])).toBe("OpenAI")
+  })
+})
+
+describe("handleRoot", () => {
+  it("finds the plain name inside an account name", () => {
+    expect(handleRoot("acmecom")).toBe("acme")
+    expect(handleRoot("acmetech")).toBe("acme")
+    expect(handleRoot("acme-team")).toBe("acme")
+    expect(handleRoot("acme-ai")).toBe("acme")
+  })
+
+  it("gives nothing when no ending is cut or too little is left", () => {
+    expect(handleRoot("acme")).toBeNull()
+    expect(handleRoot("xcom")).toBeNull()
+    expect(handleRoot("abio")).toBeNull()
   })
 })
 
