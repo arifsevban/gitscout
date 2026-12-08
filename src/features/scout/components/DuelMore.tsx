@@ -69,7 +69,7 @@ export function DuelMore({ total, rarity }: DuelMoreProps) {
         tone="league"
         icon={Trophy}
         title={m.league_title()}
-        text={m.duel_more_league_lead()}
+        text={m.prompt_league_lead()}
       >
         <Link
           to="/{-$lang}/league"
@@ -100,8 +100,8 @@ export function DuelMore({ total, rarity }: DuelMoreProps) {
       <PromptCard
         tone="support"
         icon={Coffee}
-        title={m.duel_more_support_title()}
-        text={m.duel_more_support_lead()}
+        title={m.prompt_support_title()}
+        text={m.prompt_support_lead()}
         // Fifth in the two-column layout, it takes the whole last row there instead of half of it.
         className="sm:max-lg:col-span-2"
       >

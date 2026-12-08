@@ -153,12 +153,7 @@ function LeagueCard({ login }: { login: string }) {
     )
   }
   return (
-    <PromptCard
-      tone="league"
-      icon={Trophy}
-      title={m.league_title()}
-      text={m.dream_team_league_lead()}
-    >
+    <PromptCard tone="league" icon={Trophy} title={m.league_title()} text={m.prompt_league_lead()}>
       <Link
         to="/{-$lang}/league"
         params={{ lang }}
@@ -230,7 +225,7 @@ function SupportCard() {
     <PromptCard
       tone="support"
       icon={Coffee}
-      title={m.home_support_title()}
+      title={m.prompt_support_title()}
       text={m.prompt_support_lead()}
     >
       <a
