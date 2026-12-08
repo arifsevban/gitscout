@@ -66,7 +66,7 @@ describe("ProfilePrompts", () => {
     expect(screen.getByText(m.cta_title())).toBeTruthy()
     expect(screen.getByText(m.prompt_your_card_cta())).toBeTruthy()
     expect(screen.getByText(m.similar_duel({ name: player.name }))).toBeTruthy()
-    expect(screen.getByText(m.home_support_title())).toBeTruthy()
+    expect(screen.getByText(m.prompt_support_title())).toBeTruthy()
     expect(screen.queryByText(m.league_title())).toBeNull()
   })
 
@@ -97,7 +97,7 @@ describe("ProfilePrompts", () => {
     state.viewer = { login: "octocat", birthDate: "1990-01-01" }
     state.weekly = true
     render(<ProfilePrompts player={{ ...player, dreamTeam: [player] as never }} />)
-    expect(screen.getByText(m.home_support_title())).toBeTruthy()
+    expect(screen.getByText(m.prompt_support_title())).toBeTruthy()
     expect(screen.queryByText(m.dream_team_title())).toBeNull()
   })
 })
