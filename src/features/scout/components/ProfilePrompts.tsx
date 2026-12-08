@@ -1,8 +1,5 @@
-import type { ReactNode } from "react"
-
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Building2, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
-import type { LucideIcon } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -13,6 +10,7 @@ import { useViewer } from "@/hooks/use-viewer"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { ProfileCta } from "@/features/scout/components/ProfileCta"
+import { PROMPT_ACTION_CLASS, PromptCard } from "@/features/scout/components/PromptCard"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
 import { usePlayerCompanyLeague } from "@/features/scout/hooks/use-league"
@@ -22,11 +20,6 @@ import * as m from "@/paraglide/messages.js"
 type ProfilePromptsProps = {
   player: Pick<PlayerDetail, "login" | "name" | "rarity" | "ranking" | "dreamTeam">
 }
-
-// A quiet text row rather than a button, so the cards read as suggestions; its `::after` stretches over the
-// card, which makes the whole card the link while the link text stays its accessible name.
-const ACTION_CLASS =
-  "inline-flex items-center gap-1.5 text-sm font-medium text-foreground outline-none after:absolute after:inset-0 [&_svg]:size-4 [&_svg]:text-(--tone) motion-safe:[&_svg]:transition-transform motion-safe:[&_svg]:duration-300 motion-safe:[&_svg]:ease-(--ease-out) group-hover:[&_svg]:translate-x-1"
 
 /**
  * The side column at the foot of a profile. The owner gets small cards for what to do next with their
@@ -53,7 +46,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
               to="/{-$lang}/settings"
               params={{ lang }}
               onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_dream_team" })}
-              className={ACTION_CLASS}
+              className={PROMPT_ACTION_CLASS}
             >
               {m.dream_team_setup()}
               <ArrowRight aria-hidden />
@@ -72,7 +65,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             params={{ lang }}
             search={{ left: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={ACTION_CLASS}
+            className={PROMPT_ACTION_CLASS}
           >
             {m.home_duel_find_rival()}
             <ArrowRight aria-hidden />
@@ -84,11 +77,13 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
-      {/* Grows to take up whatever height the badge leaves, so both columns end on the same line. */}
-      <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
-        <ProfileCta player={player} viewerLogin={viewer?.login ?? null} />
-      </div>
+    // Like the owner's column, the cards share the badge's height, so both columns end on the same line.
+    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
+      <ProfileCta
+        player={player}
+        viewerLogin={viewer?.login ?? null}
+        className="sm:max-lg:col-span-2"
+      />
       <PromptCard
         tone="duel"
         icon={Swords}
@@ -101,7 +96,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             to="/{-$lang}/vs/$left/$right"
             params={{ lang, left: viewer.login, right: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={ACTION_CLASS}
+            className={PROMPT_ACTION_CLASS}
           >
             {m.similar_duel({ name: player.name })}
             <ArrowRight aria-hidden />
@@ -112,7 +107,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             params={{ lang }}
             search={{ left: player.login }}
             onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_duel" })}
-            className={ACTION_CLASS}
+            className={PROMPT_ACTION_CLASS}
           >
             {m.similar_duel({ name: player.name })}
             <ArrowRight aria-hidden />
@@ -151,7 +146,7 @@ function LeagueCard({ login }: { login: string }) {
           to="/{-$lang}/league/c/$slug"
           params={{ lang, slug: company.slug }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_company_league" })}
-          className={ACTION_CLASS}
+          className={PROMPT_ACTION_CLASS}
         >
           {m.company_prompt_cta()}
           <ArrowRight aria-hidden />
@@ -170,7 +165,7 @@ function LeagueCard({ login }: { login: string }) {
         to="/{-$lang}/league"
         params={{ lang }}
         onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_league" })}
-        className={ACTION_CLASS}
+        className={PROMPT_ACTION_CLASS}
       >
         {m.dream_team_league_cta()}
         <ArrowRight aria-hidden />
@@ -197,7 +192,7 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
           to="/{-$lang}/settings"
           params={{ lang }}
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_birthday" })}
-          className={ACTION_CLASS}
+          className={PROMPT_ACTION_CLASS}
         >
           {m.prompt_birthday_cta()}
           <ArrowRight aria-hidden />
@@ -220,7 +215,7 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
           params={{ lang }}
           hash="email-prefs"
           onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_email" })}
-          className={ACTION_CLASS}
+          className={PROMPT_ACTION_CLASS}
         >
           {m.prompt_email_cta()}
           <ArrowRight aria-hidden />
@@ -247,51 +242,12 @@ function SupportCard() {
         onClick={() =>
           trackEvent({ name: "outbound_clicked", target: "sponsor", placement: "profile" })
         }
-        className={ACTION_CLASS}
+        className={PROMPT_ACTION_CLASS}
       >
         {m.footer_support()}
         <ArrowRight aria-hidden />
         <span className="sr-only"> {m.new_tab()}</span>
       </a>
     </PromptCard>
-  )
-}
-
-/** Each card's accent; the colours live in tailwind.css under `.prompt-card[data-tone]`. */
-type PromptTone = "dream-team" | "league" | "duel" | "birthday" | "email" | "support"
-
-type PromptCardProps = {
-  tone: PromptTone
-  icon: LucideIcon
-  title: string
-  text: string
-  /** The call-to-action link; it stretches over the card, so it must be the card's only interactive element. */
-  children: ReactNode
-}
-
-function PromptCard({ tone, icon: Icon, title, text, children }: PromptCardProps) {
-  return (
-    <section
-      data-tone={tone}
-      className="prompt-card prompt-lift surface group relative isolate flex flex-col gap-2 overflow-hidden py-4 ps-5 pe-22 outline-offset-2 outline-ring has-[a:focus-visible]:outline-2"
-    >
-      {/* The card's icon again, large in the bottom-right corner. The card's wide end padding keeps every line
-          of copy out of that corner, and only the icon's outer edge is clipped, so the glyph stays recognisable. */}
-      <Icon
-        aria-hidden
-        strokeWidth={1.75}
-        className="prompt-card-icon pointer-events-none absolute -end-2 -bottom-2 -z-10 size-20 fill-[color-mix(in_oklab,var(--tone)_8%,transparent)] text-[color-mix(in_oklab,var(--tone)_22%,transparent)]"
-      />
-      <div className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-2.5 text-sm font-semibold">
-          <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] text-(--tone) ring-1 ring-[color-mix(in_oklab,var(--tone)_22%,transparent)] ring-inset">
-            <Icon aria-hidden className="size-4" />
-          </span>
-          {title}
-        </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{text}</p>
-      </div>
-      <div className="mt-auto flex">{children}</div>
-    </section>
   )
 }

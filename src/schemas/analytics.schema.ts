@@ -292,7 +292,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   z.object({
     name: z.literal("github_star_clicked"),
-    placement: z.enum(["header", "hero", "recap", "recap_story", "footer", "profile"])
+    placement: z.enum(["header", "hero", "recap", "recap_story", "footer", "profile", "duel"])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
   z.object({

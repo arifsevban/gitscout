@@ -9,7 +9,7 @@ import * as m from "@/paraglide/messages.js"
 
 type GithubStarLinkProps = {
   /** Metni ve analitikte tıklanan yerleşimi seçer. */
-  placement: "hero" | "recap" | "profile"
+  placement: "hero" | "recap" | "profile" | "duel"
   className?: string
 }
 
@@ -17,7 +17,9 @@ type GithubStarLinkProps = {
 const TEXT = {
   hero: { before: m.github_star_hero_before, after: m.github_star_hero_after },
   recap: { before: m.github_star_hero_before, after: m.github_star_hero_after },
-  profile: { before: m.github_star_hero_before, after: m.github_star_hero_after }
+  profile: { before: m.github_star_hero_before, after: m.github_star_hero_after },
+  // After a duel the visitor has just enjoyed the product, so the ask leans on that rather than on "open source".
+  duel: { before: m.github_star_duel_before, after: m.github_star_duel_after }
 } as const
 
 /** Sayfa içindeki sakin "GitHub'da ⭐ ver" çağrısı; asıl eylemle yarışmasın diye soluk renkte. */

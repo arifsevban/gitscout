@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -283,6 +284,10 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
               <ArrowLeftRight aria-hidden />
               {m.duel_swap()}
             </Link>
+          </div>
+          {/* Kept out of the shared image, like the buttons above it. */}
+          <div {...excludeProps} className="-mt-3 flex justify-center">
+            <GithubStarLink placement="duel" />
           </div>
         </section>
 
