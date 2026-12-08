@@ -87,6 +87,20 @@ export function companyName(raw: string | null | undefined): CompanyName | null 
   return { slug, label, org: handle && candidate === handle ? handle : null }
 }
 
+/** Words a GitHub account name often ends in after the company's name (`acmecom`, `acmetech`, `acme-ai`). */
+const HANDLE_ENDING =
+  /(?:com|tech|hq|app|io|inc|tr|dev|labs|group|co|ai|team|software|technologies|global|official)$/
+
+/**
+ * The company name inside an `@org` slug, so people who write the plain name (`Acme`) can join the league of
+ * those who link `@acmecom`; null when the handle has no such ending or too little is left to be sure.
+ */
+export function handleRoot(slug: string): string | null {
+  const joined = slug.replace(/-/g, "")
+  const root = joined.replace(HANDLE_ENDING, "")
+  return root !== joined && root.length >= 3 ? root : null
+}
+
 const HANDLES = /(?:^|[\s(,|/;&])@([a-z0-9][\w.-]*)/gi
 
 /**

@@ -19,6 +19,7 @@ import {
   companyLogo,
   companyName,
   companyNames,
+  handleRoot,
   pickCompanyLabel,
   pickCompanyOrg
 } from "@/features/scout/helpers/company-name"
@@ -45,7 +46,7 @@ import { usesSampleData } from "@/env.server"
  * twice an hour, for every server through the shared cache.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v6"
+const SHARED_KEY = "company-leagues:v7"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
@@ -61,6 +62,8 @@ const dataSchema = z.object({
       slug: z.string(),
       name: z.string(),
       org: z.string().nullable(),
+      /** Slugs of plain names that joined this league because the account name holds them. */
+      aliases: z.array(z.string()),
       players: z.array(playerSchema)
     })
   ),
@@ -101,17 +104,37 @@ async function loadData(month: string): Promise<CompanyData> {
     group.players.push({ githubId: player.githubId, login: player.login, points: player.points })
     groups.set(company.slug, group)
   }
+  // Only companies whose people link to one GitHub account: a name alone can be a guess ("Red Hat") or a
+  // firm no one would recognise, and the account gives the league a logo and a page to check it against.
+  const linked = [...groups].flatMap(([slug, group]) => {
+    const org = pickCompanyOrg(group.orgs)
+    const aliases: string[] = []
+    return org ? [{ slug, org, group, aliases }] : []
+  })
+  const byRoot = new Map(
+    linked.flatMap((company) => {
+      const root = handleRoot(company.slug)
+      return root ? [[root, company] as const] : []
+    })
+  )
+  // People who forgot the @ (`Acme` beside `@acmecom`) join that league, unless their name has an account of its own.
+  for (const [slug, group] of groups) {
+    const company = byRoot.get(slug.replace(/-/g, ""))
+    if (!company || company.slug === slug || group.orgs.some((org) => org !== null)) continue
+    company.group.labels.push(...group.labels)
+    company.group.players.push(...group.players)
+    company.aliases.push(slug)
+  }
   return {
     at: Date.now(),
     month,
-    // Only companies whose people link to one GitHub account: a name alone can be a guess ("Red Hat") or a
-    // firm no one would recognise, and the account gives the league a logo and a page to check it against.
-    companies: [...groups].flatMap(([slug, group]) => {
-      const org = pickCompanyOrg(group.orgs)
-      return org
-        ? [{ slug, name: pickCompanyLabel(group.labels), org, players: group.players }]
-        : []
-    }),
+    companies: linked.map(({ slug, org, group, aliases }) => ({
+      slug,
+      name: pickCompanyLabel(group.labels),
+      org,
+      aliases,
+      players: group.players
+    })),
     people,
     friends
   }
@@ -379,7 +402,9 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
     const ownRace = viewer?.eligible === true && viewer.login.toLowerCase() === login
     const league = await findPlayerLeague(data, login, ownRace)
     const companies = companyNames(data.people[login]).flatMap((company): ProfileCompany[] => {
-      const row = data.companies.find((entry) => entry.slug === company.slug)
+      const row = data.companies.find(
+        (entry) => entry.slug === company.slug || entry.aliases.includes(company.slug)
+      )
       const hasLeague =
         row !== undefined && (row.slug === league?.slug || row.players.length >= COMPANY_LEAGUE_MIN)
       const org = company.org ?? row?.org ?? null
