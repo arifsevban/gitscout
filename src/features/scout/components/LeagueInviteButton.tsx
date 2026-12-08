@@ -1,6 +1,6 @@
 import { useId, useState } from "react"
 
-import { Check, Copy, Link2, Share } from "lucide-react"
+import { Link2, Share } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
@@ -25,6 +25,7 @@ import {
   InputGroupInput
 } from "@/components/ui/input-group"
 import { Textarea } from "@/components/ui/textarea"
+import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
 import { useCanShareNatively } from "@/features/scout/hooks/use-can-share-natively"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -88,7 +89,7 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton onClick={() => link.copy(url)}>
-              {link.copied ? <Check aria-hidden className="text-success" /> : <Copy aria-hidden />}
+              <CopyStateIcon copied={link.copied} checkClassName="text-success" />
               {m.league_invite_copy_link()}
             </InputGroupButton>
           </InputGroupAddon>
@@ -114,7 +115,7 @@ function InviteForm({ code, name }: LeagueInviteButtonProps) {
           </Button>
         ) : null}
         <Button onClick={() => text.copy(message)}>
-          {text.copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          <CopyStateIcon copied={text.copied} />
           {m.league_invite_copy_message()}
         </Button>
       </DialogFooter>

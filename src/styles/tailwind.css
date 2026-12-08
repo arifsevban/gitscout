@@ -3702,3 +3702,37 @@
     rotate: 140deg;
   }
 }
+
+/* Copy buttons: the copy icon and the check share one cell and cross-fade with a small scale and blur. */
+.copy-state-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.copy-state-icon > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    filter 200ms var(--ease-out);
+}
+
+.copy-state-icon > svg:last-child,
+.copy-state-icon[data-copied] > svg:first-child {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+}
+
+.copy-state-icon[data-copied] > svg:last-child {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-state-icon > svg {
+    scale: 1 !important;
+    filter: none !important;
+  }
+}
