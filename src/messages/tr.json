@@ -958,6 +958,7 @@
   "season_story_pause": "Duraklat",
   "season_story_resume": "Oynat",
   "season_story_status": "Ekran {current}/{total}: {title}",
+  "season_story_start_watching": "Başla",
   "season_story_hint": "Devam etmek için dokun",
   "season_story_open_eyebrow": "GitHub · {year}",
   "season_story_open_title_own": "{year}\n*özetin.*",

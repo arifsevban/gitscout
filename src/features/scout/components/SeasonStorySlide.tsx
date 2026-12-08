@@ -89,7 +89,15 @@ function SlideBody({
 
   switch (slide.kind) {
     case "open":
-      return <SeasonStoryOpenSlide report={report} own={own} still={still} wide={wide} />
+      return (
+        <SeasonStoryOpenSlide
+          report={report}
+          own={own}
+          still={still}
+          wide={wide}
+          onStart={actions?.start}
+        />
+      )
     case "volume":
       return <SeasonStoryVolumeSlide slide={slide} report={report} still={still} wide={wide} />
     case "month":

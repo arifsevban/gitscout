@@ -979,6 +979,7 @@
   "season_story_pause": "Pause",
   "season_story_resume": "Play",
   "season_story_status": "Screen {current} of {total}: {title}",
+  "season_story_start_watching": "Start",
   "season_story_hint": "Tap to continue",
   "season_story_open_eyebrow": "GitHub · {year}",
   "season_story_open_title_own": "Your {year}\n*recap.*",

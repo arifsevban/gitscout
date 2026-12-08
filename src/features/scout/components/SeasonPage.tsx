@@ -10,6 +10,7 @@ import {
 
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
+import { rememberRecapWatched } from "@/helpers/recap-watched"
 
 import { RecapCover } from "@/features/scout/components/RecapCover"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
@@ -38,7 +39,7 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
   const canGoBack = useCanGoBack()
   const from = useLocation({ select: (location) => location.state.recapFrom ?? "link" })
   const current = season.year === SEASON_YEAR
-  // A link on the site plays the story at once; the address opened on its own (a shared link, even one copied
+  // A link on the site plays the story at once (the menu's holds it on the first screen until a tap); the address opened on its own (a shared link, even one copied
   // mid-story with `?s=`) shows the cover first, so a silent story doesn't start over someone who may only want
   // the picture. Watching from there starts at that screen. A past season has no summary picture for a cover
   // and still opens straight into the story.
@@ -50,6 +51,8 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
 
   useEffect(() => {
     if (!hydrated || !playing) return
+    // Once opened, even if closed on its first screen, the menu opens this page next time; see SeasonNavLink.
+    rememberRecapWatched(player.login, season.year)
     trackRecapEventOnce(season.year, {
       name: "recap_story_opened",
       login: player.login,
@@ -129,6 +132,8 @@ export function SeasonPage({ username, year, screen }: SeasonPageProps) {
         shareInput={shareInput}
         initialScreen={screen}
         onScreenChange={showScreen}
+        // A link copied mid-story (`?s=`) opens where it was, with nothing to wait for.
+        waitForStart={from === "header" && !screen}
       />
     </main>
   )

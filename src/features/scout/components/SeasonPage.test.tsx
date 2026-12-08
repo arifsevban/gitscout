@@ -3,6 +3,8 @@ import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { hasWatchedRecap } from "@/helpers/recap-watched"
+
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { SeasonReport } from "@/features/scout/types/season.types"
@@ -213,6 +215,28 @@ describe("SeasonPage", () => {
       login: "octocat",
       from: "profile"
     })
+  })
+
+  it("holds the story opened from the menu on its first screen", async () => {
+    canGoBack = true
+    await renderFromSite({ recapFrom: "header" })
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ waitForStart: true }))
+  })
+
+  it("doesn't hold a story opened from anywhere but the menu", async () => {
+    canGoBack = true
+    await renderFromSite()
+    expect(storyProps).toHaveBeenLastCalledWith(expect.objectContaining({ waitForStart: false }))
+  })
+
+  it("remembers the story as watched once it opens, for the menu to open this page next time", async () => {
+    renderPage()
+    await screen.findByRole("heading", { level: 1 })
+    // The cover alone doesn't count.
+    expect(hasWatchedRecap("octocat", 2026)).toBe(false)
+    canGoBack = true
+    await renderFromSite({ recapFrom: "header" })
+    expect(hasWatchedRecap("octocat", 2026)).toBe(true)
   })
 
   it("opens an address at a screen on the cover too, and watching starts at that screen", async () => {

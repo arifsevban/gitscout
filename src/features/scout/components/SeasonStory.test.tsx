@@ -122,6 +122,7 @@ function renderStory(
   address?: {
     initialScreen?: SeasonStoryScreenId
     onScreenChange?: (id: SeasonStoryScreenId) => void
+    waitForStart?: boolean
   }
 ) {
   // The support screen shows the repo's star count; a set count keeps it off the network.
@@ -176,6 +177,32 @@ describe("SeasonStory", () => {
 
     await user.keyboard("{ArrowLeft}{ArrowLeft}")
     expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
+  })
+
+  it("waits on the first screen for the start button, then goes on to the next screen", async () => {
+    const user = userEvent.setup()
+    renderStory(undefined, { waitForStart: true })
+
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 1 of 8:/)
+    // Nothing runs while it waits: no timer and no pause button.
+    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Start" }))
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 8:/)
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument()
+  })
+
+  it("starts a waiting story from the keyboard too", async () => {
+    const user = userEvent.setup()
+    renderStory(undefined, { waitForStart: true })
+    await user.keyboard(" ")
+    expect(screen.getByRole("status")).toHaveTextContent(/^Screen 2 of 8:/)
+  })
+
+  it("doesn't wait when it opens on a later screen", () => {
+    renderStory(undefined, { waitForStart: true, initialScreen: "contributions" })
+    expect(screen.queryByRole("button", { name: "Start" })).toBeNull()
   })
 
   it("turns the page with a sideways swipe but not with a downward one", () => {
