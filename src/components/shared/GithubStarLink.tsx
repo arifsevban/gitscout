@@ -31,12 +31,15 @@ export function GithubStarLink({ placement, className }: GithubStarLinkProps) {
       rel="noreferrer"
       onClick={() => trackEvent({ name: "github_star_clicked", placement })}
       className={cn(
-        "inline-flex min-h-6 items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring",
+        "group inline-flex min-h-6 items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring",
         className
       )}
     >
       {m.github_star_link()}
-      <Star aria-hidden className="size-3.5 fill-github-star text-github-star" />
+      <Star
+        aria-hidden
+        className="size-3.5 fill-github-star text-github-star transition-[rotate,scale] duration-300 ease-(--ease-out) motion-safe:group-hover:scale-115 motion-safe:group-hover:rotate-72"
+      />
       <span
         aria-hidden
         className={cn("min-w-[2ch] font-mono tabular-nums", !hasStars && "invisible")}
