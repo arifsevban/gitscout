@@ -10,7 +10,7 @@ import { reportAndToast } from "@/lib/report-error"
 import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { Whatsapp } from "@/components/ui/svgs/whatsapp"
 import { XDark } from "@/components/ui/svgs/xDark"
-import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
+import { shareOnLinkedIn } from "@/features/scout/helpers/linkedin-share-url"
 import { seasonRecapUrl, seasonShareText } from "@/features/scout/helpers/season-share-text"
 import type { SeasonShareInput } from "@/features/scout/helpers/season-share-text"
 import { whatsappShareUrl, xIntentUrl } from "@/features/scout/helpers/share-urls"
@@ -76,9 +76,9 @@ export function RecapShareButton({
 
   const onLinkedIn = () => {
     close(true)
-    const text = seasonShareText(input, "linkedin", locale)
-    window.open(linkedInShareUrl(text), "_blank", "noopener,noreferrer")
-    track("linkedin")
+    void shareOnLinkedIn(seasonShareText(input, "linkedin", locale)).then((result) => {
+      if (result === "opened") track("linkedin")
+    })
   }
 
   const onWhatsapp = () => {

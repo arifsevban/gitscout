@@ -25,7 +25,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ChallengeButton } from "@/features/scout/components/ChallengeButton"
 import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
 import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
-import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
+import { shareOnLinkedIn } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
 import { isImageSaved } from "@/features/scout/helpers/save-image"
 import type { SaveImageResult } from "@/features/scout/helpers/save-image"
@@ -79,7 +79,7 @@ export function CardActions({
   // Canonical card URL: no query string, in the page's language.
   const cardUrl = () => localizedUrl(`/u/${player.login}`, getLocale())
 
-  const openUrl = (target: "x" | "linkedin" | "whatsapp", url: string) => {
+  const openUrl = (target: "x" | "whatsapp", url: string) => {
     track(target)
     window.open(url, "_blank", "noopener,noreferrer")
   }
@@ -88,8 +88,11 @@ export function CardActions({
     openUrl("x", `https://x.com/intent/post?${new URLSearchParams({ text: text() }).toString()}`)
 
   // The longer LinkedIn text carries the card's link, so the card's OG image becomes the preview.
-  const shareOnLinkedin = () =>
-    openUrl("linkedin", linkedInShareUrl(shareText(player, "linkedin", getLocale())))
+  const shareOnLinkedin = () => {
+    void shareOnLinkedIn(shareText(player, "linkedin", getLocale())).then((result) => {
+      if (result === "opened") track("linkedin")
+    })
+  }
 
   // The text ends with the card's link, so the chat shows the card's OG image as its preview.
   const shareOnWhatsapp = () =>
