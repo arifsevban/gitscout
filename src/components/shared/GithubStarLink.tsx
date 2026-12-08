@@ -12,7 +12,7 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 type GithubStarLinkProps = {
   /** Analitikte tıklanan yerleşim. */
-  placement: "hero" | "recap" | "profile" | "duel"
+  placement: "hero" | "recap" | "recap_cover" | "profile" | "duel"
   className?: string
 }
 
