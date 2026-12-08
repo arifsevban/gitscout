@@ -1,3 +1,5 @@
+import { Play } from "lucide-react"
+
 import { avatarSrc } from "@/helpers/avatar-src"
 
 import { SeasonHeadline } from "@/features/scout/components/SeasonHeadline"
@@ -13,9 +15,17 @@ type SeasonStoryOpenSlideProps = {
   own: boolean
   still: boolean
   wide: boolean
+  /** Set while the story waits here: a button starts it in place of the tap hint. */
+  onStart?: () => void
 }
 
-export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOpenSlideProps) {
+export function SeasonStoryOpenSlide({
+  report,
+  own,
+  still,
+  wide,
+  onStart
+}: SeasonStoryOpenSlideProps) {
   const { card, season } = report
   const words = (
     <Part kind="lead" alone>
@@ -50,7 +60,18 @@ export function SeasonStoryOpenSlide({ report, own, still, wide }: SeasonStoryOp
         </div>
       </div>
       {/* Phones only: a mouse has the arrows beside the frame. */}
-      {still ? null : (
+      {still ? null : onStart ? (
+        <button
+          type="button"
+          onClick={onStart}
+          style={step(4)}
+          data-enter="below"
+          className="inline-flex items-center gap-2 self-start rounded-full bg-white px-6 py-3 text-base font-semibold text-black transition-transform outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black active:scale-[0.97]"
+        >
+          <Play aria-hidden className="size-4 fill-current" />
+          {m.season_story_start_watching()}
+        </button>
+      ) : (
         <p style={step(4)} className="season-story-hint font-mono text-sm text-(--ink-soft)">
           {m.season_story_hint()}
         </p>

@@ -83,6 +83,11 @@ type SeasonStoryProps = {
   initialScreen?: SeasonStoryScreenId
   /** Told each screen the story moves to, so the page can keep it in the address. */
   onScreenChange?: (screen: SeasonStoryScreenId) => void
+  /**
+   * Holds the story on its first screen, music off, until a tap starts it: for a story that opened from a menu,
+   * so the person sees what is about to play before it runs.
+   */
+  waitForStart?: boolean
 }
 
 /**
@@ -99,7 +104,8 @@ export function SeasonStory({
   startMuted = false,
   shareInput,
   initialScreen,
-  onScreenChange
+  onScreenChange,
+  waitForStart = false
 }: SeasonStoryProps) {
   const slides = seasonStorySlides(report)
   const [index, setIndex] = useState(() =>
@@ -115,6 +121,8 @@ export function SeasonStory({
   const [hidden, setHidden] = useState(false)
   // Read in the browser only; the story never renders on the server.
   const [reduced] = useState(prefersReducedMotion)
+  // Only on the opening screen, and not when nothing moves on by itself anyway.
+  const [waiting, setWaiting] = useState(() => waitForStart && index === 0 && !reduced)
   const [frame, setFrame] = useState({ width: 0, height: 0 })
   const rootRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -151,11 +159,21 @@ export function SeasonStory({
   })
   const savingSlide = savingScreen === null ? undefined : slides[savingScreen]
   // A screen being saved, or waiting for its share tap, holds the story where it is.
-  const stopped = paused || held || hidden || savingScreen !== null || shareReady
+  const stopped = waiting || paused || held || hidden || savingScreen !== null || shareReady
   const autoplay = !reduced && !atEnd
   const music = useSeasonMusic({ kind: slide?.kind, playing: !stopped, startMuted })
 
+  // The person read the opening screen while it waited, so the story goes straight on to the next one.
+  const startStory = () => {
+    setWaiting(false)
+    setIndex(Math.min(1, last))
+  }
+
   const next = () => {
+    if (waiting) {
+      startStory()
+      return
+    }
     if (settlingRef.current) return
     if (index < last) setIndex(index + 1)
   }
@@ -275,7 +293,8 @@ export function SeasonStory({
       onClose()
     } else if (event.key === " " && !onControl) {
       event.preventDefault()
-      setPaused(!paused)
+      if (waiting) startStory()
+      else setPaused(!paused)
     } else if (event.key === "Tab") {
       trapFocus(event, rootRef.current)
     }
@@ -327,7 +346,8 @@ export function SeasonStory({
   }
 
   const actions: SeasonStoryActions = {
-    share: <RecapShareButton input={shareInput} />
+    share: <RecapShareButton input={shareInput} />,
+    start: waiting ? startStory : undefined
   }
 
   const screenColor = slide ? storyScreenColor(slide, report) : null
@@ -455,7 +475,7 @@ export function SeasonStory({
                   <RotateCcw aria-hidden />
                 </button>
               ) : null}
-              {autoplay ? (
+              {autoplay && !waiting ? (
                 <button
                   type="button"
                   onClick={() => setPaused(!paused)}

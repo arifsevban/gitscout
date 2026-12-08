@@ -3,6 +3,8 @@ import type { ReactNode } from "react"
 export type SeasonStoryActions = {
   /** The share button that leads the finale. */
   share: ReactNode
+  /** Set while the story waits on its first screen; the opening screen shows a button that starts it. */
+  start?: () => void
 }
 
 /**
