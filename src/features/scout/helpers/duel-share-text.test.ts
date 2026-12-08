@@ -36,4 +36,12 @@ describe("duelShareText", () => {
     expect(text).toContain("3–3")
     expect(text).not.toContain("Winner")
   })
+
+  it("keeps the WhatsApp text short and untagged", () => {
+    const text = duelShareText(left, right, won, "whatsapp", "en")
+    expect(text).toContain("Linus Torvalds 4–2 dan")
+    expect(text).toContain("/vs/torvalds/gaearon")
+    expect(text).not.toContain("@")
+    expect(text).not.toContain("#Gitscout")
+  })
 })

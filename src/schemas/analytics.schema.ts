@@ -293,7 +293,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("duel_shared"),
     left: login,
     right: login,
-    via: z.enum(["image", "link", "x", "linkedin", "native"])
+    via: z.enum(["link", "x", "linkedin", "whatsapp"])
   }),
   z.object({
     name: z.literal("github_star_clicked"),

@@ -9,12 +9,13 @@ type DuelPlayer = { login: string; name: string }
 /**
  * Ready-made text for sharing a duel. The X version tags @gitscoutio and fits in 280 characters;
  * LinkedIn's composer can't turn a prefilled @ into a page mention, so that version ends with hashtags.
+ * WhatsApp gets the short X text without the account tag.
  */
 export function duelShareText(
   left: DuelPlayer,
   right: DuelPlayer,
   duel: Pick<Duel, "score" | "winner">,
-  platform: SharePlatform,
+  platform: SharePlatform | "whatsapp",
   locale: ShareLocale
 ) {
   const options = { locale }
@@ -33,12 +34,12 @@ export function duelShareText(
     ? m.duel_share_winner({ winner: winner.name }, options)
     : m.duel_share_draw({}, options)
 
-  if (platform === "x") {
-    return [
-      m.duel_share_intro_x({}, options),
-      `${score}\n${result}`,
-      `${m.duel_share_outro_x({}, options)}\n${url}`
-    ].join("\n\n")
+  if (platform === "x" || platform === "whatsapp") {
+    const intro =
+      platform === "x" ? m.duel_share_intro_x({}, options) : m.duel_share_intro({}, options)
+    return [intro, `${score}\n${result}`, `${m.duel_share_outro_x({}, options)}\n${url}`].join(
+      "\n\n"
+    )
   }
 
   return [
