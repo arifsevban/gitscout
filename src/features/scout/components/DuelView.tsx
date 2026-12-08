@@ -302,7 +302,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       </div>
 
       <div {...excludeProps}>
-        <GetYourCard source="duel" />
+        <GetYourCard source="duel" total={left.ranking.total} rarity={left.rarity} />
       </div>
     </main>
   )

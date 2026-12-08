@@ -2803,6 +2803,56 @@
   translate: none;
 }
 
+/* The profile foot's get-your-card band: the home hero's dots, boxed in a band; the viewed card's tier only
+   colours the count line. */
+.cta-band {
+  --tier: #e9bf55;
+  background: var(--card);
+}
+
+.cta-band[data-rarity="silver"] {
+  --tier: #c9d1da;
+}
+
+.cta-band[data-rarity="bronze"] {
+  --tier: #d08a55;
+}
+
+.cta-band[data-rarity="icon"] {
+  --tier: #d9c27a;
+}
+
+.cta-band::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 12%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 14px 14px;
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.3) 75%, transparent);
+}
+
+/* Four small unrevealed cards fanned out from a common bottom point; they open up a little on hover. */
+.cta-fan-card {
+  transform-origin: 50% 140%;
+  translate: -50% 0;
+  rotate: calc(var(--fan-index) * 12deg);
+  transition: rotate 300ms var(--ease-out);
+}
+
+.cta-band:hover .cta-fan-card {
+  rotate: calc(var(--fan-index) * 16deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-fan-card {
+    transition: none;
+  }
+}
+
 /* The profile foot's small cards: each one keeps a single accent, so the column reads as a set of different
    suggestions rather than a grid of identical boxes. Like `--tier` above, the hues are fixed brand colours. */
 @layer components {
@@ -2814,11 +2864,6 @@
       color-mix(in oklab, var(--tone) 10%, transparent),
       transparent 60%
     );
-  }
-
-  /* Violet: the rarity golds would sit next to the support card's yellow in the visitor's column. */
-  .prompt-card[data-tone="card"] {
-    --tone: #a78bfa;
   }
 
   .prompt-card[data-tone="dream-team"] {
