@@ -4,9 +4,26 @@
 
 **Turn any GitHub profile into a collectible card and see where it ranks.**
 
+[![CI](https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml/badge.svg)](https://github.com/omergulcicek/gitscout/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/omergulcicek/gitscout?style=social)](https://github.com/omergulcicek/gitscout/stargazers)
+
 [Website](https://gitscout.io) · [Leaderboard](https://gitscout.io/leaderboard) · [Risers](https://gitscout.io/risers) · [2026 recap](https://gitscout.io/recap) · [How ratings work](https://gitscout.io/rating)
 
 Type a GitHub username and Gitscout reads the public profile: contributions, repos, stars, followers, pull requests and reviews. A few seconds later you get a card with an overall rating, six stats, a role and a spot on the leaderboard.
+
+## Add your card to your profile README
+
+Your card updates itself whenever your rating refreshes. Replace `USERNAME` with your GitHub username:
+
+<!-- prettier-ignore -->
+```html
+<a href="https://gitscout.io/u/USERNAME"><img src="https://gitscout.io/badge/USERNAME.png" alt="Gitscout card" width="220" /></a>
+```
+
+For example:
+
+<a href="https://gitscout.io/u/omergulcicek"><img src="https://gitscout.io/badge/omergulcicek.png" alt="Gitscout card of omergulcicek" width="220" /></a>
+
+Add `?size=full` for the full card or `?lang=tr` for Turkish. Your profile page also has a ready-made prompt for coding agents.
 
 ## What you get
 
@@ -20,20 +37,9 @@ Type a GitHub username and Gitscout reads the public profile: contributions, rep
 
 Ratings come from simple, published formulas, not AI. They measure visible GitHub activity, not how good a developer is. See [how ratings work](https://gitscout.io/rating).
 
-## Add your card to your profile README
-
-Your card updates itself whenever your rating refreshes. Replace `USERNAME` with your GitHub username:
-
-<!-- prettier-ignore -->
-```html
-<a href="https://gitscout.io/u/USERNAME"><img src="https://gitscout.io/badge/USERNAME.png" alt="Gitscout card" width="220" /></a>
-```
-
-Add `?size=full` for the full card or `?lang=tr` for Turkish. Your profile page also has a ready-made prompt for coding agents.
-
 [![Hundreds of GitHub avatars around the words "Thank you, scouts."](.github/assets/gitscout-scouts.webp)](https://gitscout.io)
 
-Every face above turned their GitHub into a card. [Make yours](https://gitscout.io) and see where you rank.
+Every face above turned their GitHub into a card. [Make yours](https://gitscout.io) and see where you rank. If you like Gitscout, [star the repo](https://github.com/omergulcicek/gitscout).
 
 ## Contributing
 
@@ -171,6 +177,10 @@ The 100 highest-rated developers on Gitscout, refreshed every day from [the lead
 <!-- prettier-ignore-end -->
 
 <!-- LEADERBOARD:END -->
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ---
 
