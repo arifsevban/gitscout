@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -20,8 +21,8 @@ import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { CardTilt } from "@/features/scout/components/CardTilt"
+import { DuelMore } from "@/features/scout/components/DuelMore"
 import { DuelRadar } from "@/features/scout/components/DuelRadar"
-import { GetYourCard } from "@/features/scout/components/GetYourCard"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
@@ -284,6 +285,10 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
               {m.duel_swap()}
             </Link>
           </div>
+          {/* Kept out of the shared image, like the buttons above it. */}
+          <div {...excludeProps} className="-mt-3 flex justify-center">
+            <GithubStarLink placement="duel" />
+          </div>
         </section>
 
         <DuelCorner
@@ -296,8 +301,9 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         />
       </div>
 
-      <div {...excludeProps}>
-        <GetYourCard source="duel" />
+      {/* 80px under the star link on wide screens: the main gap (32px) plus this margin. */}
+      <div {...excludeProps} className="lg:mt-12">
+        <DuelMore total={left.ranking.total} rarity={left.rarity} />
       </div>
     </main>
   )

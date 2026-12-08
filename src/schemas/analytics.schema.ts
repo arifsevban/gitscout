@@ -187,6 +187,7 @@ export const OUTBOUND_PLACEMENTS = [
   "recap",
   // The support screen inside the recap story, apart from the recap landing page.
   "recap_story",
+  "duel",
   "footer"
 ] as const
 
@@ -212,7 +213,11 @@ export const CTA_PLACEMENTS = [
   "profile_company_link",
   "profile_duel",
   "profile_birthday",
-  "profile_email"
+  "profile_email",
+  "duel_recap",
+  "duel_leaderboard",
+  "duel_league",
+  "duel_risers"
 ] as const
 
 export type CtaPlacement = (typeof CTA_PLACEMENTS)[number]
@@ -292,7 +297,16 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   }),
   z.object({
     name: z.literal("github_star_clicked"),
-    placement: z.enum(["header", "hero", "recap", "recap_story", "footer", "profile"])
+    placement: z.enum([
+      "header",
+      "hero",
+      "recap",
+      "recap_story",
+      "footer",
+      "profile",
+      "duel",
+      "recap_cover"
+    ])
   }),
   z.object({ name: z.literal("sign_in_started"), placement: z.enum(SIGN_IN_PLACEMENTS) }),
   z.object({

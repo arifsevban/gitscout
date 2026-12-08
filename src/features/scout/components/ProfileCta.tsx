@@ -6,8 +6,9 @@ import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { buttonVariants } from "@/components/ui/button"
+import { CtaCardFan } from "@/features/scout/components/CtaCardFan"
 import { number } from "@/features/scout/helpers/player-text"
-import type { PlayerDetail, Rarity } from "@/features/scout/types/player.types"
+import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 type ProfileCtaProps = {
@@ -16,8 +17,6 @@ type ProfileCtaProps = {
   /** The signed-in visitor's login: they already have a card, so the box sends them to it. */
   viewerLogin: string | null
 }
-
-const FAN_RARITIES: Rarity[] = ["bronze", "silver", "gold", "icon"]
 
 // Still drawn as the box's button, but its `::after` stretches over the box so the whole box is the one link;
 // the focus ring moves to the box, and the button answers the box's hover. No press scale: a transform would make
@@ -30,7 +29,7 @@ const CTA_BUTTON_CLASS = cn(
 /**
  * The "get your card" box at the foot of a profile: the home hero's dots, with a
  * small fan of unrevealed cards in every rarity. It sends the visitor to the home page's form rather than
- * holding one; a signed-in visitor is sent to their own card. The duel page keeps the plain `GetYourCard` box.
+ * holding one; a signed-in visitor is sent to their own card. The duel page has a wide version holding the form, `GetYourCard`.
  */
 export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
   const lang = getLangParam()
@@ -43,20 +42,7 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
     >
       <div className="flex flex-1 flex-col gap-4 p-5">
         {/* A small fan of unrevealed cards in the corner; the copy keeps clear of it. */}
-        <div aria-hidden className="absolute top-5 right-9 h-16 w-12">
-          {FAN_RARITIES.map((rarity, index) => (
-            <div
-              key={rarity}
-              data-rarity={rarity}
-              className="cta-fan-card scout-card absolute top-0 left-1/2 rounded-md p-0.5"
-              style={{ "--fan-index": index - 1.5 }}
-            >
-              <div className="scout-card-inner grid h-14 w-10 place-items-center rounded-[5px] text-sm font-bold">
-                ?
-              </div>
-            </div>
-          ))}
-        </div>
+        <CtaCardFan className="absolute top-5 right-9" />
         <div className="flex flex-col gap-1.5 pe-24">
           <p className="font-mono text-xs font-medium text-(--tier)">
             {m.cta_band_count({ total: number(player.ranking.total) })}

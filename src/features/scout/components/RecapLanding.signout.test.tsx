@@ -38,6 +38,7 @@ vi.mock("@tanstack/react-query", async (original) => ({
 vi.mock("@/features/scout/components/SeasonSnow", () => ({ SeasonSnow: () => null }))
 vi.mock("@/features/scout/components/SnowyCard", () => ({ SnowyCard: () => null }))
 vi.mock("@/features/scout/components/AddPlayerForm", () => ({ AddPlayerForm: () => null }))
+vi.mock("@/components/shared/GithubStarLink", () => ({ GithubStarLink: () => null }))
 
 describe("RecapLanding after signing out", () => {
   it("refreshes the page's data in place, so the recap page turns to its signed-out version", async () => {

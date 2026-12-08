@@ -8,6 +8,7 @@ import { cn } from "cn"
 import { trackRecapEventOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
+import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Facebook } from "@/components/ui/svgs/facebook"
 import { Instagram } from "@/components/ui/svgs/instagram"
@@ -108,6 +109,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
             {m.recap_cover_card()}
           </Link>
         </div>
+        <GithubStarLink placement="recap_cover" className="-mt-2" />
       </section>
 
       <section
