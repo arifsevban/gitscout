@@ -1,30 +1,29 @@
+import { useQuery } from "@tanstack/react-query"
 import { Star } from "lucide-react"
 import { cn } from "cn"
 
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
+import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type GithubStarLinkProps = {
-  /** Metni ve analitikte tıklanan yerleşimi seçer. */
+  /** Analitikte tıklanan yerleşim. */
   placement: "hero" | "recap" | "profile" | "duel"
   className?: string
 }
 
-/** Dillerde sözcük sırası farklı; yıldız ikonu cümlenin içinde, iki parçanın arasında durur. */
-const TEXT = {
-  hero: { before: m.github_star_hero_before, after: m.github_star_hero_after },
-  recap: { before: m.github_star_hero_before, after: m.github_star_hero_after },
-  profile: { before: m.github_star_hero_before, after: m.github_star_hero_after },
-  // After a duel the visitor has just enjoyed the product, so the ask leans on that rather than on "open source".
-  duel: { before: m.github_star_duel_before, after: m.github_star_duel_after }
-} as const
-
-/** Sayfa içindeki sakin "GitHub'da ⭐ ver" çağrısı; asıl eylemle yarışmasın diye soluk renkte. */
+/**
+ * Sayfa içindeki sakin "GitHub'da Yıldızla ⭐ 55" çağrısı; asıl eylemle yarışmasın diye soluk renkte.
+ * Sayı başlıktaki butonla aynı sorgudan gelir; gelene kadar yeri ayrılır, metin kaymaz.
+ */
 export function GithubStarLink({ placement, className }: GithubStarLinkProps) {
-  const text = TEXT[placement]
+  const { data: stars } = useQuery(repoStarsQueryOptions())
+  const hasStars = typeof stars === "number"
+
   return (
     <a
       href={siteConfig.links.github}
@@ -32,15 +31,19 @@ export function GithubStarLink({ placement, className }: GithubStarLinkProps) {
       rel="noreferrer"
       onClick={() => trackEvent({ name: "github_star_clicked", placement })}
       className={cn(
-        "inline-flex min-h-6 items-center gap-1 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring",
+        "inline-flex min-h-6 items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring",
         className
       )}
     >
-      {text.before()}
-      <span role="img" aria-label={m.github_star_word()} className="inline-flex">
-        <Star aria-hidden className="size-3.5 fill-github-star text-github-star" />
+      {m.github_star_link()}
+      <Star aria-hidden className="size-3.5 fill-github-star text-github-star" />
+      <span
+        aria-hidden
+        className={cn("min-w-[2ch] font-mono tabular-nums", !hasStars && "invisible")}
+      >
+        {hasStars ? stars.toLocaleString(getLocale()) : "00"}
       </span>
-      {text.after()}
+      {hasStars ? <span className="sr-only">, {m.github_star_count({ count: stars })}</span> : null}
       <span className="sr-only"> {m.new_tab()}</span>
     </a>
   )

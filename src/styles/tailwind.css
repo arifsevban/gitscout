@@ -2879,6 +2879,19 @@
     --tone: #f2643d;
   }
 
+  /* The season's snowflake, in the winter blue of the recap. */
+  .prompt-card[data-tone="recap"] {
+    --tone: #8ec5ff;
+  }
+
+  .prompt-card[data-tone="leaderboard"] {
+    --tone: #a78bfa;
+  }
+
+  .prompt-card[data-tone="risers"] {
+    --tone: #8fd14f;
+  }
+
   .prompt-card[data-tone="birthday"] {
     --tone: #f17fb0;
   }

@@ -21,8 +21,8 @@ import { Linkedin } from "@/components/ui/svgs/linkedin"
 import { X } from "@/components/ui/svgs/x"
 import { XDark } from "@/components/ui/svgs/xDark"
 import { CardTilt } from "@/features/scout/components/CardTilt"
+import { DuelMore } from "@/features/scout/components/DuelMore"
 import { DuelRadar } from "@/features/scout/components/DuelRadar"
-import { GetYourCard } from "@/features/scout/components/GetYourCard"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerCardMedium } from "@/features/scout/components/PlayerCardMedium"
@@ -301,8 +301,9 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         />
       </div>
 
-      <div {...excludeProps}>
-        <GetYourCard source="duel" total={left.ranking.total} rarity={left.rarity} />
+      {/* 80px under the star link on wide screens: the main gap (32px) plus this margin. */}
+      <div {...excludeProps} className="lg:mt-12">
+        <DuelMore total={left.ranking.total} rarity={left.rarity} />
       </div>
     </main>
   )
