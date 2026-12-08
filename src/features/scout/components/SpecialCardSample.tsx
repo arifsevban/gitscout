@@ -1,6 +1,6 @@
 import type { Ref } from "react"
 
-import { Copy, Download } from "lucide-react"
+import { Copy, Download, ImageDown } from "lucide-react"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
+import { isImageSaved } from "@/features/scout/helpers/save-image"
 import { useCardDownload } from "@/features/scout/hooks/use-card-download"
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -45,15 +46,17 @@ export function SampleCardWithActions({
   /** Kartın adı; altı kartta aynı adlı butonlar ekran okuyucuda ayırt edilsin diye etikete eklenir. */
   title: string
 }) {
-  const { cardRef, download, isDownloading, copy, isCopying } = useCardDownload(
+  const { cardRef, download, isDownloading, isSaveReady, copy, isCopying } = useCardDownload(
     `gitscout-${player.login}-${occasion}`
   )
 
   const handleDownload = () => {
     download()
-      .then(() =>
-        trackEvent({ name: "special_card_saved", login: player.login, occasion, via: "download" })
-      )
+      .then((result) => {
+        if (isImageSaved(result)) {
+          trackEvent({ name: "special_card_saved", login: player.login, occasion, via: "download" })
+        }
+      })
       .catch((error: unknown) =>
         reportAndToast(error, m.download_failed(), "Could not download the sample card")
       )
@@ -95,10 +98,14 @@ export function SampleCardWithActions({
           variant="outline"
           onClick={handleDownload}
           disabled={isDownloading}
-          aria-label={`${m.download()}: ${title}`}
+          aria-label={`${isSaveReady ? m.save_image_ready() : m.download()}: ${title}`}
         >
-          <Download aria-hidden />
-          {isDownloading ? m.download_preparing() : m.download()}
+          {isSaveReady ? <ImageDown aria-hidden /> : <Download aria-hidden />}
+          {isDownloading
+            ? m.download_preparing()
+            : isSaveReady
+              ? m.save_image_ready()
+              : m.download()}
         </Button>
         <Button
           size="sm"

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from "react"
 import type { ReactNode } from "react"
 
-import { Download, LoaderCircle, TriangleAlert } from "lucide-react"
+import { Download, LoaderCircle, Share2, TriangleAlert } from "lucide-react"
 import { cn } from "cn"
 
 import { trackRecapEventOnce } from "@/lib/analytics"
@@ -58,7 +58,14 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
   const rarity = rarityLabel(report.card.rarity)
   const tier = SEASON_SHARE_TIER[report.card.rarity]
 
-  const { capturing, failed, stillRef, save } = useStoryScreen({
+  const {
+    capturing,
+    failed,
+    shareReady,
+    stillRef,
+    save,
+    share: shareFile
+  } = useStoryScreen({
     login: report.card.login,
     year: report.season.year,
     current: 0,
@@ -68,8 +75,7 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
         { name: "recap_image_downloaded", login: report.card.login, image: "summary" },
         `story:summary-${variant}`
       ),
-    // The button says "Download", so it downloads; a share sheet on a second tap is not what anyone expects.
-    shareOnPhones: false
+    look: `${variant}:${theme.id}`
   })
   const busy = capturing !== null
 
@@ -200,11 +206,13 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
           disabled={busy}
           aria-busy={busy}
           aria-label={busy ? undefined : `${m.recap_download_short()}: ${recapStyleLabel(variant)}`}
-          onClick={() => void save(0, "finale")}
+          onClick={() => void (shareReady ? shareFile() : save(0, "finale"))}
           className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 font-bold ring-2 ring-(--ink) outline-none ring-inset focus-visible:ring-4 disabled:opacity-80"
         >
           {busy ? (
             <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" />
+          ) : shareReady ? (
+            <Share2 aria-hidden className="size-4" />
           ) : failed ? (
             <TriangleAlert aria-hidden className="size-4" />
           ) : (
@@ -212,9 +220,11 @@ export function SeasonStoryPicker({ report, share }: SeasonStoryPickerProps) {
           )}
           {busy
             ? m.recap_downloading()
-            : failed
-              ? m.recap_download_failed()
-              : m.recap_download_short()}
+            : shareReady
+              ? m.save_image_ready()
+              : failed
+                ? m.recap_download_failed()
+                : m.recap_download_short()}
         </button>
       </div>
 

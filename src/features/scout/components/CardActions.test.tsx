@@ -20,13 +20,20 @@ function mockReducedMotion(matches: boolean) {
   window.matchMedia = vi.fn().mockReturnValue({ matches })
 }
 
-function renderActions(readmeBadgeId = "readme-badge", isOwner = false, isOwnerPending = false) {
+function renderActions(
+  readmeBadgeId = "readme-badge",
+  isOwner = false,
+  isOwnerPending = false,
+  isSaveReady = false,
+  onDownload = vi.fn().mockResolvedValue("downloaded")
+) {
   return renderWithProviders(
     <TooltipProvider>
       <CardActions
         player={SAMPLE_PLAYER}
-        onDownload={vi.fn().mockResolvedValue(undefined)}
+        onDownload={onDownload}
         isDownloading={false}
+        isSaveReady={isSaveReady}
         readmeBadgeId={readmeBadgeId}
         isOwner={isOwner}
         isOwnerPending={isOwnerPending}
@@ -111,5 +118,15 @@ describe("CardActions", () => {
     expect(await screen.findByRole("link", { name: "Duel" })).toHaveClass(
       "in-data-signed-in:invisible"
     )
+  })
+
+  it("turns download into a labelled save button once the phone's picture waits for a tap", async () => {
+    const onDownload = vi.fn().mockResolvedValue("shared")
+    const user = userEvent.setup()
+    renderActions("readme-badge", false, false, true, onDownload)
+
+    await user.click(await screen.findByRole("button", { name: "Save" }))
+    expect(onDownload).toHaveBeenCalledOnce()
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull()
   })
 })

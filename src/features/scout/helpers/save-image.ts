@@ -30,3 +30,61 @@ export async function copyOrDownloadPng(
     return "downloaded"
   }
 }
+
+/** What became of a picture handed to `saveImage` or `shareImage`. */
+export type SaveImageResult = "shared" | "downloaded" | "cancelled" | "needs-tap"
+
+/** Whether a save ended with the picture kept, so it counts; a closed sheet or a pending tap doesn't. */
+export function isImageSaved(result: SaveImageResult | "skipped"): boolean {
+  return result === "shared" || result === "downloaded"
+}
+
+/** Touch devices that can share files get the share sheet; desktops keep a plain download. */
+function canShareImage(file: File): boolean {
+  return (
+    typeof matchMedia === "function" &&
+    matchMedia("(pointer: coarse)").matches &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [file] })
+  )
+}
+
+function isDomError(error: unknown, name: string): boolean {
+  return error instanceof DOMException && error.name === name
+}
+
+/**
+ * Saves a picture. On phones it opens the share sheet, whose "Save Image" puts it in the photo library;
+ * a download there only offers Files or Drive. Drawing the picture can outlast the tap, and the sheet
+ * then refuses to open: "needs-tap" asks the caller for a fresh tap that calls `shareImage`.
+ * Closing the sheet is "cancelled", the person's choice rather than a failure.
+ */
+export async function saveImage(file: File): Promise<SaveImageResult> {
+  if (!canShareImage(file)) {
+    downloadBlob(file, file.name)
+    return "downloaded"
+  }
+  try {
+    await navigator.share({ files: [file] })
+    return "shared"
+  } catch (error) {
+    if (isDomError(error, "AbortError")) return "cancelled"
+    if (isDomError(error, "NotAllowedError")) return "needs-tap"
+    throw error
+  }
+}
+
+/** Opens the share sheet from its own tap; a sheet the browser still refuses falls back to a download. */
+export async function shareImage(file: File): Promise<SaveImageResult> {
+  try {
+    await navigator.share({ files: [file] })
+    return "shared"
+  } catch (error) {
+    if (isDomError(error, "AbortError")) return "cancelled"
+    if (isDomError(error, "NotAllowedError")) {
+      downloadBlob(file, file.name)
+      return "downloaded"
+    }
+    throw error
+  }
+}

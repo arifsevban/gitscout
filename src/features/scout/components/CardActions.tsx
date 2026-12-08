@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router"
-import { Download, FileText, Link2, Share2 } from "lucide-react"
+import { Download, FileText, ImageDown, Link2, Share2 } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -27,6 +27,8 @@ import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
 import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
 import { linkedInShareUrl } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
+import { isImageSaved } from "@/features/scout/helpers/save-image"
+import type { SaveImageResult } from "@/features/scout/helpers/save-image"
 import { shareText } from "@/features/scout/helpers/share-text"
 import { whatsappShareUrl } from "@/features/scout/helpers/share-urls"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
@@ -35,8 +37,10 @@ import { getLocale } from "@/paraglide/runtime.js"
 
 type CardActionsProps = {
   player: PlayerDetail
-  onDownload: () => Promise<void>
+  onDownload: () => Promise<SaveImageResult | "skipped">
   isDownloading: boolean
+  /** The card's picture is made and waits for a tap that opens the phone's share sheet. */
+  isSaveReady: boolean
   /** Id of the README badge section further down the page. */
   readmeBadgeId: string
   /** The viewer owns this card (signed in as it, or just created it): a challenge replaces the duel link. */
@@ -52,6 +56,7 @@ export function CardActions({
   player,
   onDownload,
   isDownloading,
+  isSaveReady,
   readmeBadgeId,
   isOwner,
   isOwnerPending
@@ -61,7 +66,9 @@ export function CardActions({
 
   const handleDownload = () => {
     onDownload()
-      .then(() => trackEvent({ name: "card_downloaded", login: player.login }))
+      .then((result) => {
+        if (isImageSaved(result)) trackEvent({ name: "card_downloaded", login: player.login })
+      })
       .catch((error: unknown) =>
         reportAndToast(error, m.download_failed(), "Could not download the card image")
       )
@@ -106,24 +113,34 @@ export function CardActions({
 
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      {/* Download reads from its icon alone, so share and the duel or challenge keep their labels. */}
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-8"
-              onClick={handleDownload}
-              disabled={isDownloading}
-              aria-label={isDownloading ? m.download_preparing() : m.download()}
-            />
-          }
-        >
-          <Download aria-hidden />
-        </TooltipTrigger>
-        <TooltipContent>{isDownloading ? m.download_preparing() : m.download()}</TooltipContent>
-      </Tooltip>
+      {isSaveReady ? (
+        // The picture is made; this fresh tap opens the share sheet, whose "Save Image" keeps it in Photos.
+        <Button variant="outline" size="sm" onClick={handleDownload}>
+          <ImageDown aria-hidden />
+          {m.save_image_ready()}
+        </Button>
+      ) : (
+        <>
+          {/* Download reads from its icon alone, so share and the duel or challenge keep their labels. */}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="size-8"
+                  onClick={handleDownload}
+                  disabled={isDownloading}
+                  aria-label={isDownloading ? m.download_preparing() : m.download()}
+                />
+              }
+            >
+              <Download aria-hidden />
+            </TooltipTrigger>
+            <TooltipContent>{isDownloading ? m.download_preparing() : m.download()}</TooltipContent>
+          </Tooltip>
+        </>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger className={buttonVariants({ variant: "default", size: "sm" })}>
           <Share2 aria-hidden />
