@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
 
+import { purgePlayerPages } from "@/lib/cdn-cache"
+
 import {
   dismissAccountProfileSetup,
   updateAccountBirthDate,
@@ -34,6 +36,8 @@ export const updateProfileCountry = createServerFn({ method: "POST" })
     )
     if (!updated) throw new Error("account:rate-limit")
     markListStale()
+    // Everything saved here shows on the public profile: the owner sees it on the next load.
+    await purgePlayerPages([viewer.login], "delete")
   })
 
 /** GitHub 13 yaş altına hesap açtırmaz; üst sınır yazım hatalarını yakalar. */
@@ -57,6 +61,8 @@ export const updateBirthDate = createServerFn({ method: "POST" })
     const updated = await updateAccountBirthDate(viewer.githubId, data.birthDate)
     if (!updated) throw new Error("account:not-eligible")
     markListStale()
+    // Everything saved here shows on the public profile: the owner sees it on the next load.
+    await purgePlayerPages([viewer.login], "delete")
   })
 
 /**
@@ -79,6 +85,8 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
     if (result === "unknown-player") throw new Error("account:dream-team-unknown-player")
     if (result === "rate-limit") throw new Error("account:rate-limit")
     markListStale()
+    // Everything saved here shows on the public profile: the owner sees it on the next load.
+    await purgePlayerPages([viewer.login], "delete")
   })
 
 /** Closes the profile setup box for the signed-in owner on every device. */

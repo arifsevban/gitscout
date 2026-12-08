@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { purgePlayerPages } from "@/lib/cdn-cache"
+
 import { getLatestSnapshot } from "@/features/scout/api/player-write-store"
 import { isAuthorizedCron, refreshStalePlayers } from "@/features/scout/api/refresh-players.api"
 import { rescoreOutdatedPlayers } from "@/features/scout/api/rescore-players.api"
@@ -68,6 +70,8 @@ export const Route = createFileRoute("/api/cron/refresh")({
           REFRESH.concurrency,
           await staleBefore()
         )
+        // Pages kept until their card changes: a refreshed card or a frozen season brings them back once.
+        await purgePlayerPages([...refresh.refreshed, ...seasons.frozen], "refresh")
         return Response.json(
           { ...refresh, rescore, snapshot, yearEnd, seasons },
           {

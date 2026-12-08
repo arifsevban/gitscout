@@ -1,6 +1,6 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start"
 
-import { isCacheablePage } from "@/helpers/cacheable-page"
+import { pageCachePolicy } from "@/helpers/cacheable-page"
 
 /**
  * Baseline security headers (parity with the Next.js template's `headers()`).
@@ -17,27 +17,32 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => 
   return result
 })
 
+/** An expired page is still served for a day while the next one is drawn in the background. */
+const STALE_WHILE_REVALIDATE_SECONDS = 24 * 60 * 60
+
 /**
- * Lets Vercel's CDN keep the public pages for a few minutes, so crawlers and repeat visits don't reach the
- * server. Safe because their HTML is the same for everyone: the URL alone picks the language and the viewer is
- * loaded in the browser. A person's recap is kept too: its story is drawn in the browser, and it is viewed in
- * bursts when it is shared. Profile pages are left out so an edit shows on the next visit. Browsers still
- * revalidate.
+ * Lets Vercel's CDN keep the public pages, so crawlers and repeat visits don't reach the server. Safe because
+ * their HTML is the same for everyone: the URL alone picks the language and the viewer is loaded in the
+ * browser. Profiles stay until their card changes and are taken out by tag (`purgePlayerPages`); lists a
+ * week. `Vercel-CDN-Cache-Control` is read by Vercel only, so browsers still revalidate.
  */
 const pageCacheMiddleware = createMiddleware().server(async ({ next, request }) => {
   const result = await next()
   const { response } = result
   const isPage = response.headers.get("Content-Type")?.startsWith("text/html")
+  // Vercel keeps HEAD under its own key, so monitors and link checkers stop reaching the server too.
+  const isRead = request.method === "GET" || request.method === "HEAD"
+  if (!isRead || response.status !== 200 || !isPage || response.headers.has("Set-Cookie")) {
+    return result
+  }
 
-  if (
-    // Vercel keeps HEAD under its own key, so monitors and link checkers stop reaching the server too.
-    (request.method === "GET" || request.method === "HEAD") &&
-    response.status === 200 &&
-    isPage &&
-    !response.headers.has("Set-Cookie") &&
-    isCacheablePage(new URL(request.url).pathname)
-  ) {
-    response.headers.set("CDN-Cache-Control", "max-age=300, stale-while-revalidate=3600")
+  const policy = pageCachePolicy(new URL(request.url).pathname)
+  if (policy) {
+    response.headers.set(
+      "Vercel-CDN-Cache-Control",
+      `max-age=${policy.maxAgeSeconds}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`
+    )
+    if (policy.tags.length > 0) response.headers.set("Vercel-Cache-Tag", policy.tags.join(","))
   }
 
   return result
