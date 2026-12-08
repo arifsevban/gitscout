@@ -6,6 +6,8 @@
 
 [Website](https://gitscout.io) · [Leaderboard](https://gitscout.io/leaderboard) · [Risers](https://gitscout.io/risers) · [2026 recap](https://gitscout.io/recap) · [How ratings work](https://gitscout.io/rating)
 
+<a href="https://www.producthunt.com/products/gitscout-3?launch=gitscout-4&utm_source=badge-featured&utm_medium=badge&utm_campaign=github-readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1341908&theme=dark" /><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1341908&theme=light" alt="Gitscout on Product Hunt" width="200" height="43" /></picture></a>
+
 Type a GitHub username and Gitscout reads the public profile: contributions, repos, stars, followers, pull requests and reviews. A few seconds later you get a card with an overall rating, six stats, a role and a spot on the leaderboard.
 
 ## What you get
@@ -45,6 +47,8 @@ pnpm dev
 ```
 
 Built with TanStack Start, React 19, Tailwind CSS 4 and Supabase. See [CONTRIBUTING.md](CONTRIBUTING.md) for sample pages and checks.
+
+If Gitscout is useful to you, a star on this repo helps other developers find it.
 
 ## Privacy
 
