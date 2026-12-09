@@ -315,9 +315,10 @@ function Legend() {
     }
   ]
   return (
-    <dl className="flex flex-col gap-1.5 px-1 text-xs text-muted-foreground">
+    // One column for the terms, as wide as the longest in this language, so every explanation starts at the same line.
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1.5 px-1 text-xs text-muted-foreground">
       {items.map((item) => (
-        <div key={item.key} className="flex gap-1.5">
+        <div key={item.key} className="col-span-2 grid grid-cols-subgrid">
           <dt className="flex h-4 shrink-0 items-center">{item.term}</dt>
           <dd className="text-pretty">{item.text}</dd>
         </div>
