@@ -1,4 +1,4 @@
-import { COMPANY_LEAGUE_MIN } from "@/constants/league.constants"
+import { COMPANY_LEAGUE_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 
 import {
   ACT,
@@ -87,7 +87,10 @@ export function aboutFaqItems(): AboutFaqItem[] {
     {
       id: "company",
       question: m.about_faq_company_q(),
-      answer: m.about_faq_company_a({ min: number(COMPANY_LEAGUE_MIN) })
+      answer: m.about_faq_company_a({
+        min: number(COMPANY_LEAGUE_MIN),
+        active: number(LEAGUE_ACTIVE_MIN)
+      })
     },
     { id: "flag", question: m.about_faq_flag_q(), answer: m.about_faq_flag_a() },
     { id: "others", question: m.about_faq_others_q(), answer: m.about_faq_others_a() }

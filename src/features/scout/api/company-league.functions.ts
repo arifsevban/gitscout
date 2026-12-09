@@ -255,7 +255,7 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
     const data = await cachedData()
     const players = byLogin(await cachedPlayers())
     const companies = data.companies.flatMap((company) =>
-      isListedCompany(company.players, verifiedIn(players))
+      isListedCompany({ org: company.org, members: company.players }, verifiedIn(players))
         ? [
             {
               ...boardEntry("company", company.slug, company.name, company.players, players),
@@ -293,7 +293,9 @@ export const getCompanyLeagueSlugs = createServerOnlyFn(async (): Promise<string
   const data = await cachedData()
   const players = byLogin(await cachedPlayers())
   return data.companies
-    .filter((company) => isListedCompany(company.players, verifiedIn(players)))
+    .filter((company) =>
+      isListedCompany({ org: company.org, members: company.players }, verifiedIn(players))
+    )
     .map((company) => company.slug)
 })
 
@@ -330,7 +332,10 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
       org: found.company.org,
       month: found.data.month,
       verified: members.filter((member) => member.player.verified).length,
-      listed: isListedCompany(found.members, verifiedIn(players)),
+      listed: isListedCompany(
+        { org: found.company.org, members: found.members },
+        verifiedIn(players)
+      ),
       members
     }
   })

@@ -549,7 +549,7 @@
   "about_faq_ai_q": "Profilimdeki yapay zekâ desteği oranı nasıl hesaplanıyor?",
   "about_faq_ai_a": "Claude Code, Cursor, GitHub Copilot gibi araçlar commit'e **ortak yazar** satırı ekler. Oran, en çok commit attığın repolardaki son commit'lerinde bu satırın görüldüğü commit'lerin payıdır; _puanını etkilemez._\n- Bu satırı eklemeyen araçlarla yapılan işler sayılmaz, bu yüzden oran düşük ya da sıfır çıkabilir.\n- Hesabın onaylıysa kartı **Ayarlar** sayfasından gizleyebilirsin.\nAyrıntılar [gizlilik](/privacy#ai-assist) sayfasında.",
   "about_faq_company_q": "Şirket ligindeki şirketim nereden geliyor?",
-  "about_faq_company_a": "GitHub profilindeki **şirket** (company) alanından. Şirketin GitHub hesabını **@org** biçiminde yazan biri olduğunda şirketin lig sayfası açılır. Aynı şirketi yazan en az **{min} kişi** ya da bir onaylı üye olduğunda şirket lig listesine girer.\n- **Listede yoksan:** Şirket alanına şirketin GitHub hesabını @org biçiminde yaz; kartın yenilendiğinde lige eklenirsin.\n- **Çıkmak için:** Şirket alanını değiştir ya da boşalt.\n- Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.\nAylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ayrıntılar [gizlilik](/privacy#company-leagues) sayfasında.",
+  "about_faq_company_a": "GitHub profilindeki **şirket** (company) alanından. Şirketin GitHub hesabını **@org** biçiminde yazan biri olduğunda şirketin lig sayfası açılır. Aynı şirketi yazan en az **{min} kişi** ya da {active} onaylı üye olduğunda şirket lig listesine girer.\n- **Listede yoksan:** Şirket alanına şirketin GitHub hesabını @org biçiminde yaz; kartın yenilendiğinde lige eklenirsin.\n- **Çıkmak için:** Şirket alanını değiştir ya da boşalt.\n- Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.\nAylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ayrıntılar [gizlilik](/privacy#company-leagues) sayfasında.",
   "about_roles_label": "Tüm roller",
   "about_faq_flag_q": "Kartımda neden yanlış ülkenin bayrağı görünüyor?",
   "about_faq_flag_a": "Ülken, GitHub profilindeki **konum** alanından otomatik bulunur. Örneğin Hollanda'da yaşayan bir Türk konumuna _Amsterdam_ yazdıysa kartında Hollanda bayrağı çıkar.\n> Düzeltmek için GitHub ile giriş yapıp **Ayarlar** sayfasında ülkeni kendin seç; seçtiğin ülke kartında, profilinde ve sıralamada görünür.",
@@ -1481,7 +1481,7 @@
   "company_link_label": "{name} ligi",
   "company_github_link": "GitHub'da {name}",
   "company_join_outside": "Burada çalışıyorsan GitHub profilindeki şirket alanına @{org} yaz; kartın yenilendiğinde bu lige eklenirsin.",
-  "company_invite_lead": "Lig listesinde en az {min} kişisi ya da bir onaylı üyesi olan şirketler yer alıyor; {name} liginde şu an {count} kişi var. Ekip arkadaşların GitHub profillerindeki şirket alanına @{org} yazıp kartlarını oluşturduğunda bu lige eklenir.",
+  "company_invite_lead": "Lig listesinde en az {min} kişisi ya da {active} onaylı üyesi olan şirketler yer alıyor; {name} liginde şu an {count} kişi var. Ekip arkadaşların GitHub profillerindeki şirket alanına @{org} yazıp kartlarını oluşturduğunda bu lige eklenir.",
   "company_invite": "Ekip arkadaşlarını davet et",
   "company_invite_text": "Gitscout'taki {name} ligine katıl: GitHub profilindeki şirket alanına @{org} yaz ve kartını oluştur.",
   "company_invite_copied": "Davet mesajı kopyalandı",
@@ -1504,6 +1504,6 @@
   "about_privacy_company_why": "Şirket liglerini kurmak",
   "about_privacy_company_keep": "Alanı değiştirene kadar",
   "about_privacy_company_title": "Şirket ligleri",
-  "about_privacy_company_body": "Şirket ligleri GitHub profilindeki **şirket** (company) alanından kendiliğinden kurulur. Şirketin GitHub hesabını **@org** biçiminde yazan biri olduğunda lig sayfası açılır; logo bu hesaptan gelir. Aynı şirketi yazan en az **{min} kişi** ya da bir onaylı üye olduğunda şirket lig listesine girer. Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.",
+  "about_privacy_company_body": "Şirket ligleri GitHub profilindeki **şirket** (company) alanından kendiliğinden kurulur. Şirketin GitHub hesabını **@org** biçiminde yazan biri olduğunda lig sayfası açılır; logo bu hesaptan gelir. Aynı şirketi yazan en az **{min} kişi** ya da {active} onaylı üye olduğunda şirket lig listesine girer. Okul, freelance ya da serbest çalışma gibi yanıtlar lig kurmaz.",
   "about_privacy_company_leave": "Herkese açık şirket sayfası kişileri kart puanına göre listeler; aylık katkı yarışını yalnızca o şirketin onaylı üyeleri görür. Ligden çıkmak için GitHub'daki şirket alanını değiştirmen yeterli, kartın yenilendiğinde listeden düşersin."
 }

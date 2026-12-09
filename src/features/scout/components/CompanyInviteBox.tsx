@@ -1,7 +1,7 @@
 import { UserPlus } from "lucide-react"
 import { toast } from "sonner"
 
-import { COMPANY_LEAGUE_MIN } from "@/constants/league.constants"
+import { COMPANY_LEAGUE_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 
 import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
@@ -50,6 +50,7 @@ export function CompanyInviteBox({ league }: { league: CompanyLeague }) {
       <p className="max-w-2xl text-sm text-balance text-muted-foreground">
         {m.company_invite_lead({
           min: COMPANY_LEAGUE_MIN,
+          active: LEAGUE_ACTIVE_MIN,
           name: league.name,
           count: league.members.length,
           org

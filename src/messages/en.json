@@ -570,7 +570,7 @@
   "about_faq_ai_q": "How is the AI assist share on my profile worked out?",
   "about_faq_ai_a": "Tools like Claude Code, Cursor and GitHub Copilot add a **co-author** line to commits. The share is how many of your recent commits in the repos you commit to most carry that line; _it doesn't affect your rating._\n- Work done with tools that don't add the line isn't counted, so the share can be low or zero.\n- If your account is verified, you can hide the card on the **Settings** page.\nMore on the [privacy](/privacy#ai-assist) page.",
   "about_faq_company_q": "Where does my company in company leagues come from?",
-  "about_faq_company_a": "From the **company** field on your GitHub profile. A company gets a league page once someone writes its GitHub account as **@org**. It joins the league board once at least **{min} people** name it or one of them is a verified member.\n- **Not on the list:** Write the company's GitHub account as @org in your company field; you join the league when your card refreshes.\n- **To leave:** Change or clear the company field.\n- Answers like a school, freelance or self-employed don't form a league.\nOnly the company's verified members see its monthly contribution race. More on the [privacy](/privacy#company-leagues) page.",
+  "about_faq_company_a": "From the **company** field on your GitHub profile. A company gets a league page once someone writes its GitHub account as **@org**. It joins the league board once at least **{min} people** name it or {active} of them are verified members.\n- **Not on the list:** Write the company's GitHub account as @org in your company field; you join the league when your card refreshes.\n- **To leave:** Change or clear the company field.\n- Answers like a school, freelance or self-employed don't form a league.\nOnly the company's verified members see its monthly contribution race. More on the [privacy](/privacy#company-leagues) page.",
   "about_roles_label": "All roles",
   "about_faq_flag_q": "Why does my card show the wrong country's flag?",
   "about_faq_flag_a": "Your country is detected automatically from the **location** field on your GitHub profile. For example, a Turkish developer living in the Netherlands who wrote _Amsterdam_ as their location gets a Dutch flag.\n> To fix it, sign in with GitHub and pick your country yourself on the **Settings** page; the country you choose shows on your card, your profile and the leaderboard.",
@@ -1544,7 +1544,7 @@
   "company_link_label": "{name} league",
   "company_github_link": "{name} on GitHub",
   "company_join_outside": "If you work here, put @{org} in the company field on your GitHub profile; you'll join this league when your card refreshes.",
-  "company_invite_lead": "The league board lists companies with at least {min} people or one verified member; {name} has {count} so far. Teammates join this league once they put @{org} in the company field on GitHub and create their card.",
+  "company_invite_lead": "The league board lists companies with at least {min} people or {active} verified members; {name} has {count} so far. Teammates join this league once they put @{org} in the company field on GitHub and create their card.",
   "company_invite": "Invite your teammates",
   "company_invite_text": "Join the {name} league on Gitscout: put @{org} in the company field on your GitHub profile and create your card.",
   "company_invite_copied": "Invite message copied",
@@ -1567,6 +1567,6 @@
   "about_privacy_company_why": "To form company leagues",
   "about_privacy_company_keep": "Until you change the field",
   "about_privacy_company_title": "Company leagues",
-  "about_privacy_company_body": "Company leagues form on their own from the **company** field on GitHub profiles. A league page opens once someone writes the company's GitHub account as **@org**; the logo comes from that account. It joins the league board once at least **{min} people** name it or one of them is a verified member. Answers like a school, freelance or self-employed don't form a league.",
+  "about_privacy_company_body": "Company leagues form on their own from the **company** field on GitHub profiles. A league page opens once someone writes the company's GitHub account as **@org**; the logo comes from that account. It joins the league board once at least **{min} people** name it or {active} of them are verified members. Answers like a school, freelance or self-employed don't form a league.",
   "about_privacy_company_leave": "The public company page lists people by card rating; only the company's verified members see the monthly contribution race. To leave a league, change the company field on GitHub and you drop off the list when your card refreshes."
 }
