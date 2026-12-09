@@ -1,5 +1,15 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, Building2, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
+import {
+  ArrowRight,
+  Building2,
+  Cake,
+  Coffee,
+  Mail,
+  Swords,
+  TrendingUp,
+  Trophy,
+  Users
+} from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -71,6 +81,9 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             <ArrowRight aria-hidden />
           </Link>
         </PromptCard>
+        {/* Takes the dream team's place once a team is picked, so the column keeps four cards. */}
+        {player.dreamTeam.length > 0 ? <RisersCard /> : null}
+        {/* Last, since it turns into the support ask once every step is done, and that ask always closes the column. */}
         <NextStepCard hasBirthDate={viewer.birthDate !== null} />
       </div>
     )
@@ -112,8 +125,32 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
           </Link>
         )}
       </PromptCard>
-      <SupportCard />
+      <RisersCard />
+      {/* Alone on the last row of the two-column layout, it takes the whole row. */}
+      <SupportCard className="sm:max-lg:col-span-2" />
     </div>
+  )
+}
+
+/** This month's biggest climbers: something new to look at that the rest of the profile doesn't show. */
+function RisersCard() {
+  return (
+    <PromptCard
+      tone="risers"
+      icon={TrendingUp}
+      title={m.risers_title()}
+      text={m.duel_more_risers_lead()}
+    >
+      <Link
+        to="/{-$lang}/risers"
+        params={{ lang: getLangParam() }}
+        onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_risers" })}
+        className={PROMPT_ACTION_CLASS}
+      >
+        {m.duel_more_risers_cta()}
+        <ArrowRight aria-hidden />
+      </Link>
+    </PromptCard>
   )
 }
 
@@ -220,10 +257,11 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
 }
 
 /** Tinted in Buy Me a Coffee's yellow wherever it appears (see `.prompt-card` in tailwind.css), so the one ask on the page is easy to spot. */
-function SupportCard() {
+function SupportCard({ className }: { className?: string }) {
   return (
     <PromptCard
       tone="support"
+      className={className}
       icon={Coffee}
       title={m.prompt_support_title()}
       text={m.prompt_support_lead()}
