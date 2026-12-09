@@ -906,7 +906,6 @@
   "settings_dream_team_summary": "{count}/{size} oyuncu",
   "readme_teaser_title": "Kartını GitHub profilinde göster",
   "readme_teaser_body": "README'ne eklediğin kart, puanın değiştikçe kendiliğinden güncellenir.",
-  "readme_teaser_more": "Boyut ve dil seçenekleri",
   "readme_teaser_mock": "Kartının GitHub profilinde nasıl görüneceğini gösteren örnek",
   "github_mock_tab_overview": "Genel bakış",
   "github_mock_tab_repositories": "Depolar",

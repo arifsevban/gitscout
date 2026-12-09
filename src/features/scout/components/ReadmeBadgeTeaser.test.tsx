@@ -52,12 +52,19 @@ describe("ReadmeBadgeTeaser", () => {
     })
   })
 
-  it("bütün seçenekler için profildeki rozet bölümüne bağlanır", async () => {
+  it("seçilen boyutu yerinde çizer ve komutu o boyut için kopyalar", async () => {
+    const user = userEvent.setup()
     renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
 
-    expect(await screen.findByRole("link", { name: /Sizes and languages/ })).toHaveAttribute(
-      "href",
-      expect.stringMatching(/\/u\/octocat#readme-badge$/)
+    await user.click(await screen.findByRole("tab", { name: "Full card" }))
+    await user.click(screen.getByRole("button", { name: "Copy AI prompt" }))
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toContain("full"))
+
+    await user.click(screen.getByRole("tab", { name: "Mini" }))
+    expect(screen.getByRole("img", { name: /octocat/ })).toHaveAttribute(
+      "src",
+      expect.stringMatching(/^data:image\/svg\+xml/)
     )
+    expect(screen.queryByRole("link", { name: /Sizes and languages/ })).not.toBeInTheDocument()
   })
 })
