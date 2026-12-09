@@ -1473,7 +1473,7 @@
   "league_board_waiting_heading": "Şirket ligleri",
   "league_board_waiting_meta": "{count} lig · Alfabetik",
   "league_board_yours": "Liglerin",
-  "company_league_eyebrow": "Şirket ligi",
+  "company_league_back": "Tüm ligler",
   "company_league_people_heading": "Kişiler",
   "company_league_people_meta": "Kart puanına göre",
   "company_league_rules": "Liste GitHub profilindeki şirket alanından gelir ve kart puanına göre sıralanır. Aylık katkı yarışını yalnızca bu şirketin onaylı üyeleri görür. Yarışta gün başına en çok 10 katkı sayılır; genel puanı etkilemez.",

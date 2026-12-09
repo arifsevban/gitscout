@@ -33,7 +33,7 @@ export function CompanyJoinBox({ league }: { league: CompanyLeague }) {
 function Note({ text, children }: { text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{text}</p>
+      <p className="max-w-2xl text-sm text-balance text-muted-foreground">{text}</p>
       {children}
     </div>
   )
