@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { Bot, Code, FileText } from "lucide-react"
+import { Bot, Code } from "lucide-react"
 import { cn } from "cn"
 import { toast } from "sonner"
 
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
 import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
+import { GithubProfileMock } from "@/features/scout/components/GithubProfileMock"
 import { BADGE_CARD_SIZES, BADGE_SIZES } from "@/features/scout/constants/badge.constants"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import { readmeBadgeParts, readmeBadgeSnippet } from "@/features/scout/helpers/readme-badge"
@@ -167,14 +168,15 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
       </div>
 
       {/* Geniş alanda önizleme solda, kod sağda: tam kart pencereyi aşağı uzatıp kaydırma istemesin. */}
-      <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-[17rem_minmax(0,1fr)]">
-        {/* Rozetin README'de nasıl duracağını gösteren küçük bir dosya görünümü. */}
-        <figure className="overflow-hidden rounded-lg border bg-background">
-          <figcaption className="flex items-center gap-1.5 border-b bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground">
-            <FileText aria-hidden className="size-3.5" />
-            README.md
-          </figcaption>
-          <div className="flex items-center justify-center bg-[radial-gradient(color-mix(in_srgb,var(--foreground)_12%,transparent)_1px,transparent_1.2px)] bg-size-[14px_14px] px-4 py-8 @xl:min-h-[27rem]">
+      <div className="flex flex-col gap-4 @xl:grid @xl:grid-cols-[19rem_minmax(0,1fr)]">
+        {/* The badge in a drawn GitHub profile, as it will sit in the README. */}
+        <figure>
+          <figcaption className="sr-only">{m.readme_teaser_mock()}</figcaption>
+          <GithubProfileMock
+            player={player}
+            className="@xl:h-full"
+            readmeClassName="flex-1 items-center justify-center bg-[radial-gradient(color-mix(in_srgb,var(--foreground)_12%,transparent)_1px,transparent_1.2px)] bg-size-[14px_14px] px-2 py-6"
+          >
             {size === "mini" ? (
               <img
                 src={svgDataUri(playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale }))}
@@ -186,7 +188,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
               // Kartlar sunucuya gitmeden elimizdeki veriyle anında çizilir; PNG ile aynı bileşenler.
               <BadgeCardPreview player={player} size={size} locale={locale} width={previewWidth} />
             )}
-          </div>
+          </GithubProfileMock>
         </figure>
 
         <div className="flex min-w-0 flex-col gap-4 @xl:h-full">
