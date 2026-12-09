@@ -1,10 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, render, screen, within } from "@testing-library/react"
+import { act, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { OwnerNudge } from "@/features/scout/components/OwnerNudge"
 import type { ListPlayer } from "@/features/scout/types/player.types"
+import { renderWithProviders } from "@/test/render"
 
 const { getViewer, startGithubLogin, trackEvent } = vi.hoisted(() => ({
   getViewer: vi.fn(),
@@ -37,11 +37,7 @@ function report(isIntersecting: boolean, top: number) {
 }
 
 function renderNudge(shown: ListPlayer = player) {
-  return render(
-    <QueryClientProvider client={new QueryClient()}>
-      <OwnerNudge player={shown} />
-    </QueryClientProvider>
-  )
+  return renderWithProviders(<OwnerNudge player={shown} />, { route: { path: "/" } })
 }
 
 const verifyButtons = () => screen.queryAllByRole("button", { name: "Verify with GitHub" })
@@ -67,16 +63,21 @@ describe("OwnerNudge", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument()
   })
 
-  it("offers only the README to the owner, and on a verified card", async () => {
+  it("gives the signed-in owner the README without asking", async () => {
     getViewer.mockResolvedValue({ login: "Octocat" })
-    const { unmount } = renderNudge()
+    renderNudge()
     expect(await screen.findByRole("button", { name: "Add to my profile" })).toBeInTheDocument()
+    expect(screen.getByText("Your card is ready")).toBeInTheDocument()
+    expect(screen.queryByText("Is this your card?")).not.toBeInTheDocument()
     expect(verifyButtons()).toHaveLength(0)
-    unmount()
+  })
 
+  it("sends a signed-out visitor of a verified card to sign in", async () => {
     getViewer.mockResolvedValue(null)
     renderNudge({ ...player, verified: true })
-    expect(await screen.findByRole("button", { name: "Add to my profile" })).toBeInTheDocument()
+    const link = await screen.findByRole("link", { name: "Add to my profile" })
+    expect(link).toHaveAttribute("href", "/login")
+    expect(screen.getByText("Is this your card?")).toBeInTheDocument()
     expect(verifyButtons()).toHaveLength(0)
   })
 
