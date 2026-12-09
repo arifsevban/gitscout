@@ -61,7 +61,8 @@ describe("snapshotPlayers", () => {
     const first = () => Date.parse("2027-02-01T13:00:00Z")
 
     expect(await snapshotPlayers(first)).toEqual({ status: "pending-refresh", cards: 12 })
-    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2027-02-01T00:00:00Z"))
+    // The refresh opened on the month's last day.
+    expect(countStaleBefore).toHaveBeenCalledWith(new Date("2027-01-31T00:00:00Z"))
     expect(insertSnapshot).not.toHaveBeenCalled()
   })
 

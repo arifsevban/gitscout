@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { pendingCatchUp } from "@/features/scout/api/catch-up.api"
 import {
   fetchSeasonCalendar,
   fetchSeasonCalendars,
@@ -18,6 +19,7 @@ vi.mock("@/features/scout/api/get-github-data.api", async (importOriginal) => ({
   fetchSeasonCalendar: vi.fn(),
   fetchSeasonCalendars: vi.fn()
 }))
+vi.mock("@/features/scout/api/catch-up.api", () => ({ pendingCatchUp: vi.fn(async () => 0) }))
 vi.mock("@/features/scout/api/season-store", () => ({
   getFreezeInputs: vi.fn(),
   getUnfrozenLogins: vi.fn(),
@@ -140,6 +142,13 @@ describe("freezeClosedSeasons", () => {
     vi.mocked(getFreezeInputs).mockImplementation(async (logins) =>
       logins.map((login) => ({ login, yearly: [], repoCommits: [], languages: [], scored }))
     )
+  })
+
+  it("waits for the year's last refresh before freezing anything", async () => {
+    vi.mocked(pendingCatchUp).mockResolvedValueOnce(30)
+    const result = await freezeClosedSeasons(2026, { hourly: false, clock: () => RUSH })
+    expect(result.waiting).toBe(30)
+    expect(getUnfrozenLogins).not.toHaveBeenCalled()
   })
 
   it("skips the database entirely while the season is open", async () => {

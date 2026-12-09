@@ -87,11 +87,12 @@ export const SNAPSHOT_SCHEDULE = { dayOfMonth: 1, hourUtc: 12, minGapDays: 3 }
 
 /**
  * Before each monthly snapshot every card is refreshed, so the snapshot holds this month's ratings rather than
- * ones up to `REFRESH.maxAgeDays` old. From `hoursBefore` the slot on, cards not refreshed since then are due;
- * the snapshot waits for them, at most `maxWaitHours` past the slot, so a card that keeps failing can't hold it
- * back. The refresh manages ~350 cards an hour, so 12 hours cover ~4,000 cards.
+ * ones up to `REFRESH.maxAgeDays` old. From `hoursBefore` the slot on (the month's last day, 00:00 UTC), cards
+ * not refreshed since then are due; the snapshot, the year-end cards and the season freeze wait for them, at
+ * most `maxWaitHours` past the slot, so a card that keeps failing can't hold them back. The refresh manages
+ * ~350 cards an hour, so ~3,300 cards are done by the afternoon: well before the year ends at 21:00 UTC.
  */
-export const SNAPSHOT_CATCH_UP = { hoursBefore: 12, maxWaitHours: 6 }
+export const SNAPSHOT_CATCH_UP = { hoursBefore: 36, maxWaitHours: 6 }
 
 /**
  * The leaderboard's change column compares with the snapshot before the newest: comparing with the newest one
