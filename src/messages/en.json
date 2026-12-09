@@ -1165,6 +1165,7 @@
   "league_points_pending": "points pending",
   "league_leader": "This month's leader",
   "league_last_champion": "Last month's champion: {name}",
+  "league_past_champions": "Past champions",
   "league_empty_seat": "Empty seat",
   "league_rules": "Points: up to 10 contributions a day. On a tie, the lower overall rating ranks higher. Days follow your local date on GitHub. Starts over on the 1st of each month (UTC). Your overall rating is not affected.",
   "league_invite": "Invite a friend to the league",

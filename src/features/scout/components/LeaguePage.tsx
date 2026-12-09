@@ -1,4 +1,5 @@
 import { Crown, Plus, Trophy } from "lucide-react"
+import { cn } from "cn"
 
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -17,6 +18,13 @@ const MIN_ROWS = 3
 
 const COLUMN_LABEL = "h-5 text-sm leading-5 font-medium"
 
+const monthLabel = (month: string) =>
+  new Intl.DateTimeFormat(getLocale(), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(new Date(`${month}T00:00:00Z`))
+
 /**
  * One league: everyone with the link sees the table; people outside it get the invite first. Who is
  * looking is known only in the browser, so the server's page is the same for everybody.
@@ -29,11 +37,7 @@ export function LeaguePage({ code }: { code: string }) {
   const max = Math.max(0, ...league.members.map((member) => member.points ?? 0))
   const leader = league.members.length > 1 && max > 0 ? league.members[0] : undefined
   const emptyRows = Math.max(0, MIN_ROWS - league.members.length)
-  const month = new Intl.DateTimeFormat(getLocale(), {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(`${league.month}T00:00:00Z`))
+  const month = monthLabel(league.month)
 
   return (
     <main
@@ -129,6 +133,8 @@ export function LeaguePage({ code }: { code: string }) {
         </p>
       ) : null}
 
+      {league.pastChampions.length > 0 ? <PastChampions titles={league.pastChampions} /> : null}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-balance text-muted-foreground">{m.league_rules()}</p>
         {isMember ? (
@@ -140,5 +146,24 @@ export function LeaguePage({ code }: { code: string }) {
         ) : null}
       </div>
     </main>
+  )
+}
+
+/** Winners of the months before last, newest first: the months share one column, so the names line up. */
+function PastChampions({ titles }: { titles: { month: string; names: string[] }[] }) {
+  return (
+    <section aria-labelledby="past-champions-heading" className="flex flex-col gap-2">
+      <h2 id="past-champions-heading" className={cn(COLUMN_LABEL, "text-balance")}>
+        {m.league_past_champions()}
+      </h2>
+      <ol className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+        {titles.map((title) => (
+          <li key={title.month} className="col-span-2 grid grid-cols-subgrid">
+            <span className="text-muted-foreground">{monthLabel(title.month)}</span>
+            <span className="text-pretty">{title.names.join(", ")}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

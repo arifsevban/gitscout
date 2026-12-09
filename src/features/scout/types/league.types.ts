@@ -22,6 +22,8 @@ export type League = {
   members: LeagueMember[]
   /** Names of last month's winners. */
   champions: string[]
+  /** Recorded titles before last month, newest first; a month is YYYY-MM-DD. */
+  pastChampions: { month: string; names: string[] }[]
 }
 
 /** A member's face in the league list. */

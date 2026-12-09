@@ -311,7 +311,8 @@ describe("OG image responses", () => {
           rank: 1
         }
       ],
-      champions: []
+      champions: [],
+      pastChampions: []
     })
 
     const redirect = await leagueOgResponse(
