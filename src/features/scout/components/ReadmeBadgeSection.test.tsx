@@ -61,9 +61,11 @@ describe("ReadmeBadgeSection", () => {
     expect(text).toContain("octocat")
   })
 
-  it("mini rozette README için Markdown'ı kullanıcı adıyla gösterir ve kopyalar", async () => {
+  it("kodu kapalı tutar, açılınca mini rozetin Markdown'ını kullanıcı adıyla gösterir ve kopyalar", async () => {
     const user = renderSection()
     await user.click(screen.getByRole("tab", { name: /mini/i }))
+    expect(screen.queryByRole("group", { name: "Markdown" })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Show the code" }))
     const markdown = `[![Gitscout](${siteConfig.url}/badge/octocat.svg)](${siteConfig.url}/u/octocat)`
 
     // Satır renklendirme için parçalara bölünür; okunan metin yine tek parça Markdown'dır.
@@ -83,6 +85,7 @@ describe("ReadmeBadgeSection", () => {
 
   it("kart boyunda HTML kodunu kopyalar", async () => {
     const user = renderSection()
+    await user.click(screen.getByRole("button", { name: "Show the code" }))
 
     const html = `<a href="${siteConfig.url}/u/octocat"><img src="${siteConfig.url}/badge/octocat.png?size=medium" alt="Gitscout" width="220"></a>`
     const htmlGroup = screen.getByRole("group", { name: "HTML" })

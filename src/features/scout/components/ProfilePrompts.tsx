@@ -1,5 +1,15 @@
 import { Link } from "@tanstack/react-router"
-import { ArrowRight, Building2, Cake, Coffee, Mail, Swords, Trophy, Users } from "lucide-react"
+import {
+  ArrowRight,
+  Building2,
+  Cake,
+  Coffee,
+  Mail,
+  Swords,
+  TrendingUp,
+  Trophy,
+  Users
+} from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
 
@@ -23,7 +33,8 @@ type ProfilePromptsProps = {
 
 /**
  * The side column at the foot of a profile. The owner gets small cards for what to do next with their
- * account; a visitor gets the box for their own card, a duel with this one and a way to support the project.
+ * account; a visitor gets the box for their own card (their league, once signed in), a duel with this one, this
+ * month's risers and a way to support the project.
  */
 export function ProfilePrompts({ player }: ProfilePromptsProps) {
   // Who is viewing is only known in the browser; the server-rendered page is the visitor's.
@@ -71,17 +82,25 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
             <ArrowRight aria-hidden />
           </Link>
         </PromptCard>
+        {/* Takes the dream team's place once a team is picked, so the column keeps four cards. */}
+        {player.dreamTeam.length > 0 ? <RisersCard /> : null}
+        {/* Last, since it turns into the support ask once every step is done, and that ask always closes the column. */}
         <NextStepCard hasBirthDate={viewer.birthDate !== null} />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
-      {/* Grows to take up whatever height the badge leaves, so both columns end on the same line. */}
-      <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
-        <ProfileCta player={player} viewerLogin={viewer?.login ?? null} />
-      </div>
+    // On wide screens the four cards share the badge's height equally, as on the owner's own profile.
+    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
+      {/* A signed-in visitor already knows the way to their own card; their league is the news for them. */}
+      {viewer ? (
+        <LeagueCard login={viewer.login} />
+      ) : (
+        <div className="flex flex-col sm:max-lg:col-span-2">
+          <ProfileCta player={player} />
+        </div>
+      )}
       <PromptCard
         tone="duel"
         icon={Swords}
@@ -112,13 +131,37 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
           </Link>
         )}
       </PromptCard>
-      <SupportCard />
+      <RisersCard />
+      {/* Signed out, it's alone on the last row of the two-column layout, so it takes the whole row. */}
+      <SupportCard className={viewer ? undefined : "sm:max-lg:col-span-2"} />
     </div>
   )
 }
 
+/** This month's biggest climbers: something new to look at that the rest of the profile doesn't show. */
+function RisersCard() {
+  return (
+    <PromptCard
+      tone="risers"
+      icon={TrendingUp}
+      title={m.risers_title()}
+      text={m.duel_more_risers_lead()}
+    >
+      <Link
+        to="/{-$lang}/risers"
+        params={{ lang: getLangParam() }}
+        onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_risers" })}
+        className={PROMPT_ACTION_CLASS}
+      >
+        {m.duel_more_risers_cta()}
+        <ArrowRight aria-hidden />
+      </Link>
+    </PromptCard>
+  )
+}
+
 /**
- * The owner's league card: their company's league when their GitHub profile names one, with their place in it,
+ * The viewer's league card: their company's league when their GitHub profile names one, with their place in it,
  * otherwise the friend league. The company is looked up after the page, so the friend card shows meanwhile.
  */
 function LeagueCard({ login }: { login: string }) {
@@ -220,10 +263,11 @@ function NextStepCard({ hasBirthDate }: { hasBirthDate: boolean }) {
 }
 
 /** Tinted in Buy Me a Coffee's yellow wherever it appears (see `.prompt-card` in tailwind.css), so the one ask on the page is easy to spot. */
-function SupportCard() {
+function SupportCard({ className }: { className?: string }) {
   return (
     <PromptCard
       tone="support"
+      className={className}
       icon={Coffee}
       title={m.prompt_support_title()}
       text={m.prompt_support_lead()}

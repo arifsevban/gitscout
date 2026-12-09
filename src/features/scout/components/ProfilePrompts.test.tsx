@@ -70,10 +70,12 @@ describe("ProfilePrompts", () => {
     expect(screen.queryByText(m.league_title())).toBeNull()
   })
 
-  it("sends a signed-in visitor to their own card", () => {
+  it("shows a signed-in visitor their own league instead of the get-your-card box", () => {
     state.viewer = { login: "someone", birthDate: null }
     render(<ProfilePrompts player={player} />)
-    expect(screen.getByText(m.prompt_my_card_cta())).toBeTruthy()
+    expect(screen.getByText(m.league_title())).toBeTruthy()
+    expect(screen.getByText(m.risers_title())).toBeTruthy()
+    expect(screen.getByText(m.prompt_support_title())).toBeTruthy()
     expect(screen.queryByText(m.cta_title())).toBeNull()
   })
 

@@ -1,11 +1,14 @@
+import { Link } from "@tanstack/react-router"
 import { BadgeCheck, FileText, Flag, RefreshCw, Trophy } from "lucide-react"
 import { cn } from "cn"
 import { createPortal } from "react-dom"
 
+import { getLangParam } from "@/helpers/localized-url"
+
 import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -14,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
-import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeSection"
+import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeContent"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useBelowFold } from "@/features/scout/hooks/use-below-fold"
@@ -63,8 +66,9 @@ function VerifyButton({ signIn }: { signIn: ReturnType<typeof useStartGithubLogi
 }
 
 /**
- * Right after a new card's reveal: an offer to verify it, and to put it in the GitHub profile README. Asked as a
- * question, since anyone can create anyone's card; someone signed in as another person isn't asked.
+ * Right after a new card's reveal: an offer to verify it, and to put it in the GitHub profile README. A visitor
+ * who isn't signed in is asked, since anyone can create anyone's card, and is sent to sign in first; the owner,
+ * signed in, gets the README badge straight away. Someone signed in as another person sees nothing.
  */
 export function OwnerNudge({ player }: { player: ListPlayer }) {
   const { data: viewer, isPending } = useViewer()
@@ -73,6 +77,7 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
   if (isPending) return null
   if (viewer && !sameLogin(viewer.login, player.login)) return null
 
+  const isSignedInOwner = Boolean(viewer)
   const canVerify = !viewer && !player.verified
   // Only what signing in unlocks today; a vague "verify" alone drew 3 sign-ins from 93 reveals.
   const perks = [
@@ -86,7 +91,9 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
     <Dialog>
       <div className="surface owner-nudge flex w-full max-w-80 flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">{m.owner_nudge_title()}</p>
+          <p className="text-sm font-medium text-balance">
+            {isSignedInOwner ? m.owner_nudge_title_owner() : m.owner_nudge_title()}
+          </p>
           {canVerify ? (
             <ul className="mt-1 flex flex-col gap-1.5 text-xs text-muted-foreground">
               {perks.map(({ Icon, text, className }) => (
@@ -97,19 +104,33 @@ export function OwnerNudge({ player }: { player: ListPlayer }) {
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-pretty text-muted-foreground">{m.readme_nudge_hint()}</p>
+            <p className="text-xs text-balance text-muted-foreground">
+              {isSignedInOwner ? m.readme_nudge_hint() : m.owner_nudge_sign_in_hint()}
+            </p>
           )}
         </div>
         <div className="flex flex-col gap-2">
           {canVerify ? <VerifyButton signIn={signIn} /> : null}
-          <DialogTrigger
-            render={
-              <Button size="sm" variant={canVerify ? "ghost" : "outline"} className="w-full" />
-            }
-          >
-            <FileText aria-hidden />
-            {m.readme_nudge_action()}
-          </DialogTrigger>
+          {isSignedInOwner ? (
+            <DialogTrigger render={<Button size="sm" variant="outline" className="w-full" />}>
+              <FileText aria-hidden />
+              {m.readme_nudge_action()}
+            </DialogTrigger>
+          ) : (
+            // The badge comes after signing in, so a visitor who isn't signed in goes to the sign-in page.
+            <Link
+              to="/{-$lang}/login"
+              params={{ lang: getLangParam() }}
+              className={buttonVariants({
+                size: "sm",
+                variant: canVerify ? "ghost" : "outline",
+                className: "w-full"
+              })}
+            >
+              <FileText aria-hidden />
+              {m.readme_nudge_action()}
+            </Link>
+          )}
         </div>
         {signIn.isError ? (
           <p role="alert" className="text-xs text-destructive">

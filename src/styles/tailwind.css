@@ -41,6 +41,8 @@
   --chart-away: #bf7c24;
   --warning: oklch(0.7 0.15 75);
   --github-star: oklch(0.72 0.17 75);
+  /* GitHub's own underline under the selected profile tab. */
+  --github-tab: #fd8c73;
   --verified: oklch(0.6 0.15 240);
 
   /* Football Manager tarzı stat renkleri: düşükten yükseğe kırmızı → yeşil. */
@@ -94,6 +96,7 @@
   --chart-away: #bf7c24;
   --warning: oklch(0.8 0.15 80);
   --github-star: oklch(0.85 0.17 90);
+  --github-tab: #fd8c73;
   --verified: oklch(0.75 0.14 235);
 
   --stat-poor: #f87171;
@@ -143,6 +146,7 @@
   --color-chart-away: var(--chart-away);
   --color-warning: var(--warning);
   --color-github-star: var(--github-star);
+  --color-github-tab: var(--github-tab);
   --color-verified: var(--verified);
   --color-code-alt: var(--code-alt);
   --color-code-image: var(--code-image);

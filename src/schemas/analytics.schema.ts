@@ -232,6 +232,7 @@ export const CTA_PLACEMENTS = [
   "profile_duel",
   "profile_birthday",
   "profile_email",
+  "profile_risers",
   "duel_recap",
   "duel_leaderboard",
   "duel_league",
