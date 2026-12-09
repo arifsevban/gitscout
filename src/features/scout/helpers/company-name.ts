@@ -127,8 +127,8 @@ export function companyNames(raw: string | null | undefined, max = 3): CompanyNa
 
 /**
  * The GitHub account most people in a company link to with `@org`, or null when nobody links one: a guess from
- * the name could be someone else's account. One person's handle is enough for a page; the league board waits for
- * `COMPANY_LEAGUE_MIN` people anyway.
+ * the name could be someone else's account. One person's handle is enough for a page; the league board has its own
+ * rule (`isListedCompany`).
  */
 export function pickCompanyOrg(orgs: readonly (string | null)[]): string | null {
   const counts = new Map<string, { org: string; count: number }>()

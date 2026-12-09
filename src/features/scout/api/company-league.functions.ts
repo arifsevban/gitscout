@@ -4,7 +4,6 @@ import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import {
-  COMPANY_LEAGUE_MIN,
   FRIEND_LEAGUE_PUBLIC_MIN,
   LEAGUE_ACTIVE_MIN,
   LEAGUE_SCORE_TOP
@@ -15,6 +14,7 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 
 import { getCompanyPlayerRows, getFriendLeagueRows } from "@/features/scout/api/company-store"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
+import { isListedCompany } from "@/features/scout/helpers/company-listing"
 import {
   companyLogo,
   companyName,
@@ -185,6 +185,10 @@ const byRating = (a: { player: ListPlayer }, b: { player: ListPlayer }) =>
 
 type ListedMember = { player: ListPlayer; points: number }
 
+/** Whether a login belongs to a verified account, from the cached player list. */
+const verifiedIn = (players: Map<string, ListPlayer>) => (login: string) =>
+  players.get(login.toLowerCase())?.verified === true
+
 const listMembers = (
   members: readonly { login: string; points: number }[],
   players: Map<string, ListPlayer>
@@ -251,7 +255,7 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
     const data = await cachedData()
     const players = byLogin(await cachedPlayers())
     const companies = data.companies.flatMap((company) =>
-      company.players.length >= COMPANY_LEAGUE_MIN
+      isListedCompany(company.players, verifiedIn(players))
         ? [
             {
               ...boardEntry("company", company.slug, company.name, company.players, players),
@@ -264,9 +268,10 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
       ...boardEntry("friend", league.key, league.name, league.members, players),
       logo: null
     }))
-    const entries = [...companies, ...friends].filter(
-      (entry) => entry.members >= Math.min(COMPANY_LEAGUE_MIN, FRIEND_LEAGUE_PUBLIC_MIN)
-    )
+    const entries = [
+      ...companies,
+      ...friends.filter((entry) => entry.members >= FRIEND_LEAGUE_PUBLIC_MIN)
+    ]
     const ranked = entries
       .flatMap((entry) => (entry.score === null ? [] : [{ ...entry, score: entry.score }]))
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
@@ -286,14 +291,15 @@ export const getLeagueBoard = createServerFn({ method: "GET" }).handler(
 /** The slugs of every company league page, for the sitemap; read from the same cache as the pages. */
 export const getCompanyLeagueSlugs = createServerOnlyFn(async (): Promise<string[]> => {
   const data = await cachedData()
+  const players = byLogin(await cachedPlayers())
   return data.companies
-    .filter((company) => company.players.length >= COMPANY_LEAGUE_MIN)
+    .filter((company) => isListedCompany(company.players, verifiedIn(players)))
     .map((company) => company.slug)
 })
 
 /**
  * One company's members, however few: every company linked to a GitHub account has a page, so a profile can
- * always point to it. Only those with `COMPANY_LEAGUE_MIN` people are listed on the board and in the sitemap.
+ * always point to it. Only listed companies (`isListedCompany`) are on the board and in the sitemap.
  */
 const findCompanyLeague = createServerOnlyFn(async (slug: string) => {
   const data = await cachedData()
@@ -324,7 +330,7 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
       org: found.company.org,
       month: found.data.month,
       verified: members.filter((member) => member.player.verified).length,
-      listed: found.members.length >= COMPANY_LEAGUE_MIN,
+      listed: isListedCompany(found.members, verifiedIn(players)),
       members
     }
   })
