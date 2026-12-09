@@ -48,6 +48,7 @@ import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import { isProgrammersDay } from "@/features/scout/helpers/programmers-day"
+import { revealStats } from "@/features/scout/helpers/reveal-stats"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { computeRarity } from "@/features/scout/helpers/score-player"
 import { isHalloween, isNewYear, isRepublicDay } from "@/features/scout/helpers/special-days"
@@ -63,7 +64,7 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /** Rarities that get confetti when their card is first revealed. */
-const CELEBRATED_RARITIES = new Set(["gold", "icon"])
+const CELEBRATED_RARITIES = new Set(["silver", "gold", "icon"])
 /** The score starts counting once the card has finished turning. */
 const REVEAL_COUNT_DELAY_MS = 900
 
@@ -114,7 +115,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
   const cardPlayer = birthday
     ? { ...player, ovr: BIRTHDAY_OVR, ovrExact: BIRTHDAY_OVR, rarity: "icon" as const }
     : player
-  // Right after creation the card flips in, its score counts up and gold or better gets confetti.
+  // Right after creation the card flips in, its score counts up and silver or better gets confetti.
   const revealing = useCardReveal()
   const viewerQuery = useViewer()
   // This page's code loads on its own, so it can hydrate after the header's session request has answered. Until
@@ -130,9 +131,12 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
   const showScoreNotes = !birthday && (!revealing || revealDone)
   // While counting, the card climbs the tiers with its number (bronze → silver → gold → icon), so its
   // colour doesn't give the score away. A birthday card keeps its own look.
+  // The six stats and the radar climb with the score so they don't give it away either.
+  const shownStats =
+    revealing && !birthday ? revealStats(player.stats, revealOvr, cardPlayer.ovr) : player.stats
   const shownCard =
     revealing && !birthday
-      ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr) }
+      ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr), stats: shownStats }
       : cardPlayer
   const { cardRef, download, isDownloading, isSaveReady } = useCardDownload(
     shownOccasion ? `gitscout-${username}-${shownOccasion}` : `gitscout-${username}`
@@ -273,7 +277,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             </h2>
             {/* Radar and repos side by side at equal height. */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <StatRadar stats={player.stats} />
+              <StatRadar stats={shownStats} />
               <TopRepos login={player.login} repos={player.topRepos} />
             </div>
           </section>
