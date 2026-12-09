@@ -43,6 +43,7 @@ import { WeeklyRiseBadge } from "@/features/scout/components/WeeklyRiseBadge"
 import { CREATOR_CARD_BY_ID } from "@/features/scout/constants/creator-cards.constants"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 import { BIRTHDAY_OVR } from "@/features/scout/helpers/birthday"
+import { profileCompanies } from "@/features/scout/helpers/company-name"
 import { creatorCardFor } from "@/features/scout/helpers/creator-card"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { playerCountry } from "@/features/scout/helpers/player-country"
@@ -101,8 +102,10 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
               ? "programmers-day"
               : null
   const setup = useProfileSetupOffer(username)
-  // Asked after the page: the company league is shared data, but the profile shouldn't wait for it.
-  const companies = usePlayerCompanyLeague(player.login).data?.companies ?? []
+  // Asked after the page: the company league is shared data, but the profile shouldn't wait for it. Until it
+  // arrives, or if it fails, the companies come from the card's own GitHub field.
+  const companies =
+    usePlayerCompanyLeague(player.login).data?.companies ?? profileCompanies(player.company)
   // The team picked in the setup shows on the card at once, before the save lands.
   const [setupFace, setSetupFace] = useState<CardOccasion | null>(null)
   // A Hall of Fame card is made for that one person, so it outranks the GitHub Star card that all

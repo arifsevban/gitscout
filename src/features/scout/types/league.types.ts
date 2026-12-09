@@ -83,6 +83,8 @@ export type CompanyLeague = {
   org: string | null
   month: string
   verified: number
+  /** Whether it has enough people for the league board and the sitemap; smaller ones are reached from profiles. */
+  listed: boolean
   members: CompanyMember[]
 }
 
@@ -93,7 +95,7 @@ export type CompanyRace = {
   members: LeagueMember[]
 }
 
-/** One company on a player's profile; `slug` is set when the company has a league to link to. */
+/** One company on a player's profile; `slug` is set when the company has a league page to link to. */
 export type ProfileCompany = {
   name: string
   org: string | null

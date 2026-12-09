@@ -350,7 +350,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   // A league's code is its invite, so only the kind of page goes out, never which one.
   z.object({
     name: z.literal("invite_shared"),
-    kind: z.enum(["top", "league"]),
+    kind: z.enum(["top", "league", "company"]),
     via: z.enum(INVITE_VIAS)
   }),
   // Someone opened a challenge link; `login` is the player who sent it.

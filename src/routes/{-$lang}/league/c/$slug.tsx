@@ -14,11 +14,15 @@ export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
     context.queryClient.ensureQueryData(companyLeagueQueryOptions(params.slug)),
   head: ({ loaderData, params }) => ({
     meta: loaderData
-      ? pageMeta(
-          m.meta_company_league({ name: loaderData.name }),
-          m.meta_company_league_description({ name: loaderData.name }),
-          "company-league"
-        )
+      ? [
+          ...pageMeta(
+            m.meta_company_league({ name: loaderData.name }),
+            m.meta_company_league_description({ name: loaderData.name }),
+            "company-league"
+          ),
+          // A company with only a few people is reached from their profiles; search engines get the listed ones.
+          ...(loaderData.listed ? [] : [{ name: "robots", content: "noindex" }])
+        ]
       : pageMeta(m.meta_leagues(), m.league_board_lead(), "league"),
     links: hreflangLinks(`/league/c/${params.slug}`)
   }),

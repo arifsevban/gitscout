@@ -11,6 +11,7 @@ import { useViewer } from "@/hooks/use-viewer"
 import { GithubMark } from "@/components/shared/GithubMark"
 import { buttonVariants } from "@/components/ui/button"
 import { companyLeagueQueryOptions } from "@/features/scout/api/league.queries"
+import { CompanyInviteBox } from "@/features/scout/components/CompanyInviteBox"
 import { CompanyJoinBox } from "@/features/scout/components/CompanyJoinBox"
 import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
 import { PageHeader } from "@/features/scout/components/PageHeader"
@@ -79,6 +80,7 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
         </div>
       </PageHeader>
 
+      {league.listed ? null : <CompanyInviteBox league={league} />}
       <CompanyJoinBox league={league} />
 
       <section aria-labelledby="company-people-heading" className="flex flex-col gap-3">

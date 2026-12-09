@@ -291,11 +291,14 @@ export const getCompanyLeagueSlugs = createServerOnlyFn(async (): Promise<string
     .map((company) => company.slug)
 })
 
-/** One company's members; null for a company without a league. */
+/**
+ * One company's members, however few: every company linked to a GitHub account has a page, so a profile can
+ * always point to it. Only those with `COMPANY_LEAGUE_MIN` people are listed on the board and in the sitemap.
+ */
 const findCompanyLeague = createServerOnlyFn(async (slug: string) => {
   const data = await cachedData()
   const company = data.companies.find((row) => row.slug === slug)
-  if (!company || company.players.length < COMPANY_LEAGUE_MIN) return null
+  if (!company) return null
   return { data, company, members: company.players }
 })
 
@@ -321,6 +324,7 @@ export const getCompanyLeague = createServerFn({ method: "GET" })
       org: found.company.org,
       month: found.data.month,
       verified: members.filter((member) => member.player.verified).length,
+      listed: found.members.length >= COMPANY_LEAGUE_MIN,
       members
     }
   })
@@ -387,9 +391,8 @@ const findPlayerLeague = createServerOnlyFn(
 )
 
 /**
- * The companies a player's GitHub profile names, each linked to its league when it has one, and the league their
- * first company puts them in. Companies without a league link to their GitHub account; a plain name with neither
- * is left out, so text alone never presents someone as working there.
+ * The companies a player's GitHub profile names, each with its league page when it is linked to a GitHub account,
+ * and the league their first company puts them in. A plain name without an account is shown as text.
  */
 export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
   .validator(z.object({ login: z.string().min(1).max(39) }))
@@ -401,22 +404,17 @@ export const getPlayerCompanyLeague = createServerFn({ method: "GET" })
     const viewer = await getCurrentViewer()
     const ownRace = viewer?.eligible === true && viewer.login.toLowerCase() === login
     const league = await findPlayerLeague(data, login, ownRace)
-    const companies = companyNames(data.people[login]).flatMap((company): ProfileCompany[] => {
+    const companies = companyNames(data.people[login]).map((company): ProfileCompany => {
       const row = data.companies.find(
         (entry) => entry.slug === company.slug || entry.aliases.includes(company.slug)
       )
-      const hasLeague =
-        row !== undefined && (row.slug === league?.slug || row.players.length >= COMPANY_LEAGUE_MIN)
       const org = company.org ?? row?.org ?? null
-      if (!hasLeague && org === null) return []
-      return [
-        {
-          name: row?.name ?? pickCompanyLabel([company.label]),
-          org,
-          logo: companyLogo(org),
-          slug: hasLeague ? row.slug : null
-        }
-      ]
+      return {
+        name: row?.name ?? pickCompanyLabel([company.label]),
+        org,
+        logo: companyLogo(org),
+        slug: row?.slug ?? null
+      }
     })
     return { league, companies }
   })

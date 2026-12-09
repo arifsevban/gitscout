@@ -22,18 +22,19 @@ const findSample = (login: string): SamplePlayer | undefined =>
 
 function scoredSample(sample: SamplePlayer): ScoredPlayer {
   const stored = sampleFacts(sample, new Date())
-  const { socialLinks } = stored.facts
+  const { socialLinks, company } = stored.facts
   return {
     ...scorePlayer(stored, new Date(stored.fetchedAt)),
     ...(sample.verified ? { verified: true } : {}),
-    ...(socialLinks ? { socialLinks } : {})
+    ...(socialLinks ? { socialLinks } : {}),
+    ...(company ? { company } : {})
   }
 }
 
 /** The samples as the list carries them, best first. */
 export function sampleListPlayers(): ListPlayer[] {
   return SAMPLE_PLAYERS.map((sample) => {
-    const { socialLinks: _links, ...player } = scoredSample(sample)
+    const { socialLinks: _links, company: _company, ...player } = scoredSample(sample)
     return { ...toListPlayer(player), ...listLanguages(player) }
   }).sort((a, b) => b.ovrExact - a.ovrExact)
 }
