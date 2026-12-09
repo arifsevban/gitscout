@@ -42,6 +42,11 @@ const SIZE_LABELS = {
 /** Tam kart önizlemesinin genişliği: README'deki 320 px, iki sütunlu düzende önizleme sütununa sığmaz. */
 const FULL_PREVIEW_WIDTH = 240
 
+/** Room for the tallest badge, the full card, so switching sizes doesn't move the page. */
+const PREVIEW_HEIGHT = Math.round(
+  (BADGE_CARD_SIZES.full.height * FULL_PREVIEW_WIDTH) / BADGE_CARD_SIZES.full.width
+)
+
 /** Kopyalandı işaretinin ekranda kalma süresi. */
 const COPIED_MS = 2000
 
@@ -177,17 +182,26 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
             className="@xl:h-full"
             readmeClassName="flex-1 items-center justify-center bg-[radial-gradient(color-mix(in_srgb,var(--foreground)_12%,transparent)_1px,transparent_1.2px)] bg-size-[14px_14px] px-2 py-6"
           >
-            {size === "mini" ? (
-              <img
-                src={svgDataUri(playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale }))}
-                alt={m.readme_badge_preview({ username: login })}
-                {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale })}
-                className="my-2 h-7 w-fit drop-shadow-sm"
-              />
-            ) : (
-              // Kartlar sunucuya gitmeden elimizdeki veriyle anında çizilir; PNG ile aynı bileşenler.
-              <BadgeCardPreview player={player} size={size} locale={locale} width={previewWidth} />
-            )}
+            <div className="flex items-center justify-center" style={{ height: PREVIEW_HEIGHT }}>
+              {size === "mini" ? (
+                <img
+                  src={svgDataUri(
+                    playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale })
+                  )}
+                  alt={m.readme_badge_preview({ username: login })}
+                  {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale })}
+                  className="my-2 h-7 w-fit drop-shadow-sm"
+                />
+              ) : (
+                // Kartlar sunucuya gitmeden elimizdeki veriyle anında çizilir; PNG ile aynı bileşenler.
+                <BadgeCardPreview
+                  player={player}
+                  size={size}
+                  locale={locale}
+                  width={previewWidth}
+                />
+              )}
+            </div>
           </GithubProfileMock>
         </figure>
 
@@ -201,25 +215,32 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
               aria-labelledby="readme-markdown-label"
               className="flex items-start gap-2 rounded-md border bg-background py-1.5 ps-3 pe-1.5"
             >
-              <code className="min-w-0 flex-1 py-1 font-mono text-xs leading-relaxed break-all text-muted-foreground">
-                {isCard ? (
-                  <>
-                    {'<a href="'}
-                    <span className="text-code-link">{parts.link}</span>
-                    {'"><img src="'}
-                    <span className="text-code-image">{parts.image}</span>
-                    {'" alt="'}
-                    <span className="text-code-alt">{parts.alt}</span>
-                    {`" width="${parts.width}"></a>`}
-                  </>
-                ) : (
-                  <>
-                    [![<span className="text-code-alt">{parts.alt}</span>](
-                    <span className="text-code-image">{parts.image}</span>)](
-                    <span className="text-code-link">{parts.link}</span>)
-                  </>
-                )}
-              </code>
+              {/* The longest snippet, the full card's, sits hidden in the same cell, so the box keeps its height
+                  when the size changes. */}
+              <div className="grid min-w-0 flex-1 py-1 font-mono text-xs leading-relaxed break-all">
+                <span aria-hidden className="invisible col-start-1 row-start-1">
+                  {readmeBadgeSnippet(siteConfig.url, login, "full", locale)}
+                </span>
+                <code className="col-start-1 row-start-1 text-muted-foreground">
+                  {isCard ? (
+                    <>
+                      {'<a href="'}
+                      <span className="text-code-link">{parts.link}</span>
+                      {'"><img src="'}
+                      <span className="text-code-image">{parts.image}</span>
+                      {'" alt="'}
+                      <span className="text-code-alt">{parts.alt}</span>
+                      {`" width="${parts.width}"></a>`}
+                    </>
+                  ) : (
+                    <>
+                      [![<span className="text-code-alt">{parts.alt}</span>](
+                      <span className="text-code-image">{parts.image}</span>)](
+                      <span className="text-code-link">{parts.link}</span>)
+                    </>
+                  )}
+                </code>
+              </div>
               <Button
                 size="icon"
                 variant="ghost"
@@ -234,7 +255,21 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
 
           <ul className="flex list-disc flex-col gap-1 ps-4 text-xs text-muted-foreground">
             <li>{m.readme_how_prompt()}</li>
-            <li>{isCard ? m.readme_how_html() : m.readme_how_markdown()}</li>
+            {/* Both texts share one cell so the list keeps the taller one's height when the size changes. */}
+            <li className="grid">
+              <span
+                className={cn("col-start-1 row-start-1", !isCard && "invisible")}
+                aria-hidden={!isCard}
+              >
+                {m.readme_how_html()}
+              </span>
+              <span
+                className={cn("col-start-1 row-start-1", isCard && "invisible")}
+                aria-hidden={isCard}
+              >
+                {m.readme_how_markdown()}
+              </span>
+            </li>
           </ul>
           <div className="grid gap-2 @sm:grid-cols-2 @xl:mt-auto @xl:grid-cols-1">
             <Button onClick={() => copy("prompt")}>

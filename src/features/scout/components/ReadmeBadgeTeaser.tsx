@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
 import { GithubProfileMock } from "@/features/scout/components/GithubProfileMock"
-import { BADGE_SIZES } from "@/features/scout/constants/badge.constants"
+import { BADGE_CARD_SIZES, BADGE_SIZES } from "@/features/scout/constants/badge.constants"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import { badgeSizeSchema } from "@/features/scout/schemas/badge.schema"
 import type { BadgeSize } from "@/features/scout/schemas/badge.schema"
@@ -27,6 +27,11 @@ const SIZE_LABELS = {
 
 /** The cards' widths in the mock, scaled down from the README's 220 and 320 px to sit beside its text. */
 const MOCK_CARD_WIDTH = { medium: 150, full: 200 } as const
+
+/** Room for the tallest badge, the full card, so switching sizes doesn't move the page. */
+const MOCK_BADGE_HEIGHT = Math.round(
+  (BADGE_CARD_SIZES.full.height * MOCK_CARD_WIDTH.full) / BADGE_CARD_SIZES.full.width
+)
 
 type ReadmeBadgeTeaserProps = {
   player: ListPlayer
@@ -88,23 +93,25 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       <figure>
         <figcaption className="sr-only">{m.readme_teaser_mock()}</figcaption>
         <GithubProfileMock player={player}>
-          {size === "mini" ? (
-            <img
-              src={svgDataUri(
-                playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale: "en" })
-              )}
-              alt={m.readme_badge_preview({ username: login })}
-              {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale: "en" })}
-              className="h-5 w-fit"
-            />
-          ) : (
-            <BadgeCardPreview
-              player={player}
-              size={size}
-              locale="en"
-              width={MOCK_CARD_WIDTH[size]}
-            />
-          )}
+          <div className="flex items-start" style={{ height: MOCK_BADGE_HEIGHT }}>
+            {size === "mini" ? (
+              <img
+                src={svgDataUri(
+                  playerBadgeSvg({ ovr: player.ovr, rarity: player.rarity, locale: "en" })
+                )}
+                alt={m.readme_badge_preview({ username: login })}
+                {...playerBadgeSize({ ovr: player.ovr, rarity: player.rarity, locale: "en" })}
+                className="h-5 w-fit"
+              />
+            ) : (
+              <BadgeCardPreview
+                player={player}
+                size={size}
+                locale="en"
+                width={MOCK_CARD_WIDTH[size]}
+              />
+            )}
+          </div>
           <div aria-hidden className="flex flex-col gap-1.5">
             <span className="h-2 w-11/12 rounded-full bg-muted" />
             <span className="h-2 w-3/4 rounded-full bg-muted" />
