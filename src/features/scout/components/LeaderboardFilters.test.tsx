@@ -12,7 +12,9 @@ vi.mock("@/features/scout/hooks/use-leaderboard-search", () => ({
 
 const mockUseLeaderboardSearch = vi.mocked(useLeaderboardSearch)
 
-function setupFilters(active: { star?: boolean; verified?: boolean; hallOfFame?: boolean } = {}) {
+function setupFilters(
+  active: { star?: boolean; verified?: boolean; hallOfFame?: boolean; team?: boolean } = {}
+) {
   const setFilters = vi.fn()
   mockUseLeaderboardSearch.mockReturnValue({
     search: {},
@@ -23,7 +25,8 @@ function setupFilters(active: { star?: boolean; verified?: boolean; hallOfFame?:
       language: undefined,
       star: Boolean(active.star),
       verified: Boolean(active.verified),
-      hallOfFame: Boolean(active.hallOfFame)
+      hallOfFame: Boolean(active.hallOfFame),
+      team: Boolean(active.team)
     },
     extraColumns: [],
     hiddenColumns: [],
@@ -41,7 +44,9 @@ describe("LeaderboardFilters", () => {
   it("renders nothing when none of the extra filter options exist", () => {
     setupFilters()
     const { container } = renderWithProviders(
-      <LeaderboardFilters facets={{ hasStars: false, hasVerified: false, hasHallOfFame: false }} />
+      <LeaderboardFilters
+        facets={{ hasStars: false, hasVerified: false, hasHallOfFame: false, hasTeam: false }}
+      />
     )
     expect(container.querySelector("button")).toBeNull()
   })
@@ -51,7 +56,9 @@ describe("LeaderboardFilters", () => {
     const setFilters = setupFilters({ star: true, hallOfFame: true })
 
     renderWithProviders(
-      <LeaderboardFilters facets={{ hasStars: true, hasVerified: true, hasHallOfFame: true }} />
+      <LeaderboardFilters
+        facets={{ hasStars: true, hasVerified: true, hasHallOfFame: true, hasTeam: true }}
+      />
     )
 
     const trigger = screen.getByRole("button", { name: /^More/ })
@@ -76,7 +83,9 @@ describe("LeaderboardFilters", () => {
     const setFilters = setupFilters({ hallOfFame: true })
 
     renderWithProviders(
-      <LeaderboardFilters facets={{ hasStars: false, hasVerified: false, hasHallOfFame: true }} />
+      <LeaderboardFilters
+        facets={{ hasStars: false, hasVerified: false, hasHallOfFame: true, hasTeam: false }}
+      />
     )
 
     await user.click(screen.getByRole("button", { name: /^More/ }))
@@ -86,5 +95,20 @@ describe("LeaderboardFilters", () => {
 
     await user.click(hofItem)
     expect(setFilters).toHaveBeenCalledWith({ hallOfFame: false })
+  })
+
+  it("turns on the team card filter", async () => {
+    const user = userEvent.setup()
+    const setFilters = setupFilters()
+
+    renderWithProviders(
+      <LeaderboardFilters
+        facets={{ hasStars: false, hasVerified: false, hasHallOfFame: false, hasTeam: true }}
+      />
+    )
+
+    await user.click(screen.getByRole("button", { name: /^More/ }))
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Team card" }))
+    expect(setFilters).toHaveBeenCalledWith({ team: true })
   })
 })

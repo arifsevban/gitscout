@@ -109,6 +109,7 @@ export async function getListPlayers(
           end as summary,
         coalesce(a.eligible, false) as verified,
         p.country as claimed_country,
+        case when a.eligible and a.card_face = 'team' then a.favorite_team end as card_team,
         case when greatest(p.updated_at, a.updated_at) > now() - make_interval(hours => ${CHANGED_HOURS})
           then greatest(p.updated_at, a.updated_at) end as changed_at
       from players p

@@ -8,6 +8,7 @@ import {
   parsePositions,
   parseRarities,
   parseStar,
+  parseTeam,
   parseVerified
 } from "@/features/scout/helpers/filter-params"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
@@ -36,6 +37,7 @@ type QueryParams = Pick<
   | "program"
   | "verified"
   | "hof"
+  | "team"
   | "sort"
   | "dir"
   | "limit"
@@ -63,7 +65,7 @@ function sortValue(player: LeaderboardPlayer, sort: QueryParams["sort"]): string
 
 type FilterParams = Pick<
   QueryParams,
-  "pos" | "rarity" | "country" | "language" | "program" | "verified" | "hof"
+  "pos" | "rarity" | "country" | "language" | "program" | "verified" | "hof" | "team"
 >
 
 /** The players the leaderboard's filters keep, in their incoming order; the search is not a filter. */
@@ -78,6 +80,7 @@ export function filterPlayers<T extends ListPlayer>(
   const star = parseStar(params.program)
   const verified = parseVerified(params.verified)
   const hallOfFame = parseHallOfFame(params.hof)
+  const team = parseTeam(params.team)
 
   return players.filter(
     (player) =>
@@ -87,7 +90,8 @@ export function filterPlayers<T extends ListPlayer>(
       (language === undefined || playerLanguages(player).includes(language)) &&
       (!star || isGithubStar(player.login)) &&
       (!verified || player.verified === true) &&
-      (!hallOfFame || creatorCardFor(player.login) !== undefined)
+      (!hallOfFame || creatorCardFor(player.login) !== undefined) &&
+      (!team || player.cardTeam !== undefined)
   )
 }
 
@@ -157,6 +161,7 @@ export function leaderboardFacets(
     hasStars: players.some((player) => isGithubStar(player.login)),
     hasVerified: players.some((player) => player.verified === true),
     hasHallOfFame: players.some((player) => creatorCardFor(player.login) !== undefined),
+    hasTeam: players.some((player) => player.cardTeam !== undefined),
     countries,
     unknownCountry: unknown,
     countryTotal: countryPool.length,

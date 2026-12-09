@@ -1,4 +1,4 @@
-import { BadgeCheck, Crown, ListFilter, Star } from "lucide-react"
+import { BadgeCheck, Crown, ListFilter, Shirt, Star } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import {
@@ -12,22 +12,23 @@ import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 type LeaderboardFiltersProps = {
-  facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified" | "hasHallOfFame">
+  facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified" | "hasHallOfFame" | "hasTeam">
 }
 
 /** Öğenin odak stili alt öğelerin hepsini boyar; simge çizgileri beyaza dönmesin diye svg'nin rengini miras alırlar. */
 const KEEP_ICON_COLOR = "focus:**:text-inherit"
 
 /**
- * The less used on/off filters (GitHub Star, Hall of Fame, verified) behind one "More" menu; role, country and language
+ * The less used on/off filters (GitHub Star, Hall of Fame, verified, team card) behind one "More" menu; role, country and language
  * have their own menus. Only options that exist in the table are listed, and nothing renders without any.
  */
 export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
   const { filters, setFilters } = useLeaderboardSearch()
-  const { hasStars, hasVerified, hasHallOfFame } = facets
-  if (!hasStars && !hasVerified && !hasHallOfFame) return null
-  const activeCount =
-    (filters.star ? 1 : 0) + (filters.verified ? 1 : 0) + (filters.hallOfFame ? 1 : 0)
+  const { hasStars, hasVerified, hasHallOfFame, hasTeam } = facets
+  if (!hasStars && !hasVerified && !hasHallOfFame && !hasTeam) return null
+  const activeCount = [filters.star, filters.verified, filters.hallOfFame, filters.team].filter(
+    Boolean
+  ).length
 
   return (
     <DropdownMenu>
@@ -70,6 +71,16 @@ export function LeaderboardFilters({ facets }: LeaderboardFiltersProps) {
           >
             <BadgeCheck aria-hidden className="size-3.5 text-verified!" />
             {m.filter_verified()}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {hasTeam ? (
+          <DropdownMenuCheckboxItem
+            className={KEEP_ICON_COLOR}
+            checked={filters.team}
+            onCheckedChange={(checked) => setFilters({ team: checked })}
+          >
+            <Shirt aria-hidden className="size-3.5" />
+            {m.filter_team()}
           </DropdownMenuCheckboxItem>
         ) : null}
       </DropdownMenuContent>

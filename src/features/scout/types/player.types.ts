@@ -373,6 +373,8 @@ export type ScoredPlayer = {
    * GitHub Star kartı. Yalnızca profil okumasında ve koşullar hâlâ geçerliyse eklenir.
    */
   cardFace?: Team | "github-star"
+  /** The verified owner's team when they chose the team card; only on list reads, shown beside the avatar. */
+  cardTeam?: Team
   /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
   /** The last year's public commits per repo, boiled down; only on profile reads, never stored. */
@@ -563,6 +565,7 @@ export type LeaderboardFacets = {
   hasStars: boolean
   hasVerified: boolean
   hasHallOfFame: boolean
+  hasTeam: boolean
   countries: { country: CountryCode; count: number }[]
   unknownCountry: number
   /** Players matching every filter but the country. */

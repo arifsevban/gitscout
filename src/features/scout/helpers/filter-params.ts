@@ -14,6 +14,7 @@ const SEPARATOR = ","
 const STAR_PROGRAM = "star"
 const VERIFIED_ON = 1
 const HALL_OF_FAME_ON = 1
+const TEAM_ON = 1
 
 const split = (value: string | undefined) =>
   (value ?? "")
@@ -91,4 +92,14 @@ export function parseHallOfFame(value: number | undefined): boolean {
 /** Returns undefined when off, so the filter leaves the URL. */
 export function serializeHallOfFame(on: boolean): typeof HALL_OF_FAME_ON | undefined {
   return on ? HALL_OF_FAME_ON : undefined
+}
+
+/** `?team=1` turns the team card filter on; any other value counts as off. */
+export function parseTeam(value: number | undefined): boolean {
+  return value === TEAM_ON
+}
+
+/** Returns undefined when off, so the filter leaves the URL. */
+export function serializeTeam(on: boolean): typeof TEAM_ON | undefined {
+  return on ? TEAM_ON : undefined
 }

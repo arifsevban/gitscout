@@ -38,6 +38,7 @@ const LEADERBOARD_SEARCH_KEYS = [
   "program",
   "verified",
   "hof",
+  "team",
   "cols",
   "hide",
   "sort",

@@ -28,7 +28,8 @@ function setupSearch(positions: Position[]) {
       language: undefined,
       star: false,
       verified: false,
-      hallOfFame: false
+      hallOfFame: false,
+      team: false
     },
     extraColumns: [],
     hiddenColumns: [],

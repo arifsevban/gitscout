@@ -25,6 +25,7 @@ import { HallOfFameIcon } from "@/features/scout/components/HallOfFameIcon"
 import { PlayerLanguages } from "@/features/scout/components/PlayerLanguages"
 import { RankChangeBadge } from "@/features/scout/components/RankChangeBadge"
 import { RarityChip } from "@/features/scout/components/RarityChip"
+import { TeamAvatarBadge } from "@/features/scout/components/TeamAvatarBadge"
 import { TrendSparkline } from "@/features/scout/components/TrendSparkline"
 import { VerifiedIcon } from "@/features/scout/components/VerifiedIcon"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
@@ -275,15 +276,18 @@ function PlayerCell({ player }: { player: ListPlayer }) {
       params={{ lang: getLangParam(), username: player.login }}
       className="flex items-center gap-3 rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      <img
-        src={avatarSrc(player.avatarUrl, 36)}
-        alt=""
-        width={36}
-        height={36}
-        // A hundred rows; only the ones on screen should load.
-        loading="lazy"
-        className="size-9 rounded-full bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
+      <span className="relative shrink-0">
+        <img
+          src={avatarSrc(player.avatarUrl, 36)}
+          alt=""
+          width={36}
+          height={36}
+          // A hundred rows; only the ones on screen should load.
+          loading="lazy"
+          className="size-9 rounded-full bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+        />
+        {player.cardTeam ? <TeamAvatarBadge team={player.cardTeam} /> : null}
+      </span>
       <span className="min-w-0">
         <span className="flex items-center gap-1.5">
           <span className="min-w-0 truncate font-medium text-foreground">{player.name}</span>

@@ -28,7 +28,8 @@ function setupColumns(extraColumns: ExtraColumn[], hiddenColumns: HideableColumn
       language: undefined,
       star: false,
       verified: false,
-      hallOfFame: false
+      hallOfFame: false,
+      team: false
     },
     extraColumns,
     hiddenColumns,
