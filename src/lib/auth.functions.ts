@@ -8,7 +8,12 @@ import {
 } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import { LOGIN_LOCALE_COOKIE, LOGIN_RETURN_COOKIE } from "@/constants/account.constants"
+import {
+  LOGIN_LOCALE_COOKIE,
+  LOGIN_PLACEMENT_COOKIE,
+  LOGIN_RETURN_COOKIE
+} from "@/constants/account.constants"
+import { SIGN_IN_PLACEMENTS } from "@/schemas/analytics.schema"
 import { siteConfig } from "@/config/site.config"
 
 import { deleteSession, findViewer, recordActiveDay, sessionCookie } from "@/lib/session"
@@ -51,7 +56,8 @@ export const startGithubLogin = createServerFn({ method: "POST" })
   .validator(
     z.object({
       locale: z.enum(locales),
-      returnTo: z.string().refine(isLoginReturn).optional()
+      returnTo: z.string().refine(isLoginReturn).optional(),
+      placement: z.enum(SIGN_IN_PLACEMENTS).optional()
     })
   )
   .handler(async ({ data }): Promise<{ url: string }> => {
@@ -68,6 +74,18 @@ export const startGithubLogin = createServerFn({ method: "POST" })
       })
     } else {
       deleteCookie(LOGIN_RETURN_COOKIE.name, { path: "/" })
+    }
+    // The button that started it, so the way back can count how this sign-in ended for that button.
+    if (data.placement) {
+      setCookie(LOGIN_PLACEMENT_COOKIE.name, data.placement, {
+        path: "/",
+        httpOnly: true,
+        secure: !import.meta.env.DEV,
+        sameSite: "lax",
+        maxAge: LOGIN_PLACEMENT_COOKIE.maxAgeSeconds
+      })
+    } else {
+      deleteCookie(LOGIN_PLACEMENT_COOKIE.name, { path: "/" })
     }
     // Sunucu fonksiyonunun adresi dilsizdir; dil, girişi başlatan sayfadan gelir.
     setCookie(LOGIN_LOCALE_COOKIE.name, data.locale, {

@@ -13,7 +13,7 @@ import { LoginPage } from "@/features/scout/components/LoginPage"
 import * as m from "@/paraglide/messages.js"
 
 const searchSchema = z.object({
-  error: z.enum(["failed"]).optional().catch(undefined)
+  error: z.enum(["failed", "cancelled"]).optional().catch(undefined)
 })
 
 export const Route = createFileRoute("/{-$lang}/login")({
@@ -36,5 +36,5 @@ export const Route = createFileRoute("/{-$lang}/login")({
 
 function LoginRoute() {
   const { error } = Route.useSearch()
-  return <LoginPage failed={error === "failed"} />
+  return <LoginPage returnError={error} />
 }

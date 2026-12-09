@@ -78,7 +78,7 @@ const RECAP_SHARE_TARGETS = ["x", "linkedin", "whatsapp", "link"] as const
 const INVITE_VIAS = ["native", "copy_link", "copy_message"] as const
 
 /** Where a GitHub sign-in was started from. */
-const SIGN_IN_PLACEMENTS = [
+export const SIGN_IN_PLACEMENTS = [
   "login",
   "settings",
   "league",
@@ -88,6 +88,24 @@ const SIGN_IN_PLACEMENTS = [
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]
+
+/**
+ * Why a sign-in that came back from GitHub didn't finish: the person pressed Cancel on GitHub (`denied`), GitHub
+ * came back without a code (`no_code`), the code couldn't be turned into a session (`exchange`), an organization
+ * account tried to sign in (`not_personal`), the account couldn't be saved (`sync`) or the site's own session
+ * couldn't be written (`session`). A sign-in whose GitHub tab was simply closed never comes back, so it shows
+ * only as started minus completed minus failed.
+ */
+export const SIGN_IN_FAILURE_REASONS = [
+  "denied",
+  "no_code",
+  "exchange",
+  "not_personal",
+  "sync",
+  "session"
+] as const
+
+export type SignInFailureReason = (typeof SIGN_IN_FAILURE_REASONS)[number]
 
 /** How someone reached the recap's home page: the menu's link or the hero's announcement. */
 export const RECAP_LANDING_ENTRIES = ["header", "hero"] as const
@@ -391,3 +409,23 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
 ])
 
 export type AnalyticsEvent = z.infer<typeof analyticsEventSchema>
+
+/**
+ * How a sign-in ended, recorded by the server on GitHub's way back, never sent from the browser. `placement` is
+ * the button that started it; it is missing when the sign-in began on an older build or its cookie expired.
+ */
+export const signInOutcomeEventSchema = z.discriminatedUnion("name", [
+  z.object({
+    name: z.literal("sign_in_completed"),
+    placement: z.enum(SIGN_IN_PLACEMENTS).optional(),
+    // True when this sign-in created the account.
+    new: z.boolean()
+  }),
+  z.object({
+    name: z.literal("sign_in_failed"),
+    placement: z.enum(SIGN_IN_PLACEMENTS).optional(),
+    reason: z.enum(SIGN_IN_FAILURE_REASONS)
+  })
+])
+
+export type SignInOutcomeEvent = z.infer<typeof signInOutcomeEventSchema>

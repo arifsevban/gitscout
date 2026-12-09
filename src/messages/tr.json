@@ -708,6 +708,7 @@
   "login_benefit_verified": "Adının yanında görünür",
   "login_benefit_country": "Bayrağını sen seçersin",
   "login_privacy": "Yalnızca herkese açık profilin ve e-posta adresin alınır; e-postan hiçbir yerde gösterilmez. Repolarına ve kodlarına erişilmez, senin adına işlem yapılmaz.",
+  "login_cancelled": "Giriş iptal edildi. İstediğin zaman yeniden deneyebilirsin.",
   "login_failed": "Giriş tamamlanamadı. Biraz sonra tekrar dene.",
   "login_go_to_profile": "Profiline git",
   "login_continue_github": "GitHub ile giriş yap",

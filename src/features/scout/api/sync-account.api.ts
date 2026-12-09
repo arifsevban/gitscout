@@ -16,7 +16,18 @@ const githubUserSchema = z.object({
   created_at: z.iso.datetime()
 })
 
-type SyncedAccount = { githubId: number; login: string }
+/** `isNew` is true when this sign-in created the account. */
+type SyncedAccount = { githubId: number; login: string; isNew: boolean }
+
+/** An organization or bot account tried to sign in; only personal accounts can. */
+export class NotPersonalAccountError extends Error {
+  constructor() {
+    super("Yalnızca kişisel hesaplar giriş yapabilir")
+    this.name = "NotPersonalAccountError"
+  }
+}
+
+const insertedSchema = z.array(z.object({ inserted: z.boolean() })).length(1)
 
 type GithubUser = z.infer<typeof githubUserSchema>
 
@@ -48,19 +59,19 @@ async function getSignedInGithubUser(identity: GithubIdentity): Promise<GithubUs
  */
 export async function syncGithubAccount(identity: GithubIdentity): Promise<SyncedAccount> {
   const user = await getSignedInGithubUser(identity)
-  if (user.type !== "User") throw new Error("Yalnızca kişisel hesaplar giriş yapabilir")
+  if (user.type !== "User") throw new NotPersonalAccountError()
 
   const login = user.login.toLowerCase()
   const createdAt = new Date(user.created_at)
 
   const sql = getDb()
-  await sql.begin(async (tx) => {
+  const isNew = await sql.begin(async (tx) => {
     // Kullanıcı adı el değiştirdiyse eski sahibinden alınır; onay işareti ve ülke yeni sahibine geçmez.
     await tx`
       update accounts set login = null, updated_at = now()
       where login = ${login} and github_id <> ${user.id}
     `
-    await tx`
+    const rows = await tx`
       insert into accounts (github_id, auth_user_id, login, avatar_url, github_created_at, followers, eligible, verified_at)
       values (${user.id}, ${identity.authUserId}, ${login}, ${user.avatar_url}, ${createdAt}, ${user.followers}, true, now())
       on conflict (github_id) do update set
@@ -73,7 +84,11 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
         eligible = true,
         verified_at = coalesce(accounts.verified_at, now()),
         updated_at = now()
+      returning (xmax = 0) as inserted
     `
+    // A row written by the insert itself has no xmax; one that went through `on conflict` does.
+    const [row] = insertedSchema.parse(rows)
+    return row?.inserted ?? false
   })
 
   // Kartı yoksa oluşturulur. Ekleme sınırı ya da GitHub hatası girişi bozmaz; profil sayfası ekleme formunu gösterir.
@@ -83,5 +98,5 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
     console.error("[auth] giriş yapan kişinin kartı eklenemedi", error)
   }
 
-  return { githubId: user.id, login }
+  return { githubId: user.id, login, isNew }
 }
