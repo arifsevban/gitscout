@@ -320,8 +320,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <ReadmeBadgeSection
             id={README_BADGE_ID}
             player={player}
-            size="lg"
-            className="w-full scroll-mt-6 p-5"
+            className="w-full scroll-mt-6 sm:p-5"
           />
           <ProfilePrompts player={player} />
         </div>

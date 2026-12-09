@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from "@/components/ui/dialog"
-import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeSection"
+import { ReadmeBadgeContent } from "@/features/scout/components/ReadmeBadgeContent"
 import { errorText } from "@/features/scout/helpers/error-text"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import { useBelowFold } from "@/features/scout/hooks/use-below-fold"
