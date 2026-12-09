@@ -37,7 +37,7 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
       >
         {/* `key` her değişimde animasyonu yeniden başlatır; ilk yüklemede animasyon yok, LCP etkilenmez. */}
         <div key={offset} className={offset > 0 ? "card-swap" : undefined}>
-          <CardTilt>
+          <CardTilt idle>
             <PlayerCard player={player} />
           </CardTilt>
         </div>

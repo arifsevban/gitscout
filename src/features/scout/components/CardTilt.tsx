@@ -4,6 +4,8 @@ import { useCardTilt } from "@/features/scout/hooks/use-card-tilt"
 
 type CardTiltProps = {
   children: ReactNode
+  /** Sway gently on its own while no pointer is on the card (the home hero). */
+  idle?: boolean
 }
 
 /**
@@ -12,8 +14,8 @@ type CardTiltProps = {
  * and it clips its corners, which would flatten a 3D turn. Each mount also runs one light sweep, so
  * phones, which have no hover, still see the finish once.
  */
-export function CardTilt({ children }: CardTiltProps) {
-  const ref = useCardTilt<HTMLDivElement>()
+export function CardTilt({ children, idle = false }: CardTiltProps) {
+  const ref = useCardTilt<HTMLDivElement>({ idle })
   return (
     <div ref={ref} className="card-tilt card-glare-sweep">
       <div className="card-tilt-inner">{children}</div>
