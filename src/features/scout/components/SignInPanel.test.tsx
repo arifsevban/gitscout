@@ -1,10 +1,11 @@
 import type { ReactNode } from "react"
 
-import { render } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { sampleListPlayers } from "@/features/scout/api/sample-store"
 import { SignInPanel } from "@/features/scout/components/SignInPanel"
+import * as m from "@/paraglide/messages.js"
 
 const sample = sampleListPlayers()[0] ?? null
 
@@ -59,5 +60,19 @@ describe("SignInPanel", () => {
 
     render(<SignInPanel placement="login" title="Sign in" lead="Lead text" />)
     expect(setIntervalSpy).not.toHaveBeenCalled()
+  })
+
+  it("shows a Cancel on GitHub as a note, not an error", () => {
+    render(
+      <SignInPanel placement="login" title="Sign in" lead="Lead text" returnError="cancelled" />
+    )
+    expect(screen.getByRole("status")).toHaveTextContent(m.login_cancelled())
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("shows a failed sign-in as an error", () => {
+    render(<SignInPanel placement="login" title="Sign in" lead="Lead text" returnError="failed" />)
+    expect(screen.getByRole("alert")).toHaveTextContent(m.login_failed())
+    expect(screen.queryByText(m.login_cancelled())).not.toBeInTheDocument()
   })
 })

@@ -2,12 +2,12 @@ import { SignInPanel } from "@/features/scout/components/SignInPanel"
 import * as m from "@/paraglide/messages.js"
 
 type LoginPageProps = {
-  /** Geri dönüşte giriş tamamlanamadıysa. */
-  failed: boolean
+  /** How the way back from GitHub ended, when the sign-in didn't finish. */
+  returnError?: "failed" | "cancelled"
 }
 
 /** Giriş isteğe bağlı: neyi sağladığı, neye gerek olmadığı ve neye erişildiği tek sayfada anlatılır. */
-export function LoginPage({ failed }: LoginPageProps) {
+export function LoginPage({ returnError }: LoginPageProps) {
   return (
     <main
       id="main-content"
@@ -19,7 +19,7 @@ export function LoginPage({ failed }: LoginPageProps) {
         headingLevel="h1"
         title={m.login_title()}
         lead={m.login_optional()}
-        failed={failed}
+        returnError={returnError}
       />
     </main>
   )

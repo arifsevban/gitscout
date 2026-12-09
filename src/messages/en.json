@@ -729,6 +729,7 @@
   "login_benefit_verified": "Shows next to your name",
   "login_benefit_country": "You pick your own flag",
   "login_privacy": "Only your public profile and email address are shared, and your email is never shown. Your repos and code aren't accessed, and nothing is done on your behalf.",
+  "login_cancelled": "Sign-in was cancelled. You can try again whenever you like.",
   "login_failed": "We couldn't finish signing you in. Try again in a moment.",
   "login_go_to_profile": "Go to your profile",
   "login_continue_github": "Sign in with GitHub",

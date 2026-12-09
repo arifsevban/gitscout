@@ -28,6 +28,12 @@ export const LOGIN_RETURN_COOKIE = {
   maxAgeSeconds: 10 * 60
 } as const
 
+/** The button that started the sign-in, carried through the GitHub round trip so its outcome can be counted. */
+export const LOGIN_PLACEMENT_COOKIE = {
+  name: "gs_login_placement",
+  maxAgeSeconds: 10 * 60
+} as const
+
 /** Ayarlarda seçilebilen cinsiyetler; boş bırakmak da mümkün. Herkese açık oyuncu verisine eklenmez. */
 export const GENDERS = ["female", "male"] as const
 

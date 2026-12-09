@@ -1,8 +1,9 @@
-import { createServerFn } from "@tanstack/react-start"
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server"
 import { z } from "zod"
 
 import { analyticsEventSchema, pagePathSchema } from "@/schemas/analytics.schema"
+import type { SignInOutcomeEvent } from "@/schemas/analytics.schema"
 
 import { getDb } from "@/lib/db"
 import { ipBucket } from "@/helpers/ip-bucket"
@@ -54,3 +55,16 @@ export const recordEvent = createServerFn({ method: "POST" })
     const sql = getDb()
     await sql`select gitscout.record_event(${name}, ${sql.json(properties)}, ${visitor.ip}, ${visitor.userAgent})`
   })
+
+/**
+ * Records an event that only the server knows about, such as how a sign-in ended, with the same daily
+ * deduplication as `recordEvent`. It is not a server function, so the browser can't send these events itself.
+ */
+export const recordServerEvent = createServerOnlyFn(
+  async ({ name, ...properties }: SignInOutcomeEvent): Promise<void> => {
+    const visitor = countableVisitor()
+    if (!visitor) return
+    const sql = getDb()
+    await sql`select gitscout.record_event(${name}, ${sql.json(properties)}, ${visitor.ip}, ${visitor.userAgent})`
+  }
+)

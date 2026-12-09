@@ -162,8 +162,8 @@ type SignInPanelProps = {
   /** Sayfanın ana başlığıysa `h1`; sayfanın kendi başlığı varsa `h2`. */
   headingLevel?: "h1" | "h2"
   lead: string
-  /** Geri dönüşte giriş tamamlanamadıysa. */
-  failed?: boolean
+  /** How the way back from GitHub ended: a failure, or the person's own Cancel on GitHub's screen. */
+  returnError?: "failed" | "cancelled"
 }
 
 /**
@@ -175,14 +175,16 @@ export function SignInPanel({
   title,
   headingLevel = "h2",
   lead,
-  failed = false
+  returnError
 }: SignInPanelProps) {
   const Heading = headingLevel
   const lang = getLangParam()
   const { data: viewer } = useViewer()
   const { data: sample } = useSpecialCardsSample()
   const start = useStartGithubLogin(placement)
-  const showError = failed || start.isError
+  const showError = returnError === "failed" || start.isError
+  // A Cancel is the person's own choice, so it reads as a note rather than an error.
+  const showCancelled = returnError === "cancelled" && !start.isError
 
   return (
     <div className="grid items-center gap-x-12 gap-y-3 lg:grid-cols-[minmax(0,24rem)_1fr]">
@@ -198,6 +200,12 @@ export function SignInPanel({
           {showError ? (
             <p role="alert" className="text-sm text-destructive">
               {errorText(start.error, m.login_failed)}
+            </p>
+          ) : null}
+
+          {showCancelled ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {m.login_cancelled()}
             </p>
           ) : null}
 

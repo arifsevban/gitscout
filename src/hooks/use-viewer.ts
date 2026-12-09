@@ -23,7 +23,7 @@ export function useViewer() {
 export function useStartGithubLogin(placement: SignInPlacement, returnTo?: LoginReturn) {
   return useMutation({
     // Dönüşte aynı dilde açılsın diye sayfanın dili gönderilir.
-    mutationFn: () => startGithubLogin({ data: { locale: getLocale(), returnTo } }),
+    mutationFn: () => startGithubLogin({ data: { locale: getLocale(), returnTo, placement } }),
     onMutate: () => trackEvent({ name: "sign_in_started", placement }),
     onSuccess: ({ url }) => {
       // The page GitHub comes back to draws the avatar's place from the start. A cancelled sign-in corrects itself there.
