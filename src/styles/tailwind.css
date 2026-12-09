@@ -62,6 +62,10 @@
   /* Field outlines need 3:1 against the page; --input stays as the faint fill and divider tone. */
   --input-border: oklch(0.556 0 0);
   --ring: oklch(0.708 0 0);
+
+  /* Text selection in the gold card's colours (its ground and ink) instead of the browser's default blue. */
+  --selection: #fde68a;
+  --selection-foreground: #2e2100;
 }
 
 .dark {
@@ -113,6 +117,9 @@
   --input: oklch(1 0 0 / 18%);
   --input-border: oklch(1 0 0 / 38%);
   --ring: oklch(0.556 0 0);
+
+  --selection: #e6b843;
+  --selection-foreground: #2e2100;
 }
 
 @theme inline {
@@ -221,6 +228,11 @@
     text-wrap: pretty;
   }
 
+  ::selection {
+    background-color: var(--selection);
+    color: var(--selection-foreground);
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -276,6 +288,12 @@
 }
 
 /* ---------- Oyuncu kartı ---------- */
+
+/* Cards are pictures, not text: dragging across them selects nothing. */
+.scout-card {
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* Nadirlik renkleri kartın kendisine ait; tema değişse de kart aynı görünür. */
 [data-rarity] {
