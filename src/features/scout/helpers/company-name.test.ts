@@ -5,7 +5,8 @@ import {
   companyNames,
   handleRoot,
   pickCompanyLabel,
-  pickCompanyOrg
+  pickCompanyOrg,
+  profileCompanies
 } from "@/features/scout/helpers/company-name"
 
 const slugOf = (raw: string) => companyName(raw)?.slug ?? null
@@ -90,11 +91,12 @@ describe("handleRoot", () => {
 })
 
 describe("pickCompanyOrg", () => {
-  it("takes the @org two or more people link to", () => {
+  it("takes the @org most people link to, even when only one does", () => {
     expect(companyName("@Trendyol | Developer")?.org).toBe("Trendyol")
     expect(companyName("Trendyol Group")?.org).toBeNull()
-    expect(pickCompanyOrg(["Trendyol", "trendyol", null])).toBe("Trendyol")
-    expect(pickCompanyOrg(["Trendyol", null, null])).toBeNull()
+    expect(pickCompanyOrg(["Trendyol", "trendyol", "TY", null])).toBe("Trendyol")
+    expect(pickCompanyOrg(["Trendyol", null, null])).toBe("Trendyol")
+    expect(pickCompanyOrg([null, null])).toBeNull()
   })
 })
 
@@ -113,5 +115,22 @@ describe("companyNames", () => {
       { slug: "trendyol", label: "Trendyol", org: null }
     ])
     expect(companyNames("Freelancer")).toEqual([])
+  })
+})
+
+describe("profileCompanies", () => {
+  it("links an @org to its league page and leaves a plain name as text", () => {
+    expect(profileCompanies("@hepsiburada ")).toEqual([
+      {
+        name: "Hepsiburada",
+        org: "hepsiburada",
+        logo: "https://github.com/hepsiburada.png",
+        slug: "hepsiburada"
+      }
+    ])
+    expect(profileCompanies("Acme Corp")).toEqual([
+      { name: "Acme", org: null, logo: null, slug: null }
+    ])
+    expect(profileCompanies(null)).toEqual([])
   })
 })

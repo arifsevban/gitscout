@@ -1,3 +1,5 @@
+import type { ProfileCompany } from "@/features/scout/types/league.types"
+
 /**
  * A company as one league: the address part, the name shown and, when the field mentions one, the GitHub
  * account it links to.
@@ -124,8 +126,9 @@ export function companyNames(raw: string | null | undefined, max = 3): CompanyNa
 }
 
 /**
- * The GitHub account most people in a company link to with `@org`, or null when fewer than two do: one
- * person's handle could be a side project, and a guess from the name could be someone else's account.
+ * The GitHub account most people in a company link to with `@org`, or null when nobody links one: a guess from
+ * the name could be someone else's account. One person's handle is enough for a page; the league board has its own
+ * rule (`isListedCompany`).
  */
 export function pickCompanyOrg(orgs: readonly (string | null)[]): string | null {
   const counts = new Map<string, { org: string; count: number }>()
@@ -137,7 +140,7 @@ export function pickCompanyOrg(orgs: readonly (string | null)[]): string | null 
     counts.set(key, entry)
   }
   const [best] = [...counts.values()].sort((a, b) => b.count - a.count)
-  return best && best.count >= 2 ? best.org : null
+  return best?.org ?? null
 }
 
 /**
@@ -165,4 +168,17 @@ export function pickCompanyLabel(labels: readonly string[]): string {
     .filter(([label]) => label.toLowerCase() === group && label !== label.toLowerCase())
     .sort(([, a], [, b]) => b - a)[0]?.[0]
   return capitalised ?? group.charAt(0).toLocaleUpperCase("en") + group.slice(1)
+}
+
+/**
+ * The companies a GitHub profile's company field names, as the profile shows them before the league data
+ * arrives: an `@org` points to its league page and its GitHub account, a plain name is only text.
+ */
+export function profileCompanies(raw: string | null | undefined): ProfileCompany[] {
+  return companyNames(raw).map((company) => ({
+    name: pickCompanyLabel([company.label]),
+    org: company.org,
+    logo: companyLogo(company.org),
+    slug: company.org ? company.slug : null
+  }))
 }

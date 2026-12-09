@@ -3,7 +3,7 @@ import { useEffect } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 
-import { COMPANY_LEAGUE_MIN } from "@/constants/league.constants"
+import { COMPANY_LEAGUE_MIN, LEAGUE_ACTIVE_MIN } from "@/constants/league.constants"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
@@ -105,7 +105,12 @@ export function PrivacyPage() {
           {m.about_privacy_company_title()}
         </h2>
         <p className={bodyClass}>
-          <RichInlineText text={m.about_privacy_company_body({ min: COMPANY_LEAGUE_MIN })} />
+          <RichInlineText
+            text={m.about_privacy_company_body({
+              min: COMPANY_LEAGUE_MIN,
+              active: LEAGUE_ACTIVE_MIN
+            })}
+          />
         </p>
         <p className={bodyClass}>
           <RichInlineText text={m.about_privacy_company_leave()} />

@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { BadgeCheck } from "lucide-react"
+import { ArrowLeft, BadgeCheck } from "lucide-react"
 import { cn } from "cn"
 
 import { avatarSrc } from "@/helpers/avatar-src"
@@ -9,7 +9,9 @@ import { getLangParam } from "@/helpers/localized-url"
 import { useViewer } from "@/hooks/use-viewer"
 
 import { GithubMark } from "@/components/shared/GithubMark"
+import { buttonVariants } from "@/components/ui/button"
 import { companyLeagueQueryOptions } from "@/features/scout/api/league.queries"
+import { CompanyInviteBox } from "@/features/scout/components/CompanyInviteBox"
 import { CompanyJoinBox } from "@/features/scout/components/CompanyJoinBox"
 import { CompanyLogo } from "@/features/scout/components/CompanyLogo"
 import { PageHeader } from "@/features/scout/components/PageHeader"
@@ -18,7 +20,6 @@ import { shownLanguages } from "@/features/scout/helpers/player-language"
 import { sameLogin } from "@/features/scout/helpers/same-login"
 import type { CompanyMember } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale } from "@/paraglide/runtime.js"
 
 /**
  * A company's league: everyone whose GitHub profile names it, highest card first, with no monthly points. The
@@ -27,20 +28,22 @@ import { getLocale } from "@/paraglide/runtime.js"
 export function CompanyLeaguePage({ slug }: { slug: string }) {
   const { data: league } = useSuspenseQuery(companyLeagueQueryOptions(slug))
   const { data: viewer } = useViewer()
-  const month = new Intl.DateTimeFormat(getLocale(), {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(`${league.month}T00:00:00Z`))
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-6 pb-20 outline-none sm:px-6"
+      className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-2 pb-20 outline-none sm:px-6"
     >
+      <Link
+        to="/{-$lang}/league"
+        params={{ lang: getLangParam() }}
+        className={buttonVariants({ variant: "ghost", size: "sm", className: "-ms-2 w-fit ps-2" })}
+      >
+        <ArrowLeft aria-hidden />
+        {m.company_league_back()}
+      </Link>
       <PageHeader
-        eyebrow={`${m.company_league_eyebrow()} · ${month}`}
         title={
           <span className="flex items-center gap-3">
             <CompanyLogo name={league.name} logo={league.logo} size={40} />
@@ -77,6 +80,7 @@ export function CompanyLeaguePage({ slug }: { slug: string }) {
         </div>
       </PageHeader>
 
+      {league.listed ? null : <CompanyInviteBox league={league} />}
       <CompanyJoinBox league={league} />
 
       <section aria-labelledby="company-people-heading" className="flex flex-col gap-3">

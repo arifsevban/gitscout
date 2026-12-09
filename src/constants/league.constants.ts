@@ -15,6 +15,9 @@ export const LEAGUE_DAILY_CAP = 10
 /** A company gets a league once this many people name it on GitHub. */
 export const COMPANY_LEAGUE_MIN = 5
 
+/** GitHub organizations (lowercase) listed on the league board whatever their size: the site owner's own. */
+export const LISTED_COMPANY_ORGS: readonly string[] = ["virastack"]
+
 /** A friend league joins the public ranking from this size; its name shows, its code never does. */
 export const FRIEND_LEAGUE_PUBLIC_MIN = 3
 

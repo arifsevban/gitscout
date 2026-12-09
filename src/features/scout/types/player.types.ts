@@ -377,6 +377,8 @@ export type ScoredPlayer = {
   cardTeam?: Team
   /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
+  /** The GitHub profile's company field as written; only on profile reads, never stored in the score summary. */
+  company?: string
   /** The last year's public commits per repo, boiled down; only on profile reads, never stored. */
   workStyle?: WorkStyle
   /** AI tools seen in the sampled commits; only on profile reads, never stored in the score summary. */

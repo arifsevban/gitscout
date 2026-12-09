@@ -190,6 +190,7 @@ const profileRowSchema = summaryRowSchema.extend(accountColumnsSchema.shape).ext
   card_face: z.enum(CARD_FACES).nullable().catch(null),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
   social_links: socialLinksSchema.nullable(),
+  company: z.string().nullable(),
   work_style: workStyleSchema.nullable().catch(null),
   ai_tools: aiToolUsageSchema.nullable().catch(null),
   dream_team: z.array(z.string()),
@@ -213,6 +214,7 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
         p.facts -> 'socialLinks' as social_links,
+        nullif(btrim(p.facts ->> 'company'), '') as company,
         -- Left out when the owner hid it in settings or asked for it in an issue.
         case when p.ai_tools_hidden then null else p.facts -> 'aiTools' end as ai_tools,
         -- A few numbers from the last year's public commits per repo, and the private contributions GitHub
@@ -276,6 +278,7 @@ function toStableProfile(row: ProfileRow, scored: ScoredPlayer): Profile {
       ...withAccount(scored, row),
       ...(cardFace ? { cardFace } : {}),
       ...(row.social_links ? { socialLinks: row.social_links } : {}),
+      ...(row.company ? { company: row.company } : {}),
       ...(row.work_style && (row.work_style.commits > 0 || row.work_style.private > 0)
         ? { workStyle: row.work_style }
         : {}),

@@ -24,6 +24,7 @@ const league: CompanyLeague = {
   org: "Trendyol",
   month: "2026-12-01",
   verified: 2,
+  listed: true,
   members: [{ login: "ada", player: {} as ListPlayer }]
 }
 
