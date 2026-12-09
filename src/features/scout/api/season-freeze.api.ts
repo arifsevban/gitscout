@@ -1,3 +1,4 @@
+import { pendingCatchUp } from "@/features/scout/api/catch-up.api"
 import {
   fetchSeasonCalendar,
   fetchSeasonCalendars,
@@ -74,7 +75,13 @@ export async function freezeSeason(
   return row
 }
 
-type FreezeRunResult = { frozen: string[]; failed: string[]; skipped: number }
+type FreezeRunResult = {
+  frozen: string[]
+  failed: string[]
+  skipped: number
+  /** Cards the month-end refresh still has to go; nothing is frozen until it is done. */
+  waiting?: number
+}
 
 type FreezeRunOptions = {
   /** The job's first run of the hour; outside the first day after the season closes only these freeze. */
@@ -101,6 +108,9 @@ export async function freezeClosedSeasons(
   if (!isFreezeWindow(year, now)) return result
   const rush = isFreezeRush(year, now)
   if (!rush && !hourly) return result
+  // A season is frozen with the card, so it waits for the refresh on the year's last day.
+  const waiting = await pendingCatchUp(now)
+  if (waiting > 0) return { ...result, waiting }
   const limits = rush ? SEASON_FREEZE.rush : SEASON_FREEZE
   const logins = await getUnfrozenLogins(year, limits.maxPerRun)
 

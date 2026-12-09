@@ -47,7 +47,7 @@ const VIEWS_MS = 60 * 60_000
 const TRENDS_MS = 6 * 60 * 60_000
 
 /**
- * Last week's ranks and the risers only change with a weekly snapshot. Each hour a few-row read checks for a new
+ * Last month's ranks and the risers only change with a monthly snapshot. Each hour a few-row read checks for a new
  * one, and only then are they read again: a new snapshot shows within the hour, with no manual step.
  */
 const SNAPSHOT_MS = 60 * 60_000

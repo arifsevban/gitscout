@@ -10,7 +10,7 @@ import {
   sampleRisers,
   sampleTrends
 } from "@/features/scout/api/sample-store"
-import { RANK_CHANGE_DAYS, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
+import { RANK_CHANGE_MAX_DAYS, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { usesSampleData } from "@/env.server"
 
 /** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */
@@ -140,26 +140,32 @@ export async function getLanguageMixes(): Promise<Map<string, [string, number][]
 }
 
 /**
- * When the snapshot the rank change column compares with was taken; it moves when a new snapshot ages into the
- * window, so this one-row read tells whether the ranks need reading again.
+ * The snapshot the rank change column compares with: the one before the newest, since comparing with the newest
+ * would empty the column on the day it is taken. Nothing older than `RANK_CHANGE_MAX_DAYS` counts.
+ */
+const baselineTakenAt = (sql: ReturnType<typeof getDb>) => sql`
+  select distinct taken_at
+  from player_snapshots
+  where taken_at > now() - make_interval(days => ${RANK_CHANGE_MAX_DAYS})
+  order by taken_at desc
+  offset 1
+  limit 1
+`
+
+/**
+ * When the snapshot the rank change column compares with was taken; it moves when a new snapshot comes in, so
+ * this one-row read tells whether the ranks need reading again.
  */
 export async function getRankBaselineTakenAt(): Promise<string | null> {
   if (usesSampleData) return null
   const sql = getDb()
-  const [row] = z.array(z.object({ taken_at: z.date().nullable() })).parse(
-    await sql`
-      select max(taken_at) as taken_at
-      from player_snapshots
-      where taken_at between now() - make_interval(days => ${RANK_CHANGE_DAYS.max})
-        and now() - make_interval(days => ${RANK_CHANGE_DAYS.min})
-    `
-  )
-  return row?.taken_at?.toISOString() ?? null
+  const [row] = z.array(z.object({ taken_at: z.date() })).parse(await baselineTakenAt(sql))
+  return row?.taken_at.toISOString() ?? null
 }
 
 /**
- * The ranks the leaderboard's change column compares with, by lowercase login: the newest snapshot old enough to
- * show movement. Empty when there is none, or when it was scored by another formula.
+ * The ranks the leaderboard's change column compares with, by lowercase login: those of the snapshot before the
+ * newest. Empty when there is none, or when it was scored by another formula.
  */
 export async function getRankBaseline(): Promise<Record<string, number>> {
   if (usesSampleData) return sampleRankBaseline()
@@ -169,12 +175,7 @@ export async function getRankBaseline(): Promise<Record<string, number>> {
       select login, rank
       from player_snapshots
       where score_version = ${SCORE_VERSION}
-        and taken_at = (
-          select max(taken_at)
-          from player_snapshots
-          where taken_at between now() - make_interval(days => ${RANK_CHANGE_DAYS.max})
-            and now() - make_interval(days => ${RANK_CHANGE_DAYS.min})
-        )
+        and taken_at = (${baselineTakenAt(sql)})
     `
   )
   return Object.fromEntries(rows.map((row) => [keyOf(row.login), row.rank]))
@@ -183,10 +184,10 @@ export async function getRankBaseline(): Promise<Record<string, number>> {
 /** A score change between two snapshots; ranks are left out, as the list grows between them. */
 export type StoredRise = { login: string; before: number; after: number }
 
-/** Two consecutive snapshots scored by the same formula: one week on the risers page. */
+/** Two consecutive snapshots scored by the same formula: one period on the risers page. */
 export type SnapshotWeek = { takenAt: Date; previousAt: Date }
 
-/** Snapshots scored by different formulas do not compare, so their pair is not a week. */
+/** Snapshots scored by different formulas do not compare, so their pair is not a period. */
 export async function getSnapshotWeeks(): Promise<SnapshotWeek[]> {
   if (usesSampleData) {
     const { takenAt, previousAt } = sampleRisers()

@@ -444,7 +444,7 @@ export type LeaderboardSlice = {
 /** A card in the home page's "recently added" strip. */
 export type RecentEntry = { player: ListPlayer; addedAt: string }
 
-/** One card whose score rose between the last two weekly snapshots. */
+/** One card whose score rose between the last two monthly snapshots. */
 export type RiserEntry = { player: ListPlayer; before: number; after: number }
 
 /** A week the risers page can show, named by its newer snapshot's UTC date. */
@@ -478,7 +478,7 @@ export type WeeklyRisers = {
   takenAt: string | null
   /** The older snapshot compared. */
   previousAt: string | null
-  /** When the next snapshot is due, for the "updated every Monday" note. */
+  /** When the next snapshot is due, for the "updated on the 1st" note. */
   nextAt: string | null
 }
 

@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { pendingCatchUp } from "@/features/scout/api/catch-up.api"
 import { hasYearEndCards, insertYearEndCards } from "@/features/scout/api/year-card-store"
 import { captureYearEndCards } from "@/features/scout/api/year-end-cards.api"
 
+vi.mock("@/features/scout/api/catch-up.api", () => ({ pendingCatchUp: vi.fn() }))
 vi.mock("@/features/scout/api/year-card-store", () => ({
   hasYearEndCards: vi.fn(),
   insertYearEndCards: vi.fn()
@@ -15,6 +17,16 @@ describe("captureYearEndCards", () => {
     vi.clearAllMocks()
     vi.spyOn(console, "error").mockImplementation(() => {})
     vi.mocked(hasYearEndCards).mockResolvedValue(false)
+    vi.mocked(pendingCatchUp).mockResolvedValue(0)
+  })
+
+  it("waits for the month-end refresh to finish", async () => {
+    vi.mocked(pendingCatchUp).mockResolvedValue(12)
+
+    expect(await captureYearEndCards(at("2026-12-31T21:05:00Z"), true)).toEqual({
+      status: "pending-refresh"
+    })
+    expect(insertYearEndCards).not.toHaveBeenCalled()
   })
 
   it("does nothing on an ordinary day", async () => {
