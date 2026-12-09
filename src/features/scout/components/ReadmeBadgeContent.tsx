@@ -112,7 +112,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
             {copyLabel}
           </Button>
         </div>
-        <p className="text-xs text-pretty text-muted-foreground">{m.readme_how_prompt()}</p>
+        <p className="text-xs text-balance text-muted-foreground">{m.readme_how_prompt()}</p>
       </div>
 
       <Accordion>
@@ -156,7 +156,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
                 <CopyStateIcon copied={copied} checkClassName="text-success" />
               </Button>
             </div>
-            <p className="text-xs text-pretty text-muted-foreground">
+            <p className="text-xs text-balance text-muted-foreground">
               {isCard ? m.readme_how_html() : m.readme_how_markdown()}
             </p>
           </AccordionContent>

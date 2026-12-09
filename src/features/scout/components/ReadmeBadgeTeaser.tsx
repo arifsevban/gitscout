@@ -58,7 +58,7 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
         <Bot aria-hidden />
         {m.readme_copy_prompt()}
       </Button>
-      <p className="text-xs text-pretty text-muted-foreground">{m.readme_how_prompt()}</p>
+      <p className="text-xs text-balance text-muted-foreground">{m.readme_how_prompt()}</p>
     </section>
   )
 }
