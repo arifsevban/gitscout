@@ -14,15 +14,9 @@ import { readShared, writeShared } from "@/lib/shared-cache"
 
 import { getCompanyPlayerRows, getFriendLeagueRows } from "@/features/scout/api/company-store"
 import { cachedPlayers } from "@/features/scout/api/list-cache"
+import { groupCompanies } from "@/features/scout/helpers/company-groups"
 import { isListedCompany } from "@/features/scout/helpers/company-listing"
-import {
-  companyLogo,
-  companyName,
-  companyNames,
-  handleRoot,
-  pickCompanyLabel,
-  pickCompanyOrg
-} from "@/features/scout/helpers/company-name"
+import { companyLogo, companyNames, pickCompanyLabel } from "@/features/scout/helpers/company-name"
 import { canSeeCompanyRace } from "@/features/scout/helpers/company-race"
 import { daysLeft, monthStart, rankMembers } from "@/features/scout/helpers/league-month"
 import { companySlugSchema } from "@/features/scout/schemas/league.schema"
@@ -46,7 +40,7 @@ import { usesSampleData } from "@/env.server"
  * twice an hour, for every server through the shared cache.
  */
 const DATA_MS = 30 * 60_000
-const SHARED_KEY = "company-leagues:v7"
+const SHARED_KEY = "company-leagues:v8"
 
 const playerSchema = z.object({
   githubId: z.number().nullable(),
@@ -79,65 +73,25 @@ const dataSchema = z.object({
 })
 
 type CompanyData = z.infer<typeof dataSchema>
-type DataPlayer = z.infer<typeof playerSchema>
 
 const nextMonth = (month: string) => monthStart(new Date(`${month}T00:00:00Z`), 1)
 
-/** Groups players by the company their GitHub field names; small companies are kept for their profiles. */
+/** Every company league's people this month, small companies kept for their profiles, and the friend leagues. */
 async function loadData(month: string): Promise<CompanyData> {
   const next = nextMonth(month)
   // One after the other: the pooler connection can't take overlapping queries.
   const players = await getCompanyPlayerRows(month, next)
   const friends = await getFriendLeagueRows(month, next, FRIEND_LEAGUE_PUBLIC_MIN)
-  const groups = new Map<
-    string,
-    { labels: string[]; orgs: (string | null)[]; players: DataPlayer[] }
-  >()
-  const people: Record<string, string> = {}
-  for (const player of players) {
-    people[player.login.toLowerCase()] = player.company
-    const company = companyName(player.company)
-    if (!company) continue
-    const group = groups.get(company.slug) ?? { labels: [], orgs: [], players: [] }
-    group.labels.push(company.label)
-    group.orgs.push(company.org)
-    group.players.push({ githubId: player.githubId, login: player.login, points: player.points })
-    groups.set(company.slug, group)
-  }
-  // Only companies whose people link to one GitHub account: a name alone can be a guess ("Red Hat") or a
-  // firm no one would recognise, and the account gives the league a logo and a page to check it against.
-  const linked = [...groups].flatMap(([slug, group]) => {
-    const org = pickCompanyOrg(group.orgs)
-    const aliases: string[] = []
-    return org ? [{ slug, org, group, aliases }] : []
-  })
-  const byRoot = new Map(
-    linked.flatMap((company) => {
-      const root = handleRoot(company.slug)
-      return root ? [[root, company] as const] : []
-    })
+  const people = Object.fromEntries(
+    players.map((player) => [player.login.toLowerCase(), player.company])
   )
-  // People who forgot the @ (`Acme` beside `@acmecom`) join that league, unless their name has an account of its own.
-  for (const [slug, group] of groups) {
-    const company = byRoot.get(slug.replace(/-/g, ""))
-    if (!company || company.slug === slug || group.orgs.some((org) => org !== null)) continue
-    company.group.labels.push(...group.labels)
-    company.group.players.push(...group.players)
-    company.aliases.push(slug)
-  }
-  return {
-    at: Date.now(),
-    month,
-    companies: linked.map(({ slug, org, group, aliases }) => ({
-      slug,
-      name: pickCompanyLabel(group.labels),
-      org,
-      aliases,
-      players: group.players
-    })),
-    people,
-    friends
-  }
+  const companies = groupCompanies(
+    players.map((player) => ({
+      company: player.company,
+      player: { githubId: player.githubId, login: player.login, points: player.points }
+    }))
+  )
+  return { at: Date.now(), month, companies, people, friends }
 }
 
 let local: CompanyData | null = null
@@ -384,9 +338,12 @@ const findPlayerLeague = createServerOnlyFn(
     login: string,
     ownRace: boolean
   ): Promise<PlayerCompanyLeague | null> => {
-    const company = data.companies.find((row) =>
-      row.players.some((player) => player.login.toLowerCase() === login)
-    )
+    // Their first company with a league, in the order their GitHub field names them.
+    const company = companyNames(data.people[login])
+      .map((name) =>
+        data.companies.find((row) => row.slug === name.slug || row.aliases.includes(name.slug))
+      )
+      .find((row) => row?.players.some((player) => player.login.toLowerCase() === login))
     if (!company) return null
     const found = await findCompanyLeague(company.slug)
     if (!found) return null
