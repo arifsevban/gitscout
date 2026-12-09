@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start"
 import { getRequestIP } from "@tanstack/react-start/server"
 
+import { requestIsBot } from "@/lib/bot-id"
+import { purgePlayerPages } from "@/lib/cdn-cache"
 import { ipBucket, UNKNOWN_IP_BUCKET } from "@/helpers/ip-bucket"
 
 import { fetchPlayerFacts } from "@/features/scout/api/fetch-player-facts.api"
@@ -45,7 +47,7 @@ function classifyLookupFailure(error: unknown): LookupFailure {
   if (!(error instanceof Error)) return "costly"
   // Saatlik sınırın ve IP sınırının kendi hataları: nedeni yok, GitHub'a gidilmedi.
   if (error.message === "github:rate-limit" && error.cause === undefined) return "free"
-  if (error.message === "limit:ip-lookups") return "free"
+  if (error.message === "limit:ip-lookups" || error.message === "bot:blocked") return "free"
   const { cause } = error
   if (!(cause instanceof GithubError)) return "costly"
   if (cause.kind === "not-found") return "not-found"
@@ -89,6 +91,7 @@ async function findPlayer(username: string): Promise<ScoredPlayer | null> {
 async function createPlayer(
   username: string,
   lookupBucket: string,
+  isBot: Promise<boolean>,
   onStage?: (stage: ScoutingStage) => void
 ): Promise<ScoredPlayer> {
   const existing = await findPlayer(username)
@@ -97,6 +100,9 @@ async function createPlayer(
 
   // Aynı ad için süren sorguya katılan istek aşama bildirimi almaz; yalnızca sonucu bekler.
   return lookups.run(username.toLowerCase(), async () => {
+    // Opening a card that exists never needs the browser check; only a new GitHub lookup does, so a blocked
+    // check script at worst stops someone adding a card, not reading one.
+    if (await isBot) throw new Error("bot:blocked")
     if ((await countRecentPlayers()) + lookups.recentFailures() >= NEW_PLAYERS_PER_HOUR) {
       throw new Error("github:rate-limit")
     }
@@ -116,6 +122,8 @@ async function createPlayer(
       facts
     })
     markListStale()
+    // A visit before the card existed may have left a cached "not found" page under this name.
+    await purgePlayerPages([player.login], "delete")
     return player
   })
 }
@@ -123,7 +131,8 @@ async function createPlayer(
 export const addPlayer = createServerFn({ method: "POST" })
   .validator(addPlayerSchema)
   .handler(
-    async ({ data }): Promise<ScoredPlayer> => await createPlayer(data.username, requestIpBucket())
+    async ({ data }): Promise<ScoredPlayer> =>
+      await createPlayer(data.username, requestIpBucket(), requestIsBot())
   )
 
 /**
@@ -142,7 +151,7 @@ export const addPlayerStream = createServerFn({ method: "POST" })
       signal.wake?.()
     }
 
-    const task = createPlayer(data.username, requestIpBucket(), (stage) =>
+    const task = createPlayer(data.username, requestIpBucket(), requestIsBot(), (stage) =>
       push({ type: "stage", ...stage })
     )
       .then((player) => push({ type: "done", player }))

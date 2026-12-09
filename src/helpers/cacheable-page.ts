@@ -16,12 +16,46 @@ const PLAYER_PAGE_SECONDS = 31 * DAY_SECONDS
 const LIST_PAGE_SECONDS = 7 * DAY_SECONDS
 /** Text pages change only with a deploy, which starts the CDN afresh anyway. */
 const TEXT_PAGE_SECONDS = 30 * DAY_SECONDS
+/**
+ * A profile or duel that doesn't exist yet. Kept briefly so a crawler walking made-up names doesn't reach the
+ * server each time; adding the card takes it out by tag, so its owner never sees the old "not found".
+ */
+export const MISSING_PAGE_SECONDS = 60 * 60
 
 const PLAYER_PAGE = /^(?:\/tr)?\/u\/([^/]+)(?:\/recap)?\/?$/
 const DUEL_PAGE = /^(?:\/tr)?\/vs\/([^/]+)\/([^/]+)\/?$/
 const LIST_PAGE =
   /^(?:\/tr)?(?:\/|\/leaderboard|\/top(?:\/[^/]+)?|\/vs|\/special-cards|\/hall-of-fame|\/github-stars|\/league\/c\/[^/]+)?\/?$/
 const TEXT_PAGE = /^(?:\/tr)?\/(?:about|privacy|rating)\/?$/
+
+/** Query keys the leaderboard reads (`leaderboardSearchSchema`), plus the home page's `top`. */
+const LEADERBOARD_SEARCH_KEYS = [
+  "q",
+  "pos",
+  "rarity",
+  "country",
+  "language",
+  "program",
+  "verified",
+  "hof",
+  "cols",
+  "hide",
+  "sort",
+  "dir",
+  "limit",
+  "top"
+] as const
+
+/**
+ * The query keys each kept page reads, from its route's `validateSearch`; every other key only splits the CDN
+ * cache. Pages missing here read none. A test checks these lists against the schemas.
+ */
+const SEARCH_KEYS: ReadonlyArray<{ path: RegExp; keys: readonly string[] }> = [
+  { path: /^(?:\/tr)?(?:\/|\/leaderboard)?\/?$/, keys: LEADERBOARD_SEARCH_KEYS },
+  { path: /^(?:\/tr)?\/vs\/?$/, keys: ["left", "challenge"] },
+  { path: /^(?:\/tr)?\/special-cards\/?$/, keys: ["team"] },
+  { path: /^(?:\/tr)?\/u\/[^/]+\/recap\/?$/, keys: ["year", "s"] }
+]
 
 /** Must match `playerCacheTag` in `@/lib/cdn-cache`: helpers don't import from `lib`. */
 const playerTag = (login: string) => `player-${login.toLowerCase()}`
@@ -37,4 +71,40 @@ export function pageCachePolicy(pathname: string): PageCachePolicy | null {
   if (LIST_PAGE.test(pathname)) return { maxAgeSeconds: LIST_PAGE_SECONDS, tags: [] }
   if (TEXT_PAGE.test(pathname)) return { maxAgeSeconds: TEXT_PAGE_SECONDS, tags: [] }
   return null
+}
+
+/** The query keys the kept page at `pathname` reads, or `null` for a page that is never kept. */
+export function pageSearchKeys(pathname: string): readonly string[] | null {
+  if (!pageCachePolicy(pathname)) return null
+  return SEARCH_KEYS.find((entry) => entry.path.test(pathname))?.keys ?? []
+}
+
+const searchKey = (part: string) => {
+  const raw = part.split("=", 1)[0] ?? ""
+  try {
+    return decodeURIComponent(raw.replace(/\+/g, " "))
+  } catch {
+    // A broken escape can't be one of the page's keys.
+    return null
+  }
+}
+
+/**
+ * The same address without the query keys its page doesn't read (`?utm_source=`, `?fbclid=`, `?x=1`), or `null`
+ * when nothing needs dropping. Each distinct query is its own CDN entry, so a random one would otherwise reach
+ * the server every time. The kept part is copied as written, so it matches the links the site makes itself.
+ */
+export function withoutUnknownSearch(url: URL): URL | null {
+  if (!url.search) return null
+  const keys = pageSearchKeys(url.pathname)
+  if (!keys) return null
+  const parts = url.search.slice(1).split("&")
+  const kept = parts.filter((part) => {
+    const key = searchKey(part)
+    return key !== null && keys.includes(key)
+  })
+  if (kept.length === parts.length) return null
+  const clean = new URL(url)
+  clean.search = kept.length > 0 ? `?${kept.join("&")}` : ""
+  return clean
 }

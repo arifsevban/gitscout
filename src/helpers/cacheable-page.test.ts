@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { pageCachePolicy } from "@/helpers/cacheable-page"
+import { pageCachePolicy, withoutUnknownSearch } from "@/helpers/cacheable-page"
 
 const DAY = 24 * 60 * 60
 
@@ -64,5 +64,30 @@ describe("pageCachePolicy", () => {
     "/trx"
   ])("never keeps %s", (path) => {
     expect(pageCachePolicy(path)).toBeNull()
+  })
+})
+
+describe("withoutUnknownSearch", () => {
+  const clean = (address: string) => withoutUnknownSearch(new URL(address, "https://gitscout.io"))
+
+  it.each([
+    "/u/torvalds",
+    "/leaderboard?sort=ovr&pos=frontend,backend",
+    "/vs?left=a&challenge=1",
+    "/settings?x=1"
+  ])("leaves %s alone", (address) => {
+    expect(clean(address)).toBeNull()
+  })
+
+  it.each([
+    ["/u/torvalds?utm_source=x", "/u/torvalds"],
+    ["/tr?fbclid=abc&top=world", "/tr?top=world"],
+    ["/leaderboard?pos=frontend,backend&x=1", "/leaderboard?pos=frontend,backend"],
+    ["/vs/a/b?ref=readme", "/vs/a/b"],
+    ["/about?%E0=1", "/about"],
+    ["/tr/u/torvalds/recap?s=languages&v=2", "/tr/u/torvalds/recap?s=languages"]
+  ])("moves %s to %s", (address, expected) => {
+    const url = clean(address)
+    expect(url && `${url.pathname}${url.search}`).toBe(expected)
   })
 })

@@ -12,6 +12,7 @@ vi.mock("@/lib/analytics", () => ({ trackEvent: (...args: unknown[]) => trackEve
 // The stream the server sends: scouting stages for a new card, then the saved card.
 let streamed: unknown[] = []
 vi.mock("@/features/scout/api/add-player.functions", () => ({
+  addPlayer: {},
   addPlayerStream: () =>
     Promise.resolve(
       (async function* () {

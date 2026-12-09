@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/analytics"
 
 import { addPlayerStream } from "@/features/scout/api/add-player.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
+import { useBotProtection } from "@/features/scout/hooks/use-bot-protection"
 import type { ScoutingStage } from "@/features/scout/types/add-player.types"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 
@@ -33,6 +34,7 @@ type UseAddPlayerOptions = {
  */
 export function useAddPlayer({ source, onStage }: UseAddPlayerOptions) {
   const queryClient = useQueryClient()
+  useBotProtection()
   return useMutation({
     mutationFn: async (username: string): Promise<ScoredPlayer> => {
       const events = await addPlayerStream({ data: { username }, fetch: fetchWithRateLimit })
