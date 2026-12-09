@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 
 import { siteConfig } from "@/config/site.config"
@@ -55,7 +55,9 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
 
 function PlayerPage() {
   const { username } = Route.useParams()
-  return <PlayerDetail username={username} />
+  // The local replay button sets a new value, which remounts the profile so its reveal plays again.
+  const replay = useLocation({ select: (location) => location.state.revealReplay })
+  return <PlayerDetail key={replay} username={username} />
 }
 
 function PlayerNotFound() {

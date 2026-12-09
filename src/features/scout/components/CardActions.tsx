@@ -24,6 +24,7 @@ import { XDark } from "@/components/ui/svgs/xDark"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ChallengeButton } from "@/features/scout/components/ChallengeButton"
 import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
+import { RevealReplayButton } from "@/features/scout/components/RevealReplayButton"
 import { DUEL_SLOT_CLASS } from "@/features/scout/constants/card-actions.constants"
 import { shareOnLinkedIn } from "@/features/scout/helpers/linkedin-share-url"
 import { prefersReducedMotion } from "@/features/scout/helpers/prefers-reduced-motion"
@@ -192,6 +193,8 @@ export function CardActions({
           {m.duel_button()}
         </Link>
       )}
+      {/* For testing the reveal; never part of a production build. */}
+      {import.meta.env.DEV ? <RevealReplayButton /> : null}
     </div>
   )
 }
