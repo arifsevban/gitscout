@@ -7,6 +7,7 @@ const ERROR_MESSAGES = {
   "github:request": m.error_github_request,
   "limit:too-many-requests": m.error_too_many_requests,
   "limit:ip-lookups": m.error_ip_lookups,
+  "bot:blocked": m.error_bot_blocked,
   "sample:read-only": m.error_sample_read_only,
   "account:signed-out": m.error_signed_out,
   "account:not-eligible": m.owner_not_eligible,

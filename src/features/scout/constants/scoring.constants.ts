@@ -17,10 +17,10 @@ export const NEW_PLAYERS_PER_HOUR = 300
 
 /**
  * Tek bir IP'nin (IPv6'da /64 bloğunun) GitHub'a gidebilecek yeni kart sorgusu. Kayıtlı kartı açmak sayılmaz.
- * Kart başına ~9 puanla saatte 20 sorgu ~180 puan eder; tek kişi saatlik ortak sınırı tek başına dolduramaz.
+ * Gerçek bir kişi en fazla birkaç kart ekler; günde 10 yeni sorgu bunu karşılar, toplu sahte kartı durdurur.
  * Vercel Firewall ayrıca IP başına 10 dakikada 8 kart ekleme isteğine izin verir.
  */
-export const NEW_LOOKUPS_PER_IP = { hour: 20, day: 50 } as const
+export const NEW_LOOKUPS_PER_IP = { hour: 10, day: 10 } as const
 
 /**
  * Bulunamayan kullanıcı adı bu süre boyunca GitHub'a yeniden sorulmaz. Kısa tutulur: az önce açılan ya da

@@ -1,6 +1,6 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start"
 
-import { pageCachePolicy } from "@/helpers/cacheable-page"
+import { MISSING_PAGE_SECONDS, pageCachePolicy } from "@/helpers/cacheable-page"
 
 /**
  * Baseline security headers (parity with the Next.js template's `headers()`).
@@ -32,18 +32,22 @@ const pageCacheMiddleware = createMiddleware().server(async ({ next, request }) 
   const isPage = response.headers.get("Content-Type")?.startsWith("text/html")
   // Vercel keeps HEAD under its own key, so monitors and link checkers stop reaching the server too.
   const isRead = request.method === "GET" || request.method === "HEAD"
-  if (!isRead || response.status !== 200 || !isPage || response.headers.has("Set-Cookie")) {
-    return result
-  }
+  if (!isRead || !isPage || response.headers.has("Set-Cookie")) return result
 
   const policy = pageCachePolicy(new URL(request.url).pathname)
-  if (policy) {
+  if (!policy) return result
+  if (response.status === 200) {
     response.headers.set(
       "Vercel-CDN-Cache-Control",
       `max-age=${policy.maxAgeSeconds}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`
     )
-    if (policy.tags.length > 0) response.headers.set("Vercel-Cache-Tag", policy.tags.join(","))
+  } else if (response.status === 404 && policy.tags.length > 0) {
+    // Only pages named after players: an unknown name is cheap to ask for and adding its card purges it.
+    response.headers.set("Vercel-CDN-Cache-Control", `max-age=${MISSING_PAGE_SECONDS}`)
+  } else {
+    return result
   }
+  if (policy.tags.length > 0) response.headers.set("Vercel-Cache-Tag", policy.tags.join(","))
 
   return result
 })
