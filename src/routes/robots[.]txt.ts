@@ -2,15 +2,14 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { siteConfig } from "@/config/site.config"
 
+import { robotsTxt } from "@/helpers/robots-txt"
+
 export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const body = `User-agent: *
-Allow: /
-
-Sitemap: ${siteConfig.url}/sitemap.xml
-`
+        // English is served without a prefix.
+        const body = robotsTxt(siteConfig.url, ["", "/tr"])
 
         return new Response(body, {
           headers: {
