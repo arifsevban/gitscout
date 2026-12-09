@@ -31,4 +31,11 @@ describe("revealStats", () => {
   it("shows the real values when the score is zero", () => {
     expect(revealStats(stats, 0, 0)).toEqual(stats)
   })
+
+  it("starts from a floor, never above a stat's own value", () => {
+    const start = revealStats(stats, 0, 75, { from: 20 })
+    expect(Object.values(start).map((stat) => stat.value)).toEqual([20, 20, 20, 20, 0, 20])
+    expect(revealStats(stats, 50, 100, { from: 20 }).act.value).toBe(50)
+    expect(revealStats(stats, 75, 75, { from: 20 })).toEqual(stats)
+  })
 })

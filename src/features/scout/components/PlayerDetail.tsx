@@ -67,6 +67,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 const CELEBRATED_RARITIES = new Set(["silver", "gold", "icon"])
 /** The score starts counting once the card has finished turning. */
 const REVEAL_COUNT_DELAY_MS = 900
+/** Where each radar axis starts during the reveal, on the 0–100 scale. */
+const RADAR_REVEAL_FROM = 20
 
 /** Anchor for the share menu's README badge item. */
 const README_BADGE_ID = "readme-badge"
@@ -134,6 +136,11 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
   // The six stats and the radar climb with the score so they don't give it away either.
   const shownStats =
     revealing && !birthday ? revealStats(player.stats, revealOvr, cardPlayer.ovr) : player.stats
+  // The radar grows out of its 20% ring rather than a single dot.
+  const radarStats =
+    revealing && !birthday
+      ? revealStats(player.stats, revealOvr, cardPlayer.ovr, { from: RADAR_REVEAL_FROM })
+      : player.stats
   const shownCard =
     revealing && !birthday
       ? { ...cardPlayer, ovr: revealOvr, rarity: computeRarity(revealOvr), stats: shownStats }
@@ -277,7 +284,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             </h2>
             {/* Radar and repos side by side at equal height. */}
             <div className="grid gap-6 lg:grid-cols-2">
-              <StatRadar stats={shownStats} />
+              <StatRadar stats={radarStats} />
               <TopRepos login={player.login} repos={player.topRepos} />
             </div>
           </section>
