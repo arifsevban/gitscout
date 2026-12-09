@@ -9,7 +9,9 @@ import { getCurrentViewer } from "@/lib/auth.functions"
 
 import { fetchCalendars } from "@/features/scout/api/get-github-data.api"
 import {
+  areMonthPointsFinal,
   claimStaleMonths,
+  getLeagueChampions,
   getLeagueRow,
   getLeaguesOf,
   getMonthPoints,
@@ -17,6 +19,7 @@ import {
   insertLeagueMember,
   removeLeague,
   removeLeagueMember,
+  saveLeagueChampions,
   saveMonthPoints
 } from "@/features/scout/api/league-store"
 import type { LeagueRow } from "@/features/scout/api/league-store"
@@ -29,6 +32,7 @@ import {
   monthEnd,
   monthPoints,
   monthStart,
+  monthTitles,
   rankMembers
 } from "@/features/scout/helpers/league-month"
 import { createLeagueSchema, leagueCodeSchema } from "@/features/scout/schemas/league.schema"
@@ -86,6 +90,37 @@ const cachedPoints = (code: string, members: Member[], month: string, now: Date)
     loadPoints(members, month, now)
   )
 
+/**
+ * Writes last month's title the first time the league is opened after its points closed for good: a day after
+ * the month, once every competitor's points were fetched since. Before that the page shows the live result.
+ */
+const recordChampions = createServerOnlyFn(
+  async (
+    code: string,
+    month: string,
+    competitors: Member[],
+    winners: { githubId: number; points: number | null }[],
+    now: Date
+  ): Promise<boolean> => {
+    const finalAfter = new Date(monthEnd(month).getTime() + DAY_MS)
+    if (now < finalAfter || winners.length === 0) return false
+    try {
+      const ids = competitors.map((member) => member.githubId)
+      if (!(await areMonthPointsFinal(ids, month, finalAfter))) return false
+      await saveLeagueChampions(
+        code,
+        month,
+        winners.map((winner) => ({ githubId: winner.githubId, points: winner.points ?? 0 }))
+      )
+      return true
+    } catch (error) {
+      // The live result still shows; the next visit tries to record it again.
+      console.error("[league] could not record champions", error)
+      return false
+    }
+  }
+)
+
 /** Who takes over if the founder leaves: the oldest other member, as `removeLeagueMember` picks. */
 const successorOf = (row: LeagueRow, nameOf: (login: string) => string) => {
   const next = row.members.find((member) => member.login !== row.ownerLogin)
@@ -108,8 +143,28 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
   // One after the other: the pooler connection can't take overlapping queries.
   const points = await cachedPoints(code.data, row.members, month, now)
   const lastPoints = await cachedPoints(code.data, veterans, lastMonth, now)
-  const players = await findListPlayers(row.members.map((member) => member.login))
+  const titles = await getLeagueChampions(code.data)
+  const live = champions(
+    veterans.map(({ githubId, login }) => ({
+      githubId,
+      login,
+      points: lastPoints.get(githubId) ?? null
+    }))
+  )
+  const recorded = titles.some((title) => title.month === lastMonth)
+  // Once recorded, last month's title stays even if its winner leaves the league.
+  const lastTitles =
+    recorded || !(await recordChampions(code.data, lastMonth, veterans, live, now))
+      ? titles
+      : [...live.map(({ login }) => ({ month: lastMonth, login })), ...titles]
+  const players = await findListPlayers([
+    ...new Set([
+      ...row.members.map((member) => member.login),
+      ...titles.flatMap((title) => (title.login ? [title.login] : []))
+    ])
+  ])
   const nameOf = (login: string) => players.get(login)?.name ?? login
+  const history = monthTitles(lastTitles, nameOf)
   return {
     code: code.data,
     name: row.name,
@@ -124,9 +179,11 @@ export const findLeague = createServerOnlyFn(async (input: string): Promise<Leag
         return player ? [{ login, player, points: points.get(githubId) ?? null }] : []
       })
     ),
-    champions: champions(
-      veterans.map(({ githubId, login }) => ({ login, points: lastPoints.get(githubId) ?? null }))
-    ).map(({ login }) => nameOf(login))
+    champions:
+      history.find((title) => title.month === lastMonth)?.names ??
+      live.map(({ login }) => nameOf(login)),
+    // Last month already has its own line above the list.
+    pastChampions: history.filter((title) => title.month !== lastMonth)
   }
 })
 

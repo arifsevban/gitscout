@@ -6,6 +6,7 @@ import {
   monthEnd,
   monthPoints,
   monthStart,
+  monthTitles,
   rankMembers
 } from "@/features/scout/helpers/league-month"
 
@@ -70,5 +71,37 @@ describe("champions", () => {
   it("has none when nobody scored or one person was alone", () => {
     expect(champions([{ points: 0 }, { points: null }])).toEqual([])
     expect(champions([{ points: 50 }])).toEqual([])
+  })
+})
+
+describe("monthTitles", () => {
+  const nameOf = (login: string) => login.toUpperCase()
+
+  it("groups shared titles under their month, newest month first", () => {
+    expect(
+      monthTitles(
+        [
+          { month: "2026-12-01", login: "ada" },
+          { month: "2027-01-01", login: "bob" },
+          { month: "2026-12-01", login: "cem" }
+        ],
+        nameOf
+      )
+    ).toEqual([
+      { month: "2027-01-01", names: ["BOB"] },
+      { month: "2026-12-01", names: ["ADA", "CEM"] }
+    ])
+  })
+
+  it("leaves out a month whose winners can't be shown any more", () => {
+    expect(
+      monthTitles(
+        [
+          { month: "2026-12-01", login: null },
+          { month: "2027-01-01", login: "bob" }
+        ],
+        nameOf
+      )
+    ).toEqual([{ month: "2027-01-01", names: ["BOB"] }])
   })
 })

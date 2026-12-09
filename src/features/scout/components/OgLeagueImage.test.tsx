@@ -24,7 +24,8 @@ function league(count: number, full = false): League {
     daysLeft: 28,
     full,
     members: Array.from({ length: count }, (_, index) => member(index + 1, 100 - index)),
-    champions: []
+    champions: [],
+    pastChampions: []
   }
 }
 

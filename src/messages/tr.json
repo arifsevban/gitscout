@@ -1148,6 +1148,7 @@
   "league_points_pending": "puan bekleniyor",
   "league_leader": "Şu an lider",
   "league_last_champion": "Geçen ayın şampiyonu: {name}",
+  "league_past_champions": "Geçmiş şampiyonlar",
   "league_empty_seat": "Boş yer",
   "league_rules": "Puan: gün başına en çok 10 katkı. Eşitlikte genel puanı düşük olan üstte yer alır. Günler GitHub'daki yerel tarihine göre sayılır. Her ayın 1'inde (UTC) sıfırlanır. Genel puanını etkilemez.",
   "league_invite": "Arkadaşını lige davet et",

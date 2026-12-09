@@ -12,7 +12,11 @@ import {
 
 import { getDb } from "@/lib/db"
 
-import { sampleLeagueRow, sampleMonthPoints } from "@/features/scout/api/sample-store"
+import {
+  sampleLeagueChampions,
+  sampleLeagueRow,
+  sampleMonthPoints
+} from "@/features/scout/api/sample-store"
 import type { MyLeague } from "@/features/scout/types/league.types"
 import { usesSampleData } from "@/env.server"
 
@@ -289,4 +293,85 @@ export async function getMonthPoints(
     `
   )
   return new Map(rows.map((row) => [row.github_id, row.points]))
+}
+
+/**
+ * Whether every one of these members' points for the month were fetched after it closed for good, so a title
+ * written from them never changes. A member GitHub hasn't answered for keeps the month open.
+ */
+export async function areMonthPointsFinal(
+  githubIds: number[],
+  month: string,
+  finalAfter: Date
+): Promise<boolean> {
+  if (usesSampleData || githubIds.length === 0) return false
+  const sql = getDb()
+  const [row] = countSchema.parse(
+    await sql`
+      select count(*) from unnest(string_to_array(${githubIds.join(",")}, ',')::bigint[]) as id
+      left join account_months t on t.github_id = id and t.month = ${month}::date
+      where t.fetched_at is null or t.fetched_at < ${finalAfter}::timestamptz
+    `
+  )
+  return (row?.count ?? 1) === 0
+}
+
+export type LeagueChampionRow = {
+  /** First day of the month, YYYY-MM-DD. */
+  month: string
+  githubId: number
+  /** Null when the account's login passed to someone else: the title can't be shown under it. */
+  login: string | null
+  points: number
+}
+
+/** Every title a league has recorded, newest month first. */
+export async function getLeagueChampions(code: string): Promise<LeagueChampionRow[]> {
+  if (usesSampleData) return sampleLeagueChampions(code)
+  const sql = getDb()
+  const rows = z
+    .array(
+      z.object({
+        month: z.string(),
+        github_id: z.coerce.number(),
+        login: z.string().nullable(),
+        points: z.number()
+      })
+    )
+    .parse(
+      await sql`
+        select to_char(c.month, 'YYYY-MM-DD') as month, c.github_id, a.login, c.points
+        from league_champions c join accounts a on a.github_id = c.github_id
+        where c.code = ${code}
+        order by c.month desc, c.github_id
+      `
+    )
+  return rows.map((row) => ({
+    month: row.month,
+    githubId: row.github_id,
+    login: row.login,
+    points: row.points
+  }))
+}
+
+/** Writes a month's title once; a second writer for the same month changes nothing. */
+export async function saveLeagueChampions(
+  code: string,
+  month: string,
+  winners: readonly { githubId: number; points: number }[]
+): Promise<void> {
+  if (usesSampleData || winners.length === 0) return
+  const sql = getDb()
+  await sql`
+    insert into league_champions (code, month, github_id, points)
+    select ${code}, ${month}::date, v.github_id, v.points::smallint
+    from unnest(
+      string_to_array(${winners.map((winner) => winner.githubId).join(",")}, ',')::bigint[],
+      string_to_array(${winners.map((winner) => winner.points).join(",")}, ',')::int[]
+    ) as v(github_id, points)
+    where not exists (
+      select 1 from league_champions c where c.code = ${code} and c.month = ${month}::date
+    )
+    on conflict do nothing
+  `
 }

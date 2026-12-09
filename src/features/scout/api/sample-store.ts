@@ -92,6 +92,25 @@ export function sampleLeagueRow(code: string) {
   }
 }
 
+/** Two recorded months before last month, so the sample league shows its history. */
+export function sampleLeagueChampions(code: string) {
+  if (code !== SAMPLE_LEAGUE.code) return []
+  const now = new Date()
+  return [2, 3].flatMap((back, index) => {
+    const winner = SAMPLE_PLAYERS[index]
+    return winner
+      ? [
+          {
+            month: monthStart(now, -back),
+            githubId: winner.githubId,
+            login: winner.login,
+            points: 200 - index * 10
+          }
+        ]
+      : []
+  })
+}
+
 export function sampleMonthPoints(
   githubIds: readonly number[],
   month: string

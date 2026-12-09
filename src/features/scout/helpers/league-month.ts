@@ -55,3 +55,23 @@ export function champions<T extends { points: number | null }>(members: readonly
   const top = Math.max(...scored.map((member) => member.points ?? 0))
   return scored.filter((member) => member.points === top)
 }
+
+/**
+ * Recorded titles grouped by month, newest first, with the names to show. A month whose winners can't be shown
+ * any more (their login passed to someone else) is left out.
+ */
+export function monthTitles(
+  rows: readonly { month: string; login: string | null }[],
+  nameOf: (login: string) => string
+): { month: string; names: string[] }[] {
+  const months = new Map<string, string[]>()
+  for (const row of rows) {
+    const names = months.get(row.month) ?? []
+    if (row.login) names.push(nameOf(row.login))
+    months.set(row.month, names)
+  }
+  return [...months]
+    .filter(([, names]) => names.length > 0)
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([month, names]) => ({ month, names }))
+}
