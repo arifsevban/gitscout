@@ -77,7 +77,7 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2">
+    <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3">
       {/* Grows to take up whatever height the badge leaves, so both columns end on the same line. */}
       <div className="flex flex-col sm:max-lg:col-span-2 lg:flex-1">
         <ProfileCta player={player} viewerLogin={viewer?.login ?? null} />

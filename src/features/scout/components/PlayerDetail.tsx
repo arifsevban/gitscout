@@ -315,7 +315,8 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
         <ProfileMentors stats={player.stats} mentors={player.mentors} />
         <DreamTeamSection owner={player} players={player.dreamTeam} />
         {/* The badge serves the profile's owner; the side column changes with who is viewing. */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* The same gap as between the side column's cards, so the badge reads as one more of them. */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-3">
           <ReadmeBadgeSection
             id={README_BADGE_ID}
             player={player}
