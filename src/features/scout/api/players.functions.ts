@@ -14,7 +14,7 @@ import { cachedFrozenSeason, cachedSeasonFacts } from "@/features/scout/api/seas
 import { freezeSeason } from "@/features/scout/api/season-freeze.api"
 import { getSeasonFacts } from "@/features/scout/api/season-store"
 import { benchmarkPool, computeBenchmarks } from "@/features/scout/helpers/benchmarks"
-import { toListPlayer } from "@/features/scout/helpers/list-player"
+import { toListPlayer, withLiveEntry } from "@/features/scout/helpers/list-player"
 import { profileRise } from "@/features/scout/helpers/profile-rise"
 import { computeRanking } from "@/features/scout/helpers/score-player"
 import { computeSeason, SEASON_YEAR, seasonStanding } from "@/features/scout/helpers/season"
@@ -83,9 +83,9 @@ export const getPlayer = createServerFn({ method: "GET" })
     const { rises } = await cachedRises()
     const { ratings } = await cachedSnapshotRatings()
     const mixes = await cachedLanguageMixes()
-    const all = list.players
-    const byLogin = new Map(all.map((entry) => [entry.login.toLowerCase(), entry]))
-    const card = byLogin.get(player.login.toLowerCase()) ?? toListPlayer(player)
+    const { players: all, entry } = withLiveEntry(list.players, player)
+    const byLogin = new Map(all.map((listed) => [listed.login.toLowerCase(), listed]))
+    const card = entry ?? toListPlayer(player)
     const mentors = seasonMentors(card, all, mixes)
     const pool = benchmarkPool(player, all)
     return {
@@ -140,14 +140,13 @@ export const loadSeasonReport = createServerOnlyFn(
     if (year !== SEASON_YEAR && !closed) throw notFound()
     // The list and the profile groups are shared copies: a listed player costs no card read here.
     const list = await cachedList()
-    const key = username.data.toLowerCase()
-    const self = list.players.find((entry) => entry.login.toLowerCase() === key)
     const [profile, stored] = await Promise.all([
       cachedProfile(username.data, list),
       closed ? cachedFrozenSeason(username.data, year) : null
     ])
     const player = profile?.player
     if (!player) throw notFound()
+    const { players: all, entry: self } = withLiveEntry(list.players, player)
     let frozen = stored
     if (closed && !frozen) {
       try {
@@ -168,7 +167,6 @@ export const loadSeasonReport = createServerOnlyFn(
     const source = frozen ? frozenSeasonFacts(frozen) : facts
     const season = source ? computeSeason(source, year) : null
     if (!source || !season) throw notFound()
-    const all = list.players
     // Everyone's biggest languages with their shares, shared and read every few hours: the mentor match.
     const mixes = await cachedLanguageMixes()
     const fieldRank = seasonFieldRank(self ?? toListPlayer(player), all)

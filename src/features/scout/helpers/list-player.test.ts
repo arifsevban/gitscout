@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { toListPlayer } from "@/features/scout/helpers/list-player"
-import type { ScoredPlayer } from "@/features/scout/types/player.types"
+import { toListPlayer, withLiveEntry } from "@/features/scout/helpers/list-player"
+import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 
 const stat = (key: string, value: number) => ({
   key,
@@ -38,5 +38,31 @@ describe("liste oyuncusu", () => {
     const light = toListPlayer(full)
     expect(light).toMatchObject({ login: "ada", ovr: 80, ovrExact: 80.4, rarity: "gold" })
     expect(light.badges).toEqual(full.badges)
+  })
+})
+
+describe("withLiveEntry", () => {
+  const stale = {
+    ...toListPlayer(full),
+    login: "Ada",
+    country: "US",
+    languages: ["TypeScript"]
+  } as ListPlayer
+  const other = { ...toListPlayer(full), login: "bob", country: "DE" } as ListPlayer
+  const live = { ...full, country: "TR" } as ScoredPlayer
+
+  it("replaces the player's stale list entry with the live card", () => {
+    const { players, entry } = withLiveEntry([other, stale], live)
+    expect(entry?.country).toBe("TR")
+    expect(players.map((player) => player.country)).toEqual(["DE", "TR"])
+  })
+
+  it("keeps the fields worked out when the list is read", () => {
+    expect(withLiveEntry([stale], live).entry?.languages).toEqual(["TypeScript"])
+  })
+
+  it("leaves the list alone for a player who isn't in it", () => {
+    const list = [other]
+    expect(withLiveEntry(list, live)).toEqual({ players: list, entry: undefined })
   })
 })
