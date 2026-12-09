@@ -14,6 +14,7 @@ import {
   parsePositions,
   parseRarities,
   parseStar,
+  parseTeam,
   parseVerified,
   serializeCountry,
   serializeHallOfFame,
@@ -21,6 +22,7 @@ import {
   serializePositions,
   serializeRarities,
   serializeStar,
+  serializeTeam,
   serializeVerified
 } from "@/features/scout/helpers/filter-params"
 import {
@@ -55,6 +57,7 @@ type Filters = {
   star: boolean
   verified: boolean
   hallOfFame: boolean
+  team: boolean
 }
 
 /**
@@ -71,7 +74,8 @@ export function useLeaderboardSearch() {
     language: parseLanguage(search.language),
     star: parseStar(search.program),
     verified: parseVerified(search.verified),
-    hallOfFame: parseHallOfFame(search.hof)
+    hallOfFame: parseHallOfFame(search.hof),
+    team: parseTeam(search.team)
   }
 
   const extraColumns = parseExtraColumns(search)
@@ -96,7 +100,8 @@ export function useLeaderboardSearch() {
         language: serializeLanguage("language" in next ? next.language : filters.language),
         program: serializeStar(next.star ?? filters.star),
         verified: serializeVerified(next.verified ?? filters.verified),
-        hof: serializeHallOfFame(next.hallOfFame ?? filters.hallOfFame)
+        hof: serializeHallOfFame(next.hallOfFame ?? filters.hallOfFame),
+        team: serializeTeam(next.team ?? filters.team)
       },
       "leaderboard_filter"
     )

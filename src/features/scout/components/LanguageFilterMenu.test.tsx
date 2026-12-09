@@ -32,7 +32,8 @@ function setupSearch(language: Language | undefined) {
       language,
       star: false,
       verified: false,
-      hallOfFame: false
+      hallOfFame: false,
+      team: false
     },
     extraColumns: [],
     hiddenColumns: [],

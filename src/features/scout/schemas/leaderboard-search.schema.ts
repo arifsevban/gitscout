@@ -94,6 +94,8 @@ export const leaderboardSearchSchema = z.object({
   verified: z.literal(1).optional().catch(undefined),
   /** Only Hall of Fame creators: `?hof=1`. */
   hof: z.literal(1).optional().catch(undefined),
+  /** Only verified owners who show their team on their card: `?team=1`. */
+  team: z.literal(1).optional().catch(undefined),
   /** Extra columns, comma separated: `?cols=prs,stars`; `none` hides them all, missing means the default. */
   cols: z.string().optional().catch(undefined),
   /** Hidden columns, comma separated: `?hide=change,role,language,stats`. */

@@ -1,6 +1,8 @@
 import type { Sql } from "postgres"
 import { z } from "zod"
 
+import { TEAMS } from "@/constants/team.constants"
+
 import { getDb } from "@/lib/db"
 
 import { COUNTRIES, HIDDEN_COUNTRY } from "@/features/scout/constants/player-country.constants"
@@ -68,7 +70,9 @@ export async function rescore(logins: string[], sql: Sql = getDb()): Promise<Sco
 /** Onay hesap tablosundan, ülke `players.country` sütunundan gelir. Puan özetine yazılmaz, her okumada eklenir. */
 export const accountColumnsSchema = z.object({
   verified: z.boolean(),
-  claimed_country: z.string().nullable()
+  claimed_country: z.string().nullable(),
+  // Only the list read selects it; the other reads leave it out and get null.
+  card_team: z.enum(TEAMS).nullable().catch(null)
 })
 
 export type AccountColumns = z.infer<typeof accountColumnsSchema>
@@ -86,6 +90,7 @@ export function withAccount<T extends ListPlayer | ScoredPlayer>(
     ...(account.verified ? { verified: true } : {}),
     // Gitscout's own badges lead so they also make the card's four badge slots.
     badges: [...gitscoutBadges(player.login), ...player.badges],
-    ...(claimedCountry ? { claimedCountry } : {})
+    ...(claimedCountry ? { claimedCountry } : {}),
+    ...(account.card_team ? { cardTeam: account.card_team } : {})
   }
 }

@@ -15,6 +15,7 @@ import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { RarityFilterChips } from "@/features/scout/components/RarityFilterChips"
 import { RoleFilterMenu } from "@/features/scout/components/RoleFilterMenu"
+import { TeamCardHint } from "@/features/scout/components/TeamCardHint"
 import { number } from "@/features/scout/helpers/player-text"
 import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-search"
 import { useLeaderboardSlice } from "@/features/scout/hooks/use-leaderboard-slice"
@@ -38,7 +39,8 @@ export function LeaderboardPage() {
     filters.language !== undefined ||
     filters.star ||
     filters.verified ||
-    filters.hallOfFame
+    filters.hallOfFame ||
+    filters.team
 
   return (
     <main
@@ -93,7 +95,8 @@ export function LeaderboardPage() {
                       language: undefined,
                       star: false,
                       verified: false,
-                      hallOfFame: false
+                      hallOfFame: false,
+                      team: false
                     })
                   }
                 >
@@ -110,6 +113,7 @@ export function LeaderboardPage() {
             <RarityFilterChips counts={facets.rarityCounts} />
             <LeaderboardResultStatus matched={slice.matched} total={facets.total} />
           </div>
+          {filters.team ? <TeamCardHint /> : null}
         </div>
       ) : null}
 

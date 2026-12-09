@@ -29,7 +29,7 @@ const players = [
     stats: { act: { value: 70 } } as ListPlayer["stats"]
   }),
   player("cem", "Cem", 85, { position: "Backend", claimedCountry: "TR" }),
-  player("deniz", "Önder Deniz", 70, { rarity: "silver" }),
+  player("deniz", "Önder Deniz", 70, { rarity: "silver", cardTeam: "besiktas" }),
   player("eda", "Eda", 60, {
     rarity: "bronze",
     stats: { act: { value: 70 } } as ListPlayer["stats"]
@@ -59,7 +59,7 @@ describe("queryLeaderboard", () => {
     expect(result.players).toMatchObject([{ login: "deniz", rank: 4 }])
   })
 
-  it("applies country, rarity and verified filters", () => {
+  it("applies country, rarity, verified and team filters", () => {
     expect(logins(queryLeaderboard(players, { ...base, country: "tr" }, "en").players)).toEqual([
       "ada",
       "cem"
@@ -70,6 +70,7 @@ describe("queryLeaderboard", () => {
     expect(logins(queryLeaderboard(players, { ...base, verified: 1 }, "en").players)).toEqual([
       "ada"
     ])
+    expect(logins(queryLeaderboard(players, { ...base, team: 1 }, "en").players)).toEqual(["deniz"])
   })
 
   it("sorts names case-insensitively", () => {
@@ -138,6 +139,7 @@ describe("leaderboardFacets", () => {
       rarityCounts: { icon: 1, gold: 2, silver: 1, bronze: 1 },
       positions: ["Frontend", "Backend"],
       hasVerified: true,
+      hasTeam: true,
       countries: [{ country: "TR", count: 2 }],
       unknownCountry: 3,
       countryTotal: 5,
