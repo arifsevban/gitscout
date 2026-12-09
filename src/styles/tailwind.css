@@ -2603,6 +2603,17 @@
     opacity: var(--glare-max, 0.6);
   }
 
+  /* Idle sway: the script moves the card every frame, so a transition would only make it lag. */
+  .card-tilt[data-idle] .card-tilt-inner {
+    transition: none;
+  }
+
+  /* Downloads keep the resting light, wherever the idle sway has moved it on screen. */
+  .scout-card[data-capturing] {
+    --card-mx: 35%;
+    --card-my: 25%;
+  }
+
   /*
    * Finishes belong to the four rarities only: celebration and team skins bring their own look, so
    * every rule below skips them.

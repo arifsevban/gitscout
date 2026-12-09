@@ -211,7 +211,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
             />
             <div className="card-lift relative">
               <div className={revealing ? "card-reveal" : undefined}>
-                <CardTilt>
+                <CardTilt idle>
                   <PlayerCard player={shownCard} ref={cardRef} occasion={shownOccasion} />
                 </CardTilt>
               </div>
