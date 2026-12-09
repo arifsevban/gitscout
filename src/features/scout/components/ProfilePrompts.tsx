@@ -33,7 +33,8 @@ type ProfilePromptsProps = {
 
 /**
  * The side column at the foot of a profile. The owner gets small cards for what to do next with their
- * account; a visitor gets the box for their own card, a duel with this one and a way to support the project.
+ * account; a visitor gets the box for their own card (their league, once signed in), a duel with this one, this
+ * month's risers and a way to support the project.
  */
 export function ProfilePrompts({ player }: ProfilePromptsProps) {
   // Who is viewing is only known in the browser; the server-rendered page is the visitor's.
@@ -92,9 +93,14 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
   return (
     // On wide screens the four cards share the badge's height equally, as on the owner's own profile.
     <div className="flex flex-col gap-4 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:gap-3 lg:*:flex-1">
-      <div className="flex flex-col sm:max-lg:col-span-2">
-        <ProfileCta player={player} viewerLogin={viewer?.login ?? null} />
-      </div>
+      {/* A signed-in visitor already knows the way to their own card; their league is the news for them. */}
+      {viewer ? (
+        <LeagueCard login={viewer.login} />
+      ) : (
+        <div className="flex flex-col sm:max-lg:col-span-2">
+          <ProfileCta player={player} />
+        </div>
+      )}
       <PromptCard
         tone="duel"
         icon={Swords}
@@ -126,8 +132,8 @@ export function ProfilePrompts({ player }: ProfilePromptsProps) {
         )}
       </PromptCard>
       <RisersCard />
-      {/* Alone on the last row of the two-column layout, it takes the whole row. */}
-      <SupportCard className="sm:max-lg:col-span-2" />
+      {/* Signed out, it's alone on the last row of the two-column layout, so it takes the whole row. */}
+      <SupportCard className={viewer ? undefined : "sm:max-lg:col-span-2"} />
     </div>
   )
 }
@@ -155,7 +161,7 @@ function RisersCard() {
 }
 
 /**
- * The owner's league card: their company's league when their GitHub profile names one, with their place in it,
+ * The viewer's league card: their company's league when their GitHub profile names one, with their place in it,
  * otherwise the friend league. The company is looked up after the page, so the friend card shows meanwhile.
  */
 function LeagueCard({ login }: { login: string }) {

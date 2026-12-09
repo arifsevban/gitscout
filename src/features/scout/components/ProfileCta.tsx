@@ -14,8 +14,6 @@ import * as m from "@/paraglide/messages.js"
 type ProfileCtaProps = {
   /** The profile being viewed: its rarity colours the count line and its ranking gives the player count. */
   player: Pick<PlayerDetail, "rarity" | "ranking">
-  /** The signed-in visitor's login: they already have a card, so the box sends them to it. */
-  viewerLogin: string | null
 }
 
 // Still drawn as the box's button, but its `::after` stretches over the box so the whole box is the one link;
@@ -29,9 +27,9 @@ const CTA_BUTTON_CLASS = cn(
 /**
  * The "get your card" box at the foot of a profile: the home hero's dots, with a
  * small fan of unrevealed cards in every rarity. It sends the visitor to the home page's form rather than
- * holding one; a signed-in visitor is sent to their own card. The duel page has a wide version holding the form, `GetYourCard`.
+ * holding one. Only visitors who aren't signed in see it. The duel page has a wide version holding the form, `GetYourCard`.
  */
-export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
+export function ProfileCta({ player }: ProfileCtaProps) {
   const lang = getLangParam()
 
   return (
@@ -51,35 +49,23 @@ export function ProfileCta({ player, viewerLogin }: ProfileCtaProps) {
             id="get-your-card-heading"
             className="font-display text-2xl font-semibold tracking-tight"
           >
-            {viewerLogin ? m.prompt_my_card_title() : m.cta_title()}
+            {m.cta_title()}
           </h2>
         </div>
         <p className="-mt-1 text-sm text-pretty text-muted-foreground">
-          {viewerLogin ? m.prompt_my_card_lead() : m.prompt_your_card_lead()}
+          {m.prompt_your_card_lead()}
         </p>
-        {viewerLogin ? (
-          <Link
-            to="/{-$lang}/u/$username"
-            params={{ lang, username: viewerLogin }}
-            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_my_card" })}
-            className={CTA_BUTTON_CLASS}
-          >
-            {m.prompt_my_card_cta()}
-            <ArrowRight aria-hidden />
-          </Link>
-        ) : (
-          <Link
-            to="/{-$lang}"
-            params={{ lang }}
-            // The home page's form reads this, so the card it makes counts as this box's.
-            state={{ cardFrom: "profile" }}
-            onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_get_card" })}
-            className={CTA_BUTTON_CLASS}
-          >
-            {m.prompt_your_card_cta()}
-            <ArrowRight aria-hidden />
-          </Link>
-        )}
+        <Link
+          to="/{-$lang}"
+          params={{ lang }}
+          // The home page's form reads this, so the card it makes counts as this box's.
+          state={{ cardFrom: "profile" }}
+          onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_get_card" })}
+          className={CTA_BUTTON_CLASS}
+        >
+          {m.prompt_your_card_cta()}
+          <ArrowRight aria-hidden />
+        </Link>
       </div>
     </section>
   )
