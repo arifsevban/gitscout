@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 
 import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
@@ -28,7 +28,6 @@ import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
 import { ProfileMentors } from "@/features/scout/components/ProfileMentors"
 import { ProfilePrompts } from "@/features/scout/components/ProfilePrompts"
-import { ProfileSetup } from "@/features/scout/components/ProfileSetup"
 import { ReadmeBadgeSection } from "@/features/scout/components/ReadmeBadgeSection"
 import { RecapPreviewPanel } from "@/features/scout/components/RecapPreviewPanel"
 import { RemoveCardLink } from "@/features/scout/components/RemoveCardLink"
@@ -63,6 +62,13 @@ import { useProfileSetupOffer } from "@/features/scout/hooks/use-profile-setup-o
 import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
+
+// Only a card's owner ever sees the setup, and it pulls the date picker and form code: visitors skip it.
+const ProfileSetup = lazy(() =>
+  import("@/features/scout/components/ProfileSetup").then((module) => ({
+    default: module.ProfileSetup
+  }))
+)
 
 /** Rarities that get confetti when their card is first revealed. */
 const CELEBRATED_RARITIES = new Set(["silver", "gold", "icon"])
@@ -269,14 +275,16 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
 
           {/* Waits for a new card's reveal so it doesn't compete with the flip and the owner nudge. */}
           {setup.open && (!revealing || revealDone) ? (
-            <ProfileSetup
-              player={player}
-              viewer={setup.viewer}
-              preview={setup.preview}
-              onPreviewFace={setSetupFace}
-              onPreviewCountry={setSetupCountry}
-              onClose={setup.close}
-            />
+            <Suspense fallback={null}>
+              <ProfileSetup
+                player={player}
+                viewer={setup.viewer}
+                preview={setup.preview}
+                onPreviewFace={setSetupFace}
+                onPreviewCountry={setSetupCountry}
+                onClose={setup.close}
+              />
+            </Suspense>
           ) : null}
 
           <RecapPreviewPanel login={player.login} />
