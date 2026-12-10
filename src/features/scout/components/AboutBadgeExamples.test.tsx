@@ -15,7 +15,7 @@ describe("AboutBadgeExamples", () => {
     expect(screen.getByText("Medium")).toBeInTheDocument()
     expect(screen.getByText("Adds your six stats")).toBeInTheDocument()
     expect(screen.getByText("Full card")).toBeInTheDocument()
-    expect(screen.getByText("Your full player card")).toBeInTheDocument()
+    expect(screen.getByText("Your full developer card")).toBeInTheDocument()
 
     const miniImage = screen.getByRole("img", { name: /Sample mini badge: Gold card, rating \d+/ })
     expect(miniImage).toHaveAttribute("src", expect.stringContaining("data:image/svg+xml"))
