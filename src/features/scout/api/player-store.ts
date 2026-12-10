@@ -167,9 +167,10 @@ function resolveCardFace(
   login: string,
   face: CardFace | null,
   team: Team | null
-): Team | "github-star" | undefined {
+): Team | "github-star" | "pixel" | "brick" | undefined {
   if (face === "team" && team) return team
   if (face === "github-star" && isGithubStar(login)) return "github-star"
+  if (face === "pixel" || face === "brick") return face
   return undefined
 }
 

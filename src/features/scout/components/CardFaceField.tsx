@@ -1,3 +1,4 @@
+import { CARD_FACES } from "@/constants/account.constants"
 import type { CardFace } from "@/constants/account.constants"
 import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
@@ -20,15 +21,15 @@ type CardFaceFieldProps = {
 }
 
 /**
- * The permanent card shown by default on the profile: the real card, the team card or (only for GitHub Stars)
- * the GitHub Star card. Rankings and duels always use the real card.
+ * The permanent card shown by default on the profile: the real card, the team card, (only for GitHub Stars) the
+ * GitHub Star card, or the pixel or brick card. Rankings and duels always use the real card.
  */
 export function CardFaceField({ value, onChange, team, githubStar, disabled }: CardFaceFieldProps) {
   return (
     <RadioGroup
       aria-labelledby="card-face-label"
       value={value ?? REAL}
-      onValueChange={(next) => onChange(next === "team" || next === "github-star" ? next : null)}
+      onValueChange={(next) => onChange(CARD_FACES.find((face) => face === next) ?? null)}
       disabled={disabled}
       className="flex w-auto flex-col gap-2"
     >
@@ -49,6 +50,14 @@ export function CardFaceField({ value, onChange, team, githubStar, disabled }: C
           {m.card_face_star()}
         </Label>
       ) : null}
+      <Label className="flex items-center gap-2 text-sm font-normal">
+        <RadioGroupItem value="pixel" />
+        {m.card_face_pixel()}
+      </Label>
+      <Label className="flex items-center gap-2 text-sm font-normal">
+        <RadioGroupItem value="brick" />
+        {m.card_face_brick()}
+      </Label>
     </RadioGroup>
   )
 }

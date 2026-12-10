@@ -370,9 +370,9 @@ export type ScoredPlayer = {
   womensDayToday?: true
   /**
    * The permanent card face the verified owner chose as the default on their profile: a team card (with the team's identity) or
-   * the GitHub Star card. Added only when a profile is read and only if the conditions still hold.
+   * the GitHub Star card, or the pixel or brick card. Added only when a profile is read and only if the conditions still hold.
    */
-  cardFace?: Team | "github-star"
+  cardFace?: Team | "github-star" | "pixel" | "brick"
   /** The verified owner's team when they chose the team card; only on list reads, shown beside the avatar. */
   cardTeam?: Team
   /** Only on profile reads; never stored in the score summary. */

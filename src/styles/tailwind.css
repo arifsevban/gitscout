@@ -794,6 +794,11 @@
     .card-swap {
       animation: card-swap 460ms var(--ease-out);
     }
+
+    /* The pixel card's text cursor, blinking like an old game's dialog. */
+    .pixel-cursor {
+      animation: pixel-blink 1s steps(1) infinite;
+    }
   }
 
   /* With reduced motion the card only appears. */
@@ -902,6 +907,12 @@
   /* Gitscout's own milestone badge is gold so it reads apart from the GitHub ones. */
   [data-badge="milestone-card"] {
     --badge-h: 85;
+  }
+}
+
+@keyframes pixel-blink {
+  50% {
+    opacity: 0;
   }
 }
 

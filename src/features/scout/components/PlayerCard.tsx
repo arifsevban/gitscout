@@ -7,7 +7,9 @@ import type { Team } from "@/constants/team.constants"
 
 import { avatarSrc } from "@/helpers/avatar-src"
 
+import { BrickCard } from "@/features/scout/components/BrickCard"
 import { FlagImage } from "@/features/scout/components/FlagImage"
+import { PixelCard } from "@/features/scout/components/PixelCard"
 import { BADGE_SIGNATURE } from "@/features/scout/constants/badge.constants"
 import { CARD_OCCASIONS } from "@/features/scout/constants/card-occasion.constants"
 import { COUNTRY_FLAG_URLS, FLAG_CLASS } from "@/features/scout/constants/country-flag.constants"
@@ -77,6 +79,9 @@ function teamStyle(team: Team): CSSProperties {
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
 export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
+  // The style cards redraw the whole card, so they take over before any of the frame below.
+  if (occasion === "pixel") return <PixelCard player={player} ref={ref} />
+  if (occasion === "brick") return <BrickCard player={player} ref={ref} />
   const effectiveOccasion = occasion ?? (plain ? undefined : creatorCardFor(player.login))
   const special = effectiveOccasion ? CARD_OCCASIONS[effectiveOccasion] : undefined
   const Decorations = effectiveOccasion ? DECORATIONS[effectiveOccasion] : undefined
