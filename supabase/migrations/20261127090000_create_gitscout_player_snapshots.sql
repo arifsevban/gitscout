@@ -1,22 +1,22 @@
--- Oyuncuların zaman içindeki puanı ve sırası. Şimdilik yalnızca veri toplanır, arayüz sonra karar verilecek.
--- Yalnızca ekleme yapan, geri alınabilir bir değişiklik. Satırları saatlik yenileme işi (gitscout_refresher)
--- yazar; site rolü (gitscout_app) yalnızca okur. Silme ve güncelleme yetkisi kimsede yok.
+-- Players' score and rank over time. Only data is collected for now; the UI will be decided later.
+-- An insert-only, reversible change. Rows are written by the hourly refresh job (gitscout_refresher);
+-- the site role (gitscout_app) only reads. Nobody has delete or update.
 
 create table gitscout.player_snapshots (
   login text not null references gitscout.players (login),
-  -- Bir turdaki bütün satırlar aynı anı taşır; tur bu değerle gruplanır.
+  -- All rows in one round carry the same instant; the round is grouped by this value.
   taken_at timestamptz not null,
   ovr smallint not null check (ovr between 0 and 100),
-  -- Liderlik tablosundaki sıra: yuvarlanmamış genel puana, eşitlikte kullanıcı adına göre.
+  -- Leaderboard rank: by unrounded overall score, ties broken by username.
   rank integer not null check (rank > 0),
-  -- Puanın hangi formülle hesaplandığı. Farklı sürümlerdeki puanlar birbiriyle karşılaştırılmamalı.
+  -- Which formula computed the score. Scores from different versions must not be compared with each other.
   score_version integer not null check (score_version > 0),
   primary key (login, taken_at)
 );
 
 create index player_snapshots_taken_at_idx on gitscout.player_snapshots (taken_at desc);
 
--- Data API rolleri hiçbir şekilde erişemez.
+-- Data API roles have no access at all.
 revoke all on gitscout.player_snapshots from public, anon, authenticated, service_role;
 
 grant select on gitscout.player_snapshots to gitscout_app;

@@ -51,7 +51,7 @@ type BadgeIconProps = LucideProps & {
   id: BadgeId
 }
 
-/** Rozetin ikonu; anlam rozet adında olduğu için ekran okuyuculardan gizli. */
+/** The badge's icon; hidden from screen readers because the meaning is in the badge name. */
 export function BadgeIcon({ id, ...props }: BadgeIconProps) {
   const Icon = BADGE_ICONS[id]
   return <Icon aria-hidden {...props} />

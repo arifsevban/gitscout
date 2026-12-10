@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 type BalloonProps = {
-  /** `fill-*` sınıfı; kart indirilirken hesaplanmış renk kopyalansın diye sınıfla verilir. */
+  /** `fill-*` class; given as a class so the computed color gets copied when the card is downloaded. */
   fill: string
   width: number
   style: CSSProperties
@@ -29,15 +29,15 @@ function Balloon({ fill, width, style }: BalloonProps) {
 }
 
 /**
- * Doğum günü kartının boş alanlarına serpiştirilen balonlar ve konfeti. Hepsi mutlak konumlu; avatar,
- * puan ve yazıların yeri değişmez. Konumlar satır içi stilde: kartın yüzde ölçülerine bağlı ve
- * indirilen görselde de aynı yerde kalmalı. Renkler `fill-*` sınıflarıyla verilir: kart görsel olarak
- * indirilirken hesaplanmış stiller kopyalanır.
+ * Balloons and confetti scattered over the empty areas of the birthday card. All are absolutely positioned; the avatar,
+ * score and text stay where they are. Positions are in inline style: they depend on the card's percentage
+ * measurements and must stay in the same place in the downloaded image. Colors are given with `fill-*` classes:
+ * when the card is downloaded as an image, the computed styles are copied.
  */
 export function BirthdayDecorations() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      {/* Avatarın iki yanında üç balon: solda iki, sağda bir. */}
+      {/* Three balloons on both sides of the avatar: two on the left, one on the right. */}
       <Balloon
         fill="fill-verified"
         width={24}
@@ -54,7 +54,7 @@ export function BirthdayDecorations() {
         style={{ top: "34%", right: "5%", rotate: "8deg", animationDelay: "320ms" }}
       />
 
-      {/* Konfeti: üst ortada, puan ile etiketin arasında. */}
+      {/* Confetti: top middle, between the score and the label. */}
       <svg
         viewBox="0 0 80 24"
         width={64}

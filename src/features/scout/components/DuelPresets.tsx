@@ -19,8 +19,8 @@ import { getLocale } from "@/paraglide/runtime.js"
 type PresetView = "tr" | "world"
 
 /**
- * Popüler kapışmalar: aynı alan ve kart türünden eşleşmeler arasından iki tarafının profiline en çok
- * bakılan altısı. Tek tıkla kapışmayı açar.
+ * Popular duels: of the matches with the same role and card type, the six whose two sides' profiles are
+ * viewed most. One click opens the duel.
  */
 export function DuelPresets() {
   // Undefined is this hour's set, prefetched by the route; "shuffle" asks the server for a new random one.
@@ -92,7 +92,7 @@ export function DuelPresets() {
 }
 
 type TextButtonProps = {
-  /** Verilirse açma/kapama düğmesidir (`aria-pressed`). */
+  /** If given, it's a toggle button (`aria-pressed`). */
   pressed?: boolean
   onClick: () => void
   children: ReactNode

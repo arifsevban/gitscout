@@ -61,8 +61,8 @@ type Filters = {
 }
 
 /**
- * Tablonun sıralama ve filtre durumu; hangi sayfada olduğunu bilmeden URL'den okur ve yazar.
- * Ana sayfa ve liderlik sayfası aynı tabloyu kullanır.
+ * The table's sort and filter state; reads and writes the URL without knowing which page it's on.
+ * The home page and the leaderboard page use the same table.
  */
 export function useLeaderboardSearch() {
   const search = leaderboardSearchSchema.parse(useSearch({ strict: false }))

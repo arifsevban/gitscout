@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { duelPresetGroups } from "@/features/scout/helpers/duel-presets"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-// Eşleştirme yalnızca kullanıcı adına, mevkiye ve kart türüne bakar.
+// Matching looks only at the username, position and card type.
 const player = (login: string, position: ListPlayer["position"], rarity: ListPlayer["rarity"]) =>
   ({ login, position, rarity }) as ListPlayer
 
@@ -60,7 +60,7 @@ describe("hazır kapışmalar", () => {
       ["Full Stack", true, ["silver", "bronze"]],
       ["Mobile", false, ["gold"]],
       ["Data", false, ["silver"]],
-      // Üçüncü alan, en üst kart türü çifti olan: Systems (İkon), DevOps'tan (Bronz) önce gelir.
+      // The third area is the one with the top card-type pair: Systems (Icon) comes before DevOps (Bronze).
       ["Systems", false, ["icon"]]
     ])
   })
@@ -84,7 +84,7 @@ describe("hazır kapışmalar", () => {
       if (preset?.left.login === "fe-7" || preset?.right.login === "fe-7") popularShown++
       expect(preset?.left.login).not.toBe(preset?.right.login)
     }
-    // Ağırlıksız beklenti ~%10 (20 kişiden 2 yer); 500 görüntülenmeyle neredeyse her seferinde çıkar.
+    // Unweighted expectation is ~10% (2 spots out of 20 people); with 500 views it appears almost every time.
     expect(popularShown).toBeGreaterThan(180)
   })
 

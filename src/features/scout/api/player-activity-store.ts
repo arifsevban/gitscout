@@ -13,7 +13,7 @@ import {
 import { RANK_CHANGE_MAX_DAYS, SCORE_VERSION } from "@/features/scout/constants/scoring.constants"
 import { usesSampleData } from "@/env.server"
 
-/** Son 24 saatte eklenen oyuncuların kullanıcı adları; ana sayfa vitrininde öne çıkarılırlar. */
+/** Usernames of players added in the last 24 hours; they're highlighted on the home page showcase. */
 export async function getRecentLogins(): Promise<string[]> {
   if (usesSampleData) return sampleAdditions().map((entry) => entry.login)
   const sql = getDb()
@@ -23,7 +23,7 @@ export async function getRecentLogins(): Promise<string[]> {
   return rows.map((row) => row.login)
 }
 
-/** En son eklenen oyuncular, yeniden eskiye; ana sayfadaki "Son eklenenler" şeridi için. */
+/** Most recently added players, newest first; for the "Recently added" strip on the home page. */
 export async function getLatestAdditions(
   limit: number
 ): Promise<{ login: string; addedAt: string }[]> {
@@ -45,7 +45,7 @@ export async function countPlayers(): Promise<number> {
   return row?.count ?? 0
 }
 
-/** Son `hours` saatte eklenen oyuncu sayısı. Saatlik sayım kişisel veri tutmadan toplu eklemeyi sınırlar; günlük sayım ana sayfada gösterilir. */
+/** Number of players added in the last `hours` hours. The hourly count limits bulk adds without storing personal data; the daily count is shown on the home page. */
 export async function countRecentPlayers(hours = 1): Promise<number> {
   if (usesSampleData) return sampleAdditions().length
   const sql = getDb()

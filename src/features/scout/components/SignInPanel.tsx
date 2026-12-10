@@ -159,7 +159,7 @@ function VerifiedProof() {
 type SignInPanelProps = {
   placement: Extract<SignInPlacement, "login" | "settings">
   title: string
-  /** Sayfanın ana başlığıysa `h1`; sayfanın kendi başlığı varsa `h2`. */
+  /** `h1` if it is the page's main heading; `h2` if the page has its own heading. */
   headingLevel?: "h1" | "h2"
   lead: string
   /** How the way back from GitHub ended: a failure, or the person's own Cancel on GitHub's screen. */
@@ -167,8 +167,8 @@ type SignInPanelProps = {
 }
 
 /**
- * Giriş yapmamış kişiye girişin ne kazandırdığını gösteren alan: giriş sayfası ve oturumsuz ayarlar sayfası
- * kullanır. The route must prefetch the sample card and the verified count.
+ * Area showing a signed-out person what signing in gives them: used by the sign-in page and the signed-out settings page.
+ * The route must prefetch the sample card and the verified count.
  */
 export function SignInPanel({
   placement,

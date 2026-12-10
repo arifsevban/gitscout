@@ -29,13 +29,13 @@ function Star({ size, style }: { size: number; style: CSSProperties }) {
 }
 
 /**
- * Cumhuriyet Bayramı kartının boş alanlarına iki yana dengeli serpiştirilen ay yıldızlar ve yıldızlar.
- * Avatar ve yazıların yeri değişmez; diğer özel günlerin süsleriyle aynı süzülmeyle gelir.
+ * Crescent stars and stars scattered evenly on both sides over the empty areas of the Republic Day card.
+ * The avatar and text stay where they are; they float the same way as the decorations of other special days.
  */
 export function RepublicDayDecorations() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      {/* Sol: puanın altından adın hizasına (bayrak bu kartta gösterilmez, yeri boş) */}
+      {/* Left: from below the score to the name's level (the flag isn't shown on this card, so its spot is empty) */}
       <Star
         size={12}
         style={{ top: "22%", left: "5%", rotate: "-8deg", animationDelay: "460ms" }}
@@ -53,7 +53,7 @@ export function RepublicDayDecorations() {
         size={20}
         style={{ top: "58%", left: "3%", rotate: "6deg", animationDelay: "540ms" }}
       />
-      {/* Sağ üst: etiketin hemen altı */}
+      {/* Top right: just below the label */}
       <Star size={10} style={{ top: "12%", right: "30%", animationDelay: "600ms" }} />
       <CrescentStar
         size={24}
@@ -63,7 +63,7 @@ export function RepublicDayDecorations() {
         size={13}
         style={{ top: "19%", right: "22%", rotate: "14deg", animationDelay: "560ms" }}
       />
-      {/* Sağ: avatarın yanından adın hizasına */}
+      {/* Right: from beside the avatar to the name's level */}
       <CrescentStar
         size={30}
         style={{ top: "26%", right: "4%", rotate: "8deg", animationDelay: "340ms" }}
@@ -77,7 +77,7 @@ export function RepublicDayDecorations() {
         size={10}
         style={{ top: "59%", right: "6%", rotate: "14deg", animationDelay: "580ms" }}
       />
-      {/* Üst orta: puan ile etiketin arasında */}
+      {/* Top middle: between the score and the label */}
       <Star size={9} style={{ top: "17%", left: "38%", animationDelay: "620ms" }} />
       <CrescentStar size={16} style={{ top: "16.5%", left: "47%", animationDelay: "640ms" }} />
     </div>

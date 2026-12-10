@@ -14,10 +14,10 @@ import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Her özel kartın simgesi ve metinleri: kart etiketi (`chip`), kartın adındaki kutlama satırı (`wish`)
- * ve kartın adı (`card`). Mesajlar fonksiyon olarak tutulur, okunduğu anda geçerli dilde yazılır.
+ * Icon and texts of each special card: the card label (`chip`), the greeting line in the card name (`wish`)
+ * and the card name (`card`). Messages are kept as functions and written in the current language when read.
  */
-/** Takım kartında etiket kulübün adı, kartın adı "<Kulüp> kartı". */
+/** On a team card the label is the club name and the card name is "<Club> card". */
 const teamCard = (team: Team, wish: () => string) => ({
   icon: ShieldHalf,
   chip: () => TEAM_NAMES[team],

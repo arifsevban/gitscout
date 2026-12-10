@@ -1,7 +1,7 @@
 const TEST_PACKAGES =
   /^(vitest|jest|mocha|ava|uvu|jasmine|karma|tap|cypress|playwright|@playwright\/test|@testing-library\/.+|@vitest\/.+)$/
 
-/** JS dışındaki ekosistemler için kök dizinde test varlığını gösteren adlar. */
+/** Names in the root directory that indicate tests for non-JS ecosystems. */
 const TEST_ROOT_ENTRIES =
   /^(tests?|__tests__|spec|specs|e2e|cypress|conftest\.py|pytest\.ini|tox\.ini|(vitest|jest|playwright|cypress|karma)\.config\.[cm]?[jt]s)$/i
 
@@ -15,7 +15,7 @@ function hasTestScript(scripts: unknown): boolean {
   return typeof test === "string" && !test.includes("no test specified")
 }
 
-/** package.json bağımlılıklarına ve kök dizindeki dosya adlarına bakarak test kurulumu var mı söyler. */
+/** Tells whether a test setup exists by looking at package.json dependencies and file names in the root directory. */
 export function detectTests(packageJson: string | null, rootEntries: string[]): boolean {
   if (rootEntries.some((entry) => TEST_ROOT_ENTRIES.test(entry))) return true
   if (!packageJson) return false
@@ -24,7 +24,7 @@ export function detectTests(packageJson: string | null, rootEntries: string[]): 
   try {
     parsed = JSON.parse(packageJson)
   } catch {
-    // Bozuk package.json test kurulumu olmadığı anlamına gelir; skor için hata değil.
+    // A broken package.json means there is no test setup; not an error for the score.
     return false
   }
   if (typeof parsed !== "object" || parsed === null) return false

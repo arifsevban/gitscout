@@ -3,7 +3,7 @@ import { playerCountry } from "@/features/scout/helpers/player-country"
 import { seededRandom } from "@/features/scout/helpers/seeded-random"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-/** Vitrine bu kart türleri çıkar; hiçbiri yoksa herkes aday olur. */
+/** These card types appear on the showcase; if none exists, everyone is a candidate. */
 const FEATURED_RARITIES = new Set<ListPlayer["rarity"]>(["icon", "gold"])
 /** A strong Silver card joins the showcase too, so it isn't always gold; Bronze never does. */
 const FEATURED_SILVER_MIN = 70
@@ -21,7 +21,7 @@ const isFeatured = (player: ListPlayer) =>
   FEATURED_RARITIES.has(player.rarity) ||
   (player.rarity === "silver" && player.ovr >= FEATURED_SILVER_MIN)
 
-/** Son 24 saatte eklenen bir kartın seçilme ağırlığı; diğerleri 1. */
+/** Selection weight of a card added in the last 24 hours; others get 1. */
 const RECENT_WEIGHT = 3
 
 /**
@@ -48,7 +48,7 @@ export function featuredOrder(
   const local = country ? ranked.filter((player) => playerCountry(player) === country) : []
   const pool = local.length > 0 ? local : ranked
   const random = seededRandom(seed)
-  // Efraimidis-Spirakis: her öğeye u^(1/ağırlık) anahtarı verip büyükten küçüğe dizmek ağırlıklı karıştırmadır.
+  // Efraimidis-Spirakis: giving each item the key u^(1/weight) and sorting from largest to smallest is a weighted shuffle.
   return pool
     .map((player) => {
       const weight =

@@ -8,8 +8,8 @@ import { recordPageView } from "@/lib/site-analytics.functions"
 import { analyticsPath } from "@/helpers/analytics-path"
 
 /**
- * Her sayfa açılışında ve istemci tarafı gezinmede yolu Supabase'e yazar. Yalnızca yol gider,
- * sorgu dizesi (arama metni) gönderilmez; sitenin tanımadığı yollar kaydedilmez.
+ * Writes the path to Supabase on every page load and client-side navigation. Only the path is sent,
+ * not the query string (search text); paths the site does not recognise are not recorded.
  */
 export function usePageViewLogging() {
   const pathname = useLocation({ select: (location) => location.pathname })

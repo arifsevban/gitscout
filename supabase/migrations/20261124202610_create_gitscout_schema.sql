@@ -1,17 +1,17 @@
--- Gitscout şeması. Supabase projesi başka uygulamalarla paylaşılıyor; bu şema Data API'ye açılmaz.
--- Uygulama yalnızca sunucudan, kendi kısıtlı rolüyle (gitscout_app) bağlanır.
--- Rolün şifresi bu dosyada yok: ayrı olarak SCRAM doğrulayıcısıyla atanır, düz metin hiçbir yere yazılmaz.
+-- Gitscout schema. The Supabase project is shared with other apps; this schema is not exposed to the Data API.
+-- The app connects only from the server, with its own restricted role (gitscout_app).
+-- The role's password is not in this file: it is set separately from a SCRAM verifier, never written in plain text anywhere.
 
 create schema gitscout;
 revoke all on schema gitscout from public;
 
 create table gitscout.players (
-  -- GitHub kullanıcı adı, küçük harfle: GitHub'ın kuralı (harf, rakam, tek tire, en fazla 39 karakter).
+  -- GitHub username, lower case: GitHub's rule (letters, digits, single hyphens, at most 39 characters).
   login text primary key
     check (login = lower(login) and login ~ '^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$'),
-  -- GitHub'dan bir kez çekilen ham veri; puanlamanın kaynağı.
+  -- Raw data fetched once from GitHub; the source of scoring.
   facts jsonb not null check (jsonb_typeof(facts) = 'object' and octet_length(facts::text) <= 1000000),
-  -- Puanlanmış özet: listeler ham veriyi okumadan buradan beslenir.
+  -- Scored summary: lists read from here without touching the raw data.
   scored jsonb not null check (jsonb_typeof(scored) = 'object' and octet_length(scored::text) <= 100000),
   score_version integer not null check (score_version > 0),
   ovr smallint not null check (ovr between 0 and 100),
@@ -22,12 +22,12 @@ create table gitscout.players (
 create index players_ovr_idx on gitscout.players (ovr desc, login);
 create index players_created_at_idx on gitscout.players (created_at desc);
 
--- Data API rolleri hiçbir şekilde erişemez.
+-- Data API roles have no access at all.
 revoke all on gitscout.players from public, anon, authenticated, service_role;
 alter default privileges in schema gitscout revoke all on tables from public, anon, authenticated, service_role;
 
--- Uygulama rolü: yalnızca bu şema; okuma ve ekleme. Silme yok; güncelleme yalnızca formül
--- değişince yeniden hesaplanan özet sütunlarında.
+-- App role: this schema only; read and insert. No delete; update only on the summary columns that are
+-- recomputed when the formula changes.
 create role gitscout_app with login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 10;
 alter role gitscout_app set statement_timeout = '8s';
 alter role gitscout_app set idle_in_transaction_session_timeout = '15s';

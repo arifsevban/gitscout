@@ -2,9 +2,9 @@ import { useId } from "react"
 
 import { cn } from "cn"
 
-/** ViraStack logosu (renkli simge); virastack.com marka dosyasından alındı. */
+/** ViraStack logo (coloured symbol); taken from the virastack.com brand file. */
 export function ViraStackMark({ className }: { className?: string }) {
-  // Sayfada birden çok kez çizilirse gradyan ve filtre kimlikleri çakışmasın.
+  // So gradient and filter ids do not clash when it is drawn more than once on a page.
   const id = useId()
   const gradient = `${id}-g`
   const blur = `${id}-b`

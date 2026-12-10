@@ -1,20 +1,20 @@
-/** Programcılar Günü yılın 256. günü (2⁸): normal yıllarda 13 Eylül, artık yıllarda 12 Eylül. */
+/** Programmers' Day is the 256th day of the year (2⁸): 13 September in normal years, 12 September in leap years. */
 const PROGRAMMERS_DAY_OF_YEAR = 256
 const DAY_MS = 86_400_000
 
-/** Verilen yılın 256. günü (UTC gece yarısı). */
+/** The 256th day of the given year (UTC midnight). */
 const programmersDayOf = (year: number) =>
   new Date(Date.UTC(year, 0, 1) + (PROGRAMMERS_DAY_OF_YEAR - 1) * DAY_MS)
 
 const startOfUtcDay = (date: Date) =>
   Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 
-/** `now` anı (UTC) Programcılar Günü mü? Herkes için aynı gün; kişinin bir şey girmesi gerekmez. */
+/** Is the moment `now` (UTC) Programmers' Day? The same day for everyone; the person doesn't need to enter anything. */
 export function isProgrammersDay(now: Date): boolean {
   return startOfUtcDay(now) === programmersDayOf(now.getUTCFullYear()).getTime()
 }
 
-/** Bugün ya da sonraki ilk Programcılar Günü; tarihi sabit yazmak yerine kullanıcıya gösterilir. */
+/** Today or the next Programmers' Day; shown to the user instead of hard-coding the date. */
 export function nextProgrammersDay(now: Date): Date {
   const thisYear = programmersDayOf(now.getUTCFullYear())
   return startOfUtcDay(now) <= thisYear.getTime()

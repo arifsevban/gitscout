@@ -1,7 +1,7 @@
 /**
- * GitHub Stars programındaki geliştiriciler (https://stars.github.com/profiles), küçük harfli kullanıcı adıyla.
- * Liste elle tutulur: program yılda birkaç kez değişir ve veritabanına yazmak yerine kodda durması,
- * herkesin PR ile ekleme yapabilmesini sağlar.
+ * Developers in the GitHub Stars program (https://stars.github.com/profiles), by lowercase username.
+ * The list is maintained by hand: the program changes a few times a year, and keeping it in code instead of
+ * the database lets anyone add to it with a PR.
  */
 export const GITHUB_STARS: ReadonlySet<string> = new Set([
   "521xueweihan",

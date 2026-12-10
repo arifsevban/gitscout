@@ -6,7 +6,7 @@ import type { Locale } from "@/paraglide/runtime.js"
 
 const OG_LOCALES: Record<Locale, string> = { en: "en_US", tr: "tr_TR" }
 
-/** Site geneli önizleme görselinin metni dile göre değişir; İngilizce olan varsayılan `og.png`. */
+/** The text of the site-wide preview image changes with the language; the English one is the default `og.png`. */
 const OG_IMAGES: Record<Locale, string> = {
   en: siteConfig.ogImage,
   tr: siteConfig.ogImage.replace(/og\.png$/, "og-tr.png")

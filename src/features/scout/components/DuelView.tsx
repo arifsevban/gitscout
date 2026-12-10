@@ -58,10 +58,10 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
   const winner = duel.winner === "left" ? left : duel.winner === "right" ? right : null
   const navigate = useNavigate()
   const addPlayer = useAddPlayer({ source: "duel_swap" })
-  // Seçim sayfasından geçişle gelindiyse kartlar zaten yerine kaydı; giriş animasyonu ikinci kez oynamaz.
+  // If we arrived via a transition from the picker page, the cards are already in place; the entrance animation doesn't play twice.
   const fromPicker = useLocation({ select: (location) => location.state.duelTransition === true })
 
-  /** Bir tarafı değiştirir; diğer taraf yerinde kalır. */
+  /** Replaces one side; the other side stays in place. */
   const replace = (side: DuelSide, login: string) => {
     trackEvent({
       name: "duel_started",
@@ -79,7 +79,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     })
   }
 
-  /** Listede olmayan biri yazılırsa önce kartı çıkarılır, sonra kapışmaya alınır. */
+  /** If someone not in the list is typed, their card is created first, then they enter the duel. */
   const createAndReplace = (side: DuelSide, username: string) => {
     addPlayer.mutate(username, {
       onSuccess: (player) => {
@@ -166,8 +166,8 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
       tabIndex={-1}
       className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      {/* Mobilde isimler hem aramada hem kartlarda görünüyor: başlık skoru aşağı itmesin diye gizli,
-          ama H1 olarak sayfada kalır (SEO ve ekran okuyucu). */}
+      {/* On mobile the names show in both the search and the cards: the title is hidden so it doesn't push the score down,
+              but stays on the page as the H1 (SEO and screen readers). */}
       <PageHeader
         className="max-lg:sr-only"
         title={
@@ -178,7 +178,7 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
         align="center"
       />
 
-      {/* Mobilde iki taraf sayfa başında yan yana: büyük kartlar yerine puan ve statları taşıyan orta kartlar. */}
+      {/* On mobile the two sides sit side by side at the top: mid-size cards with score and stats instead of large cards. */}
       <div className="grid grid-cols-2 gap-3 lg:hidden">
         <MiniCorner
           player={left}
@@ -282,7 +282,7 @@ type DuelCornerProps = {
   player: ListPlayer
   isWinner: boolean
   side: DuelSide
-  /** Kartın üstündeki arama: bu tarafı başka bir geliştiriciyle değiştirir. */
+  /** Search above the card: swaps this side for another developer. */
   picker: ReactNode
   socialLinks: ReactNode
   animateIn: boolean
@@ -290,14 +290,14 @@ type DuelCornerProps = {
 
 function DuelCorner({ player, isWinner, side, picker, socialLinks, animateIn }: DuelCornerProps) {
   return (
-    // Geniş ekranda kartlar yerinde kalır, ortadaki maç özeti kayar.
+    // On wide screens the cards stay in place and the match summary in the middle slides.
     <div
       className={cn(
         "flex-col items-center gap-3 max-lg:hidden lg:sticky lg:top-[calc(var(--site-header-h)+--spacing(6))] lg:flex",
         animateIn && (side === "left" ? "duel-enter-left" : "duel-enter-right")
       )}
     >
-      {/* Geçiş adları seçim sayfasındaki köşelerle aynı: kartlar oradan buraya kayarak gelir. */}
+      {/* Transition names match the corners on the picker page: the cards slide in from there. */}
       <div
         className={cn(
           "flex w-full justify-center",
@@ -332,7 +332,7 @@ function DuelCorner({ player, isWinner, side, picker, socialLinks, animateIn }: 
   )
 }
 
-/** Mobil için küçük kart: kart türünün rengi, fotoğraf ve isim. */
+/** Small card for mobile: the card type's color, photo and name. */
 function MiniCorner({
   player,
   picker,
@@ -368,7 +368,7 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
 
   return (
     <div className="surface flex flex-col items-center gap-3 px-4 py-5 text-center">
-      {/* Ekran okuyucu son skoru duyar; sayım yalnızca görsel. */}
+      {/* Screen readers hear the final score; the count-up is visual only. */}
       <p className="sr-only">{m.duel_score({ left: duel.score.left, right: duel.score.right })}</p>
       <p
         aria-hidden
@@ -382,7 +382,7 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
           {right}
         </span>
       </p>
-      {/* Uzatmada önce eşit skor okunsun; sonra kazanan, ardından uzatmayı neyin kazandırdığı gelir. */}
+      {/* In overtime the tied score is read first; then the winner, then what won the overtime. */}
       <p
         className={cn(
           "score-result max-w-full text-lg font-semibold text-balance break-words",
@@ -392,7 +392,7 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
       >
         {winner ? m.duel_winner({ name: winner.name }) : m.duel_draw()}
       </p>
-      {/* Karar veren ondalıklı genel puan; tam sayıları eşit olduğu için kartlarda görünmez. */}
+      {/* The decimal overall score that decides it; hidden on the cards because their whole numbers are equal. */}
       {duel.decidedBy === "ovr" ? (
         <p
           className={cn(
@@ -407,7 +407,7 @@ function Scoreboard({ duel, winner, leftOvr, rightOvr }: ScoreboardProps) {
   )
 }
 
-/** Uzatma notundaki puan: her zaman iki ondalık, dile göre ayraçla (77,90 / 77.90). */
+/** The score in the overtime note: always two decimals, with a separator by language (77,90 / 77.90). */
 function decimal(value: number): string {
   return new Intl.NumberFormat(getLocale(), {
     minimumFractionDigits: 2,
@@ -471,7 +471,7 @@ function RoundBar({ value, wins, side }: { value: number; wins: boolean; side: D
       )}
     >
       <span
-        // Her taraf kendi oyuncu renginde; kaybeden tonu soluk kalır.
+        // Each side uses its own player color; the loser's tone stays faded.
         className={cn(
           "h-full rounded-full",
           side === "left" ? "bg-chart-home" : "bg-chart-away",

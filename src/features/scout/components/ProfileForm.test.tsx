@@ -91,7 +91,7 @@ describe("ProfileForm", () => {
     await user.type(screen.getByLabelText("City"), "İzmir")
     await user.click(screen.getByRole("button", { name: "Save and continue" }))
 
-    // Doğrulama eşzamansız: kayıt isteği tıklamadan bir süre sonra gider.
+    // Validation is async: the save request goes out some time after the click.
     await waitFor(() =>
       expect(updateProfileDetails).toHaveBeenCalledWith({ data: { city: "İzmir" } })
     )
@@ -155,7 +155,7 @@ describe("ProfileForm", () => {
 
     await user.click(screen.getByRole("button", { name: /^Your favorite team/ }))
     await user.click(await screen.findByRole("menuitem", { name: "Türkiye" }))
-    // Alt menü açıkken Base UI üst menüye geçici olarak pointer-events: none verir; jsdom'da bu kontrol kapatılır.
+    // While a submenu is open Base UI temporarily sets pointer-events: none on the parent menu; this check is turned off in jsdom.
     await userEvent
       .setup({ pointerEventsCheck: 0 })
       .click(await screen.findByRole("menuitemradio", { name: "Beşiktaş" }))
@@ -180,7 +180,7 @@ describe("ProfileForm", () => {
     const user = renderForm({ favoriteTeam: "besiktas" })
     await openStep(user, "team")
 
-    // GitHub Stars programında olmayan kişiye GitHub Star seçeneği gösterilmez.
+    // The GitHub Star option is not shown to someone outside the GitHub Stars program.
     expect(screen.queryByRole("radio", { name: "GitHub Star card" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("radio", { name: "Team card (Beşiktaş)" }))
@@ -208,13 +208,13 @@ describe("ProfileForm", () => {
     await user.type(screen.getByLabelText("City"), "İzmir")
     await openStep(user, "dream")
     await user.type(screen.getByPlaceholderText("Search and add a developer"), "zzz{Enter}")
-    // Doğrulama eşzamansız biter; gönderim olsaydı bu bekleme içinde istek giderdi.
+    // Validation finishes asynchronously; if it were submitting, the request would go out during this wait.
     await new Promise((resolve) => setTimeout(resolve, 100))
 
     expect(updateProfileDetails).not.toHaveBeenCalled()
     // Nobody matches "zzz", so the list stays open saying so; closing it shows the form again.
     await user.keyboard("{Escape}")
-    // Form hâlâ kaydedilmemiş değişiklik taşır.
+    // The form still carries unsaved changes.
     expect(screen.getByRole("button", { name: "Save and finish" })).toBeEnabled()
   })
 

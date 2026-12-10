@@ -4,11 +4,11 @@ import { AI_TOOLS } from "@/features/scout/constants/ai-tools.constants"
 import type { ListPlayer, ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** GitHub kullanıcı adı kuralları: harf, rakam ve tek tire; en fazla 39 karakter. */
+/** GitHub username rules: letters, digits and single hyphens; at most 39 characters. */
 export const usernameSchema = z
   .string()
   .trim()
-  // Mesajlar fonksiyon: okunduğu anda (doğrulama sırasında) geçerli dilde yazılır.
+  // Messages are functions: written in the current language at read time (during validation).
   .min(1, { error: () => m.username_required() })
   .max(39, { error: () => m.username_too_long() })
   .regex(/^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d]))*$/, { error: () => m.username_invalid() })
@@ -44,7 +44,7 @@ const playerFactsSchema = z.object({
   avatarUrl: z.string(),
   bio: z.string().nullable(),
   company: z.string().nullable(),
-  /** GitHub profilindeki serbest metin konum; eski kayıtlarda yok. */
+  /** Free-text location from the GitHub profile; absent in old records. */
   location: z.string().nullable().optional(),
   followers: z.number(),
   createdAt: z.string(),
@@ -144,10 +144,10 @@ export const storedPlayerSchema: z.ZodType<StoredPlayer> = z.object({
 })
 
 /**
- * Veritabanındaki puan özeti sunucunun kendi yazdığı veridir ve sürümüyle birlikte okunur;
- * alanların tamamı yerine temel biçim doğrulanır.
+ * The score summary in the database is data the server wrote itself and is read together with its version;
+ * the basic shape is validated instead of all fields.
  */
-/** Listelerin hafif özeti; SQL'de tam özetten türetilir, aynı temel biçim doğrulanır. */
+/** Light summary for lists; derived from the full summary in SQL, same basic shape validated. */
 export const listPlayerSchema = z.custom<ListPlayer>(
   (value) =>
     typeof value === "object" &&

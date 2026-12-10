@@ -21,7 +21,7 @@ type DuelRadarProps = {
   right: ListPlayer
 }
 
-/** İki oyuncunun altı statı aynı grafikte: hangi yönde kimin üstün olduğu tek bakışta. */
+/** Both players' six stats on one chart: who leads in which direction at a glance. */
 export function DuelRadar({ left, right }: DuelRadarProps) {
   const labels = RADAR_ORDER.map((key) => statLabel(key))
   const series: RadarSeries[] = [
@@ -51,8 +51,8 @@ export function DuelRadar({ left, right }: DuelRadarProps) {
 
   return (
     <div className="surface flex flex-col gap-1 px-0 py-4">
-      {/* Lejant grafiğin dışında, normal akışta: Recharts'ın mutlak konumlu lejantı dar ekranda
-          grafiğin üstüne ya da sonraki bölüme taşabiliyordu. */}
+      {/* The legend is outside the chart, in normal flow: Recharts' absolutely positioned legend could overflow
+              onto the chart or the next section on narrow screens. */}
       <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 text-xs">
         {[
           { name: left.name, color: "bg-chart-home" },
@@ -86,7 +86,7 @@ export function DuelRadar({ left, right }: DuelRadarProps) {
 
 type Row = { label: string; left: number; right: number }
 
-/** İki oyuncunun o stattaki puanı; ad ile puan arasında net boşluk, puanlar hizalı. */
+/** Both players' scores for that stat; a clear gap between name and score, scores aligned. */
 function DuelTooltip({ row, left, right }: { row: Row; left: string; right: string }) {
   const lines = [
     { name: left, value: row.left, color: "bg-chart-home" },

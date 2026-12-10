@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 
-/** Kapışmadaki bir taraf: seçici, kart ve kullanıcı adı. Dar ekranda ortadaki sütun öne geçer. */
+/** One side of the duel: picker, card and username. On narrow screens the middle column comes first. */
 function SideSkeleton() {
   return (
     <div className="flex-col items-center gap-3 max-lg:hidden lg:flex">
@@ -13,8 +13,8 @@ function SideSkeleton() {
 }
 
 /**
- * Kapışma sonucu yüklenirken gösterilir. Yerleşim `DuelView` ile aynı: başlık; iki yanda kartlar, ortada
- * skor, radar, istatistik karşılaştırması ve ayrıntılar; altında paylaşım bölümü.
+ * Shown while the duel result loads. Layout matches `DuelView`: title; cards on both sides, in the middle
+ * the score, radar, stat comparison and details; the share section below.
  */
 export function DuelSkeleton() {
   return (

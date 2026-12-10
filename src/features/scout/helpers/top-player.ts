@@ -2,7 +2,7 @@ import type { CountryCode } from "@/features/scout/constants/player-country.cons
 import { playerCountry } from "@/features/scout/helpers/player-country"
 import type { ListPlayer, Position, Rarity, StatKey } from "@/features/scout/types/player.types"
 
-/** `/api/top.json` içindeki tek oyuncu: README tablosu ve dış araçlar için sade, kararlı biçim. */
+/** A single player in `/api/top.json`: a plain, stable format for the README table and external tools. */
 export type TopPlayer = {
   rank: number
   login: string
@@ -15,7 +15,7 @@ export type TopPlayer = {
   stats: Record<StatKey, number>
 }
 
-/** Sıralı listedeki oyuncuyu herkese açık biçime çevirir; `index` sıfırdan başlar. */
+/** Converts a player in the ranked list to the public format; `index` starts at zero. */
 export function toTopPlayer(player: ListPlayer, index: number): TopPlayer {
   const { stats } = player
   return {

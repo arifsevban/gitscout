@@ -1,6 +1,6 @@
 import type { Rarity } from "@/features/scout/types/player.types"
 
-/** Sağ bölmenin rengi: kartın nadirliği ya da sırada olmayan kullanıcı için nötr gri. */
+/** Color of the right panel: the card's rarity, or neutral gray for an unranked user. */
 type BadgeTone = Rarity | "none"
 
 type BadgeInput = { label: string; value: string; tone: BadgeTone }
@@ -17,8 +17,8 @@ const HEIGHT = 20
 const FONT_SIZE = 10
 const PADDING_X = 7
 /**
- * Görsel `<img>` içinde açıldığı için web fontu yüklenemez; eş aralıklı yazı tipinde her harf yaklaşık
- * 0,6 em tuttuğundan genişlik ölçmeden hesaplanır.
+ * The image is opened inside `<img>`, so a web font can't load; in a monospace font each character is about
+ * 0.6 em, so the width is computed without measuring.
  */
 const CHAR_WIDTH = FONT_SIZE * 0.6
 
@@ -32,8 +32,8 @@ export function badgeSvgSize({ label, value }: Pick<BadgeInput, "label" | "value
 }
 
 /**
- * shields.io tarzı iki bölmeli README rozeti; solda marka, sağda puan ve nadirlik adı.
- * İnce açık kenar çizgisi, koyu GitHub temasında koyu bölmelerin sayfa zeminine karışmasını önler.
+ * shields.io-style two-panel README badge; brand on the left, score and rarity name on the right.
+ * A thin light border keeps the dark panels from blending into the page background on the dark GitHub theme.
  */
 export function renderBadgeSvg({ label, value, tone }: BadgeInput): string {
   const { fill, ink } = TONES[tone]

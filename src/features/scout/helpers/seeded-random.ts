@@ -1,4 +1,4 @@
-/** Tohumdan her seferinde aynı diziyi üreten küçük rastgele sayı üreteci (mulberry32). */
+/** A small random number generator (mulberry32) that produces the same sequence from a seed every time. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0
   return () => {

@@ -6,22 +6,22 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import * as m from "@/paraglide/messages.js"
 
-/** Radyo grubunda "gerçek kart" seçeneğinin değeri. */
+/** Value of the "real card" option in the radio group. */
 const REAL = "real"
 
 type CardFaceFieldProps = {
   value: CardFace | null
   onChange: (face: CardFace | null) => void
-  /** Formdaki favori takım; takım yoksa takım kartı seçilemez. */
+  /** The favorite team in the form; without one, the team card can't be chosen. */
   team: Team | null
-  /** GitHub Stars programında mı; değilse GitHub Star seçeneği hiç gösterilmez. */
+  /** Whether they're in the GitHub Stars program; if not, the GitHub Star option isn't shown at all. */
   githubStar: boolean
   disabled: boolean
 }
 
 /**
- * Profilde varsayılan gösterilecek kalıcı kart: gerçek kart, takım kartı ya da (yalnızca GitHub Stars'a)
- * GitHub Star kartı. Sıralama ve kapışmalar her zaman gerçek kartı kullanır.
+ * The permanent card shown by default on the profile: the real card, the team card or (only for GitHub Stars)
+ * the GitHub Star card. Rankings and duels always use the real card.
  */
 export function CardFaceField({ value, onChange, team, githubStar, disabled }: CardFaceFieldProps) {
   return (

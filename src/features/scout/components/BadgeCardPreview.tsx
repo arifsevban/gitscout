@@ -11,15 +11,15 @@ type BadgeCardPreviewProps = {
   player: ListPlayer
   size: BadgeCardSize
   locale: BadgeLocale
-  /** Önizlemenin ekrandaki genişliği; kart bu genişliğe ölçeklenir. */
+  /** On-screen width of the preview; the card scales to it. */
   width: number
 }
 
 /**
- * README kart rozetinin anlık önizlemesi. Sunucunun PNG'sini beklemek yerine aynı Satori
- * bileşenleri elimizdeki veriyle tarayıcıda çizilir. Görsel PNG ile birebir aynı olsun diye Satori'nin
- * (Yoga) varsayılanları taklit edilir: dolgu ölçüye eklenir (content-box), öğeler küçülmez
- * (flex-shrink 0) ve satır yüksekliği normaldir.
+ * Instant preview of the README card badge. Instead of waiting for the server's PNG, the same Satori
+ * components are drawn in the browser with the data we already have. To match the PNG exactly, Satori's
+ * (Yoga) defaults are mimicked: padding is added to the size (content-box), items don't shrink
+ * (flex-shrink 0) and line height is normal.
  */
 export function BadgeCardPreview({ player, size, locale, width }: BadgeCardPreviewProps) {
   const natural = BADGE_CARD_SIZES[size]

@@ -1,6 +1,6 @@
--- Favori takım listesi dört büyüklerden 30 takıma genişler (Türkiye, İngiltere, İspanya, Almanya, İtalya, Fransa).
--- Yalnızca izin verilen değerleri genişletir; mevcut kayıtlar zaten yeni listenin içinde. Liste
--- `src/constants/team.constants.ts` içindeki `TEAMS` ile aynı tutulur.
+-- The favorite team list expands from the big four to 30 teams (Turkey, England, Spain, Germany, Italy, France).
+-- It only widens the allowed values; existing rows are already inside the new list. The list is
+-- kept identical to `TEAMS` in `src/constants/team.constants.ts`.
 alter table gitscout.accounts drop constraint accounts_favorite_team_check;
 alter table gitscout.accounts add constraint accounts_favorite_team_check
   check (favorite_team in (

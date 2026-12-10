@@ -1,12 +1,12 @@
-/** Uygulamanın kendi oturumu. Tarayıcıda yalnızca httpOnly çerezde rastgele bir anahtar durur. */
+/** The app's own session. The browser holds only a random key, in an httpOnly cookie. */
 export const SESSION = {
   cookieName: "gs_session",
   maxAgeDays: 30
 } as const
 
 /**
- * Girişi başlatan sayfanın dili. GitHub dönüşü dilsiz `/auth/callback` adresine gelir; kişi aynı dilde
- * kalsın diye dil, giriş akışı süresince kısa ömürlü bir çerezde taşınır.
+ * The language of the page that started sign-in. GitHub returns to the language-less `/auth/callback`; to keep the person in the same
+ * language, it is carried in a short-lived cookie for the duration of the sign-in flow.
  */
 export const LOGIN_LOCALE_COOKIE = {
   name: "gs_login_locale",
@@ -34,14 +34,14 @@ export const LOGIN_PLACEMENT_COOKIE = {
   maxAgeSeconds: 10 * 60
 } as const
 
-/** Ayarlarda seçilebilen cinsiyetler; boş bırakmak da mümkün. Herkese açık oyuncu verisine eklenmez. */
+/** Genders selectable in settings; leaving it empty is also possible. Never added to public player data. */
 export const GENDERS = ["female", "male"] as const
 
 export type Gender = (typeof GENDERS)[number]
 
 /**
- * Onaylı hesabın profilde varsayılan gösterebileceği kalıcı kart yüzleri; boş bırakmak gerçek kart demek.
- * Takım kartı favori takım seçiliyken, GitHub Star kartı yalnızca GitHub Stars programındakilere açık.
+ * Permanent card faces a verified account can show by default on its profile; leaving it empty means the real card.
+ * The team card needs a favourite team to be selected; the GitHub Star card is open only to people in the GitHub Stars program.
  */
 export const CARD_FACES = ["team", "github-star"] as const
 

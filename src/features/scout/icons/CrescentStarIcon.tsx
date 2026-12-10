@@ -4,8 +4,8 @@ import type { ComponentProps } from "react"
 import { STAR_POINTS } from "@/features/scout/constants/star-shape.constants"
 
 /**
- * Ay yıldız. Hilal, büyük dairenin içinden kaydırılmış küçük dairenin maskeyle çıkarılmasıyla çizilir;
- * renk `currentColor`'dan gelir, böylece hem kart etiketinde hem süslerde kullanılır.
+ * Crescent and star. The crescent is drawn by cutting a smaller, offset circle out of the large circle with a mask;
+ * the color comes from `currentColor`, so it works both in the card label and in the decorations.
  */
 export function CrescentStarIcon(props: ComponentProps<"svg">) {
   const maskId = useId()

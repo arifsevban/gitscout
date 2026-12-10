@@ -12,15 +12,15 @@ import { usePlayersByLogin } from "@/features/scout/hooks/use-players-by-login"
 import * as m from "@/paraglide/messages.js"
 
 type DreamTeamFieldProps = {
-  /** Seçilen kullanıcı adları, seçim sırasıyla. */
+  /** Selected usernames, in selection order. */
   value: readonly string[]
   onChange: (logins: string[]) => void
-  /** Kişinin kendi kullanıcı adı; kendini seçemez. */
+  /** The person's own username; they can't pick themselves. */
   ownLogin: string
   disabled?: boolean
 }
 
-/** Kayıtlı oyuncular arasından en fazla beş kişilik kadro. Seçim zorunlu değil. */
+/** A lineup of up to five people from registered players. Selection is optional. */
 export function DreamTeamField({
   value,
   onChange,
@@ -28,7 +28,7 @@ export function DreamTeamField({
   disabled = false
 }: DreamTeamFieldProps) {
   const { data: picked = [] } = usePlayersByLogin(value)
-  // Seçimden sonra arama kutusu boşalsın diye kutu yeniden kurulur.
+  // The search box is remounted after a selection so it clears.
   const [searchKey, setSearchKey] = useState(0)
 
   const own = ownLogin.toLowerCase()
@@ -84,8 +84,8 @@ export function DreamTeamField({
       {full ? (
         <p className="text-xs text-balance text-muted-foreground">{m.dream_team_full()}</p>
       ) : (
-        // Arama kutusu formun içinde: Enter oyuncu seçer ya da hiçbir şey yapmaz, formu göndermez.
-        // Kutunun kendi tuş işleyicisi önce çalıştığı için seçim bozulmaz.
+        // The search box is inside the form: Enter selects a player or does nothing, and never submits the form.
+        // The box's own key handler runs first, so the selection isn't broken.
         <div
           onKeyDown={(event) => {
             if (event.key === "Enter") event.preventDefault()

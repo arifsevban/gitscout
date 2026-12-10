@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { ScoutingProfile } from "@/features/scout/types/add-player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** Sunucudaki aşamalarla aynı sırada; son adım kartın kaydedilmesi. */
+/** Same order as the server stages; the last step is saving the card. */
 const STEPS = [
   { id: "profile", label: m.add_step_profile },
   { id: "repos", label: m.add_step_repos },
@@ -18,18 +18,18 @@ const STEPS = [
 const SCOUTING_STEP_COUNT = STEPS.length
 
 type ScoutingProgressProps = {
-  /** Şu an süren adımın sırası (0'dan başlar). */
+  /** Index of the step in progress (starts at 0). */
   step: number
-  /** Profil adımı bitince gelir; o ana kadar yerini iskelet tutar. */
+  /** Arrives when the profile step finishes; a skeleton holds its place until then. */
   profile: ScoutingProfile | null
 }
 
-/** Kart hazırlanırken formun altında görünen, sunucudan gelen gerçek adımları gösteren liste. */
+/** List under the form while the card is prepared, showing the real steps coming from the server. */
 export function ScoutingProgress({ step, profile }: ScoutingProgressProps) {
   return (
-    // Liste yüksekliği sıfırdan açılır: hero dikeyde ortalı olduğu için ani bir yükseklik
-    // başlığı ve inputu bir anda yukarı zıplatırdı; böylece yerlerine süzülerek kayarlar.
-    // Formun boşluğu da açılışa dahil olsun diye `-mt-2` ile alınıp içeride `pt-2` olarak verilir.
+    // The list height opens from zero: the hero is vertically centered, so a sudden height
+    // would make the title and input jump up at once; this way they glide into place.
+    // The form's gap is taken with `-mt-2` and given back as `pt-2` inside, so it takes part in the opening too.
     <div className="-mt-2 grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none starting:grid-rows-[0fr] starting:opacity-0">
       <div className="min-h-0 overflow-hidden">
         <div className="pt-2">
@@ -44,9 +44,9 @@ function ScoutingCard({ step, profile }: ScoutingProgressProps) {
   const current = STEPS[step] ?? STEPS[0]
 
   return (
-    // Kenar `ring` değil `border`: dıştaki `overflow-hidden` gölge olarak çizilen halkayı keserdi.
+    // The edge is a `border`, not a `ring`: the outer `overflow-hidden` would clip a ring drawn as a shadow.
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      {/* Satır yüksekliği sabit: profil gelince alttaki liste kaymaz. */}
+      {/* Fixed row height: the list below does not shift when the profile arrives. */}
       <div className="flex h-9 items-center gap-3">
         {profile ? (
           <>

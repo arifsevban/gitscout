@@ -12,13 +12,13 @@ export const Route = createFileRoute("/site.webmanifest")({
           description: siteConfig.description,
           start_url: "/",
           display: "standalone",
-          // Site yalnızca koyu temada; ana ekrandan açılışta da aynı zemin görünsün.
+          // The site is dark-only; the same ground shows when it is opened from the home screen.
           background_color: "#0a0a0a",
           theme_color: "#0a0a0a",
           icons: [
             { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
             { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-            // Android ikonu daire ya da yuvarlak kareye kırpar; kart bu dosyada güvenli alanın içinde.
+            // Android crops the icon to a circle or squircle; the card is inside the safe area in this file.
             {
               src: "/icon-maskable-512.png",
               sizes: "512x512",

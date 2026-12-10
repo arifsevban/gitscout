@@ -25,7 +25,7 @@ import { listPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import { usesSampleData } from "@/env.server"
 
-/** Şeridin 8 kartı, listede karşılığı bulunmayan (silinmiş, henüz listeye girmemiş) kayıtlar düşse de dolsun diye fazladan çekilir. */
+/** The strip's 8 cards are over-fetched so it still fills when entries with no match in the list (deleted, not yet listed) drop out. */
 const LATEST_LIMIT = 12
 
 /** A new card reaches every server within this time; the server that added it shows it at once. */
@@ -186,7 +186,7 @@ const list = createSharedSnapshot<ListData>({
   fullMs: FULL_LIST_MS,
   ...sharedStore("list", listDataSchema),
   loadFull: async () => {
-    // Son eklenenler listeden önce okunur: arada eklenen kişi şeritte olup listede eksik kalmasın.
+    // Latest additions are read before the list: so someone added in between isn't in the strip but missing from the list.
     const latest = await getLatestAdditions(LATEST_LIMIT)
     const { players, changedAt } = await getListPlayers()
     const recentLogins = await getRecentLogins()

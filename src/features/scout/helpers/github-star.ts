@@ -1,6 +1,6 @@
 import { GITHUB_STARS } from "@/features/scout/constants/github-star.constants"
 
-/** GitHub Stars programında mı; kullanıcı adları büyük-küçük harf ayırmaz. */
+/** Whether in the GitHub Stars program; usernames are case-insensitive. */
 export function isGithubStar(login: string): boolean {
   return GITHUB_STARS.has(login.toLowerCase())
 }

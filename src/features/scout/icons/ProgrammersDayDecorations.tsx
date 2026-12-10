@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 
 type GlyphProps = { text: string; size: number; style: CSSProperties }
 
-/** Kodu andıran küçük bir işaret; kartın yazı tipiyle (mono) ve vurgu rengiyle yazılır. */
+/** A small code-like mark; drawn in the card's font (mono) and accent color. */
 function Glyph({ text, size, style }: GlyphProps) {
   return (
     <span
@@ -15,8 +15,8 @@ function Glyph({ text, size, style }: GlyphProps) {
 }
 
 /**
- * Programcılar Günü kartının boş alanlarına serpiştirilen kod işaretleri. Avatar ve yazıların yeri
- * değişmez; doğum günü balonlarıyla aynı yerlerde ve aynı süzülme animasyonuyla gelir.
+ * Code marks scattered over the empty areas of the Programmers' Day card. The avatar and text stay
+ * where they are; they come at the same places and with the same float animation as the birthday balloons.
  */
 export function ProgrammersDayDecorations() {
   return (

@@ -4,7 +4,7 @@ import type { Team, TeamCountry } from "@/constants/team.constants"
 import { TEAM_COUNTRY_NAMES } from "@/features/scout/constants/team-country.constants"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Takım ülkeleri, geçerli dildeki adlarına göre alfabetik (Türkçede "İngiltere" "İspanya"dan önce). */
+/** Team countries, alphabetical by their names in the current language (in Turkish "İngiltere" comes before "İspanya"). */
 export function sortedTeamCountries(): TeamCountry[] {
   const collator = new Intl.Collator(getLocale())
   return [...TEAM_COUNTRIES].sort((a, b) =>
@@ -12,7 +12,7 @@ export function sortedTeamCountries(): TeamCountry[] {
   )
 }
 
-/** Bir ülkenin takımları, kulüp adına göre alfabetik. */
+/** A country's teams, alphabetical by club name. */
 export function sortedTeams(country: TeamCountry): Team[] {
   const collator = new Intl.Collator(getLocale())
   const teams: readonly Team[] = TEAMS_BY_COUNTRY[country]

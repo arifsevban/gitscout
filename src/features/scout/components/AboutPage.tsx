@@ -33,7 +33,7 @@ type SectionProps = {
 
 function Section({ id, title, icon: Icon, children }: SectionProps) {
   return (
-    // Konteyner diğer sayfalarla aynı genişlikte; okunabilirlik için bölümler dar sütunda kalır.
+    // The container is as wide as other pages; sections stay in a narrow column for readability.
     <section className="flex max-w-3xl flex-col gap-3" aria-labelledby={id}>
       <h2 id={id} className="flex items-center gap-2.5 text-xl font-semibold text-balance">
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -46,7 +46,7 @@ function Section({ id, title, icon: Icon, children }: SectionProps) {
   )
 }
 
-// Uzun düzyazı Geist'le, bir boy büyük ve gri yerine yumuşatılmış ön plan renginde: okunabilirlik için.
+// Long prose uses Geist, one size up and in a softened foreground color instead of gray, for readability.
 const bodyClass = "max-w-prose text-base/7 text-pretty text-foreground/80"
 
 /** FAQ answers open from the address: `/about#faq-org` lands on that question, already open. */
@@ -133,9 +133,9 @@ export function AboutPage() {
                   </span>
                 </span>
               </AccordionTrigger>
-              {/* Cevap, soru başlığıyla aynı boyda: uzun düzyazı akordiyonun içinde başlığı ezmesin.
+              {/* The answer is the same size as the question heading so long prose doesn't overpower it inside the accordion.
                   Soldaki boşluk ikonun genişliği kadar: metin soruyla aynı hizada başlar.
-                  Paragraf aralığını RichText'in gap'i verir; akordiyonun varsayılan alt boşluğu kapatılır. */}
+                      RichText's gap provides paragraph spacing; the accordion's default bottom padding is removed. */}
               <AccordionContent className="ps-8 text-sm/6 text-pretty text-foreground/80 [&_p:not(:last-child)]:mb-0">
                 <RichText text={item.answer} />
                 {/* The role tags sit right under the role line, before the line about badges. */}

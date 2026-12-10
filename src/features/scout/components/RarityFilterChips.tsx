@@ -14,8 +14,8 @@ const IDLE =
 const ACTIVE = "bg-foreground text-background"
 
 /**
- * Kart türü en çok kullanılan filtre; menüde değil, tek tıkla seçilen çipler olarak durur.
- * Tek seçim: seçili çipe yeniden basmak filtreyi kaldırır. Yalnızca tabloda bulunan türler çıkar.
+ * Card type is the most used filter; it sits as chips picked with one click, not in a menu.
+ * Single choice: pressing the selected chip again clears the filter. Only types present in the table are listed.
  */
 export function RarityFilterChips({ counts }: { counts: LeaderboardFacets["rarityCounts"] }) {
   const { filters, setFilters } = useLeaderboardSearch()

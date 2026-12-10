@@ -7,8 +7,8 @@ const BORDER = 2
 type OgBadgeUnrankedProps = { width: number; height: number }
 
 /**
- * Kartı olmayan ya da geçersiz kullanıcı adı için gri kart. README'de yıllarca kalan adres kırık
- * görsel göstermesin diye rozet her durumda bir görsel döndürür.
+ * Gray card for a username with no card or an invalid one. An address can stay in a README for years, so the badge
+ * always returns an image rather than showing a broken one.
  */
 export function OgBadgeUnranked({ width, height }: OgBadgeUnrankedProps) {
   return (
@@ -19,7 +19,7 @@ export function OgBadgeUnranked({ width, height }: OgBadgeUnrankedProps) {
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
-        // Satori kenarlığı ölçüye ekler (content-box): düşülmezse sağ ve alt kenar kırpılır.
+        // Satori adds the border to the size (content-box): if it is not subtracted, the right and bottom edges get cropped.
         width: width - BORDER * 2,
         height: height - BORDER * 2,
         borderRadius: 18,

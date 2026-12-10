@@ -17,8 +17,8 @@ type BuyMeACoffeeButtonProps = {
 }
 
 /**
- * Buy Me a Coffee'nin resmî sarısı ve logosu. Marka rengi temanın dışında kalır; açık ve koyu temada aynı
- * görünmesi için renkler sabittir.
+ * Buy Me a Coffee's official yellow and logo. The brand colour stays outside the theme; the colours are fixed so it looks the same in
+ * light and dark themes.
  */
 export function BuyMeACoffeeButton({
   placement,

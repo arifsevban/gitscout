@@ -3,8 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 const STAT_COLUMNS = 6
 
 /**
- * Sıralama tablosunun iskeleti: başlık satırı ve oyuncu satırları gerçek tabloyla aynı yükseklikte
- * (başlık 41, satır 65 piksel). Sıra, avatar ve ad, rol, puan ve altı istatistik sütunu yerinde durur.
+ * Skeleton of the leaderboard table: the header row and player rows are the same height as the real table
+ * (header 41, row 65 pixels). Rank, avatar and name, role, score and the six stat columns stay in place.
  */
 export function LeaderboardTableSkeleton({ rows }: { rows: number }) {
   return (

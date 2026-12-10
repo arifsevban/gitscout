@@ -172,7 +172,7 @@ export function SiteFooter() {
               <span className="sr-only"> {m.new_tab()}</span>
             </a>
           </p>
-          {/* Dillerde sözcük sırası farklı: "Built with X" / "X ile geliştirildi". */}
+          {/* Word order differs between languages: "Built with X" / "X ile geliştirildi". */}
           <p>
             {m.footer_built_before()}
             <a

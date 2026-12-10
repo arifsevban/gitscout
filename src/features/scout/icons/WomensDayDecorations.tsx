@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 
 type FlowerProps = { size: number; style: CSSProperties }
 
-/** Beş yapraklı küçük çiçek. Renkler kartın kendi değişkenlerinden, satır içi stille gelir. */
+/** Small five-petal flower. The colors come from the card's own variables, via inline style. */
 function Flower({ size, style }: FlowerProps) {
   return (
     <svg
@@ -29,8 +29,8 @@ function Flower({ size, style }: FlowerProps) {
 }
 
 /**
- * Kadınlar Günü kartının boş alanlarına serpiştirilen çiçekler. Avatar ve yazıların yeri değişmez;
- * doğum günü balonlarıyla aynı yerlerde ve aynı süzülme animasyonuyla gelir.
+ * Flowers scattered over the empty areas of the Women's Day card. The avatar and text stay where they are;
+ * they come at the same places and with the same float animation as the birthday balloons.
  */
 export function WomensDayDecorations() {
   return (

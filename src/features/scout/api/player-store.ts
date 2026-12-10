@@ -33,9 +33,9 @@ import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.typ
 import { usesSampleData } from "@/env.server"
 
 /**
- * Oyuncular Supabase'deki `gitscout.players` tablosunda durur. Her oyuncu GitHub'dan bir kez çekilir ve
- * bir daha değişmez; uygulama rolünün silme ya da ham veriyi güncelleme yetkisi yoktur.
- * Listeler ~3 KB'lık puan özetinden beslenir; ~70 KB'lık ham veri yalnızca puanlamada okunur.
+ * Players live in the `gitscout.players` table in Supabase. Each player is fetched from GitHub once and
+ * never changes again; the app role has no permission to delete or update raw data.
+ * Lists are fed from a ~3 KB score summary; the ~70 KB raw data is read only for scoring.
  */
 
 const summaryRowSchema = z.object({
@@ -47,7 +47,7 @@ const summaryRowSchema = z.object({
 /** Local development only: outdated summaries the list rescores in memory, so a formula trial shows up there. */
 const DEV_RESCORE_LIMIT = 25
 
-/** Özet bu kodun formülünden eski mi? Daha yeni sürüm (yeni deploy) olduğu gibi kullanılır, geri puanlanmaz. */
+/** Is the summary older than this code's formula? A newer version (new deploy) is used as is, not scored back. */
 const isOutdated = (version: number) => version < SCORE_VERSION
 
 /** How far back `changedAt` reaches; longer than a kept profile may live. */
@@ -63,7 +63,7 @@ export function mergeListPlayers(players: ListPlayer[], changed: ListPlayer[]): 
   return [...merged.values()].sort(byRank)
 }
 
-/** Bütün oyuncular, genel puana göre sıralı. */
+/** All players, sorted by overall score. */
 const listRowSchema = accountColumnsSchema.extend({
   login: z.string(),
   summary: listPlayerSchema,
@@ -72,9 +72,9 @@ const listRowSchema = accountColumnsSchema.extend({
 })
 
 /**
- * Bütün oyuncular, liste ekranlarının ihtiyacı kadar veriyle, genel puana göre sıralı. Hafifletme
- * SQL'de yapılır: veritabanı uzak bölgede olduğu için taşınan her bayt istek süresine yansır.
- * Rol dağılımı, repolar, arşetip ve stat parçaları atılır; statlardan yalnızca görünen puan kalır.
+ * All players, with as much data as list screens need, sorted by overall score. Slimming
+ * is done in SQL: the database is in a remote region, so every byte moved adds to request time.
+ * Role distribution, repos, archetype and stat parts are dropped; of the stats only the visible score remains.
  * With `since`, only the players whose row (added, refreshed, rescored or edited by hand) or account changed
  * after it. `changedAt` tells, for
  * the recent ones, when that last happened: a profile kept from before it is out of date.
@@ -160,8 +160,8 @@ export async function getChangedAt(login: string): Promise<number | null> {
 }
 
 /**
- * Kayıtlı kart yüzünü profilde gösterilecek karta çevirir. Koşul artık geçerli değilse (takım kaldırıldı,
- * kişi GitHub Stars listesinden çıktı) gerçek karta düşer.
+ * Turns the saved card face into the card to show on the profile. If the condition no longer holds (team removed,
+ * person left the GitHub Stars list) it falls back to the real card.
  */
 function resolveCardFace(
   login: string,
@@ -240,7 +240,7 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
               and (r ->> 'commits')::int > 0
           ) c
         ) as work_style,
-        -- Ham veri yalnızca doğum tarihi girilmişse ve yalnızca bu alan için okunur.
+        -- Raw data is read only if a birth date was entered, and only for that field.
         case when a.eligible and a.birth_date is not null
           then (p.facts ->> 'utcOffsetMinutes')::int end as utc_offset_minutes,
         -- Only verified accounts have a dream team, the same rule as every other profile field.

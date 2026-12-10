@@ -43,7 +43,7 @@ export function MiniPlayerCard({ player, showFlag = true }: MiniPlayerCardProps)
       className="scout-card card-lift flex rounded-xl p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="scout-card-inner relative flex w-full flex-col items-center gap-1.5 rounded-lg px-2 py-3">
-        {/* Avatar ortada durur; bayrak sol üst, onay işareti ve GitHub Star yıldızı sağ üst köşedeki boşluğa yerleşir, akışı itmez. */}
+        {/* Avatar stays centered; the flag sits top left, the verified mark and GitHub Star badge top right, in the corner gaps so they do not push the flow. */}
         {country ? (
           <FlagImage
             src={COUNTRY_FLAG_URLS[country]}

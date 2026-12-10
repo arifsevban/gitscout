@@ -1,7 +1,7 @@
--- Sayaçlar günlük tekil ziyaretçi sayar: aynı kişi aynı profili, kapışmayı, yolu ya da olayı UTC günü
--- başına bir kez artırır. Kişi, her gün yeniden üretilen gizli bir tuzla hash(tuz + IP + tarayıcı) olarak
--- tanınır; ham IP hiçbir yere yazılmaz. Tuz ertesi gün silindiği için eski hash'ler kimseyle eşleştirilemez.
--- Silme yalnızca bu iki yardımcı tabloda olur; analitik tablolarından hiçbir satır silinmez.
+-- Counters count unique daily visitors: the same person increments the same profile, duel, path or event
+-- once per UTC day. A person is recognized as hash(salt + IP + browser), using a secret salt regenerated every day;
+-- the raw IP is never written anywhere. The salt is deleted the next day, so old hashes can't be matched to anyone.
+-- Deletes happen only in these two helper tables; no row is ever deleted from the analytics tables.
 
 create table gitscout.daily_salts (
   day date primary key,
@@ -22,8 +22,8 @@ alter table gitscout.daily_salts force row level security;
 alter table gitscout.seen enable row level security;
 alter table gitscout.seen force row level security;
 
--- Bugünün ziyaretçi hash'i. Günün ilk çağrısı tuzu üretir ve önceki günlerin tuzlarını ve
--- tekilleştirme kayıtlarını temizler; ayrı bir zamanlanmış işe gerek kalmaz.
+-- Today's visitor hash. The first call of the day generates the salt and clears earlier days' salts and
+-- de-duplication records; no separate scheduled job is needed.
 create function gitscout.visitor_hash(p_ip text, p_ua text)
 returns bytea
 language plpgsql
@@ -47,7 +47,7 @@ begin
 end;
 $$;
 
--- Bu ziyaretçi bu hedefi bugün ilk kez mi görüyor? İlkse kaydeder ve true döner.
+-- Is this visitor seeing this target for the first time today? If so, records it and returns true.
 create function gitscout.first_seen(p_visitor bytea, p_kind text, p_target text)
 returns boolean
 language plpgsql
@@ -65,7 +65,7 @@ begin
 end;
 $$;
 
--- Bir ziyaretçinin günde sayılabilecek farklı profil ve kapışma sayısı; betikle toplu gezinti sayaçları şişirmesin.
+-- Number of distinct profiles and duels a visitor can be counted for per day, so scripted bulk browsing can't inflate the counters.
 create function gitscout.under_daily_cap(p_visitor bytea)
 returns boolean
 language sql
@@ -97,7 +97,7 @@ begin
   end if;
   v := gitscout.visitor_hash(p_ip, p_ua);
 
-  -- pageviews her açılışı (trafik), visitors günlük tekil kişiyi sayar.
+  -- pageviews counts every open (traffic), visitors counts unique people per day.
   is_new := gitscout.first_seen(v, 'path', p_path);
   insert into gitscout.page_views as t (day, path, pageviews, visitors, source)
   values (today, p_path, 1, case when is_new then 1 else 0 end, 'site')
@@ -109,7 +109,7 @@ begin
     return;
   end if;
 
-  -- Profil ve kapışma yalnızca tekil ziyaretçiyi sayar: dil öneki ve harf farkı birleşir, A–B ile B–A aynıdır.
+  -- Profile and duel count only unique visitors: language prefix and letter case merge, and A-B equals B-A.
   parts := regexp_match(p_path, '^(?:/(?:tr|en))?/u/([^/]+)/?$');
   if parts is not null then
     a := lower(parts[1]);
@@ -134,7 +134,7 @@ begin
 end;
 $$;
 
--- Olaylar da tekil: aynı kişinin aynı olayı aynı veriyle (ör. aynı kartı indirmesi) günde bir kez sayılır.
+-- Events are unique too: the same person's same event with the same data (e.g. downloading the same card) counts once a day.
 create function gitscout.record_event(p_name text, p_data jsonb, p_ip text, p_ua text)
 returns void
 language plpgsql

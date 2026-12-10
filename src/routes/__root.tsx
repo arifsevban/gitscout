@@ -40,7 +40,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      // Mobil tarayıcı çubuğu sitenin koyu zeminiyle aynı renkte.
+      // The mobile browser bar matches the site's dark ground.
       { name: "theme-color", content: "#0a0a0a" },
       ...seoHeadMeta(),
       // Pages that know a cleaner address (lowercase logins) set their own `og:url`, which wins over this one.
@@ -52,7 +52,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      // Gövde yazı tipinin Latin dosyası önceden yüklenir ki ilk çizimde yazı kaymasın.
+      // The body font's Latin file is preloaded so the text does not shift on first paint.
       {
         rel: "preload",
         href: sansLatin,
@@ -110,7 +110,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // Site yalnızca koyu temada: kart tasarımı ve stat renkleri koyu zemine göre ayarlı.
+    // The site is dark-only: the card design and stat colours are tuned for a dark ground.
     // The head script may add an attribute to `<html>` before React starts.
     <html
       lang={getLocale()}
@@ -127,7 +127,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         suppressHydrationWarning
       >
         {children}
-        {/* Sayfa görüntülemeleri: çerezsiz, yalnızca Vercel'de yayındayken veri gönderir. */}
+        {/* Page views: cookie-free, sends data only when deployed on Vercel. */}
         <Analytics beforeSend={hideLeagueCode} />
         <Scripts />
       </body>

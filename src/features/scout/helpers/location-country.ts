@@ -8,8 +8,8 @@ import type { CountryCode } from "@/features/scout/constants/player-country.cons
 const MAX_ALIAS_WORDS = 3
 
 /**
- * Büyük-küçük harf, aksan ve Türkçe karakterden bağımsız karşılaştırma için sadeleştirir:
- * "İstanbul" ve "ISTANBUL" aynı "istanbul" olur. Harf ve rakam dışındakiler boşluğa döner.
+ * Normalizes for a comparison independent of case, accents and Turkish characters:
+ * "İstanbul" and "ISTANBUL" both become "istanbul". Anything other than letters and digits becomes a space.
  */
 function fold(text: string): string {
   return text
@@ -35,7 +35,7 @@ function isCountryCode(value: string): value is CountryCode {
   return COUNTRIES.some((country) => country === value)
 }
 
-/** 🇹🇷 gibi bayrak emojisi iki bölgesel gösterge harfidir; kodu çıkarır. */
+/** A flag emoji like 🇹🇷 is two regional indicator letters; extracts the code. */
 function flagEmojiCountry(text: string): CountryCode | undefined {
   const letters = [...text]
     .map((char) => char.codePointAt(0) ?? 0)
@@ -48,7 +48,7 @@ function flagEmojiCountry(text: string): CountryCode | undefined {
   return undefined
 }
 
-/** Bir parçadaki en sondaki, en uzun takma adı bulur: "Remote, Istanbul Turkey" → Turkey. */
+/** Finds the last, longest alias in a part: "Remote, Istanbul Turkey" → Turkey. */
 function segmentCountry(segment: string): CountryCode | undefined {
   const raw = segment.trim()
   if (/^[A-Z]{2}$/.test(raw) && isCountryCode(raw) && !AMBIGUOUS_ISO_CODES.has(raw)) return raw
@@ -64,9 +64,9 @@ function segmentCountry(segment: string): CountryCode | undefined {
 }
 
 /**
- * GitHub profilindeki serbest metin konumdan ülkeyi çıkarır; bulamazsa `undefined`.
- * Son parça en güvenilir olandır ("Paris, Texas" ABD'dir), bu yüzden sondan başa doğru bakılır.
- * Yalnızca bayrağı olan ülkeler döner.
+ * Extracts the country from the free-text location on a GitHub profile; `undefined` if none is found.
+ * The last part is the most reliable ("Paris, Texas" is the US), so parts are checked from the end to the start.
+ * Only countries that have a flag are returned.
  */
 export function countryFromLocation(location: string | null | undefined): CountryCode | undefined {
   if (!location) return undefined

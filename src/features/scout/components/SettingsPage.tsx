@@ -39,8 +39,8 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 /**
- * Giriş yapan kişinin ayarları. Görünürlük yalnızca arayüz içindir: kaydetme isteğinde kim olduğu
- * ve onay durumu sunucuda oturumdan yeniden okunur. Yeni ayarlar buraya bölüm olarak eklenir.
+ * Settings of the signed-in person. Visibility is UI-only: who they are
+ * and their verification status are re-read from the session on the server when saving. New settings are added here as sections.
  */
 export function SettingsPage() {
   const { data: viewer, isPending } = useViewer()
@@ -133,7 +133,7 @@ type SettingsContentProps = {
   cardFace: ProfileCardFace | null
 }
 
-/** Form burada kurulur ki kart, kaydetmeden önce seçilen ülkeyi anlık gösterebilsin. */
+/** The form is set up here so the card can show the chosen country live before saving. */
 function SettingsContent({
   login,
   eligible,
@@ -157,12 +157,12 @@ function SettingsContent({
   })
   const draft = useWatch({ control: form.control, name: "country" })
   const changed = draft !== (country ?? null)
-  // Seçilen ülke yalnızca onaylı hesapta karta yansır; diğerlerinde kart olduğu gibi kalır.
+  // The chosen country is reflected on the card only for a verified account; otherwise the card stays as is.
   const previewPlayer =
     player && eligible ? { ...player, claimedCountry: draft ?? undefined } : player
-  // Kart her değişimde yarım tur daha döner; görünür olmayan yüz bir önceki kartı tutar, böylece
-  // gerçek → doğum günü → Kadınlar Günü gibi her geçişte dönüş baştan sona oynar.
-  // İlk açılışta kayıtlı kalıcı kart görünür; koşulu artık geçerli değilse gerçek kart.
+  // The card turns another half turn on every change; the hidden face holds the previous card, so
+  // the flip plays fully on every transition such as real → birthday → Women's Day.
+  // On first open the saved permanent card shows; the real card if its condition no longer holds.
   const savedFace: CardFace =
     eligible && cardFace === "team" && favoriteTeam
       ? favoriteTeam
@@ -178,11 +178,11 @@ function SettingsContent({
 
   const genderDraft = useWatch({ control: form.control, name: "gender" })
   const teamDraft = useWatch({ control: form.control, name: "favoriteTeam" })
-  // Yalnızca kişiye o gün çıkacak kartlar önizlenir: Kadınlar Günü kadın seçiliyken, Cumhuriyet Bayramı ülkesi
-  // Türkiye iken. Takım kartı seçilen takımınki; diğer takımlar özel kartlar sayfasında görülür.
+  // Only cards the person would get that day are previewed: Women's Day while female is selected, Republic Day when the country is
+  // Türkiye. The team card is the chosen team's; other teams appear on the special cards page.
   const occasionOptions: CardOccasion[] = [
     "birthday",
-    // GitHub Star kartını herkes önizleyip indirebilir; kalıcı seçim yalnızca GitHub Stars'a açık olacak.
+    // Anyone can preview and download the GitHub Star card; the permanent choice will be open only to GitHub Stars.
     "github-star",
     "new-year",
     "programmers-day",
@@ -202,7 +202,7 @@ function SettingsContent({
     })
   }
 
-  // Kart, kart türü seçicisi ve önizleme notu: genişte solda durur, dar ekranda pencerede açılır.
+  // Card, card type picker and preview note: on the left when wide, opened in a dialog on narrow screens.
   const cardPreview = previewPlayer ? (
     <>
       <div
@@ -213,13 +213,13 @@ function SettingsContent({
           aria-hidden
           className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
         />
-        {/* İki yüzlü kart, yalnızca önizleme: gerçek, doğum günü ya da Kadınlar Günü kartı. */}
+        {/* Two-faced card, preview only: the real, birthday or Women's Day card. */}
         <div
           className="relative transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none"
           style={{ transform: `rotateY(${flip.turns * 180}deg)` }}
         >
           <div aria-hidden={visibleIndex !== 0} className="backface-hidden">
-            {/* Her dönüşte yeniden kurulur: süsler aşağıdan süzülüp gelir. */}
+            {/* Rebuilt on every flip: the ornaments glide in from below. */}
             <div key={`${flip.faces[0]}-${flip.turns}`} className="card-lift">
               <PreviewCard player={previewPlayer} face={flip.faces[0]} />
             </div>
@@ -252,9 +252,9 @@ function SettingsContent({
   ) : null
 
   return (
-    // Sol sütun her zaman yerinde: kart yüklenirken iskelet, kart yoksa yer tutucu durur; form sağda kalır.
+    // The left column is always in place: a skeleton while the card loads, a placeholder if there is no card; the form stays on the right.
     <div className="grid items-start gap-8 md:grid-cols-[20rem_1fr]">
-      {/* Onaylı hesapta dar ekranda kart formun önüne geçmez; buton çubuğundaki "Kartımı gör" ile açılır. */}
+      {/* On a verified account the card does not come before the form on narrow screens; it opens with "See my card" in the button bar. */}
       <aside
         className={cn(
           "flex flex-col items-center gap-3 md:sticky md:top-[calc(var(--site-header-h)+--spacing(6))]",
@@ -292,7 +292,7 @@ function SettingsContent({
                   </DialogTrigger>
                   <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1rem)] justify-items-center overflow-x-hidden overflow-y-auto px-3 pt-10">
                     <DialogTitle className="sr-only">{m.settings_card_dialog_title()}</DialogTitle>
-                    {/* Kart biraz küçük: dar telefonda kenarlara yapışmasın, seçiciyle birlikte ekrana sığsın. */}
+                    {/* The card is slightly smaller: so it does not touch the edges on a narrow phone and fits the screen with the picker. */}
                     <div className="flex [zoom:0.9] flex-col items-center gap-3">{cardPreview}</div>
                   </DialogContent>
                 </Dialog>
@@ -315,7 +315,7 @@ function SettingsContent({
 
 type CardFace = CardOccasion | "real"
 
-/** Önizlemedeki tek bir yüz. Doğum günü kartı 100 puanlıdır; diğer özel kartlarda puanlar gerçek. */
+/** A single face in the preview. The birthday card has a score of 100; other special cards keep real scores. */
 function PreviewCard({ player, face }: { player: ListPlayer; face: CardFace }) {
   if (face === "real") return <PlayerCard player={player} />
   if (face === "birthday") {

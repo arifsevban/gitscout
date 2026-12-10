@@ -1,9 +1,9 @@
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 
 /**
- * GitHub konum metninden ülke bulmak için ad ve şehir takma adları. Yazım büyük-küçük harf, aksan ve
- * Türkçe karakterden bağımsız eşlenir; bütün sözcükler birlikte eşleşir ("Indiana" Hindistan sayılmaz).
- * "us", "in", "ca" gibi sıradan sözcüklerle çakışan kısaltmalar buraya yazılmaz.
+ * Name and city aliases for finding a country from GitHub location text. Matching ignores case, accents and
+ * Turkish characters; all words must match together ("Indiana" doesn't count as India).
+ * Abbreviations that collide with ordinary words like "us", "in", "ca" are not listed here.
  */
 export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
   TR: [
@@ -286,8 +286,8 @@ export const LOCATION_ALIASES: Record<CountryCode, readonly string[]> = {
 }
 
 /**
- * İki harfli ISO kodu yalnızca konumun son parçası büyük harfle yazılmışsa ("Istanbul, TR") kabul edilir.
- * ABD eyalet kısaltmalarıyla çakışanlar ("San Francisco, CA") ülke saymaz.
+ * A two-letter ISO code is accepted only when the last part of the location is uppercase ("Istanbul, TR").
+ * Codes that collide with US state abbreviations ("San Francisco, CA") don't count as a country.
  */
 export const AMBIGUOUS_ISO_CODES: ReadonlySet<string> = new Set([
   "AL",

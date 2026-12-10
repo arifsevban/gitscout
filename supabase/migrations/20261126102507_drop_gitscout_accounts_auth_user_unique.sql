@@ -1,3 +1,3 @@
--- Supabase aynı e-postayı paylaşan iki GitHub hesabını tek kullanıcıya bağlayabilir; kimlik GitHub numarasıdır,
--- Supabase kullanıcı numarası birden çok hesapta tekrar edebilir.
+-- Supabase can link two GitHub accounts that share the same email to a single user; the identity is the GitHub id,
+-- and the Supabase user id can repeat across several accounts.
 alter table gitscout.accounts drop constraint accounts_auth_user_id_key;

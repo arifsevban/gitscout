@@ -4,7 +4,7 @@ import type { Team } from "@/constants/team.constants"
 
 import { specialCardsSearchSchema } from "@/features/scout/schemas/special-cards-search.schema"
 
-/** Takım vitrininde seçili takımı adresten okur ve yazar; geçmişe yeni kayıt eklemez, sayfa kaymaz. */
+/** Reads and writes the selected team on the team showcase from the URL; adds no history entry and the page doesn't jump. */
 export function useTeamCardSearch() {
   const { team } = specialCardsSearchSchema.parse(useSearch({ strict: false }))
   const navigate = useNavigate()

@@ -5,7 +5,7 @@ import { toTopPlayer } from "@/features/scout/helpers/top-player"
 
 const TOP_LIMIT = 100
 
-/** Sıralamanın ilk 100'ü; README'yi günde bir güncelleyen GitHub Action buradan okur. */
+/** The top 100 of the ranking; the GitHub Action that updates the README daily reads from here. */
 export const Route = createFileRoute("/api/top.json")({
   server: {
     handlers: {

@@ -1,6 +1,6 @@
--- Sitenin kendi sayımı (source = 'site'). Uygulama rolü tablolara doğrudan yazamaz; yalnızca bu iki
--- fonksiyonu çağırır ve fonksiyonlar sayacı birer artırır. Gün UTC'dir, Vercel verisiyle aynı.
--- Ziyaretçi kimliği tutulmadığı için (çerez yok) site satırlarında visitors 0 kalır.
+-- The site's own counts (source = 'site'). The app role cannot write to the tables directly; it only calls these two
+-- functions, and the functions increment the counter by one. The day is UTC, the same as the Vercel data.
+-- No visitor identity is kept (no cookies), so visitors stays 0 on site rows.
 
 create function gitscout.record_page_view(p_path text)
 returns void
@@ -23,7 +23,7 @@ begin
   values (today, p_path, 1, 0, 'site')
   on conflict (day, path, source) do update set pageviews = t.pageviews + 1;
 
-  -- Profil ve kapışma sayaçları yoldan türetilir: dil öneki ve harf farkı birleşir, A–B ile B–A aynı satırdır.
+  -- Profile and duel counters are derived from the path: language prefix and letter case merge, and A-B equals B-A.
   parts := regexp_match(p_path, '^(?:/(?:tr|en))?/u/([^/]+)/?$');
   if parts is not null then
     a := lower(parts[1]);

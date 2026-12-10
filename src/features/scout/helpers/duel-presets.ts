@@ -11,15 +11,15 @@ export type DuelPreset = {
 
 export type DuelPresetGroup = {
   position: Position
-  /** Frontend, Backend ya da Full Stack: üst satırda gösterilir. */
+  /** Frontend, Backend or Full Stack: shown in the top row. */
   isMain: boolean
   presets: DuelPreset[]
 }
 
-/** En kalabalık alanlar: her birinden iki kapışma, üst satırda. */
+/** The most crowded fields: two duels from each, in the top row. */
 const MAIN_POSITIONS: readonly Position[] = ["Frontend", "Backend", "Full Stack"]
 
-/** Ana alanlar dışında önce bunlar denenir; kalan yer diğer alanlardan dolar. */
+/** These are tried first after the main fields; the remaining slots are filled from other fields. */
 const PREFERRED_OTHERS: readonly Position[] = ["Mobile", "Data"]
 
 type PresetPoolSize = {
@@ -60,8 +60,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
 }
 
 /**
- * Ağırlığa göre bir öğe seçer. Ağırlık `1 + görüntülenme`: hiç bakılmamış biri de seçilebilir,
- * çok bakılan daha sık seçilir.
+ * Picks an item by weight. The weight is `1 + views`: someone nobody has looked at can still be picked,
+ * a much-viewed one is picked more often.
  */
 function weightedPick<T>(
   items: T[],
@@ -78,12 +78,12 @@ function weightedPick<T>(
 }
 
 /**
- * Kapışma sayfasındaki hazır eşleşmeler, alana göre gruplu; varsayılan olarak toplam 9 kapışma. Frontend, Backend ve
- * Full Stack'ten ikişer, diğer alanlardan (önce Mobile ve Data) birer kapışma gelir. Önce İkon, sonra
- * Altın denenir; yetmezse yine Altın'dan başka bir çift, en son Gümüş ve Bronz. Bir kişi tek kartta yer
- * alır. Her eşleşmenin bir tarafı son günlerde profili çok görüntülenenlerden daha olası seçilir,
- * rakibi aynı gruptan rastgele gelir.
- * Aynı tohum her yerde aynı listeyi verir; böylece sunucu ve tarayıcı aynı eşleşmeleri çizer.
+ * Ready-made matchups on the duel page, grouped by field; 9 duels in total by default. Two each from Frontend, Backend and
+ * Full Stack, and one each from the other fields (Mobile and Data first). Icon is tried first, then
+ * Gold; if that isn't enough, another Gold pair, and last Silver and Bronze. A person appears on a single
+ * card. One side of each matchup is more likely to be one of those whose profile was viewed most in recent days,
+ * and the opponent is drawn at random from the same group.
+ * The same seed gives the same list everywhere, so the server and the browser draw the same matchups.
  */
 export function duelPresetGroups(
   players: ListPlayer[],
@@ -117,8 +117,8 @@ export function duelPresetGroups(
   }
 
   /**
-   * Kart türlerini üstten alta dener. İkon'dan tek çift alınır (çoğu alanda az kişi var); Altın, Gümüş
-   * ve Bronz'dan gerekirse ikinci bir çift de alınır. Böylece İkon'u olmayan alan iki Altın kapışmayla dolar.
+   * Tries card types from top to bottom. Only one pair is taken from Icon (few people in most fields); a second pair
+   * may be taken from Gold, Silver and Bronze if needed. So a field with no Icon fills up with two Gold duels.
    */
   const presetsFor = (position: Position, count: number): DuelPreset[] => {
     const presets: DuelPreset[] = []
@@ -136,7 +136,7 @@ export function duelPresetGroups(
     presets: presetsFor(position, perMain)
   }))
 
-  // Diğer alanlar: önce Mobile ve Data, sonra en üst kart türü çifti olanlar.
+  // Other fields: Mobile and Data first, then those with the top card-type pair.
   const bestRank = (position: Position) => {
     const rank = RARITY_ORDER.findIndex(
       (rarity) =>

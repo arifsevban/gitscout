@@ -1,6 +1,6 @@
--- Haftalık otomatik yenileme için ayrı rol. Sitenin rolü (gitscout_app) yalnızca okuma ve ekleme yapar;
--- ham veriyi güncelleme yetkisi yalnızca bu rolde ve yalnızca zamanlanmış yenileme işi kullanır.
--- Rolün şifresi bu dosyada yok: ayrı olarak SCRAM doğrulayıcısıyla atanır.
+-- Separate role for the weekly automatic refresh. The site's role (gitscout_app) only reads and inserts;
+-- permission to update the raw data belongs to this role alone, used only by the scheduled refresh job.
+-- The role's password is not in this file: it is set separately from a SCRAM verifier.
 
 create role gitscout_refresher with login noinherit nosuperuser nocreatedb nocreaterole noreplication nobypassrls connection limit 3;
 alter role gitscout_refresher set statement_timeout = '15s';

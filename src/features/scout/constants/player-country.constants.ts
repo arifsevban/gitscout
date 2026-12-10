@@ -119,7 +119,7 @@ export const COUNTRIES = [
 
 export type CountryCode = (typeof COUNTRIES)[number]
 
-/** Ülkesi listede olmayan oyuncular ülke filtresinde bu değerle seçilir. */
+/** Players whose country isn't in the list are selected with this value in the country filter. */
 export const UNKNOWN_COUNTRY = "unknown"
 
 /**

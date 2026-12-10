@@ -17,7 +17,7 @@ const MAX_ROLES = 3
 const MAX_LANGUAGES = 8
 const share = (value: number) => percent(value * 100)
 
-/** Mevkinin hangi alan ve dillerden çıktığını gösterir; tam genişlikte, diller sığdığı kadar etiket olarak dizilir. */
+/** Shows which fields and languages a position comes from; full width, languages are laid out as labels as far as they fit. */
 export function PositionBreakdown({ position, breakdown }: PositionBreakdownProps) {
   const roles = breakdown.roles.filter((role) => role.share >= 0.01).slice(0, MAX_ROLES)
   const languages = breakdown.languages
@@ -89,7 +89,7 @@ export function PositionBreakdown({ position, breakdown }: PositionBreakdownProp
               </span>
               <span className="font-mono text-muted-foreground tabular-nums">
                 {share(language.share)}
-                {/* Dar ekranda yalnızca yüzde görünür; repo sayısı ekran okuyucuda kalır. */}
+                {/* On narrow screens only the percentage shows; the repo count stays for screen readers. */}
                 <span className="max-sm:sr-only">
                   {" · "}
                   {m.repo_count({ count: number(language.repos) })}

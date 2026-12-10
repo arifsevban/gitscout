@@ -41,9 +41,9 @@ import type { ListPlayer, PlayerDetail, ScoredPlayer } from "@/features/scout/ty
 import type { SeasonReport } from "@/features/scout/types/season.types"
 
 /**
- * Önbellekteki listenin ilk `limit` oyuncusu ve verinin anı; herkese açık `/api/top.json` için.
- * `createServerOnlyFn` şart: düz bir fonksiyon, rota dosyası üzerinden veritabanı istemcisini tarayıcı
- * paketine taşıyor ve sayfa açılışta çöküyordu.
+ * The first `limit` players of the cached list and the data's timestamp; for the public `/api/top.json`.
+ * `createServerOnlyFn` is required: a plain function pulled the database client into the browser
+ * bundle via the route file and the page crashed on load.
  */
 export const getTopPlayers = createServerOnlyFn(
   async (limit: number): Promise<{ generatedAt: string; players: ListPlayer[] }> => {
@@ -53,8 +53,8 @@ export const getTopPlayers = createServerOnlyFn(
 )
 
 /**
- * README rozeti için oyuncunun genel sıradaki yeri; kayıtlı değilse `null`. Önbellekteki listeden
- * okunur, böylece GitHub'ın görsel proxy'sinden gelen istekler veritabanına yük bindirmez.
+ * A player's place in the overall ranking for the README badge; `null` if not registered. Read from the cached
+ * list, so requests coming from GitHub's image proxy don't load the database.
  */
 export const getBadgePlayer = createServerOnlyFn(
   async (login: string): Promise<{ rank: number; player: ListPlayer } | null> => {
@@ -70,7 +70,7 @@ export const getBadgePlayer = createServerOnlyFn(
 const PROFILE_MENTORS = 4
 
 export const getPlayer = createServerFn({ method: "GET" })
-  // Geçersiz kullanıcı adı doğrulama hatası (500) değil, "bulunamadı" (404) sayılır.
+  // An invalid username counts as "not found" (404), not a validation error (500).
   .validator(z.object({ username: z.string() }))
   .handler(async ({ data }): Promise<PlayerDetail> => {
     const username = usernameSchema.safeParse(data.username)

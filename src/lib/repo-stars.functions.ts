@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site.config"
 
 import { githubApi } from "@/lib/github"
 
-/** Yıldız sayısı yavaş değişir; her ziyarette GitHub'a gitmemek için sunucu örneği bu süre önbellekte tutar. */
+/** The star count changes slowly; the server instance caches it for this long to avoid calling GitHub on every visit. */
 const STARS_CACHE_MS = 10 * 60_000
 
 const repoSchema = z.object({ stargazers_count: z.number() })
@@ -15,8 +15,8 @@ const repoPath = () => new URL(siteConfig.links.github).pathname
 let starsCache: { at: number; stars: number } | null = null
 
 /**
- * Sitenin GitHub deposundaki yıldız sayısı. GitHub yanıt vermezse `null` döner:
- * buton sayısız da çalışır, hata sayfayı bozmamalı.
+ * The star count of the site's GitHub repo. Returns `null` if GitHub does not respond:
+ * the button works without a count, and an error must not break the page.
  */
 export const getRepoStars = createServerFn({ method: "GET" }).handler(async () => {
   if (starsCache && Date.now() - starsCache.at < STARS_CACHE_MS) return starsCache.stars

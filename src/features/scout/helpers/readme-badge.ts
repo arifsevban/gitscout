@@ -3,8 +3,8 @@ import type { BadgeLocale, BadgeSize } from "@/features/scout/schemas/badge.sche
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Rozet kodunun parçaları; ayarlar sayfası satırı bunlarla renklendirir. İngilizce varsayılan olduğu
- * için adreste dil yalnızca başka bir dil seçildiğinde yer alır; mevcut README adresleri değişmez.
+ * Parts of the badge code; the settings page row colors it with them. Since English is the default,
+ * the language appears in the address only when another language is chosen; existing README addresses don't change.
  */
 export function readmeBadgeParts(
   siteUrl: string,
@@ -25,9 +25,9 @@ export function readmeBadgeParts(
 }
 
 /**
- * Profil README'sine eklenecek rozet. Görsel ve bağlantı aynı kullanıcı adını taşır; bağlantı oyuncu
- * sayfasına gider. Mini rozet Markdown, kartlar HTML'dir: PNG iki kat çözünürlükte üretildiği için
- * `width` ile küçültülmesi gerekir. Biçimler `public/llms.txt` içindeki örneklerle aynı kalmalı.
+ * Badge to add to a profile README. The image and the link carry the same username; the link goes to the
+ * player page. The mini badge is Markdown, the cards are HTML: the PNG is rendered at double resolution, so it
+ * needs to be scaled down with `width`. The formats must stay the same as the examples in `public/llms.txt`.
  */
 export function readmeBadgeSnippet(
   siteUrl: string,

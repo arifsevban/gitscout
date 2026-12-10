@@ -23,7 +23,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username")({
     const path = `/u/${params.username.toLowerCase()}`
     if (!loaderData) return { meta: [{ title }], links: hreflangLinks(path) }
 
-    // Görsel adresi kartın yenilenme tarihini taşır: kart yenilenince platformlar yeni görseli çeker.
+    // The image address carries the card's refresh date: when the card refreshes, platforms fetch the new image.
     const prefix = params.lang ? `/${params.lang}` : ""
     const version = ogVersion(Date.parse(loaderData.fetchedAt))
     const image = `${siteConfig.url}${prefix}/og/${loaderData.login}?v=${version}`

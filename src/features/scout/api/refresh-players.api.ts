@@ -10,7 +10,7 @@ import {
 import { REFRESH } from "@/features/scout/constants/scoring.constants"
 import { serverEnv } from "@/env.server"
 
-/** Vercel Cron `Authorization: Bearer <CRON_SECRET>` gönderir; karşılaştırma sabit sürede yapılır. */
+/** Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`; the comparison is constant-time. */
 export function isAuthorizedCron(header: string | null): boolean {
   const secret = serverEnv.CRON_SECRET
   if (!secret || !header) return false
@@ -23,7 +23,7 @@ type RefreshResult = {
   refreshed: string[]
   postponed: string[]
   failed: string[]
-  /** Süre dolduğu ya da GitHub kotası bittiği için bu çalışmada denenmeyenler; sonraki çalışmada sıradalar. */
+  /** Those not attempted in this run because time ran out or the GitHub quota ended; they're next in line in the following run. */
   skipped: string[]
   /** True when the run stopped to keep the visitors' share of the GitHub limit. */
   reserved: boolean
@@ -37,7 +37,7 @@ async function hasRoomForRefresh(): Promise<boolean> {
 
 const DAY_MS = 24 * 60 * 60_000
 
-/** Kota ya da token hatası bir sonraki kartta da tekrarlanır; çalışma orada durur. */
+/** A quota or token error repeats on the next card too; the run stops there. */
 const isFatal = (error: unknown) =>
   error instanceof GithubError && (error.kind === "rate-limit" || error.kind === "missing-token")
 

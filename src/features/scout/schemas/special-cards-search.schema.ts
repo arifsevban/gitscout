@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { TEAMS } from "@/constants/team.constants"
 
-/** Özel kartlar sayfasında seçili takım; bağlantı doğrudan o takımın kartını açar. Tanınmayan değer yok sayılır. */
+/** The team selected on the special cards page; the link opens that team's card directly. Unrecognized values are ignored. */
 export const specialCardsSearchSchema = z.object({
   team: z.enum(TEAMS).optional().catch(undefined)
 })

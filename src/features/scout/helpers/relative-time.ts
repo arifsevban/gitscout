@@ -3,9 +3,9 @@ const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
 /**
- * "5 dk önce" gibi kısa göreli zaman. `now` dışarıdan gelir: sunucu ile tarayıcı aynı anı
- * kullanırsa aynı metni üretir. Bir dakikadan yeni olanlar için `null` döner; çağıran
- * "az önce" gibi kendi metnini yazar.
+ * Short relative time like "5 min ago". `now` comes from outside: the server and the browser produce
+ * the same text if they use the same instant. Returns `null` for anything newer than a minute; the caller
+ * writes its own text like "just now".
  */
 export function formatRelative(from: string, now: string, locale: string): string | null {
   const elapsed = Math.max(0, new Date(now).getTime() - new Date(from).getTime())

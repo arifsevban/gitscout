@@ -22,7 +22,7 @@ const split = (value: string | undefined) =>
     .map((part) => part.trim().toLowerCase())
     .filter(Boolean)
 
-/** `frontend,fullstack` → ["Frontend", "Full Stack"]; tanınmayan parçalar atlanır. */
+/** `frontend,fullstack` → ["Frontend", "Full Stack"]; unrecognized parts are skipped. */
 export function parsePositions(value: string | undefined): Position[] {
   const slugs = split(value)
   return POSITIONS.filter((position) => slugs.includes(POSITION_SLUGS[position]))
@@ -33,7 +33,7 @@ export function parseRarities(value: string | undefined): Rarity[] {
   return RARITIES.filter((rarity) => slugs.includes(rarity))
 }
 
-/** Boş liste URL'den kalksın diye undefined döner. */
+/** An empty list returns undefined so it drops out of the URL. */
 export function serializePositions(positions: readonly Position[]): string | undefined {
   return positions.length > 0
     ? positions.map((position) => POSITION_SLUGS[position]).join(SEPARATOR)
@@ -44,7 +44,7 @@ export function serializeRarities(rarities: readonly Rarity[]): string | undefin
   return rarities.length > 0 ? rarities.join(SEPARATOR) : undefined
 }
 
-/** `tr` → "TR", `unknown` → belirsizler; tanınmayan değer filtreyi kaldırır. */
+/** `tr` → "TR", `unknown` → unknowns; an unrecognized value removes the filter. */
 export function parseCountry(value: string | undefined): CountryFilter | undefined {
   const slug = value?.trim().toLowerCase()
   if (slug === UNKNOWN_COUNTRY) return UNKNOWN_COUNTRY
@@ -64,22 +64,22 @@ export function serializeLanguage(language: Language | undefined): string | unde
   return language && LANGUAGE_SLUGS[language]
 }
 
-/** `?program=star` filtreyi açar; başka her değer kapalı sayılır. */
+/** `?program=star` turns the filter on; any other value counts as off. */
 export function parseStar(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === STAR_PROGRAM
 }
 
-/** Kapalı filtre URL'den kalksın diye undefined döner. */
+/** An off filter returns undefined so it drops out of the URL. */
 export function serializeStar(star: boolean): string | undefined {
   return star ? STAR_PROGRAM : undefined
 }
 
-/** `?verified=1` filtreyi açar; başka her değer kapalı sayılır. */
+/** `?verified=1` turns the filter on; any other value counts as off. */
 export function parseVerified(value: number | undefined): boolean {
   return value === VERIFIED_ON
 }
 
-/** Kapalı filtre URL'den kalksın diye undefined döner. */
+/** An off filter returns undefined so it drops out of the URL. */
 export function serializeVerified(verified: boolean): typeof VERIFIED_ON | undefined {
   return verified ? VERIFIED_ON : undefined
 }

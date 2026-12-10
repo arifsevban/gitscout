@@ -11,7 +11,7 @@ const days = (from: string, counts: number[]) =>
 
 describe("weeklyTotals", () => {
   it("haftaları Pazar'dan toplar, son haftayı bugüne kadar sayar", () => {
-    // 2026-11-01 Pazar; 18. gün 2026-11-18 Çarşamba, son hafta 4 gün.
+    // 2026-11-01 is a Sunday; day 18, 2026-11-18, is a Wednesday, and the last week has 4 days.
     const calendar = days(
       "2026-11-01",
       Array.from({ length: 18 }, () => 1)

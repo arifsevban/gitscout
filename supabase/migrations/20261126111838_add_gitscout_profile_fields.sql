@@ -1,7 +1,7 @@
--- Kişinin isteğe bağlı profil bilgileri: şehir, cinsiyet ve rüya takımı. Yalnızca ekleme yapan, geri alınabilir bir değişiklik.
--- Hiçbiri herkese açık oyuncu verisine eklenmez; yalnızca kişinin kendisine ve toplu istatistiklere gider.
+-- The person's optional profile details: city, gender and dream team. An insert-only, reversible change.
+-- None of it is added to public player data; it goes only to the person themselves and to aggregate statistics.
 
--- Serbest metin şehir adı. Harf denetimi uygulamada yapılır; burada yalnızca boşluk, uzunluk ve rakam sınırı var.
+-- Free-text city name. Letter validation happens in the app; here there are only whitespace, length and digit limits.
 alter table gitscout.accounts add column city text
   check (
     char_length(city) between 2 and 60
@@ -11,13 +11,13 @@ alter table gitscout.accounts add column city text
   );
 alter table gitscout.accounts add column city_updated_at timestamptz;
 
--- Beyan edilen cinsiyet; boş bırakılabilir.
+-- Declared gender; may be left empty.
 alter table gitscout.accounts add column gender text check (gender in ('female', 'male'));
 alter table gitscout.accounts add column gender_updated_at timestamptz;
 
 grant update (city, city_updated_at, gender, gender_updated_at) on gitscout.accounts to gitscout_app;
 
--- Rüya takımı: en fazla beş oyuncu, her biri bir kez. Sıra (slot) kişinin seçtiği sıradır.
+-- Dream team: at most five players, each once. The order (slot) is the order the person chose.
 create table gitscout.dream_team_picks (
   github_id bigint not null references gitscout.accounts (github_id) on delete cascade,
   slot smallint not null check (slot between 1 and 5),
@@ -27,13 +27,13 @@ create table gitscout.dream_team_picks (
   unique (github_id, player_login)
 );
 
--- "En çok seçilen" sayımları için.
+-- For the "most picked" counts.
 create index dream_team_picks_player_login_idx on gitscout.dream_team_picks (player_login);
 
--- Data API rolleri hiçbir şekilde erişemez.
+-- Data API roles have no access at all.
 revoke all on gitscout.dream_team_picks from public, anon, authenticated, service_role;
 
--- Kadro her kayıtta silinip yeniden yazılır; güncelleme yetkisi gerekmez.
+-- The squad is deleted and rewritten on every save, so no update grant is needed.
 grant select, insert, delete on gitscout.dream_team_picks to gitscout_app;
 
 alter table gitscout.dream_team_picks enable row level security;

@@ -1,6 +1,6 @@
 // README'deki ilk 100 tablosunu sitedeki /api/top.json'dan yeniden yazar.
-// Bağımlılığı yok; GitHub Action'da `node scripts/update-readme.ts` ile çalışır (Node 22'nin tip silmesiyle).
-// Tablo yalnızca işaretler arasında değişir; veri aynıysa dosya da aynı kalır, böylece boş commit atılmaz.
+// No dependencies; runs in the GitHub Action as `node scripts/update-readme.ts` (via Node 22 type stripping).
+// The table only changes between the markers; if the data is the same the file is too, so no empty commit is made.
 
 import { readFile, writeFile } from "node:fs/promises"
 
@@ -21,7 +21,7 @@ const STAT_KEYS = ["act", "imp", "com", "rep", "con", "exp"] as const
 const LOGIN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i
 const AVATAR_HOST = "https://avatars.githubusercontent.com/"
 
-/** Tablo için gereken alanlar; veri dışarıdan geldiği için her alan tek tek doğrulanır. */
+/** Fields the table needs; the data comes from outside, so every field is validated one by one. */
 type Row = Pick<TopPlayer, "rank" | "login" | "avatarUrl" | "ovr" | "rarity" | "position"> & {
   country: string | null
   stats: Record<(typeof STAT_KEYS)[number], number>
@@ -83,13 +83,13 @@ function parseRow(value: unknown): Row | null {
   }
 }
 
-/** ISO ülke kodunu bayrak emojisine çevirir ("TR" → 🇹🇷); bilinmeyen kod boş kalır. */
+/** Converts an ISO country code to a flag emoji ("TR" → 🇹🇷); an unknown code stays empty. */
 function flag(code: string | null): string {
   if (code === null || !/^[A-Z]{2}$/.test(code)) return ""
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
 }
 
-/** GitHub avatarını küçük boyda ister; 100 satırda sayfa hafif kalır. */
+/** Asks GitHub for a small avatar; with 100 rows the page stays light. */
 const smallAvatar = (url: string) => `${url}${url.includes("?") ? "&" : "?"}s=40`
 
 function renderRow(row: Row): string {
@@ -107,7 +107,7 @@ function renderRow(row: Row): string {
   return `| ${cells.join(" | ")} |`
 }
 
-/** README'de açık duran satır sayısı; kalanı katlanır ki sayfa kısa kalsın ama kimse listeden düşmesin. */
+/** Rows left open in the README; the rest is folded so the page stays short but nobody drops off the list. */
 const VISIBLE_ROWS = 25
 
 const TABLE_HEAD = [
@@ -122,7 +122,7 @@ function renderTable(rows: Row[]): string {
   const lines = ["", "<!-- prettier-ignore-start -->", "", ...TABLE_HEAD, ...visible.map(renderRow)]
   const last = folded.at(-1)
   if (folded[0] && last) {
-    // GitHub, <details> içindeki tabloyu ancak etrafında boş satır varsa Markdown olarak çizer.
+    // GitHub renders a table inside <details> as Markdown only when blank lines surround it.
     lines.push(
       "",
       `<details><summary>Show #${folded[0].rank}–${last.rank}</summary>`,
@@ -149,7 +149,7 @@ async function fetchTop(): Promise<Row[]> {
   }
   const rows = players.map(parseRow)
   const valid = rows.filter((row) => row !== null)
-  // Tek bir bozuk kayıt bile tabloyu yanlış yazmasın: iş durur, README olduğu gibi kalır.
+  // A single bad record must not corrupt the table: the job stops and the README stays as it is.
   if (valid.length !== rows.length) {
     throw new Error(`/api/top.json içinde ${rows.length - valid.length} geçersiz kayıt var`)
   }

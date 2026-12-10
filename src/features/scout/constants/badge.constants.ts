@@ -1,12 +1,12 @@
 import type { BadgeCardSize, BadgeSize } from "@/features/scout/schemas/badge.schema"
 
-/** Ayarlardaki seçimin sırası: küçükten büyüğe. */
+/** Order of the options in settings: smallest to largest. */
 export const BADGE_SIZES = ["mini", "medium", "full"] as const satisfies readonly BadgeSize[]
 
 /**
- * Kart rozetlerinin çizim boyutları (CSS px). PNG iki kat çözünürlükte üretilir, README'deki HTML
- * `width` bu genişliğe küçültür. Tam kart, link önizlemelerindeki oyuncu kartıyla ve sitedeki kartla
- * aynı ölçüde: 320×480.
+ * Drawing sizes of the card badges (CSS px). The PNG is rendered at double resolution and the README HTML
+ * `width` scales it down to this width. The full card matches the player card in link previews and on the
+ * site: 320×480.
  */
 export const BADGE_CARD_SIZES = {
   medium: { width: 220, height: 262 },
@@ -14,7 +14,7 @@ export const BADGE_CARD_SIZES = {
 } as const satisfies Record<BadgeCardSize, { width: number; height: number }>
 
 /**
- * README kartlarının köşesindeki imza. GitHub görselleri kendi proxy'sinden sunduğu için adres
- * Gitscout'u göstermez; kartı görenin siteyi bulabileceği tek ipucu budur. İndirilen kart da aynısını yazar.
+ * Signature in the corner of README cards. GitHub serves images through its own proxy, so the address
+ * doesn't point to Gitscout; this is the only hint a viewer has to find the site. A downloaded card carries it too.
  */
 export const BADGE_SIGNATURE = "gitscout.io"

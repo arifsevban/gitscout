@@ -11,15 +11,15 @@ import satori from "satori"
 
 import bricolage700 from "@/assets/fonts/bricolage-grotesque-bold.ttf?inline"
 
-/** Sosyal medya önizlemelerinin standart boyutu. */
+/** Standard size of social media previews. */
 export const OG_SIZE = { width: 1200, height: 630 }
 
-/** Derlemeye gömülen font dosyaları (data URL); satori woff2 okuyamadığı için woff kullanılır. */
+/** Font files embedded in the build (data URL); woff is used because satori cannot read woff2. */
 const decode = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64")
 
 /**
- * Latin ve Latin Extended alt kümeleri ayrı aile adıyla verilir; satori aynı adlı fontlarda yalnızca
- * ilkini kullandığı için "ş", "İ" gibi harfler ancak böyle ikinci aileden bulunur.
+ * The Latin and Latin Extended subsets are given separate family names; satori uses only the first of
+ * fonts with the same name, so letters like "ş" and "İ" are only found in the second family this way.
  */
 export const OG_FONT_FAMILY = "JetBrains Mono, JetBrains Mono Ext"
 
@@ -44,8 +44,8 @@ let fonts: { name: string; data: Buffer; weight: 400 | 700 | 800; style: "normal
 type RenderOptions = { width: number; height: number; scale?: number }
 
 /**
- * JSX'i önce SVG'ye, sonra PNG'ye çevirir. Yalnızca sunucuda çalışır. `scale` çıktıyı büyütür:
- * README kartları retina ekranda keskin görünsün diye iki kat çizilip HTML `width` ile küçültülür.
+ * Converts JSX to SVG, then to PNG. Server only. `scale` enlarges the output:
+ * README cards are drawn at double size and shrunk with the HTML `width` so they look sharp on retina screens.
  */
 export async function renderOgPng(
   node: ReactNode,

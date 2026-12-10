@@ -68,12 +68,12 @@ describe("ReadmeBadgeSection", () => {
     await user.click(screen.getByRole("button", { name: "Show the code" }))
     const markdown = `[![Gitscout](${siteConfig.url}/badge/octocat.svg)](${siteConfig.url}/u/octocat)`
 
-    // Satır renklendirme için parçalara bölünür; okunan metin yine tek parça Markdown'dır.
+    // The line is split into parts for syntax coloring; the text that gets read is still a single piece of Markdown.
     const markdownGroup = screen.getByRole("group", { name: "Markdown" })
     expect(markdownGroup).toHaveTextContent(markdown, { normalizeWhitespace: false })
     expect(markdownGroup.querySelector("code")).not.toHaveAttribute("aria-labelledby")
 
-    // Satırın yanındaki simge düğmesi ve alttaki düğme aynı metni kopyalar.
+    // The icon button beside the line and the button below copy the same text.
     const buttons = screen.getAllByRole("button", { name: /copy markdown/i })
     expect(buttons).toHaveLength(2)
     for (const button of buttons) {

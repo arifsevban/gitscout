@@ -1,8 +1,8 @@
 import type { ListPlayer, ScoredPlayer, StatKey } from "@/features/scout/types/player.types"
 
 /**
- * Tam kartı liste ekranlarının taşıdığı hafif biçime indirir. Veritabanı bu biçimi doğrudan
- * SQL'de üretir; bu fonksiyon yalnızca o an yeniden puanlanan kayıtlar için kullanılır.
+ * Reduces the full card to the light format that list screens carry. The database produces this format directly
+ * in SQL; this function is used only for records that are being rescored at that moment.
  */
 export function toListPlayer(player: ScoredPlayer): ListPlayer {
   const {

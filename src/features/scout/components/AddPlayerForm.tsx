@@ -25,7 +25,7 @@ import type { AddPlayerInput } from "@/features/scout/schemas/player.schema"
 import type { ScoutingProfile, ScoutingStage } from "@/features/scout/types/add-player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** Sunucudan gelen aşama bitince sıradaki adıma geçilir. */
+/** When the server's stage finishes, move on to the next step. */
 const NEXT_STEP = { profile: 1, repos: 2, activity: 3 } as const satisfies Record<
   ScoutingStage["stage"],
   number
@@ -36,11 +36,11 @@ type Progress = { step: number; profile: ScoutingProfile | null }
 type AddPlayerFormProps = {
   /** Where the form sits, sent with the card request's analytics event. */
   source: CardRequestSource
-  /** Bulunamayan bir profil sayfasında kullanıcı adı hazır gelir. */
+  /** On a profile page that wasn't found, the username comes prefilled. */
   defaultUsername?: string
-  /** Dar kutularda: kısa buton, beklerken adım listesi yerine tek bir yazı. */
+  /** In narrow boxes: a short button, and a single line of text instead of the step list while waiting. */
   compact?: boolean
-  /** `command`: ana sayfa hero'su; `github.com/` önekli tek parça çubuk, buton alanın içinde. */
+  /** `command`: the home page hero; a single bar with a `github.com/` prefix, the button inside the field. */
   variant?: "default" | "command"
   /** Where the found or new card leads: its card page, or its recap with the story already playing. */
   destination?: "card" | "recap"
@@ -99,7 +99,7 @@ export function AddPlayerForm({
         state: (previous) => ({ ...previous, cardReveal: isNewCard.current })
       })
     } catch (error) {
-      // Yalnızca hata kodu gider (ör. github:not-found); yazılan metin gönderilmez.
+      // Only the error code is sent (e.g. github:not-found); the typed text is not.
       trackEvent({ name: "card_request_failed", reason: failureReason(error) })
       form.setError("root.server", { message: errorText(error) })
     }
@@ -124,7 +124,7 @@ export function AddPlayerForm({
               <FieldLabel htmlFor={field.name} className="sr-only">
                 {m.add_label()}
               </FieldLabel>
-              {/* Çubuğun tamamı alan gibi davranır: odak halkası ve hata rengi dış kutuda. */}
+              {/* The whole bar behaves like the field: focus ring and error color sit on the outer box. */}
               <div
                 className={cn(
                   "flex h-14 items-center rounded-xl bg-card py-1.5 ps-4 pe-1.5 ring-1 ring-input transition-shadow md:h-12 md:py-1 md:pe-1",
@@ -132,7 +132,7 @@ export function AddPlayerForm({
                   fieldState.invalid && "ring-destructive focus-within:ring-destructive/40"
                 )}
               >
-                {/* Dar ekranda yer açmak için önek gizlenir; placeholder ne yazılacağını söyler. */}
+                {/* The prefix is hidden on narrow screens to save room; the placeholder says what to type. */}
                 <span
                   aria-hidden
                   className="hidden font-mono text-base text-muted-foreground sm:inline"
@@ -235,7 +235,7 @@ export function AddPlayerForm({
           size="lg"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          // Bekleme yazısı gelince buton genişliği oynamasın.
+          // Keep the button width from shifting when the waiting text appears.
           className={cn("h-11 px-5", compact ? "@md:w-44" : "sm:w-48")}
         >
           {isSubmitting ? (

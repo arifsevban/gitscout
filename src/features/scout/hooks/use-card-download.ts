@@ -29,7 +29,7 @@ function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /**
- * Kartı paylaşılabilir bir PNG olarak indirir ya da panoya kopyalar. On phones `download` opens the share
+ * Downloads the card as a shareable PNG or copies it to the clipboard. On phones `download` opens the share
  * sheet so the card can go to the photo library; when drawing outlasted the tap, `isSaveReady` turns on and
  * the next `download` call, from a fresh tap, opens the sheet with the file already made.
  */
@@ -69,7 +69,7 @@ export function useCardDownload(fileName: string) {
     }
   }
 
-  /** Pano izni yoksa görsel kaybolmasın diye dosya olarak indirilir. */
+  /** Without clipboard permission the image is downloaded as a file so it isn't lost. */
   const copy = async (): Promise<"copied" | "downloaded" | "skipped"> => {
     const node = cardRef.current
     if (!node) return "skipped"

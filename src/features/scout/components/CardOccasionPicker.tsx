@@ -15,14 +15,14 @@ import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 
 type CardOccasionPickerProps = {
-  /** Gösterilen özel kart; `null` gerçek kart. */
+  /** The special card being shown; `null` is the real card. */
   value: CardOccasion | null
-  /** Kişiye uyan özel kartlar; uymayan seçenek hiç gösterilmez. */
+  /** Special cards that fit the person; options that don't fit are never shown. */
   options: readonly CardOccasion[]
   onChange: (occasion: CardOccasion | null) => void
 }
 
-/** Kart önizlemesinin altındaki seçici: oklarla gerçek kart ve kişiye uyan özel günler arasında gezinir. Yalnızca önizleme. */
+/** Picker under the card preview: arrows cycle between the real card and the special days that fit the person. Preview only. */
 export function CardOccasionPicker({ value, options, onChange }: CardOccasionPickerProps) {
   const items = [
     { key: "real", occasion: null, icon: IdCard, label: m.occasion_real },
@@ -39,11 +39,11 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
     items.findIndex((item) => item.occasion === value)
   )
   const selected = items[index] ?? items[0]
-  // Takım kartının simgesi genel kalkan yerine takımın kendi arması.
+  // The team card's icon is the team's own crest instead of a generic shield.
   const team = TEAMS.find((item) => item === selected?.occasion)
   const Icon = selected?.icon ?? IdCard
 
-  // Uçlarda başa ya da sona döner; böylece iki ok da hiç pasif kalmaz.
+  // Wraps around at the ends so neither arrow is ever disabled.
   const step = (direction: 1 | -1) => {
     const next = items[(index + direction + items.length) % items.length]
     if (!next) return

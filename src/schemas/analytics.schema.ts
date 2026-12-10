@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { RECAP_YEAR } from "@/constants/recap.constants"
 
-/** GitHub kullanıcı adı biçimi; harf farkını veritabanı fonksiyonu birleştirir. */
+/** GitHub username format; the database function merges letter-case differences. */
 const LOGIN = "[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}"
 
 /** Pages whose own address is the whole path. */
@@ -294,8 +294,8 @@ const RECAP_IMAGES = [
 ] as const
 
 /**
- * Sitenin özel olayları. Çerez ve kişisel veri yok; yalnızca zaten herkese açık GitHub kullanıcı adları,
- * hata kodları ve hangi butona basıldığı gider.
+ * The site's custom events. No cookies or personal data; only GitHub usernames, which are already public,
+ * error codes and which button was pressed are sent.
  */
 export const analyticsEventSchema = z.discriminatedUnion("name", [
   z.object({
@@ -403,7 +403,7 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     name: z.literal("readme_badge_copied"),
     login,
     via: z.enum(["prompt", "markdown"]),
-    // Boy seçimi sonradan geldi; eski sekmelerden gelen olaylar boysuz kalabilir.
+    // The size choice came later; events from older tabs may have no size.
     size: z.enum(["mini", "medium", "full"]).optional(),
     locale: z.enum(["en", "tr"]).optional()
   })

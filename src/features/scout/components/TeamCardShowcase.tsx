@@ -34,7 +34,7 @@ const DEFAULT_TEAM: Team = "barcelona"
 const LINK_CLASS =
   "rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
 
-/** Yeni takım talebi için GitHub'da önceden doldurulmuş bir issue açar; depo herkese açık olduğu için metin İngilizce. */
+/** Opens a prefilled GitHub issue for a new team request; the text is English because the repo is public. */
 const teamRequestUrl = () => {
   const params = new URLSearchParams({
     title: "Team request: ",
@@ -49,9 +49,9 @@ type TeamCardShowcaseProps = {
 }
 
 /**
- * Takım kartlarının vitrini: tek örnek kart ve yanında takım seçici. Takımlar lig yerine ülkeye göre
- * gruplanır; ülkeler ve takımlar alfabetik sırayla alt alta dizilir, arama bütün ülkelerde arar.
- * Seçili takım adreste durur, bağlantı o kartı açar.
+ * Showcase of team cards: a single sample card with a team picker beside it. Teams are grouped by country
+ * rather than league; countries and teams are listed alphabetically, and search covers all countries.
+ * The selected team is kept in the URL, and the link opens that card.
  */
 export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps) {
   const { data: viewer } = useViewer()
@@ -59,8 +59,8 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
   const team = searchTeam ?? viewer?.favoriteTeam ?? DEFAULT_TEAM
   const [query, setQuery] = useState("")
   const sectionRef = useRef<HTMLElement>(null)
-  // Yalnızca ilk açılıştaki adres okunur: paylaşılan bağlantıda takım varsa sayfa doğrudan takım kartlarına
-  // kayar. Sayfadayken takım seçmek adresi değiştirir ama sayfayı kaydırmaz.
+  // Only the URL at first load is read: if a shared link has a team, the page scrolls straight to the team cards.
+  // Picking a team while on the page changes the URL but does not scroll.
   const [linkedTeam] = useState(searchTeam)
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
 
       <div className="grid items-start gap-10 md:grid-cols-[20rem_1fr] xl:grid-cols-[19rem_1fr]">
         <div className="flex flex-col items-center gap-6">
-          {/* Takım değişince kart yeniden kurulur: armalar süzülerek gelir. */}
+          {/* The card is rebuilt when the team changes: the crests glide in. */}
           <SampleCardWithActions key={team} player={sample} occasion={team} title={title} />
           <div className="flex w-full flex-col gap-3">
             <h3 className="flex items-center gap-2 text-lg font-semibold">
@@ -141,7 +141,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
 
           {results ? (
             results.length > 0 ? (
-              // Sonuçlar da ülke kutusu boyutunda: armalar aramada büyüyüp küçülmez.
+              // Results are also the size of a country box: crests do not grow or shrink while searching.
               <div className="grid gap-3 sm:grid-cols-[repeat(2,max-content)]">
                 <div className="surface p-3">
                   <TeamGrid teams={results} selected={team} onPick={pick} />
@@ -153,9 +153,9 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
               </p>
             )
           ) : (
-            // Ülkeler alfabetik sırayla iki sütunda; her ülke kutusunda armalar üçlü ızgarada. Alfabetik sıra
-            // eşit takım sayılı ülkeleri yan yana getirir, satırlarda boşluk kalmaz. Kutucuklar sabit boyutta:
-            // sağ taraf soldaki kart önizlemesinden uzun olmasın.
+            // Countries in two columns, alphabetical; crests in a three-column grid in each country box. Alphabetical order
+            // puts countries with equal team counts side by side, so rows have no gaps. Boxes have a fixed size:
+            // so the right side is not taller than the card preview on the left.
             <div className="grid items-start gap-3 sm:grid-cols-[repeat(2,max-content)]">
               {countries.map((item) => {
                 const teams = sortedTeams(item)
@@ -182,7 +182,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
             </div>
           )}
 
-          {/* Armaların kaynağı ve eksik takım için talep yolu. */}
+          {/* Source of the crests and the way to request a missing team. */}
           <p className="text-xs text-pretty text-muted-foreground">
             {m.special_teams_logo_source()}{" "}
             <a
@@ -231,7 +231,7 @@ type TeamGridProps = {
   onPick: (team: Team) => void
 }
 
-/** Armalardan oluşan üçlü seçim ızgarası; ad yalnızca etikette ve üzerine gelince görünür. */
+/** Three-column selection grid of crests; the name shows only in the label and on hover. */
 function TeamGrid({ teams, selected, onPick }: TeamGridProps) {
   return (
     <ul

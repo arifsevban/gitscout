@@ -86,9 +86,9 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
     setupCountry === undefined
       ? savedPlayer
       : { ...savedPlayer, claimedCountry: setupCountry ?? undefined }
-  // Özel gün kartları kendiliğinden gelir, ayarlardan seçilmez; o gün kalıcı kartın (takım ya da GitHub Star)
-  // ve nadirliğin önüne geçer. Birden çok gün denk gelirse kişiye özel olan önce gelir: doğum günü, Kadınlar
-  // Günü, sonra ülkeye özel gün. Geçiş sunulmaz: o gün yalnızca özel kart görünür.
+  // Special day cards appear on their own and are not chosen in settings; that day they take precedence over the permanent card (team or GitHub Star)
+  // and over rarity. If several days coincide, the personal one wins: birthday, Women's
+  // Day, then the country-specific day. No toggle is offered: that day only the special card shows.
   const now = new Date()
   const cardFace = player.cardFace ?? null
   const specialDay = player.birthdayToday
@@ -258,7 +258,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
-          {/* Ad, unvan, mevki ve kulüp kartın üzerinde; başlık yalnızca ekran okuyucular için. */}
+          {/* Name, title, position and club are on the card; the heading is for screen readers only. */}
           <h1 className="sr-only">
             {m.player_heading({
               name: player.name,

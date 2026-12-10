@@ -3,8 +3,8 @@ import { LeaderboardTableSkeleton } from "@/features/scout/components/Leaderboar
 import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 
 /**
- * Sıralama sayfası yüklenirken gösterilir. Yerleşim `LeaderboardPage` ile aynı: başlık ve özet, arama ile
- * filtreler, nadirlik çipleri ve oyuncu sayısı, altında tablo.
+ * Shown while the leaderboard page loads. Layout matches `LeaderboardPage`: title and summary, search and
+ * filters, rarity chips and player count, the table below.
  */
 export function LeaderboardSkeleton() {
   return (

@@ -31,20 +31,20 @@ function isCheckState(value: string): value is CheckState {
   return CHECK_STATES.some((state) => state === value)
 }
 
-/** Token private repolara erişebilse de skora yalnızca herkese açık katkılar girer. */
+/** Even if the token can access private repos, only public contributions count toward the score. */
 function publicContributions(user: ProfileUser) {
   return user.contributionsCollection.commitContributionsByRepository.filter(
     (item) => !item.repository.isPrivate
   )
 }
 
-/** Profil README'si ve .github gibi kod içermeyen özel repolar skorlara girmez. */
+/** Special repos without code, like the profile README and .github, don't count toward scores. */
 function isSpecialRepo(name: string, login: string) {
   const lower = name.toLowerCase()
   return lower === login.toLowerCase() || lower === ".github"
 }
 
-/** Son bir yılda üzerinde çalışılan repoları seçer: aktif kendi repoları ve yeterince katkı verilen diğerleri. */
+/** Picks the repos worked on in the last year: active own repos and others with enough contributions. */
 export function pickActiveRepos(user: ProfileUser, now: Date): ActiveRepoRef[] {
   const commitsByRepo = new Map<string, number>()
   for (const item of publicContributions(user)) {
@@ -133,7 +133,7 @@ type BuildFactsInput = {
   commitSampleSize: number
 }
 
-/** GraphQL yanıtlarını, skorlamanın kullandığı sade gerçeklere çevirir. */
+/** Converts GraphQL responses into the plain facts that scoring uses. */
 export function buildFacts(input: BuildFactsInput): PlayerFacts {
   const { user, activeRefs, activeNodes } = input
 
@@ -175,7 +175,7 @@ export function buildFacts(input: BuildFactsInput): PlayerFacts {
 
     for (const commit of target?.mine.nodes ?? []) {
       if (MERGE_COMMIT.test(commit.messageHeadline)) continue
-      // GitHub'ın yazar filtresi oyuncunun birleştirdiği başkalarının commit'lerini de döndürebiliyor.
+      // GitHub's author filter can also return other people's commits that the player merged.
       const authorLogin = commit.author?.user?.login
       if (!sameLogin(authorLogin, user.login)) continue
       commitTools.push(aiToolsOf(commit.authors?.nodes ?? []))

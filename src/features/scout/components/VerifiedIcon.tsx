@@ -4,8 +4,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Profilini GitHub ile sahiplenmiş, onay koşullarını geçmiş geliştirici. Listede satırın tamamı bağlantı
- * olduğu için tetikleyici `z-10` ile üste çıkar; üzerine gelince açıklamayı yazar.
+ * Developer who claimed their profile with GitHub and met the verification conditions. In lists the whole row is a link,
+ * so the trigger is raised with `z-10`; hovering it shows the explanation.
  */
 type VerifiedIconProps = {
   /**

@@ -32,28 +32,28 @@ import type {
   TopRepo
 } from "@/features/scout/types/player.types"
 
-/** Her stat ve nadirlik için kaç unvan seçeneği var; metinler mesaj dosyalarında. */
+/** How many title options each stat and rarity has; the texts are in the message files. */
 const TITLE_VARIANTS = 3
 
-/** En yüksek stata bu kadar yakın statlar unvan için eşit sayılır. */
+/** Stats this close to the highest stat count as equal for the title. */
 const TITLE_TIE_MARGIN = 1
 
-/** Python bu dillerle aynı repodaysa veri/yapay zekâ işidir. */
+/** If Python is in the same repo as these languages, it's data/AI work. */
 const DATA_MARKERS = new Set(["Jupyter Notebook", "Cuda"])
-/** Repo adı bunlardan birini içeriyorsa Python yine veri/yapay zekâ işidir (ör. nanoGPT, turkish-llm). */
+/** If the repo name contains one of these, Python is still data/AI work (e.g. nanoGPT, turkish-llm). */
 const DATA_NAME =
   /gpt|llm|nlp|neural|learning|keras|torch|tensorflow|transformer|diffusion|bert|analy[sz]|predict|forecast|(^|[-_.])(ml|ai|rag|data)([-_.]|$)/i
-/** C# bu dillerle aynı repodaysa oyun motoru işidir (Unity, Godot); değilse .NET backend. */
+/** If C# is in the same repo as these languages, it's game-engine work (Unity, Godot); otherwise .NET backend. */
 const GAME_MARKERS = new Set(["ShaderLab", "HLSL", "GLSL", "GDScript"])
-/** Python repolarının (ağırlıklı) bu kadarı veri işaretliyse oyuncunun bütün Python'u Data sayılır. */
+/** If this much of a player's Python repos (weighted) is marked as data, all of the player's Python counts as Data. */
 const DATA_PROFILE_SHARE = 0.3
 
-/** Yıldızsız deneme repoları neredeyse hiç saymaz; popüler repolar logaritmik olarak ağır basar. */
+/** Starless practice repos barely count; popular repos weigh more logarithmically. */
 const repoWeight = (stars: number) => 0.1 + Math.log10(1 + stars)
 
 /**
- * Her repo kendi dil dağılımıyla, yıldızına göre ağırlıklı katkı yapar.
- * Toplam bayta bakmak, üretilmiş dev bir HTML dosyası olan tek bir reponun bütün profili ele geçirmesine yol açıyordu.
+ * Each repo contributes with its own language distribution, weighted by its stars.
+ * Looking at total bytes let a single repo with a huge generated HTML file take over the whole profile.
  */
 export function computePositionBreakdown(facts: PlayerFacts): PositionBreakdown {
   const ownedNames = new Set(
@@ -150,7 +150,7 @@ const mainLanguage = (languages: { name: string; size: number }[]) =>
     null
   )?.name ?? null
 
-/** Kendi repoları ve katkı verdiği organizasyon repoları arasından en çok yıldız alanlar. */
+/** The most-starred repos among own repos and the organization repos the player contributed to. */
 export function computeTopRepos(facts: PlayerFacts): TopRepo[] {
   const owned = facts.ownedRepos.map((repo) => ({
     fullName: `${facts.login}/${repo.name}`,
@@ -160,7 +160,7 @@ export function computeTopRepos(facts: PlayerFacts): TopRepo[] {
     isOrg: false
   }))
   const ownedNames = new Set(owned.map((repo) => repo.fullName.toLowerCase()))
-  // Ayrıntılı listede olmayan eski ama popüler repolar.
+  // Old but popular repos that aren't in the detailed list.
   for (const repo of facts.starredRepos ?? []) {
     const fullName = `${facts.login}/${repo.name}`
     if (ownedNames.has(fullName.toLowerCase())) continue
@@ -192,8 +192,8 @@ function computeClub(facts: PlayerFacts): string | null {
 }
 
 /**
- * Genel puanın yuvarlanmamış hali (iki ondalık). Kartta görünmez; aynı tam sayıda
- * buluşan oyuncuları sıralamak ve kimin gerçekten önde olduğunu görmek için saklanır.
+ * The unrounded overall score (two decimals). Not visible on the card; stored to order players who
+ * meet at the same integer and to see who is really ahead.
  */
 function computeOvrExact(stats: Record<StatKey, Stat>): number {
   const keys = Object.keys(STAT_WEIGHTS).filter((key): key is StatKey => key in stats)
@@ -209,7 +209,7 @@ export function computeRarity(ovr: number): Rarity {
   return RARITY_THRESHOLDS.find((threshold) => ovr >= threshold.min)?.rarity ?? "bronze"
 }
 
-/** Aynı kullanıcıya her seferinde aynı seçimi yapmak için basit, kararlı bir hash. */
+/** A simple, stable hash so the same user always gets the same pick. */
 function hash(text: string): number {
   let value = 0
   for (const char of text) value = (value * 31 + char.charCodeAt(0)) >>> 0
@@ -217,8 +217,8 @@ function hash(text: string): number {
 }
 
 /**
- * Unvan en güçlü stattan gelir. Üst düzey oyuncularda birden çok stat tavana dayandığı için
- * eşitlik kullanıcı adına göre kararlı biçimde bozulur; böylece efsaneler aynı unvana yığılmaz.
+ * The title comes from the strongest stat. For top players several stats hit the cap, so
+ * ties are broken stably by username; that way legends don't pile up on the same title.
  */
 function computeTitle(login: string, stats: Record<StatKey, Stat>, rarity: Rarity): TitleRef {
   const top = Math.max(...STAT_ORDER.map((key) => stats[key].raw))
@@ -232,8 +232,8 @@ function computeTitle(login: string, stats: Record<StatKey, Stat>, rarity: Rarit
 }
 
 /**
- * Oyuncunun genel ve kendi mevkisindeki sırası. Ondalıklı puana göre sayılır; aynı sırayı
- * yalnızca ondalıklı puanı da eşit olanlar paylaşır.
+ * The player's overall rank and rank in their own position. Counted by the decimal score; only those whose
+ * decimal score is also equal share the same rank.
  */
 export function computeRanking(player: ListPlayer, all: ListPlayer[]): PlayerRanking {
   const samePosition = all.filter((other) => other.position === player.position)
@@ -246,14 +246,14 @@ export function computeRanking(player: ListPlayer, all: ListPlayer[]): PlayerRan
   }
 }
 
-/** Saklanan gerçeklerden kartın tamamını üretir. Saf fonksiyon: aynı girdi, aynı kart. */
+/** Produces the whole card from the stored facts. A pure function: same input, same card. */
 export function scorePlayer(player: StoredPlayer, now = new Date()): ScoredPlayer {
   const { facts } = player
   const stats = computeStats(facts, now)
   const ovrExact = computeOvrExact(stats)
   const ovr = Math.round(ovrExact)
   const rarity = computeRarity(ovr)
-  // Yerel saat bilinmiyorsa saat rozetleri hiç verilmez; varsayılan bir dilim yanlış rozet üretir.
+  // Without a known local time, no hour badges are given at all; a default time zone would produce a wrong badge.
   const clock: BadgeClock | null = player.timezone
     ? { timeZone: player.timezone }
     : facts.utcOffsetMinutes != null

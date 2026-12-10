@@ -1,7 +1,7 @@
--- Yeni kart sorgularına IP başına saatlik ve günlük sınır. Yalnızca GitHub'a giden sorgular sayılır;
--- kayıtlı bir kartı açmak sayılmaz. Kişi, görüntülenme sayacındaki gibi günlük tuzla hash(IP) olarak
--- tutulur; ham IP hiçbir yere yazılmaz. Tuz her gün değiştiği için günlük sayaç UTC gece yarısı sıfırlanır.
--- Satırlar yalnızca bu tablodan, fonksiyonun kendisi tarafından silinir.
+-- Hourly and daily per-IP limit on new card lookups. Only lookups that go to GitHub are counted;
+-- opening a stored card doesn't count. The person is kept as hash(IP) with a daily salt, as in the view counter;
+-- the raw IP is never written anywhere. Since the salt changes daily, the daily counter resets at UTC midnight.
+-- Rows are deleted only from this table, by the function itself.
 
 create table gitscout.lookup_attempts (
   visitor bytea not null,
@@ -14,8 +14,8 @@ revoke all on gitscout.lookup_attempts from public, anon, authenticated, service
 alter table gitscout.lookup_attempts enable row level security;
 alter table gitscout.lookup_attempts force row level security;
 
--- Bu IP kovası için bir sorgu hakkı harcar. Saatlik ya da günlük sınır doluysa hiçbir şey yazmaz ve
--- false döner. Aynı kova için eşzamanlı çağrılar kilitle sıraya girer; sınır aşılamaz.
+-- Spends one lookup for this IP bucket. If the hourly or daily limit is full, writes nothing and
+-- returns false. Concurrent calls for the same bucket queue on a lock; the limit can't be exceeded.
 create function gitscout.take_lookup(p_bucket text, p_hour_limit integer, p_day_limit integer)
 returns boolean
 language plpgsql

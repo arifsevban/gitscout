@@ -13,31 +13,31 @@ import { getDb } from "@/lib/db"
 import { usesSampleData } from "@/env.server"
 
 /**
- * Uygulamanın kendi oturumu. Tarayıcıda yalnızca httpOnly çerezde 32 baytlık rastgele bir anahtar durur;
- * veritabanında anahtarın kendisi değil SHA-256 özeti tutulur, böylece tablo sızsa bile oturum çalınamaz.
- * Yalnızca sunucu kodu içe aktarır.
+ * The app's own session. The browser holds only a random 32-byte key, in an httpOnly cookie;
+ * the database stores the key's SHA-256 digest, not the key itself, so a session cannot be stolen even if the table leaks.
+ * Only server code imports it.
  */
 
-/** Giriş yapmış kişi; yalnızca sunucuda yetki kontrolü için kullanılır. */
+/** The signed-in person; used only for permission checks on the server. */
 export type Viewer = {
   githubId: number
   login: string
   avatarUrl: string
   eligible: boolean
   country: string | null
-  /** İlk kez onaylı sayıldığı an (ISO); onaylı değilse `null`. */
+  /** When first counted as verified (ISO); `null` if not verified. */
   verifiedAt: string | null
-  /** Beyan edilen doğum tarihi (YYYY-AA-GG); yalnızca kişinin kendisine gösterilir. */
+  /** Declared birth date (YYYY-MM-DD); shown only to the person themselves. */
   birthDate: string | null
-  /** Beyan edilen şehir; yalnızca kişinin kendisine gösterilir. */
+  /** Declared city; shown only to the person themselves. */
   city: string | null
-  /** Beyan edilen cinsiyet; yalnızca kişinin kendisine gösterilir. */
+  /** Declared gender; shown only to the person themselves. */
   gender: Gender | null
-  /** Rüya takımındaki oyuncuların kullanıcı adları, seçtiği sırayla (en fazla beş). */
+  /** Usernames of the players in the dream team, in the order chosen (at most five). */
   dreamTeam: string[]
-  /** Favori takım; yalnızca kişinin kendisine gösterilir. */
+  /** Favourite team; shown only to the person themselves. */
   favoriteTeam: Team | null
-  /** Profilde varsayılan kart yüzü; boşsa gerçek kart. */
+  /** Default card face on the profile; the real card if empty. */
   cardFace: CardFace | null
   /** Whether the owner closed the profile setup box for good. */
   profileSetupDismissed: boolean
@@ -61,7 +61,7 @@ const cookieOptions = (maxAge: number) => ({
   maxAge
 })
 
-/** Oturum çerezi için `setCookie` / `Set-Cookie` seçenekleri. */
+/** `setCookie` / `Set-Cookie` options for the session cookie. */
 export const sessionCookie = {
   name: SESSION.cookieName,
   options: cookieOptions(MAX_AGE_SECONDS),
@@ -71,7 +71,7 @@ export const sessionCookie = {
     serializeCookieHeader(name, "", cookieOptions(0))
 }
 
-/** Yeni oturum açar ve tarayıcıya yazılacak anahtarı döner. Hesabın süresi dolmuş oturumları da temizlenir. */
+/** Opens a new session and returns the key to write to the browser. The account's expired sessions are cleaned up too. */
 export async function createSession(githubId: number): Promise<string> {
   const token = randomBytes(32).toString("base64url")
   const sql = getDb()
@@ -92,7 +92,7 @@ const viewerRowSchema = z.object({
   verified_at: z.date().nullable(),
   birth_date: z.string().nullable(),
   city: z.string().nullable(),
-  // Tanınmayan değer boş sayılır; sütunun kendi kısıtı zaten yalnızca bu ikisine izin verir.
+  // An unrecognised value counts as empty; the column's own constraint already allows only these two.
   gender: z.enum(GENDERS).nullable().catch(null),
   dream_team: z.array(z.string()),
   favorite_team: z.enum(TEAMS).nullable().catch(null),
@@ -101,7 +101,7 @@ const viewerRowSchema = z.object({
   private_contributions: z.number().nullable()
 })
 
-/** Anahtarın oturumu geçerliyse kişiyi döner. Kullanıcı adı başka bir hesaba geçtiyse oturum sayılmaz. */
+/** Returns the person if the key's session is valid. If the username has moved to another account, the session does not count. */
 export async function findViewer(token: string | undefined): Promise<Viewer | null> {
   if (usesSampleData || !token || !TOKEN_PATTERN.test(token)) return null
   const sql = getDb()

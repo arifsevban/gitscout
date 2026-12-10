@@ -4,9 +4,9 @@ import { playerBadgeCardResponse } from "@/features/scout/api/badge-card.api"
 import { badgeCardSizeSchema, badgeLocaleSchema } from "@/features/scout/schemas/badge.schema"
 
 /**
- * README'nin kart rozeti: `?size=medium` (varsayılan) ya da `?size=full`, dil `?lang=tr` ile seçilir.
- * Adres kalıcıdır, dil önekine bağlı değildir; tanınmayan değerler README'yi kırmasın diye orta
- * karta ve İngilizceye düşer.
+ * The README card badge: `?size=medium` (default) or `?size=full`, language chosen with `?lang=tr`.
+ * The address is permanent and does not depend on a language prefix; unrecognised values fall back to the medium
+ * card and English so the README does not break.
  */
 export const Route = createFileRoute("/badge/{$username}.png")({
   server: {

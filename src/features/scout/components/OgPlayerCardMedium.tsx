@@ -8,7 +8,7 @@ import { VERIFIED_ON_CARD, VerifiedMark } from "@/features/scout/icons/VerifiedM
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { Locale } from "@/paraglide/runtime.js"
 
-/** Dış çerçevenin kalınlığı. */
+/** Thickness of the outer frame. */
 const FRAME = 6
 
 /** Inner padding of the card face. */
@@ -23,15 +23,15 @@ const TEXT_WIDTH = BADGE_CARD_SIZES.medium.width - FRAME * 2 - PADDING * 2
 type OgPlayerCardMediumProps = {
   player: ListPlayer
   avatar: string | null
-  /** Kart metinlerinin dili; verilmezse isteğin dili. Tarayıcıdaki README önizlemesi rozet dilini verir. */
+  /** Language of the card text; the request language if omitted. The in-browser README preview passes the badge language. */
   locale?: Locale
   /** Country flag image beside the position; omitted when the country is unknown. */
   flag?: string
 }
 
 /**
- * Sitedeki `PlayerCardMedium` düzeninin Satori sürümü: avatar ve puan üstte, ad ve unvan ortada,
- * altı stat 3×2 ızgarada. Satori yalnızca flex düzen ve satır içi stil desteklediği için ayrı yazılır.
+ * Satori version of the site's `PlayerCardMedium` layout: avatar and score on top, name and title in the middle,
+ * six stats in a 3×2 grid. Written separately because Satori supports only flex layout and inline styles.
  */
 export function OgPlayerCardMedium({ player, avatar, locale, flag }: OgPlayerCardMediumProps) {
   const creator = creatorSpecFor(player.login)
@@ -43,8 +43,8 @@ export function OgPlayerCardMedium({ player, avatar, locale, flag }: OgPlayerCar
     <div
       style={{
         display: "flex",
-        // Satori dolguyu ölçüye ekler (content-box): çerçeve payı düşülmezse kart görselden taşar ve
-        // sağdan, alttan kırpılır.
+        // Satori adds padding to the size (content-box): if the frame allowance is not subtracted, the card overflows the image and
+        // gets cropped on the right and bottom.
         width: BADGE_CARD_SIZES.medium.width - FRAME * 2,
         height: BADGE_CARD_SIZES.medium.height - FRAME * 2,
         padding: FRAME,

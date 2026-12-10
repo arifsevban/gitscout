@@ -16,11 +16,11 @@ type CountryHolder = { login: string; country?: string | null; claimedCountry?: 
 export function playerCountry(player: CountryHolder): CountryCode | undefined {
   const claimed = COUNTRIES.find((country) => country === player.claimedCountry)
   if (claimed) return claimed
-  // Veritabanındaki özet doğrulanmadan okunur; tanınmayan değer bayrak yerine "belirsiz" olur.
+  // The summary in the database is read without validation; an unrecognized value becomes "unknown" instead of a flag.
   return COUNTRIES.find((country) => country === player.country)
 }
 
-/** Ülke filtresindeki karşılığı: ülkesi bilinmeyenler "belirsiz" sayılır. */
+/** Its counterpart in the country filter: those with an unknown country count as "unknown". */
 export function playerCountryFilter(player: CountryHolder): CountryFilter {
   return playerCountry(player) ?? UNKNOWN_COUNTRY
 }
@@ -37,7 +37,7 @@ const FIXED_NAMES: Partial<Record<CountryCode, typeof m.country_us>> = {
 }
 
 /**
- * Ülke adı verilen dilde (varsayılan: geçerli dil), tarayıcının ve Node'un kendi ülke adları listesinden
+ * Country name in the given language (default: the current language), from the browser's and Node's own country name list
  * ("Almanya" / "Germany").
  */
 export function countryName(country: CountryCode, locale: Locale = getLocale()): string {
@@ -49,8 +49,8 @@ export function countryName(country: CountryCode, locale: Locale = getLocale()):
 type CountryCount = { country: CountryCode; count: number }
 
 /**
- * Tabloda bulunan ülkeler, en kalabalıktan aza; eşitlikte geçerli dile göre alfabe sırası.
- * Belirsizler ayrı sayılır, menüde en sonda durur.
+ * Countries present in the table, from the most crowded to the least; ties go in alphabetical order for the current language.
+ * Unknowns are counted separately and sit last in the menu.
  */
 export function countPlayerCountries(players: readonly CountryHolder[]): {
   countries: CountryCount[]

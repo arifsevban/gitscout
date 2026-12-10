@@ -8,7 +8,7 @@ import { badgeDetail, badgeName } from "@/features/scout/helpers/player-text"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** İlk bakışta görünen rozet sayısı; gerisi tek tıkla açılır. */
+/** Number of badges visible at first glance; the rest open with one click. */
 const VISIBLE_COUNT = 6
 
 type BadgeListProps = {
