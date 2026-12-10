@@ -111,7 +111,8 @@ export async function findViewer(token: string | undefined): Promise<Viewer | nu
         (select p.country from players p where p.github_id = a.github_id limit 1) as country, a.verified_at,
         to_char(a.birth_date, 'YYYY-MM-DD') as birth_date, a.city, a.gender,
         a.favorite_team, a.card_face, a.profile_setup_dismissed_at is not null as profile_setup_dismissed,
-        (select (p.facts -> 'lastYear' ->> 'restricted')::int from players p where p.github_id = a.github_id limit 1)
+        -- A small column, not facts: this runs on every signed-in request.
+        (select p.private_contributions from players p where p.github_id = a.github_id limit 1)
           as private_contributions,
         coalesce(
           (select jsonb_agg(d.player_login order by d.slot) from dream_team_picks d where d.github_id = a.github_id),

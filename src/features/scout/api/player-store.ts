@@ -213,10 +213,11 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
         coalesce(a.eligible and a.gender = 'female', false) as female,
         case when a.eligible then a.card_face end as card_face,
         case when a.eligible then a.favorite_team end as favorite_team,
-        p.facts -> 'socialLinks' as social_links,
-        nullif(btrim(p.facts ->> 'company'), '') as company,
+        -- Small generated columns instead of facts: reading any key of facts decompresses all of it.
+        p.social_links,
+        nullif(btrim(p.company), '') as company,
         -- Left out when the owner hid it in settings or asked for it in an issue.
-        case when p.ai_tools_hidden then null else p.facts -> 'aiTools' end as ai_tools,
+        case when p.ai_tools_hidden then null else p.ai_tools end as ai_tools,
         -- A few numbers from the last year's public commits per repo, and the private contributions GitHub
         -- counts when the player lets it, for the scout note's notes on how the player works; the repo list
         -- itself never leaves the database. The profile README and .github repos
@@ -228,21 +229,21 @@ async function readProfileRows(logins: string[]): Promise<ProfileRow[]> {
             'repos', count(*),
             'top', (array_agg(c.repo order by c.commits desc))[1],
             'topCommits', coalesce(max(c.commits), 0),
-            'private', coalesce((p.facts -> 'lastYear' ->> 'restricted')::int, 0),
+            'private', coalesce(p.private_contributions, 0),
             -- GitHub lists at most 50 repos (maxRepositories in the GitHub query): a full list means "at least".
-            'capped', jsonb_array_length(coalesce(p.facts -> 'repoCommits', '[]')) >= 50
+            'capped', jsonb_array_length(coalesce(p.repo_commits, '[]')) >= 50
           )
           from (
             select r ->> 'repo' as repo, split_part(r ->> 'repo', '/', 1) as owner,
               (r ->> 'commits')::int as commits
-            from jsonb_array_elements(coalesce(p.facts -> 'repoCommits', '[]')) as r
+            from jsonb_array_elements(coalesce(p.repo_commits, '[]')) as r
             where lower(split_part(r ->> 'repo', '/', 2)) not in (p.login, '.github')
               and (r ->> 'commits')::int > 0
           ) c
         ) as work_style,
         -- Ham veri yalnızca doğum tarihi girilmişse ve yalnızca bu alan için okunur.
         case when a.eligible and a.birth_date is not null
-          then (p.facts ->> 'utcOffsetMinutes')::int end as utc_offset_minutes,
+          then p.utc_offset_minutes end as utc_offset_minutes,
         -- Only verified accounts have a dream team, the same rule as every other profile field.
         coalesce((
           select jsonb_agg(d.player_login order by d.slot)
