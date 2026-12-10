@@ -5,7 +5,7 @@ import { viewerKeys } from "@/lib/auth.queries"
 import { updateBirthDate } from "@/features/scout/api/account.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 
-/** Doğum tarihini kaydeder; ayarlar ve profil kartı yeniden yüklenir. */
+/** Saves the birth date; settings and the profile card are reloaded. */
 export function useUpdateBirthDate() {
   const queryClient = useQueryClient()
   return useMutation({

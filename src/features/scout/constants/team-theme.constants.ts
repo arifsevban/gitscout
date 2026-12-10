@@ -1,9 +1,9 @@
 import type { Team } from "@/constants/team.constants"
 
 /**
- * Takım kartının renkleri: zeminin iki tonu, çerçevedeki iki çubuk rengi, vurgu (puan ve slogan) ve çizgi.
- * `light` açık zeminli kart (koyu yazı); arması koyu olan ya da beyaz formalı takımlar için. Renkler
- * kulüplerin yayımladığı bir kılavuzdan değil, arma SVG'lerinden ve yaygın kullanılan değerlerden.
+ * Colors of the team card: two tones of the background, two stripe colors on the frame, the accent (score and slogan) and the line.
+ * `light` is a light-background card (dark text); for teams with a dark crest or a white kit. The colors
+ * come from the crest SVGs and commonly used values, not from a guide published by the clubs.
  */
 export type TeamTheme = {
   bg: readonly [string, string]
@@ -227,8 +227,8 @@ export const TEAM_THEMES = {
 } as const satisfies Record<Team, TeamTheme>
 
 /**
- * Armaların en/boy oranı (SVG viewBox'tan). Uzun ve geniş armalar aynı kutuda farklı büyüklükte görünmesin
- * diye her arma eşit alan kaplayacak şekilde boyutlandırılır.
+ * Aspect ratio of the crests (from the SVG viewBox). So that tall and wide crests don't look different in size
+ * in the same box, each crest is sized to cover an equal area.
  */
 export const TEAM_CREST_ASPECT = {
   galatasaray: 0.779,
@@ -264,8 +264,8 @@ export const TEAM_CREST_ASPECT = {
 } as const satisfies Record<Team, number>
 
 /**
- * Tek renkten oluşan koyu armalar. Site arayüzünde koyu temada beyaz gösterilir; kulüpler de koyu zeminde
- * armalarının beyaz versiyonunu kullanır. Çok renkli armalar koyu zeminde zaten okunur, bu listeye girmez.
+ * Dark crests made of a single color. Shown white on the dark theme in the site UI; clubs also use the white
+ * version of their crest on a dark background. Multi-color crests are already readable on dark, so they aren't listed.
  */
 export const MONOCHROME_CRESTS: ReadonlySet<Team> = new Set<Team>(["juventus", "tottenham"])
 

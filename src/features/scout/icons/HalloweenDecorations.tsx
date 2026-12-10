@@ -61,13 +61,13 @@ function GhostShape({ size, style }: { size: number; style: CSSProperties }) {
 }
 
 /**
- * Cadılar Bayramı kartının boş alanlarına serpiştirilen balkabağı, yarasalar ve küçük bir hayalet.
- * Avatar ve yazıların yeri değişmez; diğer özel günlerin süsleriyle aynı yerlerde ve aynı süzülmeyle gelir.
+ * Pumpkins, bats and a small ghost scattered over the empty areas of the Halloween card.
+ * The avatar and text stay where they are; they come at the same places and with the same float as the decorations of other special days.
  */
 export function HalloweenDecorations() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      {/* Sol: bayrağın altından adın hizasına */}
+      {/* Left: from below the flag to the name's level */}
       <GhostShape
         size={20}
         style={{ top: "33%", left: "5%", rotate: "-8deg", animationDelay: "400ms" }}
@@ -77,7 +77,7 @@ export function HalloweenDecorations() {
         style={{ top: "47%", left: "3%", rotate: "-6deg", animationDelay: "250ms" }}
       />
       <Bat size={18} style={{ top: "59%", left: "5%", rotate: "8deg", animationDelay: "540ms" }} />
-      {/* Sağ üst: etiketin hemen altı */}
+      {/* Top right: just below the label */}
       <Bat
         size={22}
         style={{ top: "12%", right: "26%", rotate: "-10deg", animationDelay: "600ms" }}
@@ -90,7 +90,7 @@ export function HalloweenDecorations() {
         size={16}
         style={{ top: "20%", right: "20%", rotate: "10deg", animationDelay: "560ms" }}
       />
-      {/* Sağ: avatarın yanından adın hizasına */}
+      {/* Right: from beside the avatar to the name's level */}
       <Bat
         size={28}
         style={{ top: "27%", right: "4%", rotate: "10deg", animationDelay: "340ms" }}
@@ -107,7 +107,7 @@ export function HalloweenDecorations() {
         size={20}
         style={{ top: "57%", right: "4%", rotate: "-6deg", animationDelay: "580ms" }}
       />
-      {/* Üst orta: puan ile etiketin arasında */}
+      {/* Top middle: between the score and the label */}
       <Pumpkin size={16} style={{ top: "17%", left: "40%", animationDelay: "620ms" }} />
     </div>
   )

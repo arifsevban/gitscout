@@ -2,8 +2,8 @@ const COLORS = ["var(--github-star)", "var(--verified)", "var(--chart-away)", "v
 const PIECES = 36
 
 /**
- * Doğum günü kartı açılınca bir kez yağan konfeti. Konumlar sabit bir diziden türetilir:
- * sunucu ve tarayıcı aynı HTML'i üretir. Hareketi azaltma tercihinde parçalar hiç görünmez.
+ * Confetti that falls once when a birthday card opens. Positions are derived from a fixed array,
+ * so server and browser produce the same HTML. With reduced motion, the pieces never show.
  */
 export function BirthdayConfetti() {
   return (

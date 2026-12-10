@@ -13,14 +13,14 @@ import { crestFit } from "@/features/scout/helpers/crest-fit"
 
 type TeamCrestProps = {
   team: Team
-  /** Boşsa süs sayılır ve ekran okuyucuya okunmaz. */
+  /** If empty it counts as decoration and isn't read by screen readers. */
   alt?: string
-  /** Kare kutunun boyutu ve konumu; arma bu kutunun içine eşit alan kaplayacak şekilde oturur. */
+  /** Size and position of the square box; the crest sits inside it covering an equal area. */
   className?: string
   style?: CSSProperties
   /**
-   * Site arayüzünde (kartın dışında) tek renkli koyu armayı koyu temada beyaz gösterir. Kartın kendi
-   * renkleri temadan bağımsız olduğu için kartın içinde kullanılmaz.
+   * In the site UI (outside the card), shows a single-color dark crest in white on the dark theme. The card's own
+   * colors are independent of the theme, so this isn't used inside the card.
    */
   adaptive?: boolean
   /** Only for long pick grids that start below the fold; card and capture crests must load eagerly. */
@@ -28,9 +28,9 @@ type TeamCrestProps = {
 }
 
 /**
- * Kulüp arması. SVG'ler `public/crests` altında dosya olarak durur: bazıları onlarca KB, bileşene gömülse
- * kartın olduğu her sayfanın paketine girerdi. Kaynak: football-logos.cc. Uzun ve geniş armalar aynı kutuda
- * eşit alan kaplar, böylece göz için aynı büyüklükte durur.
+ * Club crest. The SVGs live as files under `public/crests`: some are tens of KB, and embedded in the component
+ * they would go into the bundle of every page that has a card. Source: football-logos.cc. Tall and wide crests cover
+ * an equal area in the same box, so they look the same size to the eye.
  */
 export function TeamCrest({
   team,

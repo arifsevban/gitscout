@@ -25,7 +25,7 @@ vi.mock("@/features/scout/api/player-write-store", () => ({
 
 const facts = (login: string) => ({ login }) as PlayerFacts
 
-/** Her kart `cardMs` sürüyormuş gibi ilerleyen sahte saat. */
+/** A fake clock that advances as if each card takes `cardMs`. */
 function fakeClock(cardMs: number) {
   let now = 0
   vi.mocked(fetchPlayerFacts).mockImplementation(async (login) => {

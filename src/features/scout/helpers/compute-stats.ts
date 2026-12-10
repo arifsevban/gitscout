@@ -19,7 +19,7 @@ import type {
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 
-/** 0'dan `fullAt`'e logaritmik ölçek: ilk adımlar hızlı, sonrası zorlaşır. `soft` ilk basamağı büyütür. */
+/** Logarithmic scale from 0 to `fullAt`: the first steps are quick, the rest get harder. `soft` enlarges the first step. */
 const logScale = (value: number, fullAt: number, soft = 1) =>
   clamp01(Math.log10(1 + Math.max(0, value) / soft) / Math.log10(1 + fullAt / soft))
 
@@ -27,7 +27,7 @@ function part(id: StatPartId, ratio: number, max: number): StatPart {
   return { id, points: Math.round(clamp01(ratio) * max * 10) / 10, max }
 }
 
-/** Ham puanı FIFA ölçeğine yuvarlamadan taşır; `DISPLAY_CURVE` noktaları arasında doğrusal. */
+/** Carries the raw score to the FIFA scale without rounding; linear between the `DISPLAY_CURVE` points. */
 export function toExactDisplayScore(raw: number): number {
   const value = Math.min(100, Math.max(0, raw))
   for (let index = 1; index < DISPLAY_CURVE.length; index += 1) {
@@ -38,7 +38,7 @@ export function toExactDisplayScore(raw: number): number {
   return DISPLAY_CURVE[DISPLAY_CURVE.length - 1]?.[1] ?? value
 }
 
-/** Kartta görünen tam sayı puan. */
+/** Integer score shown on the card. */
 export function toDisplayScore(raw: number): number {
   return Math.round(toExactDisplayScore(raw))
 }
@@ -92,7 +92,7 @@ export function withPartCount(stat: Stat, id: ScoredPartId, count: number): Stat
   )
 }
 
-/* ---------- Ortak ölçümler (rozetler ve unvanlar da kullanır) ---------- */
+/* ---------- Shared measures (badges and titles use them too) ---------- */
 
 const CONVENTIONAL =
   /^(feat|fix|chore|docs|refactor|test|tests|style|perf|build|ci|revert)(\([^)]+\))?!?: \S/
@@ -109,7 +109,7 @@ export function longestStreak(calendar: PlayerFacts["calendar"]): number {
   return best
 }
 
-/** Son 52 hafta; takvim 365-371 gün döndüğü için baştaki artık günler sayılmaz. */
+/** Last 52 weeks; the calendar spans 365-371 days, so the leading extra days aren't counted. */
 export function activeWeeks(calendar: PlayerFacts["calendar"]): number {
   const days = calendar.slice(-52 * 7)
   let weeks = 0
@@ -119,7 +119,7 @@ export function activeWeeks(calendar: PlayerFacts["calendar"]): number {
   return weeks
 }
 
-/** Son 365 günde katkı olan gün sayısı. */
+/** Number of days with contributions in the last 365 days. */
 const activeDays = (calendar: PlayerFacts["calendar"]) =>
   calendar.slice(-365).filter((day) => day.count > 0).length
 
@@ -137,11 +137,11 @@ export function checkSuccessRate(facts: PlayerFacts): { rate: number; total: num
 }
 
 /**
- * Son bir yılın ve bütün geçmişin commit payından büyüğü; geçmişi olmayan eski kayıtlarda yıllık pay.
- * Yapay zekâ ajanı ve bot commit'leri paydadan düşülür: o işi yöneten insanlar arasında, payları
- * oranında paylaşılmış olur. Tek insan katkıcı kurucuysa ajan işinin tamamı ona yazılır. Payda en az
- * `IMP.minShareBase` commit sayılır: ajan ağırlıklı bir repoda birkaç commit'lik bir katkıcı yıldızların
- * çoğunu almasın.
+ * The larger of the last year's and the all-time commit share; the yearly share for old records without history.
+ * AI agent and bot commits are subtracted from the denominator: the work is then shared among the humans who
+ * directed it, in proportion to their shares. If the only human contributor is the founder, all the agent work goes to them. The denominator counts as at least
+ * `IMP.minShareBase` commits: so that a contributor with a few commits in an agent-heavy repo doesn't take
+ * most of the stars.
  */
 export function orgCommitShare(repo: {
   yearCommits: number
@@ -161,7 +161,7 @@ export function orgCommitShare(repo: {
 
 type OrgCredit = { repo: string; stars: number; forks: number; share: number }
 
-/** Organizasyon repolarında yıldızların commit payı kadarı: son bir yılın ve bütün geçmişin payından büyüğü. */
+/** Stars from organization repos, by commit share: the larger of the last year's and the all-time share. */
 function orgCredits(facts: PlayerFacts): OrgCredit[] {
   return facts.activeRepos
     .filter((repo) => repo.isOrg && repo.yearCommits > 0 && repo.userYearCommits > 0)
@@ -177,7 +177,7 @@ function orgCredits(facts: PlayerFacts): OrgCredit[] {
     .sort((a, b) => b.stars - a.stars)
 }
 
-/** Kendi repoları: ayrıntılı liste ile en çok yıldızlı 100 repo birleşir, her repo bir kez. */
+/** Own repos: the detailed list and the 100 most-starred repos are merged, each repo once. */
 function ownedTotals(facts: PlayerFacts): { stars: number; forks: number } {
   const repos = new Map<string, { stars: number; forks: number }>()
   for (const repo of facts.ownedRepos) repos.set(repo.name.toLowerCase(), repo)
@@ -197,7 +197,7 @@ export function creditedStars(facts: PlayerFacts) {
   return ownedTotals(facts).stars + orgCredits(facts).reduce((sum, credit) => sum + credit.stars, 0)
 }
 
-/** Tek repoda yıllık `repoYearCap` üstündeki commit'ler: insan temposunu aşan otomasyon. */
+/** Commits above `repoYearCap` a year in a single repo: automation beyond human pace. */
 export function automatedCommits(facts: PlayerFacts): number {
   return (facts.repoCommits ?? []).reduce(
     (sum, repo) => sum + Math.max(0, repo.commits - ACT.repoYearCap),
@@ -205,7 +205,7 @@ export function automatedCommits(facts: PlayerFacts): number {
   )
 }
 
-/** Dil payları: kendi repoları ve aktif organizasyon repoları birlikte, her repo bir kez. */
+/** Language shares: own repos and active organization repos together, each repo once. */
 function languageShares(facts: PlayerFacts): { name: string; share: number }[] {
   const sizes = new Map<string, number>()
   const add = (languages: { name: string; size: number }[]) => {
@@ -237,7 +237,7 @@ function activity(facts: PlayerFacts): Stat {
   const days = facts.calendar.slice(-365)
   const raw = days.reduce((sum, day) => sum + day.count, 0)
   const capped = days.reduce((sum, day) => sum + Math.min(day.count, ACT.dailyCap), 0)
-  // Takvim repo ayırmıyor; otomasyonun toplam içindeki payı kadar takvim küçültülür.
+  // The calendar doesn't split by repo; it is scaled down by automation's share of the total.
   const human = raw === 0 ? 1 : clamp01((raw - automatedCommits(facts)) / raw)
   const total = Math.round(capped * human)
   return makeStat({ key: "act", contributions: total }, [PART_SCORERS.act_contributions(total)])
@@ -261,7 +261,7 @@ function community(facts: PlayerFacts): Stat {
   ])
 }
 
-/** Başkasının projesinde birleştirilen PR'lar; maintainer olunan organizasyondakiler düşük ağırlıkla. */
+/** PRs merged in someone else's project; those in organizations the player maintains get a low weight. */
 export function externalPrs(facts: PlayerFacts): number {
   const ownOrg = Math.min(
     facts.mergedExternalPrs,
@@ -270,7 +270,7 @@ export function externalPrs(facts: PlayerFacts): number {
   return Math.round(facts.mergedExternalPrs - ownOrg * (1 - REP.ownOrgPrWeight))
 }
 
-/** Ömür boyu review; yıllık kırılımı olmayan eski kayıtta son bir yıl. */
+/** Lifetime reviews; the last year for old records without a yearly breakdown. */
 export function lifetimeReviews(facts: PlayerFacts): number {
   if (!facts.yearly.some((year) => year.reviews !== undefined)) return facts.lastYear.reviews
   return facts.yearly.reduce((sum, year) => sum + (year.reviews ?? 0), 0)
@@ -285,7 +285,7 @@ function respect(facts: PlayerFacts): Stat {
   ])
 }
 
-/** Yılın geçen kısmı (0-1); ocak ayında yeni yıl eksik sayılıp istikrar düşmesin diye. */
+/** Elapsed part of the year (0-1); so that in January the new year isn't counted as missing and doesn't lower consistency. */
 function yearElapsed(now: Date): number {
   const year = now.getUTCFullYear()
   const start = Date.UTC(year, 0, 1)

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/{-$lang}/vs/$left/$right")({
     if (!loaderData) return { meta: pageMeta(title, description, "vs"), links }
     const meta = pageMeta(title, description)
 
-    // Görsel adresi iki kartın en son yenilenme tarihini taşır: biri yenilenince platformlar yeni görseli çeker.
+    // The image address carries the later refresh date of the two cards: when either refreshes, platforms fetch the new image.
     const [left, right] = loaderData
     const prefix = params.lang ? `/${params.lang}` : ""
     const version = ogVersion(Date.parse(left.fetchedAt), Date.parse(right.fetchedAt))

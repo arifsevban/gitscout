@@ -6,7 +6,7 @@ import {
 } from "@/features/scout/constants/country-flag.constants"
 import * as m from "@/paraglide/messages.js"
 
-/** Takım ülkelerinin adları; mesajlar okunduğu anda geçerli dilde yazılır. */
+/** Names of the team countries; messages are written in the current language when read. */
 export const TEAM_COUNTRY_NAMES = {
   turkey: m.team_country_turkey,
   england: m.team_country_england,

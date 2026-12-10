@@ -7,9 +7,9 @@ import type { AnalyticsEvent, Feature } from "@/schemas/analytics.schema"
 import { recordEvent } from "@/lib/site-analytics.functions"
 
 /**
- * Özel olayı hem Vercel Web Analytics'e hem Supabase'e gönderir. Çerez kullanılmaz ve kişisel veri
- * gönderilmez; yalnızca zaten herkese açık olan GitHub kullanıcı adları ve hata kodları gider.
- * Kayıt arka planda gider; başarısız olursa kullanıcının işi etkilenmez, hata konsola yazılır.
+ * Sends a custom event to both Vercel Web Analytics and Supabase. No cookies are used and no personal data
+ * is sent; only GitHub usernames, which are already public, and error codes go out.
+ * It is sent in the background; if it fails the user is not affected and the error is written to the console.
  */
 export function trackEvent(event: AnalyticsEvent) {
   const { name, ...properties } = event

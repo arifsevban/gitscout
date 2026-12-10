@@ -1,15 +1,15 @@
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import type { Archetype, Rarity, Stat, StatKey } from "@/features/scout/types/player.types"
 
-/** Bu değerin altındaki stat tavsiye konusu olur; üstündekiler güçlü yan sayılır. */
+/** Stats below this value become advice; those above count as strengths. */
 const ARCHETYPE_WEAK_BELOW = 70
 
-/** Scout notundaki madde sayısı. */
+/** Number of items in the scout note. */
 const NOTE_ITEMS = 3
 
 /**
- * Kıdem yalnızca geçen zamanı ölçer; ne güçlü yan ne tavsiye olarak bir şey anlatır.
- * Bu yüzden iki listede de en sona kalır, başka seçenek yoksa yazılır.
+ * Seniority only measures elapsed time; it says nothing as a strength or as advice.
+ * So it goes last in both lists and is written only when there is no other option.
  */
 const LAST_RESORT: StatKey = "exp"
 
@@ -18,12 +18,12 @@ const lastResortLast = (keys: StatKey[]) => [
   ...keys.filter((key) => key === LAST_RESORT)
 ]
 
-/** Zayıf yanı olan oyuncuda gösterilecek en fazla güçlü yan; kalan yer tavsiyelere kalır. */
+/** Maximum strengths shown for a player with a weak side; the rest of the room goes to advice. */
 const MAX_STRENGTHS_WITH_GROWTH = 2
 
 /**
- * Scout notu her zaman üç madde: zayıf yan yoksa en güçlü üç stat; varsa en fazla iki güçlü yan,
- * kalan yerler en zayıftan başlayan tavsiyeler. Puanı düşük oyuncu böylece üç tavsiye alır.
+ * The scout note always has three items: with no weak side, the three strongest stats; otherwise at most two strengths,
+ * the remaining slots are advice starting from the weakest. A low-score player thus gets three pieces of advice.
  */
 export function computeArchetype(stats: Record<StatKey, Stat>, rarity: Rarity): Archetype {
   const ranked = [...STAT_ORDER].sort((a, b) => stats[b].raw - stats[a].raw)

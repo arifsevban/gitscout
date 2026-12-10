@@ -7,7 +7,7 @@ import type { SeasonMentors } from "@/features/scout/helpers/season-mentors"
 import type { SimilarMatch } from "@/features/scout/helpers/similar-matches"
 import type { TierPeers } from "@/features/scout/helpers/tier-peers"
 
-/** Ham GitHub verisinden çıkarılmış, skorlamaya giren gerçekler. Formüller değişince bunlardan yeniden hesaplanır. */
+/** Facts extracted from raw GitHub data that go into scoring. When formulas change, they are recomputed from these. */
 
 export type CheckState = "SUCCESS" | "FAILURE" | "ERROR" | "PENDING" | "EXPECTED"
 
@@ -16,7 +16,7 @@ type LanguageSize = {
   size: number
 }
 
-/** Kullanıcının sahibi olduğu, fork olmayan repo. DOC, POP ve dil dağılımı buradan hesaplanır. */
+/** A non-fork repo the user owns. DOC, POP and the language distribution are computed from it. */
 export type OwnedRepo = {
   name: string
   isArchived: boolean
@@ -31,20 +31,20 @@ export type OwnedRepo = {
   languages: LanguageSize[]
 }
 
-/** Son 12 ayda üzerinde çalışılan repo (organizasyon repoları dahil). */
+/** A repo worked on in the last 12 months (including organization repos). */
 export type ActiveRepo = {
   nameWithOwner: string
   isOrg: boolean
   stars: number
   forks: number
   languages: LanguageSize[]
-  /** Varsayılan dalda son bir yıldaki toplam commit ve bunların kullanıcıya ait olanları. */
+  /** Total commits on the default branch in the last year and those belonging to the user. */
   yearCommits: number
   userYearCommits: number
-  /** Varsayılan dalın bütün geçmişindeki toplam commit ve kullanıcınınkiler. Eski kayıtlarda yok. */
+  /** Total commits in the whole history of the default branch and the user's own. Missing in old records. */
   allCommits?: number
   userAllCommits?: number
-  /** Yapay zekâ ajanı ve bot hesaplarının commit'leri; paydan düşülür. Eski kayıtlarda yok. */
+  /** Commits of AI agent and bot accounts; subtracted from the denominator. Missing in old records. */
   agentYearCommits?: number
   agentAllCommits?: number
   hasTests: boolean
@@ -56,7 +56,7 @@ export type ActiveRepo = {
 export type CommitSample = {
   repo: string
   sha: string
-  /** Birden çok ebeveynli commit; patch'i birleştirilen başkalarının commit'lerini gösterir. */
+  /** A commit with multiple parents; shows commits by others whose patch was merged. */
   isMerge: boolean
   message: string
   date: string
@@ -88,11 +88,11 @@ type ContributionDay = {
 type YearlyContribution = {
   year: number
   total: number
-  /** O yılın PR review sayısı; eski kayıtlarda yok. */
+  /** Number of PR reviews that year; missing in old records. */
   reviews?: number
 }
 
-/** En çok yıldızlı repolardan biri; yalnızca yıldız ve dil için hafif kayıt. */
+/** One of the most-starred repos; a light record for stars and language only. */
 export type StarredRepo = {
   name: string
   stars: number
@@ -100,20 +100,20 @@ export type StarredRepo = {
   language: string | null
 }
 
-/** Son bir yılda herkese açık bir repoya atılan commit sayısı ve reponun yıldızı. */
+/** Number of commits to a public repo in the last year and the repo's stars. */
 type RepoCommits = {
   repo: string
   commits: number
   stars: number
 }
 
-/** Kullanıcının maintainer olduğu organizasyonda birleştirilen PR sayısı. */
+/** Number of PRs merged in an organization the user maintains. */
 export type OrgPrCount = {
   org: string
   prs: number
 }
 
-/** Son bir yılın katkı toplamları; private katkılar yalnızca sayı olarak gelir. */
+/** Contribution totals of the last year; private contributions arrive only as a number. */
 type LastYearTotals = {
   commits: number
   prs: number
@@ -137,13 +137,13 @@ export type PlayerFacts = {
   avatarUrl: string
   bio: string | null
   company: string | null
-  /** GitHub profilindeki serbest metin konum; yenilenmemiş kayıtlarda yok. */
+  /** Free-text location from the GitHub profile; missing in records that haven't been refreshed. */
   location?: string | null
   followers: number
   createdAt: string
   topOrg: string | null
   mergedExternalPrs: number
-  /** Son commit'lerden çıkarılan yerel saat farkı (dakika); saat bazlı rozetler bunu kullanır. */
+  /** Local time offset (minutes) derived from recent commits; hour-based badges use it. */
   utcOffsetMinutes?: number | null
   lastYear: LastYearTotals
   ownedRepos: OwnedRepo[]
@@ -153,7 +153,7 @@ export type PlayerFacts = {
   commitSummary?: CommitSummary
   calendar: ContributionDay[]
   yearly: YearlyContribution[]
-  /** Aşağıdaki üç alan sonradan eklendi; yenilenmemiş kayıtlarda yoksa eski hesap kullanılır. */
+  /** The three fields below were added later; the old calculation is used if they are missing in records that haven't been refreshed. */
   starredRepos?: StarredRepo[]
   repoCommits?: RepoCommits[]
   ownOrgPrs?: OrgPrCount[]
@@ -173,16 +173,16 @@ export type AiToolUsage = {
 export type StoredPlayer = {
   login: string
   fetchedAt: string
-  /** Saat bazlı rozetler için IANA saat dilimi; boşsa varsayılan kullanılır. */
+  /** IANA time zone for hour-based badges; the default is used if empty. */
   timezone?: string
   facts: PlayerFacts
 }
 
-/* ---------- Skorlanmış çıktı ---------- */
+/* ---------- Scored output ---------- */
 
 export type StatKey = "act" | "imp" | "com" | "rep" | "con" | "exp"
 
-/** Puanın parçaları; adları arayüzde dile göre yazılır. */
+/** Parts of the score; their names are written in the UI by language. */
 export type StatPartId =
   | "act_contributions"
   | "imp_stars"
@@ -202,7 +202,7 @@ export type StatPart = {
   max: number
 }
 
-/** Tooltip'teki tek cümlelik özetin sayıları; cümle arayüzde dile göre kurulur. */
+/** Numbers of the one-sentence summary in the tooltip; the sentence is built in the UI by language. */
 export type StatSummary =
   | { key: "act"; contributions: number }
   | { key: "imp"; stars: number; forks: number }
@@ -213,9 +213,9 @@ export type StatSummary =
 
 export type Stat = {
   key: StatKey
-  /** Kartta gösterilen puan (eğriden geçmiş). */
+  /** Score shown on the card (passed through the curve). */
   value: number
-  /** Formülden çıkan ham puan; genel puan bunun üzerinden hesaplanır. */
+  /** Raw score from the formula; the overall score is computed from it. */
   raw: number
   summary: StatSummary
   parts: StatPart[]
@@ -248,7 +248,7 @@ export type BadgeId =
   | "first-verified"
   | "milestone-card"
 
-/** Rozet açıklamalarındaki sayılar; yüzdeler 0-100 arası tam sayı. */
+/** Numbers in badge descriptions; percentages are integers from 0-100. */
 type BadgeValues = {
   "night-owl": { pct: number }
   "early-bird": { pct: number }
@@ -274,42 +274,42 @@ type BadgeValues = {
 
 export type Badge = { [K in BadgeId]: { id: K; values: BadgeValues[K] } }[BadgeId]
 
-/** Unvan: en güçlü stat, nadirlik ve o kombinasyondaki seçenek sırası. */
+/** Title: the strongest stat, the rarity, and the option's order within that combination. */
 export type TitleRef = { stat: StatKey; rarity: Rarity; variant: number }
 
-/** Scout notunun parçaları; cümleler arayüzde dile göre, statların sayılarıyla kurulur. */
+/** Parts of the scout note; sentences are built in the UI by language, with the stats' numbers. */
 export type Archetype = {
   rarity: Rarity
   strengths: StatKey[]
-  /** Tavsiye verilecek statlar, en zayıftan başlayarak. Eski özetlerde yerine `weakness` vardır. */
+  /** Stats to give advice on, starting from the weakest. Old summaries have `weakness` instead. */
   growth?: StatKey[]
-  /** Eski özetlerin tek gelişim alanı; yeni özetler `growth` yazar. */
+  /** The single growth area of old summaries; new summaries write `growth`. */
   weakness?: StatKey | null
 }
 
 export type RoleGroup = Exclude<Position, "Full Stack">
 
-/** Mevkinin nasıl hesaplandığını detay sayfasında açıklamak için. Paylar yıldız ağırlıklıdır. */
+/** To explain on the detail page how the position is computed. Shares are star-weighted. */
 export type PositionBreakdown = {
   repoCount: number
-  /** Python'un Data sayılıp sayılmadığı (notebook/CUDA içeren repolar nedeniyle). */
+  /** Whether Python counts as Data (because of repos containing notebooks/CUDA). */
   pythonAsData: boolean
   roles: { group: RoleGroup; share: number }[]
   languages: { name: string; group: RoleGroup | null; share: number; repos: number }[]
 }
 
-/** Detay sayfasındaki "öne çıkan repolar" listesi; yalnızca public repolar. */
+/** The "featured repos" list on the detail page; public repos only. */
 export type TopRepo = {
   fullName: string
   stars: number
   forks: number
   language: string | null
-  /** Organizasyon reposu: oyuncunun sahibi olmadığı ama son bir yılda katkı verdiği repo. */
+  /** Organization repo: a repo the player doesn't own but contributed to in the last year. */
   isOrg: boolean
 }
 
-/** Detay sayfasındaki "Son 1 yıl" bloğu için ham sayılar. */
-/** Kariyer boyu sayılar; kapışmadaki "Rakamlar" tablosu için. */
+/** Raw numbers for the "Last 1 year" block on the detail page. */
+/** Lifetime numbers; for the "Numbers" table in the duel. */
 type CareerTotals = {
   followers: number
   stars: number
@@ -323,11 +323,11 @@ type YearSummary = {
   issues: number
   activeDays: number
   longestStreak: number
-  /** Son 52 haftanın haftalık katkı toplamları, eskiden yeniye. Eski özetlerde yoktur. */
+  /** Weekly contribution totals of the last 52 weeks, oldest to newest. Missing in old summaries. */
   weeklyTotals?: number[]
 }
 
-/** Oyuncunun kayıtlı oyuncular arasındaki yeri; yalnızca detay sayfası için hesaplanır. */
+/** The player's place among registered players; computed only for the detail page. */
 export type PlayerRanking = {
   overall: number
   total: number
@@ -339,15 +339,15 @@ export type ScoredPlayer = {
   login: string
   name: string
   avatarUrl: string
-  /** Şirket ya da organizasyon; ikisi de yoksa null (serbest oyuncu). */
+  /** Company or organization; null if neither exists (a free agent). */
   club: string | null
-  /** GitHub konumundan çıkarılan ülke; bulunamazsa yok. Elle atanmış ülke bunun önüne geçer. */
+  /** Country derived from the GitHub location; missing if not found. A manually assigned country takes precedence. */
   country?: CountryCode
   position: Position
   positionBreakdown: PositionBreakdown
   topRepos: TopRepo[]
   ovr: number
-  /** Yuvarlanmamış genel puan (iki ondalık); arayüzde gösterilmez, sıralamada eşitliği bozar. */
+  /** Unrounded overall score (two decimals); not shown in the UI, breaks ties in the ranking. */
   ovrExact: number
   rarity: Rarity
   title: TitleRef
@@ -357,20 +357,20 @@ export type ScoredPlayer = {
   career: CareerTotals
   badges: Badge[]
   fetchedAt: string
-  /** Hesabını GitHub ile sahiplenmiş ve onay koşullarını geçmiş. Okuma anında hesap tablosundan eklenir. */
+  /** Claimed their account with GitHub and passed the verification conditions. Added from the accounts table at read time. */
   verified?: boolean
   /**
    * Country from the `players.country` column, set by hand or by the verified owner; it wins over the GitHub
    * location. Added at read time, never stored in the score summary.
    */
   claimedCountry?: CountryCode
-  /** Onaylı sahibinin yerel saatine göre bugün doğum günü; yalnızca profil okumasında eklenir. */
+  /** It's the verified owner's birthday today in their local time; added only when a profile is read. */
   birthdayToday?: true
-  /** Onaylı sahibi cinsiyetini kadın seçmiş ve bugün 8 Mart; yalnızca profil okumasında eklenir. */
+  /** The verified owner chose female as their gender and today is 8 March; added only when a profile is read. */
   womensDayToday?: true
   /**
-   * Onaylı sahibinin profilde varsayılan seçtiği kalıcı kart yüzü: takım kartı (takımın kimliğiyle) ya da
-   * GitHub Star kartı. Yalnızca profil okumasında ve koşullar hâlâ geçerliyse eklenir.
+   * The permanent card face the verified owner chose as the default on their profile: a team card (with the team's identity) or
+   * the GitHub Star card. Added only when a profile is read and only if the conditions still hold.
    */
   cardFace?: Team | "github-star"
   /** The verified owner's team when they chose the team card; only on list reads, shown beside the avatar. */
@@ -401,13 +401,13 @@ export type WorkStyle = {
   capped: boolean
 }
 
-/** Listelerde bir statın yalnızca kartta görünen puanı; ham puan ve parçalar detay sayfasında. */
+/** In lists, only a stat's score as shown on the card; the raw score and parts are on the detail page. */
 type ListStat = Pick<Stat, "key" | "value">
 
 /**
- * Liste ekranlarının (ana sayfa, liderlik, kapışma) ihtiyacı kadar oyuncu verisi. Rol dağılımı,
- * öne çıkan repolar, arşetip ve stat parçaları yalnızca detay sayfasında kullanılır; listeyi
- * ~4 kat hafifletmek için taşınmaz. Tam `ScoredPlayer` bu tipe her yerde uyar.
+ * Only as much player data as the list screens (home page, leaderboard, duel) need. The role distribution,
+ * featured repos, archetype and stat parts are used only on the detail page; they aren't carried, to make the list
+ * ~4 times lighter. The full `ScoredPlayer` fits this type everywhere.
  */
 export type ListPlayer = Omit<
   ScoredPlayer,
@@ -579,11 +579,11 @@ export type LeaderboardFacets = {
 
 export type BenchmarkKey = "commits" | "activeDays" | "longestStreak" | "stars" | "followers"
 
-/** Bir ölçüde oyuncunun diğer geliştiricilere göre yeri. */
+/** A player's place relative to other developers on a measure. */
 export type Benchmark = {
   key: BenchmarkKey
   value: number
-  /** Oyuncunun önünde olduğu diğer geliştiricilerin payı (0-1); kıyaslanacak kimse yoksa null. */
+  /** Share of other developers the player is ahead of (0-1); null if there is no one to compare with. */
   aheadShare: number | null
 }
 

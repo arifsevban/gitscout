@@ -25,7 +25,7 @@ import { sortedTeamCountries, sortedTeams } from "@/features/scout/helpers/team-
 import { TeamCrest } from "@/features/scout/icons/TeamCrest"
 import * as m from "@/paraglide/messages.js"
 
-/** Menüde "takım tutmuyorum" seçeneğinin değeri. */
+/** Value of the "I don't support a team" option in the menu. */
 const NONE = "none"
 
 type FavoriteTeamFieldProps = {
@@ -35,8 +35,8 @@ type FavoriteTeamFieldProps = {
 }
 
 /**
- * Favori takım seçimi (başlığı formda): ülkeler alt menü olarak açılır, takımlar armalarıyla listelenir. Ülkeler ve takımlar
- * geçerli dilde alfabetik sıralıdır. Takım sayısı arttıkça form uzamaz.
+ * Favorite team picker (its heading is in the form): countries open as submenus, teams are listed with their crests. Countries and teams
+ * are sorted alphabetically in the current language. The form doesn't grow as the team count does.
  */
 export function FavoriteTeamField({ value, onChange, disabled }: FavoriteTeamFieldProps) {
   const select = (next: unknown) => onChange(TEAMS.find((team) => team === next) ?? null)
@@ -68,7 +68,7 @@ export function FavoriteTeamField({ value, onChange, disabled }: FavoriteTeamFie
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        {/* Her ülke kendi alt menüsünde açılır: takım sayısı arttıkça menü uzamaz. */}
+        {/* Each country opens in its own submenu: the menu doesn't grow as the team count does. */}
         {sortedTeamCountries().map((country) => {
           const selected = value !== null && sortedTeams(country).includes(value)
           return (

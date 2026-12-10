@@ -32,10 +32,10 @@ async function recordOutcome(event: SignInOutcomeEvent) {
 }
 
 /**
- * GitHub girişinin geri dönüşü. Kod sunucuda oturuma çevrilir, hesap GitHub'dan doğrulanıp kaydedilir ve
- * uygulamanın kendi httpOnly oturum çerezi yazılır. Supabase'in akış çerezleri her durumda silinir.
- * Yönlendirme hedefi sabit: dışarıdan gelen bir adrese yönlendirilmez. Girişi bir sayfa başlattıysa
- * (`LOGIN_RETURNS`) oraya, yoksa oyuncunun profiline dönülür. Every way back is counted as completed or
+ * The return from GitHub sign-in. The code is exchanged for a session on the server, the account is verified with GitHub and saved, and
+ * the app's own httpOnly session cookie is written. Supabase's flow cookies are always deleted.
+ * The redirect target is fixed: nothing is redirected to an address from outside. If a page started sign-in
+ * (`LOGIN_RETURNS`), it returns there, otherwise to the player's profile. Every way back is counted as completed or
  * failed with its reason, under the button that started it.
  */
 export const Route = createFileRoute("/auth/callback")({
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/auth/callback")({
           headers.append("Set-Cookie", sessionCookie.serializeRemoval(name))
         }
 
-        // Girişi başlatan sayfanın dili; çerez yoksa ya da geçersizse varsayılan dil.
+        // The language of the page that started sign-in; the default language if the cookie is missing or invalid.
         const locale =
           locales.find((item) => item === cookie(LOGIN_LOCALE_COOKIE.name)) ?? baseLocale
         headers.append("Set-Cookie", sessionCookie.serializeRemoval(LOGIN_LOCALE_COOKIE.name))

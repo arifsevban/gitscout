@@ -4,7 +4,7 @@ import { ageOn, isBirthdayToday } from "@/features/scout/helpers/birthday"
 
 describe("isBirthdayToday", () => {
   it("kişinin yerel saatine göre günü hesaplar", () => {
-    // UTC'de 25 Kasım 22:00, İstanbul'da (UTC+3) 26 Kasım 01:00.
+    // 22:00 on 25 November in UTC is 01:00 on 26 November in Istanbul (UTC+3).
     const now = new Date("2026-11-25T22:00:00Z")
     expect(isBirthdayToday("11-26", now, 180)).toBe(true)
     expect(isBirthdayToday("11-26", now, null)).toBe(false)

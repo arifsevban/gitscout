@@ -6,7 +6,7 @@ import { updateProfileCountry } from "@/features/scout/api/account.functions"
 import { playerKeys } from "@/features/scout/api/query-keys"
 import type { CountryCode } from "@/features/scout/constants/player-country.constants"
 
-/** Kendi ülkesini kaydeder; ayarlar, profil ve listeler yeniden yüklenir. */
+/** Saves one's own country; settings, profile and lists are reloaded. */
 export function useUpdateProfileCountry() {
   const queryClient = useQueryClient()
   return useMutation({

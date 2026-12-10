@@ -10,7 +10,7 @@ import { repoStarsQueryOptions } from "@/lib/repo-stars.queries"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Başlıktaki GitHub butonu: yalnızca yıldız, sayı gelince yanında görünür. */
+/** The GitHub button in the header: just the star, with the count appearing beside it once loaded. */
 export function GithubStarButton() {
   const { data: stars } = useQuery(repoStarsQueryOptions())
   const hasStars = typeof stars === "number"
@@ -28,7 +28,7 @@ export function GithubStarButton() {
         aria-hidden
         className="size-3.5 fill-github-star text-github-star transition-[rotate,scale] duration-300 ease-(--ease-out) motion-safe:group-hover:scale-115 motion-safe:group-hover:rotate-72"
       />
-      {/* Sayı gelmeden de yer ayrılır ("00" görünmez yer tutucu); gelince başlık kaymaz. */}
+      {/* Space is reserved before the count arrives (an invisible "00" placeholder), so the header does not shift. */}
       <span
         aria-hidden
         className={cn("min-w-[2ch] font-mono tabular-nums", !hasStars && "invisible")}

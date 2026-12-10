@@ -5,17 +5,17 @@ import type { UserIdentity } from "@supabase/supabase-js"
 import { serverEnv } from "@/env.server"
 
 /**
- * Supabase Auth yalnızca GitHub OAuth aracısıdır ve yalnızca sunucuda çalışır. Tarayıcıda Supabase istemcisi,
- * anahtarı ya da oturumu yoktur: kod sunucuda oturuma çevrilir, kimlik okunur ve Supabase oturumu hemen kapatılır.
- * Uygulamanın kendi oturumu `lib/session.ts` içindedir.
+ * Supabase Auth is only a GitHub OAuth broker and runs on the server only. The browser has no Supabase client,
+ * key or session: the code is exchanged for a session on the server, the identity is read and the Supabase session is closed right away.
+ * The app's own session lives in `lib/session.ts`.
  */
 
 export type CookieWrite = { name: string; value: string; options: CookieOptions }
 
-/** PKCE doğrulayıcısı yalnızca giriş akışı süresince yaşar. */
+/** The PKCE verifier lives only for the duration of the sign-in flow. */
 const FLOW_COOKIE_MAX_AGE = 10 * 60
 
-/** Supabase'in çerez varsayılanı `httpOnly: false`; burada her çerez JavaScript'e kapalı yazılır. */
+/** Supabase's cookie default is `httpOnly: false`; here every cookie is written closed to JavaScript. */
 function hardenCookie({ name, value, options }: CookieWrite): CookieWrite {
   const removing = options.maxAge === 0 || value === ""
   return {
@@ -36,8 +36,8 @@ export const isGithubLoginConfigured = () =>
   Boolean(serverEnv.SUPABASE_URL && serverEnv.SUPABASE_PUBLISHABLE_KEY)
 
 /**
- * İstek çerezleriyle çalışan, tek isteklik Supabase istemcisi. Yazılan çerezler önce bellekte tutulur
- * (aynı istek içinde tekrar okunabilsin diye), sonra `onWrite` ile yanıta eklenmek üzere verilir.
+ * A single-request Supabase client that works with the request's cookies. Written cookies are first kept in memory
+ * (so they can be read again within the same request), then handed to `onWrite` to be added to the response.
  */
 function createAuthClient(cookieHeader: string, onWrite: (cookie: CookieWrite) => void) {
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = serverEnv
@@ -62,8 +62,8 @@ function createAuthClient(cookieHeader: string, onWrite: (cookie: CookieWrite) =
 }
 
 /**
- * GitHub yetkilendirme adresini üretir. PKCE doğrulayıcısı `onWrite` ile httpOnly çereze yazılır;
- * geri dönüşte yalnızca aynı tarayıcı kodu oturuma çevirebilir (giriş CSRF'ine karşı).
+ * Builds the GitHub authorization address. The PKCE verifier is written to an httpOnly cookie via `onWrite`;
+ * on return only the same browser can exchange the code for a session (against login CSRF).
  */
 export async function createGithubAuthorizeUrl(
   cookieHeader: string,
@@ -77,7 +77,7 @@ export async function createGithubAuthorizeUrl(
   })
   if (error) throw new Error("GitHub yetkilendirme adresi üretilemedi", { cause: error })
   const url = new URL(data.url)
-  // Kullanıcıyı yalnızca kendi Supabase projemize yönlendiririz.
+  // We only redirect the user to our own Supabase project.
   if (url.origin !== new URL(serverEnv.SUPABASE_URL ?? "").origin) {
     throw new Error("Beklenmeyen yetkilendirme adresi")
   }
@@ -85,8 +85,8 @@ export async function createGithubAuthorizeUrl(
 }
 
 /**
- * Girişin sonucu. `providerToken` GitHub'ın bu girişte verdiği kısa ömürlü erişim anahtarıdır; yalnızca
- * giriş yapan hesabı GitHub'a sordurmak için kullanılır, hiçbir yere kaydedilmez.
+ * The result of sign-in. `providerToken` is the short-lived access token GitHub issued for this sign-in; it is used only
+ * to ask GitHub which account signed in, and is never stored anywhere.
  */
 export type GithubIdentity = {
   authUserId: string
@@ -97,8 +97,8 @@ export type GithubIdentity = {
 const NUMERIC_ID = /^\d{1,15}$/
 
 /**
- * GitHub'ın sayısal kullanıcı kimliği. `user_metadata` kullanıcı tarafından değiştirilebildiği için okunmaz;
- * kimlik kaydının alanları her girişte GitHub'dan gelir. Dolu olan bütün adaylar aynı sayıyı göstermeli.
+ * GitHub's numeric user id. `user_metadata` is not read because the user can change it;
+ * the identity record's fields come from GitHub on every sign-in. All the filled-in candidates must show the same number.
  */
 export function githubIdFromIdentity(identity: UserIdentity): number | null {
   const data = identity.identity_data ?? {}
@@ -115,22 +115,22 @@ export function githubIdFromIdentity(identity: UserIdentity): number | null {
 }
 
 /**
- * Geri dönüş kodunu sunucuda oturuma çevirir, GitHub kimliğini okur ve Supabase oturumunu hemen kapatır.
- * Supabase'in erişim ve yenileme anahtarları hiçbir zaman tarayıcıya yazılmaz.
+ * Exchanges the return code for a session on the server, reads the GitHub identity and closes the Supabase session right away.
+ * Supabase's access and refresh tokens are never written to the browser.
  */
 export async function exchangeGithubCode(
   cookieHeader: string,
   code: string
 ): Promise<GithubIdentity> {
   const supabase = createAuthClient(cookieHeader, () => {
-    // Bu istekte Supabase çerezi tarayıcıya gönderilmez; akış çerezleri yanıtta ayrıca silinir.
+    // No Supabase cookie is sent to the browser in this request; the flow cookies are deleted separately in the response.
   })
   const { data, error } = await supabase.auth.exchangeCodeForSession(code)
   if (error) throw new Error("GitHub kodu oturuma çevrilemedi", { cause: error })
 
   try {
-    // Aynı Supabase kullanıcısına birden çok GitHub hesabı bağlanmış olabilir; hangisinin giriş yaptığı
-    // sıraya bakılarak değil, `providerToken` ile GitHub'a sorularak belirlenir.
+    // Several GitHub accounts may be linked to the same Supabase user; which one signed in
+    // is determined by asking GitHub with `providerToken`, not by order.
     const githubIds = (data.user.identities ?? [])
       .filter((item) => item.provider === "github")
       .map(githubIdFromIdentity)
@@ -143,13 +143,13 @@ export async function exchangeGithubCode(
       providerToken: data.session.provider_token ?? null
     }
   } finally {
-    // Yenileme anahtarları iptal edilir; Supabase oturumu bir daha kullanılmaz.
+    // The refresh tokens are revoked; the Supabase session is never used again.
     const { error: signOutError } = await supabase.auth.signOut({ scope: "global" })
     if (signOutError) console.error("[auth] Supabase oturumu kapatılamadı", signOutError.message)
   }
 }
 
-/** İstekteki Supabase akış çerezlerini silen `Set-Cookie` değerleri için adlar. */
+/** Names for the `Set-Cookie` values that delete the Supabase flow cookies in the request. */
 export function supabaseCookieNames(cookieHeader: string): string[] {
   return parseCookieHeader(cookieHeader)
     .map((cookie) => cookie.name)

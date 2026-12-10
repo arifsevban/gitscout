@@ -10,7 +10,7 @@ import { CITY_MASK } from "@/features/scout/constants/profile.constants"
 import { profileFormSchema } from "@/features/scout/schemas/profile.schema"
 import type { ProfileFormInput, ProfileFormValues } from "@/features/scout/schemas/profile.schema"
 
-/** Formdaki maskeli alanlar; hem `useViraMask` hem çözümleyici aynı tanımı okur. */
+/** Masked fields in the form; both `useViraMask` and the parser read the same definition. */
 export const PROFILE_MASKS = { city: CITY_MASK } as const
 
 type SavedProfile = {
@@ -23,7 +23,7 @@ type SavedProfile = {
   cardFace?: CardFace | null
 }
 
-/** Kayıtlı bilgilerle açılan profil formu. Boş doğum tarihi ve boş şehir "girilmedi" demektir. */
+/** Profile form opened with saved details. An empty birth date and an empty city mean "not entered". */
 export function useProfileForm(saved: SavedProfile) {
   return useForm<ProfileFormInput, unknown, ProfileFormValues>({
     resolver: maskResolver(PROFILE_MASKS, zodResolver(profileFormSchema)),

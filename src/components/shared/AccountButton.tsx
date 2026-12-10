@@ -20,7 +20,7 @@ const linkClass =
   "relative after:absolute after:-inset-x-1.5 after:-inset-y-2.5 inline-flex min-h-6 items-center gap-1.5 rounded-sm font-mono text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring data-[status=active]:text-foreground"
 
 /**
- * Başlıktaki giriş düğmesi. Giriş isteğe bağlı: girişsiz kişi bilgilendirme sayfasına gider.
+ * The sign-in button in the header. Signing in is optional: a signed-out person goes to the info page.
  * Until the viewer arrives it draws what this browser last saw, so the header doesn't move.
  */
 export function AccountButton() {

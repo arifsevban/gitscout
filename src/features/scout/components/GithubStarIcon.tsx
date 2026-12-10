@@ -4,8 +4,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import * as m from "@/paraglide/messages.js"
 
 /**
- * GitHub Stars programındaki geliştiricinin adının yanında duran dolu, renkli yıldız.
- * Listede satırın tamamı bağlantı olduğu için tetikleyici `z-10` ile üste çıkar; üzerine gelince adı yazar.
+ * Filled, colored star next to the name of a developer in the GitHub Stars program.
+ * Since the whole row is a link in lists, the trigger is raised with `z-10`; hovering shows the name.
  */
 export function GithubStarIcon() {
   const label = m.github_star()

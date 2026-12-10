@@ -21,7 +21,7 @@ import { useLeaderboardSearch } from "@/features/scout/hooks/use-leaderboard-sea
 import type { LeaderboardFacets } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** Radyo grubunda "hepsi" seçeneğinin değeri; filtreyi kaldırır. */
+/** Value of the "all" option in the radio group; clears the filter. */
 const ALL = "all"
 
 type CountryFilterMenuProps = {
@@ -29,8 +29,8 @@ type CountryFilterMenuProps = {
 }
 
 /**
- * Ülke listesi uzayabileceği için mevki ve kart filtresinden ayrı bir menü.
- * Ülkeler kalabalıktan aza sıralanır, ülkesi bilinmeyenler en altta "Belirsiz" olarak durur.
+ * A separate menu from the role and card filters because the country list can grow long.
+ * Countries are sorted from most to fewest players; those with an unknown country sit at the bottom as "Unknown".
  */
 export function CountryFilterMenu({ facets }: CountryFilterMenuProps) {
   const { filters, setFilters } = useLeaderboardSearch()

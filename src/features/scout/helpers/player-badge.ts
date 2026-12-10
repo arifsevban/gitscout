@@ -4,11 +4,12 @@ import type { Rarity } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * README rozeti adres dil öneki taşımaz; dil `?lang=` ile seçilir, verilmezse İngilizce. Sayfadaki
- * önizleme de sayfa dili ne olursa olsun seçilen dille birebir aynı kalsın diye dil hep açıkça verilir.
+ * The README badge address carries no language prefix; the language is chosen with `?lang=`, English if not given. The
+ * preview on the page always gets the language explicitly, so it stays identical to the chosen language
+ * whatever the page language is.
  */
 
-/** Rozette nadirlik adı küçük harfle yazılır; sayfadaki başlıklardan ayrı mesajlardır. */
+/** The rarity name on the badge is lowercase; these are separate messages from the headings on the page. */
 const TIER_NAMES = {
   icon: m.badge_tier_icon,
   gold: m.badge_tier_gold,
@@ -30,7 +31,7 @@ function playerBadgeText({ ovr, rarity, locale = "en" }: PlayerBadgeInput) {
   }
 }
 
-/** Kartı olan oyuncunun rozeti; sunucu yanıtı ve profil sayfasındaki önizleme aynı çıktıyı kullanır. */
+/** Badge of a player who has a card; the server response and the preview on the profile page use the same output. */
 export function playerBadgeSvg(input: PlayerBadgeInput): string {
   return renderBadgeSvg({ ...playerBadgeText(input), tone: input.rarity })
 }
@@ -40,7 +41,7 @@ export function playerBadgeSize(input: PlayerBadgeInput) {
   return badgeSvgSize(playerBadgeText(input))
 }
 
-/** Kartı olmayan ya da geçersiz kullanıcı adı için gri rozet. */
+/** Gray badge for a user with no card or an invalid username. */
 export function unrankedBadgeSvg(locale: BadgeLocale = "en"): string {
   const options = { locale }
   return renderBadgeSvg({
@@ -50,7 +51,7 @@ export function unrankedBadgeSvg(locale: BadgeLocale = "en"): string {
   })
 }
 
-/** Ağ isteği olmadan `<img src>` olarak gösterilebilen SVG adresi. */
+/** SVG address that can be shown as `<img src>` without a network request. */
 export function svgDataUri(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

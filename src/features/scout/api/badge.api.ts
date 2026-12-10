@@ -6,10 +6,10 @@ import type { BadgeLocale } from "@/features/scout/schemas/badge.schema"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 
 /**
- * Kullanıcı adı README'lerde yıllarca kalacağı için bilinmeyen ya da geçersiz adda da 200 ve
- * "sırada değil" rozeti döner; 404 GitHub'da kırık görsel olarak görünürdü.
+ * Since usernames stay in READMEs for years, an unknown or invalid name also returns 200 and
+ * the "not ranked" badge; a 404 would show as a broken image on GitHub.
  */
-/** README rozeti. GitHub görseli kendi proxy'sinde önbelleğe aldığından süre kısa tutulur. */
+/** README badge. The TTL is short because GitHub caches the image in its own proxy. */
 export async function playerBadgeResponse(
   username: string,
   url: URL,

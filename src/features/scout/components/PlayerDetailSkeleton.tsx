@@ -6,12 +6,12 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 import * as m from "@/paraglide/messages.js"
 
-/** Bölüm kutusu: gerçek sayfadaki `surface` kartlarıyla aynı çerçeve ve iç boşluk. */
+/** Section box: same frame and padding as the real page's `surface` cards. */
 function Block({ className, children }: { className?: string; children?: ReactNode }) {
   return <div className={cn("surface flex flex-col gap-4 p-4", className)}>{children}</div>
 }
 
-/** Bir etiket ve altında ince bir çubuk: rol payları ve kıyas satırları böyle görünür. */
+/** A label with a thin bar under it: how role shares and comparison rows look. */
 function BarRow() {
   return (
     <div className="flex flex-col gap-2">
@@ -25,8 +25,8 @@ function BarRow() {
 }
 
 /**
- * Oyuncu sayfası yüklenirken gösterilir. Yerleşim `PlayerDetail` ile aynıdır: solda kart, sıra, eylemler;
- * sağda radar, repolar, scout raporu, rozetler ve rol. Böylece içerik gelince sayfa kaymaz.
+ * Shown while the player page loads. Same layout as `PlayerDetail`: card, rank and actions on the left;
+ * radar, repos, scout report, badges and role on the right. So the page does not shift when content arrives.
  */
 export function PlayerDetailSkeleton() {
   return (

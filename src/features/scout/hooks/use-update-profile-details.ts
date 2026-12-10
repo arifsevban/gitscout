@@ -7,8 +7,8 @@ import { playerKeys } from "@/features/scout/api/query-keys"
 import type { ProfileDetailsInput } from "@/features/scout/schemas/profile.schema"
 
 /**
- * Şehir, cinsiyet, rüya takımı, favori takım ve kalıcı kart yüzünü kaydeder. Ayarlarla birlikte oyuncu
- * detayları da yenilenir: profil sayfası kalıcı kart yüzünü oradan okur ve önbellekte bir gün taze kalır.
+ * Saves city, gender, dream team, favorite team and the persistent card face. Along with settings, player
+ * details are refreshed too: the profile page reads the persistent card face from there and it stays fresh in the cache for a day.
  */
 export function useUpdateProfileDetails() {
   const queryClient = useQueryClient()

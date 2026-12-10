@@ -1,8 +1,8 @@
--- Görüntülenme ve olay sayaçları. İlk veri Vercel Web Analytics'ten aktarılır (source = 'vercel');
--- sitenin kendi sayımı aynı tablolara source = 'site' ile yazılacak.
--- Satırlar kalıcıdır: hiçbir role silme yetkisi verilmez.
+-- View and event counters. Initial data is imported from Vercel Web Analytics (source = 'vercel');
+-- the site's own counts will be written to the same tables with source = 'site'.
+-- Rows are permanent: no role is granted delete.
 
--- Vercel'deki bütün sayfa görüntülemeleri, yol ve gün bazında; ham arşiv.
+-- All Vercel page views, by path and day; raw archive.
 create table gitscout.page_views (
   day date not null,
   path text not null check (char_length(path) between 1 and 2048),
@@ -13,7 +13,7 @@ create table gitscout.page_views (
   primary key (day, path, source)
 );
 
--- Profil görüntülenmeleri: /u/<login>, dil öneki ve büyük-küçük harf farkı birleştirilmiş.
+-- Profile views: /u/<login>, with the language prefix and letter case merged.
 create table gitscout.profile_views (
   login text not null
     check (login = lower(login) and login ~ '^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$'),
@@ -24,7 +24,7 @@ create table gitscout.profile_views (
 );
 create index profile_views_day_idx on gitscout.profile_views (day, views desc);
 
--- Kapışma görüntülenmeleri: A–B ile B–A aynı satırdır, kullanıcı adları alfabetik sıralı tutulur.
+-- Duel views: A-B and B-A are the same row, so usernames are kept in alphabetical order.
 create table gitscout.duel_views (
   left_login text not null
     check (left_login = lower(left_login) and left_login ~ '^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$'),
@@ -38,7 +38,7 @@ create table gitscout.duel_views (
 );
 create index duel_views_day_idx on gitscout.duel_views (day, views desc);
 
--- Özel olaylar (kart isteği, paylaşım, rozet kopyalama...), gün ve olay verisine göre.
+-- Custom events (card request, share, badge copy...), by day and event data.
 create table gitscout.events (
   day date not null,
   name text not null check (name ~ '^[a-z_]{1,64}$'),
@@ -51,7 +51,7 @@ create table gitscout.events (
 );
 create index events_name_day_idx on gitscout.events (name, day);
 
--- Data API rolleri erişemez; uygulama şimdilik yalnızca okur.
+-- Data API roles have no access; the app only reads for now.
 revoke all on gitscout.page_views, gitscout.profile_views, gitscout.duel_views, gitscout.events
   from public, anon, authenticated, service_role;
 grant select on gitscout.page_views, gitscout.profile_views, gitscout.duel_views, gitscout.events

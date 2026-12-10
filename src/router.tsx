@@ -19,7 +19,7 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
-    // Virgül sorgu dizesinde güvenli; kodlanmasın ki filtreler `?pos=frontend,backend` diye okunsun.
+    // A comma is safe in a query string; it is left unencoded so filters read as `?pos=frontend,backend`.
     stringifySearch: (search) => defaultStringifySearch(search).replace(/%2C/gi, ","),
     parseSearch: defaultParseSearch
   })
@@ -35,7 +35,7 @@ declare module "@tanstack/react-router" {
   }
 
   interface HistoryState {
-    /** Kapışma seçiminden geçişle gelindi: kartlar zaten yerine kayarak geldi, giriş animasyonu oynamaz. */
+    /** Arrived by transition from the duel picker: the cards already slid into place, so no entrance animation plays. */
     duelTransition?: boolean
     /** The card was just created: the profile plays its reveal once. */
     cardReveal?: boolean

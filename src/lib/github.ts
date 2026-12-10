@@ -2,7 +2,7 @@ import { createApi } from "@/lib/api"
 
 import { serverEnv } from "@/env.server"
 
-/** Yalnızca sunucuda kullanılır: token istemci paketine girmemeli. */
+/** Server only: the token must not enter the client bundle. */
 export const githubApi = createApi({
   baseUrl: "https://api.github.com",
   getHeaders: () => ({

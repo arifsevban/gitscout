@@ -24,14 +24,14 @@ type PlayerComboboxProps = {
   value: ListPlayer | null
   onChange: (player: ListPlayer | null) => void
   placeholder: string
-  /** Listede olmayan geçerli bir kullanıcı adı yazılınca kartını çıkarma seçeneği gösterilir. */
+  /** When a valid username not in the list is typed, an option to create its card is shown. */
   onCreate?: (username: string) => void
   isCreating?: boolean
-  /** Açılan listenin ek sınıfları; dar alanlarda listeyi kutudan geniş tutmak için. */
+  /** Extra classes for the popup list; to keep it wider than the box in narrow spaces. */
   contentClassName?: string
-  /** Arama kutusunun ek sınıfları (ör. daha yüksek bir kutu). */
+  /** Extra classes for the search box (e.g. a taller box). */
   inputClassName?: string
-  /** Liste kutudan genişse hangi kenara hizalansın; sağdaki seçicide `end`, liste ekrandan taşmasın. */
+  /** Which edge the list aligns to when wider than the box; `end` for the right-hand picker so the list does not overflow the screen. */
   align?: "start" | "end"
   /** Hides the dropdown arrow where the box should read as a search, not a select. */
   showTrigger?: boolean
@@ -56,8 +56,8 @@ export function PlayerCombobox({
 }: PlayerComboboxProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
-  // Liste yalnızca yazı alanına değil, ok ve temizle butonlarıyla bütün kutuya hizalanır;
-  // yoksa `end` hizasında kutunun sağ kenarından butonlar kadar içeride kalır.
+  // The list aligns to the whole box including the arrow and clear buttons, not just the text field;
+  // otherwise with `end` alignment it sits inset from the box's right edge by the buttons' width.
   const anchorRef = useRef<HTMLDivElement>(null)
   const typed = usernameSchema.safeParse(query)
   const typedLogin = typed.success ? typed.data.toLowerCase() : undefined
@@ -134,7 +134,7 @@ export function PlayerCombobox({
       value={value}
       onValueChange={onChange}
       itemToStringLabel={(player) => player.name}
-      // Gizli form alanına bütün oyuncu verisi değil, yalnızca kullanıcı adı yazılsın.
+      // The hidden form field gets only the username, not the whole player data.
       itemToStringValue={(player) => player.login}
       isItemEqualToValue={(a, b) => a.login === b.login}
       // The server already filtered; matching again here would hide results while the next ones load.

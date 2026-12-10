@@ -24,7 +24,7 @@ const player = {
   }
 } as unknown as PlayerDetail
 
-/** X her linki 23 karakter sayar. */
+/** X counts every link as 23 characters. */
 const xLength = (text: string) => text.replace(/https?:\/\/\S+/g, "x".repeat(23)).length
 
 describe("shareText", () => {

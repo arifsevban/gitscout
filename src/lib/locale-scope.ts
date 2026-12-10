@@ -2,9 +2,9 @@ import { getServerAsyncLocalStorage } from "@/paraglide/runtime.js"
 import type { Locale } from "@/paraglide/runtime.js"
 
 /**
- * `fn` içindeki bütün mesaj çağrıları verilen dilde yazılır. İsteğin dili adresten gelir; README
- * rozetleri ise dili `?lang=` parametresinden alır ve bileşenlerin her mesaja dil geçmesi gerekmez.
- * Yalnızca sunucuda etkilidir: async local storage yoksa (testler) `fn` olduğu gibi çalışır.
+ * All message calls inside `fn` are rendered in the given language. A request's language comes from the address; README
+ * badges take it from the `?lang=` parameter, and components do not need to pass a language to every message.
+ * Effective on the server only: without async local storage (tests) `fn` runs as is.
  */
 export function runWithLocale<T>(locale: Locale, fn: () => T): T {
   const storage = getServerAsyncLocalStorage()

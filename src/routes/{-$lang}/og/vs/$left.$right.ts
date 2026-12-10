@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { duelOgResponse } from "@/features/scout/api/og-image.api"
 
-/** Düello sayfasının link önizleme görseli (PNG). Dil, adresteki önekten gelir. */
+/** Link preview image (PNG) of the duel page. The language comes from the prefix in the address. */
 export const Route = createFileRoute("/{-$lang}/og/vs/$left/$right")({
   server: {
     handlers: {

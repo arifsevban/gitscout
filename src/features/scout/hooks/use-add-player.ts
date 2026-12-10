@@ -11,9 +11,9 @@ import type { ScoutingStage } from "@/features/scout/types/add-player.types"
 import type { ScoredPlayer } from "@/features/scout/types/player.types"
 
 /**
- * Vercel Firewall'daki IP sınırı aşılınca istek sunucu fonksiyonuna hiç ulaşmaz ve 429 döner.
- * Bu gövde TanStack Start'ın serileştirdiği bir yanıt olmadığından istemci onu sabit bir hata
- * koduna çeviremez; arayüzün doğru mesajı gösterebilmesi için 429 burada koda dönüştürülür.
+ * When the IP limit in Vercel Firewall is exceeded, the request never reaches the server function and returns 429.
+ * This body isn't a response TanStack Start serialized, so the client can't turn it into a fixed error
+ * code; the 429 is converted to a code here so the UI can show the right message.
  */
 async function fetchWithRateLimit(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const response = await fetch(input, init)
@@ -24,12 +24,12 @@ async function fetchWithRateLimit(input: RequestInfo | URL, init?: RequestInit):
 type UseAddPlayerOptions = {
   /** Where the card is asked for, sent with the request's analytics event. */
   source: CardRequestSource
-  /** GitHub'dan veri toplanırken biten her aşamada çağrılır; kayıtlı oyuncuda hiç çağrılmaz. */
+  /** Called at each stage finished while collecting GitHub data; never called for a registered player. */
   onStage?: (stage: ScoutingStage) => void
 }
 
 /**
- * Kartı ekler; aşamaları akışla okuyup `onStage`'e iletir, sonunda kaydedilen kartı döner. A card that comes
+ * Adds the card; reads stages from the stream and forwards them to `onStage`, finally returns the saved card. A card that comes
  * back is counted as `card_requested` with where it was asked for and whether it was new.
  */
 export function useAddPlayer({ source, onStage }: UseAddPlayerOptions) {

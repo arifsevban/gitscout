@@ -2,7 +2,7 @@ name: README leaderboard
 
 on:
   schedule:
-    # Her gün 06:00 UTC (09:00 TSİ).
+    # Every day at 06:00 UTC (09:00 Turkey time).
     - cron: "0 6 * * *"
   workflow_dispatch:
 
@@ -29,7 +29,7 @@ jobs:
       - name: Update README
         run: node scripts/update-readme.ts
 
-      # Sıralama değişmediyse dosya aynı kalır ve commit atılmaz.
+      # If the ranking did not change the file stays the same and no commit is made.
       - name: Commit changes
         run: |
           if git diff --quiet -- README.md; then

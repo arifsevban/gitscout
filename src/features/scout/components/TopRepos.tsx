@@ -13,7 +13,7 @@ type TopReposProps = {
   repos: ScoredPlayer["topRepos"]
 }
 
-/** En çok yıldız alan public repolar: kartın arkasındaki işleri gösterir. */
+/** Most-starred public repos: shows the work behind the card. */
 export function TopRepos({ login, repos }: TopReposProps) {
   const number = new Intl.NumberFormat(getLocale(), {
     notation: "compact",
@@ -53,10 +53,10 @@ export function TopRepos({ login, repos }: TopReposProps) {
           </a>
         </div>
       ) : (
-        // Geniş ekranda radar yüksekliği üçe bölünür: az repoda satırlar uzamaz, alt boş kalır.
+        // On wide screens the radar height is split in three: with few repos the rows do not stretch and the bottom stays empty.
         <ul className="flex flex-1 flex-col divide-y border-t lg:grid lg:grid-rows-3">
           {repos.map((repo) => {
-            // Kendi reposunda sahip zaten bu oyuncu; katkı verdiği repoda ürünün sahibi de yazılır.
+            // In their own repo the owner is this player already; in a repo they contributed to, the product's owner is shown too.
             const [owner = "", name = repo.fullName] = repo.fullName.split("/")
             return (
               <li key={repo.fullName} className="flex flex-1">

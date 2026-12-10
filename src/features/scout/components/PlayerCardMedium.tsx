@@ -17,8 +17,8 @@ type PlayerCardMediumProps = {
 }
 
 /**
- * Tam kartın sıkıştırılmış hâli: puan, avatar, ad ve altı stat. Dar alanda iki kart yan yana
- * sığacak genişlikte (~165px) tasarlandı; README'deki orta boy rozet de aynı düzeni çizer.
+ * Compact version of the full card: score, avatar, name and six stats. Wide enough (~165px) for two cards
+ * side by side in a narrow space; the medium README badge draws the same layout.
  */
 export function PlayerCardMedium({ player, className }: PlayerCardMediumProps) {
   const creator = creatorCardFor(player.login)

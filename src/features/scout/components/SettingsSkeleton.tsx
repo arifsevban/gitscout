@@ -15,8 +15,8 @@ function StepSkeleton() {
 }
 
 /**
- * Ayarlar içeriği yüklenirken gösterilir. Yerleşim `SettingsContent` ile aynı: solda kart önizlemesi ve
- * özel kart seçici, sağda adımlı profil formu, e-posta tercihleri ve README tanıtımı.
+ * Shown while the settings content loads. Same layout as `SettingsContent`: card preview and
+ * special card picker on the left; stepped profile form, email preferences and README promo on the right.
  */
 export function SettingsSkeleton() {
   return (

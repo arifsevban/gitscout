@@ -12,14 +12,14 @@ import {
 } from "@/features/scout/helpers/compute-stats"
 import type { Badge, PlayerFacts } from "@/features/scout/types/player.types"
 
-/** 0-1 oranını 0-100 tam sayıya çevirir; biçimi (`%45` ya da `45%`) arayüz seçer. */
+/** Converts a 0-1 ratio to a 0-100 integer; the UI chooses the format (`%45` or `45%`). */
 const percent = (value: number) => Math.round(value * 100)
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000
 const TEAM_MIN_COMMITS = 10
 
 /**
- * Kural tabanlı rozetler; yalnızca başarıları ödüllendirir, genel puanı etkilemez. Metinler arayüzde dile göre yazılır.
- * Saat bazlı rozetler oyuncunun saat dilimine göre hesaplanır.
+ * Rule-based badges; they only reward achievements and don't affect the overall score. Texts are written in the UI by language.
+ * Hour-based badges are computed in the player's time zone.
  */
 export function computeBadges(facts: PlayerFacts, clock: BadgeClock | null, now: Date): Badge[] {
   const badges: Badge[] = []

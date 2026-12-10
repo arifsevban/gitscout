@@ -9,8 +9,8 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 /**
- * Link önizlemesi (1200×630). Satori ile çizilir: yalnızca flex düzen ve satır içi stil desteklenir.
- * Sıralama gibi sık değişen bilgiler bilerek yok; paylaşılan gönderide eski kalan görsel yanlış görünmesin.
+ * Link preview (1200×630). Rendered with Satori: only flex layout and inline styles are supported.
+ * Frequently changing data such as rank is left out on purpose, so a stale image in a shared post is not wrong.
  */
 
 type OgImageProps = { player: ListPlayer; avatar: string | null }

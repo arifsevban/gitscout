@@ -6,14 +6,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import * as m from "@/paraglide/messages.js"
 
 type FieldInfoProps = {
-  /** Alanın adı; düğmenin ekran okuyucu etiketi "<ad> hakkında" olur. */
+  /** The field's name; the button's screen reader label becomes "About <name>". */
   label: string
   children: ReactNode
 }
 
 /**
- * Etiketin yanındaki bilgi simgesi: alanın açıklaması tıklayınca açılan kutuda durur. Tooltip yerine
- * popover, çünkü dokunmatik ekranda üzerine gelme yok; açıklama formu kalabalıklaştırmaz.
+ * Info icon next to the label: the field's explanation sits in a box that opens on click. A popover
+ * instead of a tooltip, because touch screens have no hover; the explanation doesn't clutter the form.
  */
 export function FieldInfo({ label, children }: FieldInfoProps) {
   return (

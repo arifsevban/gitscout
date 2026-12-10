@@ -1,11 +1,11 @@
-/** Doğum günü kartındaki genel puan. Yalnızca kartta görünür; sıralamaya ve kapışmaya girmez. */
+/** Overall score on the birthday card. Shown only on the card; doesn't enter the ranking or duels. */
 export const BIRTHDAY_OVR = 100
 
 const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
 
 /**
- * Kişinin yerel saatine göre bugün doğum günü mü? `birthMonthDay` "AA-GG" biçiminde.
- * Yerel saat bilinmiyorsa UTC kullanılır. 29 Şubat doğumlular artık olmayan yıllarda 28 Şubat'ta kutlanır.
+ * Is it the person's birthday today, in their local time? `birthMonthDay` is in "MM-DD" format.
+ * UTC is used when the local time is unknown. Those born on 29 February are celebrated on 28 February in non-leap years.
  */
 export function isBirthdayToday(
   birthMonthDay: string,
@@ -19,7 +19,7 @@ export function isBirthdayToday(
   return today === celebrated
 }
 
-/** Doğum tarihi (YYYY-AA-GG) `now` anında kaç yaşı gösterir; tarih geçersizse `null`. */
+/** Age that the birth date (YYYY-MM-DD) shows at `now`; `null` if the date is invalid. */
 export function ageOn(birthDate: string, now: Date): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate)
   if (!match) return null

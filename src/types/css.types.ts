@@ -1,7 +1,7 @@
 import "react"
 
 declare module "react" {
-  /** Satır içi stilde CSS değişkenleri (`--card-accent` gibi) tip dönüşümü olmadan yazılabilsin. */
+  /** Lets CSS variables (like `--card-accent`) be written in inline styles without a type cast. */
   interface CSSProperties {
     [key: `--${string}`]: string | number | undefined
   }

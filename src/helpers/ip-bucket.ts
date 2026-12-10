@@ -1,10 +1,10 @@
-/** IP okunamadığında ya da tanınmadığında dönen değer. */
+/** Value returned when the IP cannot be read or is not recognised. */
 export const UNKNOWN_IP_BUCKET = "unknown"
 
-/** IPv6 adresinin sayılan ön eki: /64, yani ilk dört grup. */
+/** The counted IPv6 prefix: /64, i.e. the first four groups. */
 const IPV6_PREFIX_GROUPS = 4
 
-/** IPv6 adresini sekiz gruplu tam biçime açar; geçersizse `null`. */
+/** Expands an IPv6 address to its full eight-group form; `null` if invalid. */
 function expandIpv6(ip: string): string[] | null {
   const halves = ip.split("::")
   if (halves.length > 2) return null
@@ -23,9 +23,9 @@ function expandIpv6(ip: string): string[] | null {
 }
 
 /**
- * Kart ekleme sınırının saydığı kimlik. IPv4 adresi olduğu gibi kalır. IPv6'da bir bağlantıya genellikle
- * koca bir /64 bloğu verilir ve adres bu blok içinde serbestçe değiştirilebilir; bu yüzden blok sayılır.
- * IPv6 içine gömülü IPv4 (`::ffff:1.2.3.4`) IPv4 sayılır. Boş ya da tanınmayan değer `UNKNOWN_IP_BUCKET` olur.
+ * The identity the card-creation limit counts. An IPv4 address stays as it is. With IPv6 a connection usually gets
+ * a whole /64 block and the address can change freely inside it, so the block is what is counted.
+ * An IPv4 embedded in IPv6 (`::ffff:1.2.3.4`) counts as IPv4. An empty or unrecognised value becomes `UNKNOWN_IP_BUCKET`.
  */
 export function ipBucket(ip: string | undefined): string {
   const value = (ip ?? "").trim().toLowerCase()

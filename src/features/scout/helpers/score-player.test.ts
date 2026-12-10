@@ -276,7 +276,7 @@ describe("öne çıkan repolar", () => {
   })
 })
 
-/** Son `days` gün, her gün `count` katkı. */
+/** The last `days` days, `count` contributions each day. */
 const calendarOf = (days: number, count: number) =>
   Array.from({ length: days }, (_, index) => ({
     date: new Date(NOW.getTime() - (days - index) * 86_400_000).toISOString().slice(0, 10),

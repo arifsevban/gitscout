@@ -3,18 +3,18 @@ import type { Team } from "@/constants/team.constants"
 import { TeamCrest } from "@/features/scout/icons/TeamCrest"
 
 /**
- * Desende satır ve sütun sayısı; tek satırlar yarım sütun kayar, armalar kaydırmalı dizilir.
- * Ortalamak için `translate` değil negatif kenar boşluğu: süzülme animasyonu `translate`'i sıfırlar.
+ * Number of rows and columns in the pattern; single rows shift by half a column, crests are laid out staggered.
+ * Negative margin rather than `translate` for centering: the float animation resets `translate`.
  */
 const GRID = { rows: 8, cols: 4 } as const
 
 /**
- * Yalnızca üstteki satırlar çizilir: kartın alt kısmındaki ad, kutlama satırı ve istatistiklerin arkası boş
- * kalır, armalar okunurluğu düşürmez. Aralık sekiz satırlık ızgaraya göre hesaplanır.
+ * Only the top rows are drawn: behind the name, the greeting line and the stats at the bottom of the card stays empty,
+ * so the crests don't reduce readability. The range is computed for an eight-row grid.
  */
 const VISIBLE_ROWS = 5
 
-/** Kenardaki armanın en fazla yatma açısı (derece). */
+/** Maximum tilt angle of the crest at the edge (degrees). */
 const MAX_TILT = 18
 
 const CELLS = Array.from({ length: VISIBLE_ROWS }, (_row, row) =>
@@ -25,17 +25,17 @@ const CELLS = Array.from({ length: VISIBLE_ROWS }, (_row, row) =>
       key: `${row}-${col}`,
       left: `${left}%`,
       top: `${(row / GRID.rows) * 100 + 6}%`,
-      // Avatar kartın yatay ortasında: armaların tepesi ondan dışarıya yatar. Sol yarı sola, sağ yarı
-      // sağa döner; ortaya yaklaştıkça dikleşir, iki yarı birbirinin aynası olur. Mutlak değer yuvarlanır,
-      // yoksa -13,5 ile 13,5 farklı yöne yuvarlanıp simetri bozulur.
+      // The avatar is at the horizontal center of the card: the tops of the crests lean outward from it. The left half turns
+      // left, the right half right; they straighten as they near the center, and the two halves mirror each other. The absolute value is rounded,
+      // otherwise -13.5 and 13.5 would round in different directions and break the symmetry.
       rotate: `${Math.sign(tilt) * Math.round(Math.abs(tilt))}deg`
     }
   })
 ).flat()
 
 /**
- * Takım kartının üst kısmına kaydırmalı dizilmiş küçük, soluk armalar. Yazıların ve puanların arkasında kalır.
- * Opaklık kapsayıcıda, çünkü süzülme animasyonu sonunda armayı tam opak bırakır.
+ * Small, faint crests laid out staggered over the top of the team card. They stay behind the text and the scores.
+ * Opacity is on the container, because the float animation leaves the crest fully opaque at its end.
  */
 export function TeamDecorations({ team }: { team: Team }) {
   return (

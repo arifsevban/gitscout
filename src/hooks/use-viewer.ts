@@ -11,7 +11,7 @@ import { rememberSignedIn } from "@/helpers/signed-in-hint"
 
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Giriş yapmış kişi; yalnızca arayüz içindir. Her yetki kontrolü sunucuda yeniden yapılır. */
+/** The signed-in person; for the UI only. Every permission check is redone on the server. */
 export function useViewer() {
   return useQuery(viewerQueryOptions())
 }
@@ -22,7 +22,7 @@ export function useViewer() {
  */
 export function useStartGithubLogin(placement: SignInPlacement, returnTo?: LoginReturn) {
   return useMutation({
-    // Dönüşte aynı dilde açılsın diye sayfanın dili gönderilir.
+    // The page's language is sent so the return opens in the same language.
     mutationFn: () => startGithubLogin({ data: { locale: getLocale(), returnTo, placement } }),
     onMutate: () => trackEvent({ name: "sign_in_started", placement }),
     onSuccess: ({ url }) => {

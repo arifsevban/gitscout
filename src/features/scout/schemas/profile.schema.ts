@@ -10,10 +10,10 @@ import * as m from "@/paraglide/messages.js"
 
 const CITY_PATTERN = /^\p{L}[\p{L}\p{M} '’-]*$/u
 
-/** Yazılan şehir adını saklanacak biçime getirir: Unicode NFC, tek boşluk, baş ve sonda boşluk yok. */
+/** Brings the typed city name to the stored form: Unicode NFC, single spaces, no leading or trailing spaces. */
 const normalizeCity = (value: string) => value.normalize("NFC").replace(/\s+/g, " ").trim()
 
-/** Boş metin "şehir yok" demektir; dolu metin harf kuralına ve uzunluk sınırına uyar. */
+/** Empty text means "no city"; non-empty text must meet the letter rule and length limit. */
 const citySchema = z
   .string()
   .transform(normalizeCity)
@@ -31,7 +31,7 @@ const dreamTeamSchema = z
   .max(DREAM_TEAM_SIZE)
   .refine((logins) => new Set(logins).size === logins.length)
 
-/** Ayarlar sayfasındaki profil formu. Doğum tarihi boşsa "değişmedi" sayılır. */
+/** The profile form on the settings page. An empty birth date counts as "unchanged". */
 export const profileFormSchema = z.object({
   country: z.enum(COUNTRIES).nullable(),
   birthDate: z.union([z.literal(""), z.iso.date()]),
@@ -46,8 +46,8 @@ export type ProfileFormInput = z.input<typeof profileFormSchema>
 export type ProfileFormValues = z.output<typeof profileFormSchema>
 
 /**
- * Sunucuya giden isteğe bağlı profil bilgileri; yalnızca değişen alanlar gönderilir.
- * Boş şehir `null` olarak saklanır.
+ * Optional profile details sent to the server; only changed fields are sent.
+ * An empty city is stored as `null`.
  */
 export const profileDetailsSchema = z
   .object({

@@ -4,8 +4,8 @@ import { playerBadgeResponse } from "@/features/scout/api/badge.api"
 import { badgeLocaleSchema } from "@/features/scout/schemas/badge.schema"
 
 /**
- * Profil README'lerine eklenen rozet; adres kalıcıdır, dil önekine bağlı değildir. Dil `?lang=tr` ile
- * seçilir; verilmeyen ya da tanınmayan dil İngilizceye düşer.
+ * The badge added to profile READMEs; the address is permanent and does not depend on a language prefix. The language is chosen with `?lang=tr`;
+ * a missing or unrecognised language falls back to English.
  */
 export const Route = createFileRoute("/badge/{$username}.svg")({
   server: {

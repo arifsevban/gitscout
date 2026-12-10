@@ -1,24 +1,24 @@
 /**
- * Bir sorgunun başarısızlığı nasıl ele alınır:
- * - `not-found`: GitHub'a gidildi, kota harcandı; aynı ad bir süre GitHub'a sorulmadan reddedilir.
- * - `costly`: GitHub'a gidildi, kota harcandı; yalnızca sayılır.
- * - `free`: GitHub'a gidilmedi (sınır doldu, token yok); sayılmaz.
+ * How a lookup failure is handled:
+ * - `not-found`: GitHub was called, quota spent; the same name is rejected for a while without asking GitHub.
+ * - `costly`: GitHub was called, quota spent; only counted.
+ * - `free`: GitHub wasn't called (limit reached, no token); not counted.
  */
 export type LookupFailure = "not-found" | "costly" | "free"
 
 type LookupGuardOptions = {
-  /** Başarısız sorguların sayıldığı pencere. */
+  /** The window in which failed lookups are counted. */
   windowMs: number
-  /** Bulunamayan adın hatırlandığı süre. */
+  /** How long a not-found name is remembered. */
   notFoundTtlMs: number
   classify: (error: unknown) => LookupFailure
   clock?: () => number
 }
 
 /**
- * Yeni kart sorgularını GitHub kotasına karşı korur. Aynı ad için süren sorgu paylaşılır, başarısız
- * sorgular saatlik sınıra sayılsın diye tutulur, bulunamayan adlar bir süre hatırlanır. Durum sunucu
- * örneğinin belleğindedir: örnekler arasında paylaşılmaz ama aynı örneğe gelen tekrarları keser.
+ * Protects new-card lookups against the GitHub quota. A lookup in flight for the same name is shared, failed
+ * lookups are kept so they count toward the hourly limit, and not-found names are remembered for a while. State lives in
+ * the server instance's memory: not shared across instances, but it cuts repeats hitting the same instance.
  */
 export function createLookupGuard({
   windowMs,
@@ -36,13 +36,13 @@ export function createLookupGuard({
   }
 
   return {
-    /** Penceredeki, kota harcamış başarısız sorgu sayısı. */
+    /** Number of failed lookups in the window that spent quota. */
     recentFailures(): number {
       prune(clock())
       return failures.length
     },
 
-    /** `task`'ı `key` için bir kez çalıştırır; aynı anda gelen çağrılar aynı sonucu bekler. */
+    /** Runs `task` once for `key`; simultaneous calls wait for the same result. */
     run<T>(key: string, task: () => Promise<T>): Promise<T> {
       const now = clock()
       prune(now)

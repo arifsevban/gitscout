@@ -4,8 +4,8 @@ import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 const OCCASION_COUNT = 6
 
 /**
- * Özel kartlar sayfası yüklenirken gösterilir. Yerleşim `SpecialCardsPage` ile aynı: başlık ve açıklama,
- * altında üç sütunlu ızgarada kart, indir/kopyala düğmeleri, kartın adı ve iki bilgi satırı.
+ * Shown while the special cards page loads. Same layout as `SpecialCardsPage`: title and description,
+ * then a three-column grid of the card, download/copy buttons, the card's name and two info rows.
  */
 export function SpecialCardsSkeleton() {
   return (

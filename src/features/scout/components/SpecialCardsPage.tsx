@@ -26,11 +26,11 @@ type OccasionInfo = {
   occasion: CardOccasion
   when: string
   who: ReactNode
-  /** Henüz profillerde çıkmayan kart; yalnızca ayarlarda önizlenebilir. */
+  /** A card that does not appear on profiles yet; it can only be previewed in settings. */
   soon?: boolean
 }
 
-/** Kişiye özel kart önce, sonra dünyada ve Türkiye'de en çok ilgi çekeceklerden aza. Mesajlar render sırasında okunur, dil değişince güncellenir. */
+/** Personal card first, then from the ones likely to draw the most interest worldwide and in Türkiye down to the least. Messages are read during render, so they update when the language changes. */
 function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionInfo[] {
   const programmersDate = new Intl.DateTimeFormat(getLocale(), {
     dateStyle: "long",
@@ -90,9 +90,9 @@ function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionI
 }
 
 /**
- * Belirli günlerde kartın dönüştüğü kutlama kartlarının vitrini. Örnek kart, giriş yapan kişinin
- * listedeki kendi kartıdır; yoksa sitenin sahibinin kartı, o da yoksa sıralamanın birincisi.
- * Puanlar ve sıralama hiçbir kartta değişmez.
+ * Showcase of celebration cards the card turns into on certain days. The sample card is the signed-in person's
+ * own card in the list; otherwise the site owner's card, and if that is missing the top of the ranking.
+ * Scores and rank do not change on any card.
  */
 export function SpecialCardsPage() {
   const lang = getLangParam()
@@ -144,7 +144,7 @@ export function SpecialCardsPage() {
         ))}
       </ul>
 
-      {/* Takım kartları bir güne bağlı değil; kutlama kartlarından ayrı, en altta. */}
+      {/* Team cards are not tied to a day; separate from the celebration cards, at the bottom. */}
       {sample ? <TeamCardShowcase sample={sample} settingsLink={settingsLink} /> : null}
 
       <section
@@ -181,7 +181,7 @@ type OccasionItemProps = {
   sample: ListPlayer | undefined
 }
 
-/** Vitrindeki tek özel kart: örnek kart, adı, ne zaman ve kime çıktığı. */
+/** A single special card in the showcase: the sample card, its name, when and to whom it appears. */
 function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionItemProps) {
   const { icon: Icon, card } = CARD_OCCASIONS[occasion]
   const title = card()
@@ -194,7 +194,7 @@ function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionI
           {title}
           {soon ? <Badge variant="secondary">{m.special_cards_soon()}</Badge> : null}
         </h2>
-        {/* Etiket sütunu yerine simgeli satırlar: dar sütunda etiket kırılmaz. */}
+        {/* Rows with icons instead of a label column: labels do not break in a narrow column. */}
         <dl className="flex flex-col gap-2 text-sm">
           <div className="flex items-start gap-2.5">
             <dt className="pt-0.5">

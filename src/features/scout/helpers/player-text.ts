@@ -12,19 +12,19 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 import type { Locale } from "@/paraglide/runtime.js"
 
-/** Dili ayrıca seçilebilen mesaj; paylaşım metni sayfa dilinden bağımsız kurulur. */
+/** A message whose language can be chosen separately; the share text is built independently of the page language. */
 type LocalizedMessage = (inputs?: Record<string, never>, options?: { locale?: Locale }) => string
 
 /**
- * Skor çıktısı dilden bağımsızdır (anahtar + sayı); cümleler burada, okunduğu anda dile göre kurulur.
- * Mesajlar fonksiyon içinde çağrılır ki her istek kendi dilini kullansın.
+ * The score output is language-independent (key + number); sentences are built here by language at read time.
+ * Messages are called inside the function so each request uses its own language.
  */
 
 export function number(value: number, locale: Locale = getLocale()): string {
   return new Intl.NumberFormat(locale).format(Math.round(value))
 }
 
-/** 0-100 arası tam sayı: Türkçede "%45", İngilizcede "45%". */
+/** Integer from 0-100: "%45" in Turkish, "45%" in English. */
 export function percent(value: number): string {
   return new Intl.NumberFormat(getLocale(), { style: "percent" }).format(value / 100)
 }
@@ -62,7 +62,7 @@ export function statLabel(key: StatKey, locale?: Locale): string {
   return STAT_LABELS[key]({}, { locale })
 }
 
-/** Kartta ve tabloda üç harfli kısaltma: ACT / AKT gibi. */
+/** Three-letter abbreviation on the card and in the table: like ACT / AKT. */
 const STAT_SHORT = {
   act: m.stat_short_act,
   imp: m.stat_short_imp,
@@ -296,7 +296,7 @@ export function titleText(title: TitleRef, locale?: Locale): string {
   return (pool[title.variant] ?? pool[0] ?? m.title_act_bronze_0)({}, { locale })
 }
 
-/** Büyük sayılar notta kısa yazılır: "269.131" yerine "269 B". */
+/** Large numbers are written short in the note: "269 B" instead of "269.131". */
 function compact(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, {
     notation: value >= 10_000 ? "compact" : "standard",
@@ -370,13 +370,13 @@ export function growthText(summary: Stat["summary"], locale: Locale = getLocale(
   }
 }
 
-/** Scout notu: güçlü yanlar sayılarıyla, ardından tavsiyeler; toplam üç madde. */
+/** Scout note: strengths with their numbers, then advice; three items in total. */
 export function archetypeNote(
   archetype: Archetype,
   stats: Record<StatKey, Stat>,
   locale: Locale = getLocale()
 ): { strengths: string[]; growth: string[] } {
-  // Yeniden puanlanmamış eski özetlerde tek bir `weakness` alanı durur.
+  // Old summaries that haven't been rescored hold a single `weakness` field.
   const growth = archetype.growth ?? (archetype.weakness ? [archetype.weakness] : [])
   return {
     strengths: archetype.strengths.map((key) => strengthText(stats[key].summary, locale)),

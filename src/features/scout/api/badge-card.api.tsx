@@ -20,7 +20,7 @@ import type { BadgeCardSize, BadgeLocale } from "@/features/scout/schemas/badge.
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
-/** README'de retina ekranda keskin dursun diye iki kat çizilir; Markdown `width` ile küçültür. */
+/** Drawn at 2x so it stays sharp on retina screens in a README; Markdown `width` scales it down. */
 const SCALE = 2
 
 function CardFor({
@@ -46,8 +46,8 @@ function CardFor({
 }
 
 /**
- * README'nin orta ve tam boy kart rozeti (PNG). Mini rozet gibi bilinmeyen ya da geçersiz adda da
- * 200 ve gri kart döner; GitHub görseli kendi proxy'sinde önbelleğe aldığından süre kısa tutulur.
+ * The README's medium and full-size card badge (PNG). Like the mini badge, an unknown or invalid name also returns
+ * 200 and a gray card; the TTL is short because GitHub caches the image in its own proxy.
  */
 export async function playerBadgeCardResponse(
   username: string,

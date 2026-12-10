@@ -5,8 +5,8 @@ import { PageSkeleton } from "@/features/scout/components/PageSkeleton"
 const RECENT_COUNT = 8
 
 /**
- * Ana sayfa yüklenirken gösterilir. Yerleşim `ScoutHome` ile aynı: başlık, komut kutusu ve örnekler,
- * yanda vitrin kartı; altında son eklenenler şeridi ve ilk 10 tablosu. İçerik gelince sayfa kaymaz.
+ * Shown while the home page loads. Layout matches `ScoutHome`: title, command box and examples,
+ * the showcase card beside them; below, the recently added strip and the top 10 table. The page doesn't shift when content arrives.
  */
 export function HomeSkeleton() {
   return (

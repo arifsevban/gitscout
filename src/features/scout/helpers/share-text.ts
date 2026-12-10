@@ -12,14 +12,14 @@ import type { ShareLocale, SharePlatform } from "@/features/scout/schemas/share.
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** LinkedIn metninde sayılan en fazla rozet; fazlası listeyi uzatır. */
+/** Maximum number of badges counted in the LinkedIn text; more would lengthen the list. */
 const SHARED_BADGES = 3
 
 /**
- * Kartı sosyal medyada paylaşmak için hazır metin. LinkedIn sürümü ikonlu maddelerle kartın
- * özetini, scout notunun en güçlü maddesini ve rozetleri taşır; X sürümü 280 karaktere sığar
- * (link X'te 23 karakter sayılır). WhatsApp sürümü X'in kısasıdır, ama emoji yerine WhatsApp'ın
- * *kalın* yazısını kullanır ve hesap etiketlemez.
+ * Ready-made text for sharing the card on social media. The LinkedIn version carries the card's summary with
+ * icon bullets, the strongest item of the scout note and the badges; the X version fits in 280 characters
+ * (a link counts as 23 characters on X). The WhatsApp version is a short form of X's, but uses WhatsApp's
+ * *bold* instead of emoji and doesn't tag an account.
  */
 export function shareText(
   player: PlayerDetail,
@@ -57,7 +57,7 @@ export function shareText(
 
   const [strength] = archetypeNote(player.archetype, player.stats, locale).strengths
   const badges = player.badges.slice(0, SHARED_BADGES).map((badge) => badgeName(badge.id, locale))
-  // Güçlü yanı ya da rozeti olmayan kartta o madde hiç yazılmaz.
+  // On a card with no strengths or badges, that item isn't written at all.
   const lines = [
     m.share_line_ovr({ ovr, rarity: rarityLabel(player.rarity, locale) }, options),
     strongLine,

@@ -14,7 +14,7 @@ const STATIC_CACHE = {
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
-  // Önizleme görselini çizen resvg native (.node) bir modül; paketlenmez, Node'dan doğrudan yüklenir.
+  // The resvg that draws the preview image is a native (.node) module; it is not bundled and is loaded directly by Node.
   optimizeDeps: {
     exclude: ["@resvg/resvg-js"],
     // Only imported on a click; listed so the dev server doesn't stop to re-bundle deps on the first capture.
@@ -24,8 +24,8 @@ const config = defineConfig({
   plugins: [
     tailwindcss(),
     tanstackStart(),
-    // Sunucu çıktısını barındırma ortamına (Vercel) uygun üretir. Haftalık yenileme saatte bir çalışır;
-    // derleme Vercel'in kendi çıktı biçimini ürettiği için cron tanımı buradan config.json'a yazılır.
+    // Produces the server output suited to the hosting environment (Vercel). The weekly refresh runs hourly;
+    // since the build produces Vercel's own output format, the cron definition is written to config.json from here.
     nitro({
       routeRules: {
         "/crests/**": STATIC_CACHE,

@@ -32,9 +32,9 @@ const insertedSchema = z.array(z.object({ inserted: z.boolean() })).length(1)
 type GithubUser = z.infer<typeof githubUserSchema>
 
 /**
- * Girişi yapan GitHub hesabı. Bu girişin anahtarı varsa GitHub'a "ben kimim" diye sorulur; böylece aynı
- * Supabase kullanıcısına bağlı başka bir GitHub hesabı yanlışlıkla seçilemez. Anahtar yoksa yalnızca tek
- * bağlı hesap kabul edilir, birden fazlaysa giriş reddedilir.
+ * The GitHub account that signed in. If this login has a key, GitHub is asked "who am I"; so another GitHub account
+ * linked to the same Supabase user can't be picked by mistake. Without a key only a single
+ * linked account is accepted; if there are several, the sign-in is rejected.
  */
 async function getSignedInGithubUser(identity: GithubIdentity): Promise<GithubUser> {
   const { providerToken, githubIds } = identity
@@ -54,8 +54,8 @@ async function getSignedInGithubUser(identity: GithubIdentity): Promise<GithubUs
 }
 
 /**
- * Girişten sonra hesabı GitHub'ın kendisinden okuyup kaydeder. Kullanıcı adı, takipçi ve hesap tarihi
- * Supabase'in kullanıcıya açık meta verisinden değil, sunucunun GitHub API çağrısından gelir.
+ * After sign-in, reads the account from GitHub itself and saves it. Username, followers and account date
+ * come from the server's GitHub API call, not from Supabase's user-visible metadata.
  */
 export async function syncGithubAccount(identity: GithubIdentity): Promise<SyncedAccount> {
   const user = await getSignedInGithubUser(identity)
@@ -66,7 +66,7 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
 
   const sql = getDb()
   const isNew = await sql.begin(async (tx) => {
-    // Kullanıcı adı el değiştirdiyse eski sahibinden alınır; onay işareti ve ülke yeni sahibine geçmez.
+    // If the username changed hands it's taken from the previous owner; the verified mark and country don't pass to the new owner.
     await tx`
       update accounts set login = null, updated_at = now()
       where login = ${login} and github_id <> ${user.id}
@@ -91,7 +91,7 @@ export async function syncGithubAccount(identity: GithubIdentity): Promise<Synce
     return row?.inserted ?? false
   })
 
-  // Kartı yoksa oluşturulur. Ekleme sınırı ya da GitHub hatası girişi bozmaz; profil sayfası ekleme formunu gösterir.
+  // If there's no card it's created. The add limit or a GitHub error doesn't break sign-in; the profile page shows the add form.
   try {
     await addPlayer({ data: { username: login } })
   } catch (error) {

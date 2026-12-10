@@ -19,7 +19,7 @@ type TopViewSwitchProps = {
 /** A "World · Türkiye" choice next to a list; the choice lives in the current page's URL as `?top=`. */
 export function TopViewSwitch({ view, label }: TopViewSwitchProps) {
   const item = (target: TopView, text: string) =>
-    // Seçili olan bağlantı değildir: iki bağlantı da aynı yola gittiği için yönlendirici ikisini de "aktif" sayar.
+    // The selected state cannot come from the link: both links go to the same path, so the router counts both as "active".
     view === target ? (
       <span aria-current="true" className={cn(itemClass, "font-semibold text-foreground")}>
         {text}

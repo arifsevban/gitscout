@@ -1,10 +1,10 @@
 type LastSnapshot = { takenAt: Date; scoreVersion: number }
 
 /**
- * - `due`: kayıt alınmalı.
- * - `not-due`: son kayıt güncel formülle alınmış ve sıradaki aylık an gelmemiş.
- * - `pending-rescore`: kayıt alınmalı ama bazı oyuncuların puanı henüz güncel formülle hesaplanmadı;
- *   karışık sürümlü bir tur yazılmasın diye beklenir.
+ * - `due`: a snapshot should be taken.
+ * - `not-due`: the last snapshot was taken with the current formula and the next monthly moment hasn't come.
+ * - `pending-rescore`: a snapshot should be taken but some players' scores haven't been computed with the current formula yet;
+ *   it waits so a round with mixed versions isn't written.
  */
 export type SnapshotDecision = "due" | "not-due" | "pending-rescore"
 
@@ -12,7 +12,7 @@ type SnapshotSchedule = { dayOfMonth: number; hourUtc: number; minGapDays: numbe
 
 type SnapshotState = {
   last: LastSnapshot | null
-  /** Puanı güncel formülden farklı bir sürümle yazılmış oyuncu sayısı. */
+  /** Number of players whose score was written with a version different from the current formula. */
   unsettled: number
   now: Date
   scoreVersion: number
@@ -64,7 +64,7 @@ export function catchUpStart(
     : null
 }
 
-/** Puan ve sıra geçmişine yeni bir tur yazılıp yazılmayacağı. Tablo boşsa ilk tur hemen alınır. */
+/** Whether a new round should be written to the score and rank history. If the table is empty, the first round is taken at once. */
 export function snapshotDecision({
   last,
   unsettled,

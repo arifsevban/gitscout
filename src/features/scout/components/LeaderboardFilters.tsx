@@ -15,7 +15,7 @@ type LeaderboardFiltersProps = {
   facets: Pick<LeaderboardFacets, "hasStars" | "hasVerified" | "hasHallOfFame" | "hasTeam">
 }
 
-/** Öğenin odak stili alt öğelerin hepsini boyar; simge çizgileri beyaza dönmesin diye svg'nin rengini miras alırlar. */
+/** An item's focus style paints all its children; they inherit the svg's color so icon strokes don't turn white. */
 const KEEP_ICON_COLOR = "focus:**:text-inherit"
 
 /**

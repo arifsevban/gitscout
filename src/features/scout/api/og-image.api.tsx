@@ -41,7 +41,7 @@ const MAX_AVATAR_BYTES = 1024 * 1024
 /** A few deleted accounts must not keep a whole crowd from being stored. */
 const MAX_MISSING_FACES = 5
 
-/** Avatar küçük boyutta çekilip görsele gömülür; alınamazsa yer tutucu çizilir. */
+/** The avatar is fetched small and embedded in the image; a placeholder is drawn if it can't be fetched. */
 export async function loadAvatar(avatarUrl: string, size = 280): Promise<string | null> {
   try {
     const url = new URL(avatarUrl)
@@ -155,8 +155,8 @@ async function previewCards(logins: string[], url: URL): Promise<ListPlayer[] | 
 }
 
 /**
- * Oyuncunun link önizleme görseli. Adres kartın yenilenme tarihini (`v`) taşıdığı için uzun süre
- * önbellekte tutulabilir; kart yenilenince adres değişir ve platformlar yeni görseli çeker.
+ * A player's link preview image. Since the URL carries the card's refresh date (`v`), it can be cached for a long
+ * time; when the card refreshes the URL changes and platforms fetch the new image.
  */
 export async function playerOgResponse(username: string, url: URL): Promise<Response> {
   const parsed = usernameSchema.safeParse(username)
@@ -252,7 +252,7 @@ export async function openDuelOgResponse(leftName: string, url: URL): Promise<Re
   return pngResponse(image)
 }
 
-/** Düello sayfasının link önizleme görseli; oyunculardan biri yoksa 404 döner. */
+/** The duel page's link preview image; returns 404 if one of the players is missing. */
 export async function duelOgResponse(
   leftName: string,
   rightName: string,

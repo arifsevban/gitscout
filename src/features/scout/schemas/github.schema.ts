@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-/** GitHub GraphQL yanıtlarının yalnızca kullandığımız alanları. */
+/** Only the fields we use of the GitHub GraphQL responses. */
 
 const blobSize = z.object({ byteSize: z.number() }).nullable()
 const treeEntries = z.object({ entries: z.array(z.object({ name: z.string() })) }).nullable()

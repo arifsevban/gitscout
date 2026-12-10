@@ -24,21 +24,21 @@ import { isLoginReturn } from "@/helpers/login-return"
 import { usesSampleData } from "@/env.server"
 import { locales } from "@/paraglide/runtime.js"
 
-/** Tarayıcıya giden tek bilgi: başlıkta ve profilde gösterilecek kadarı. Kimlik numarası ve anahtar gitmez. */
+/** The only info sent to the browser: just what the header and profile show. No id number or key goes out. */
 export type PublicViewer = Omit<Viewer, "githubId">
 
 /**
- * İsteğin oturumundaki kişi. Her yetki kontrolü bunu sunucuda çağırır; tarayıcıdan gelen hiçbir kimlik bilgisine güvenilmez.
- * `createServerOnlyFn`: veritabanı istemcisi tarayıcı paketine girmesin.
+ * The person in the request's session. Every permission check calls this on the server; no identity info from the browser is trusted.
+ * `createServerOnlyFn`: keeps the database client out of the browser bundle.
  */
 export const getCurrentViewer = createServerOnlyFn(async (): Promise<Viewer | null> =>
   findViewer(getCookie(sessionCookie.name))
 )
 
-/** Başlıktaki hesap düğmesi için. Çerez yoksa veritabanına gidilmez. */
+/** For the account button in the header. Without a cookie the database is not queried. */
 export const getViewer = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublicViewer | null> => {
-    // Kişiye özel yanıt hiçbir ara önbellekte tutulmamalı.
+    // A person-specific response must not be kept in any intermediate cache.
     setResponseHeader("Cache-Control", "private, no-store")
     const viewer = await getCurrentViewer()
     if (!viewer) return null
@@ -49,8 +49,8 @@ export const getViewer = createServerFn({ method: "GET" }).handler(
 )
 
 /**
- * GitHub girişini başlatır ve tarayıcının gideceği adresi döner. POST olduğu için CSRF ara katmanından geçer.
- * Geri dönüş adresi istekten değil sitenin kendi ayarından kurulur (Host başlığıyla yönlendirme yapılamasın).
+ * Starts GitHub sign-in and returns the address the browser should go to. It is a POST, so it passes through the CSRF middleware.
+ * The return address is built from the site's own config, not the request (so the Host header cannot be used to redirect).
  */
 export const startGithubLogin = createServerFn({ method: "POST" })
   .validator(
@@ -87,7 +87,7 @@ export const startGithubLogin = createServerFn({ method: "POST" })
     } else {
       deleteCookie(LOGIN_PLACEMENT_COOKIE.name, { path: "/" })
     }
-    // Sunucu fonksiyonunun adresi dilsizdir; dil, girişi başlatan sayfadan gelir.
+    // The server function's address has no language; the language comes from the page that started sign-in.
     setCookie(LOGIN_LOCALE_COOKIE.name, data.locale, {
       path: "/",
       httpOnly: true,
@@ -109,7 +109,7 @@ export const startGithubLogin = createServerFn({ method: "POST" })
     }
   })
 
-/** Oturumu veritabanından ve tarayıcıdan siler. */
+/** Deletes the session from the database and the browser. */
 export const logout = createServerFn({ method: "POST" }).handler(async (): Promise<void> => {
   await deleteSession(getCookie(sessionCookie.name))
   deleteCookie(sessionCookie.name, { path: sessionCookie.options.path })

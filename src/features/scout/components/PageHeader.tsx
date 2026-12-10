@@ -4,18 +4,18 @@ import { cn } from "cn"
 
 type PageHeaderProps = {
   title: ReactNode
-  /** Başlığın üstündeki küçük, büyük harfli etiket. */
+  /** Small uppercase label above the title. */
   eyebrow?: ReactNode
-  /** Başlığın altındaki açıklama ve ek bilgi. */
+  /** Description and extra info under the title. */
   children?: ReactNode
-  /** Simetrik sahneli sayfalar (kapışma) ortalı, diğerleri logoyla aynı hizada solda. */
+  /** Pages with a symmetric stage (duel) are centered; the others are left-aligned with the logo. */
   align?: "start" | "center"
   className?: string
 }
 
 /**
- * İç sayfaların ortak başlığı: tek H1 ölçüsü, isteğe bağlı üst etiket ve açıklama. Ana sayfanın vitrin
- * başlığı bilerek bunun dışında ve daha büyük.
+ * Shared header of inner pages: a single H1 size, optional top label and description. The home page's showcase
+ * title is deliberately outside this and larger.
  */
 export function PageHeader({
   title,

@@ -1,40 +1,40 @@
 import type { Position, Rarity, StatKey } from "@/features/scout/types/player.types"
 
-/** Bütün eşikler ve ağırlıklar burada; revizyonlar bu dosyadan yapılır. */
+/** All thresholds and weights live here; revisions are made in this file. */
 
 /**
- * Veritabanındaki puan özetlerinin sürümü. Bu dosyadaki bir formül ya da eşik değişince bir artırılır;
+ * Version of the score summaries in the database. Bump it when a formula or threshold in this file changes;
  * older summaries are rescored from raw data by the hourly job, and a profile's own when it is opened.
  */
 export const SCORE_VERSION = 7
 
 /**
- * Saatte en fazla bu kadar yeni oyuncu eklenir: GitHub token limitini ve veritabanını korur.
- * Kart başına ~9 GraphQL puanı; 5000 puanlık saatlik kotada ~550 kart eder, gerisi geçersiz
- * aramalar, büyük profiller ve saatlik yenileme için pay.
+ * At most this many new players are added per hour: protects the GitHub token limit and the database.
+ * About 9 GraphQL points per card; the hourly quota of 5000 points fits ~550 cards, the rest is headroom for
+ * invalid searches, big profiles and the hourly refresh.
  */
 export const NEW_PLAYERS_PER_HOUR = 300
 
 /**
- * Tek bir IP'nin (IPv6'da /64 bloğunun) GitHub'a gidebilecek yeni kart sorgusu. Kayıtlı kartı açmak sayılmaz.
- * Gerçek bir kişi en fazla birkaç kart ekler; günde 10 yeni sorgu bunu karşılar, toplu sahte kartı durdurur.
- * Vercel Firewall ayrıca IP başına 10 dakikada 8 kart ekleme isteğine izin verir.
+ * New-card lookups a single IP (a /64 block on IPv6) can send to GitHub. Opening a registered card doesn't count.
+ * A real person adds a few cards at most; 10 new lookups a day covers that and stops bulk fake cards.
+ * Vercel Firewall additionally allows 8 add-card requests per IP per 10 minutes.
  */
 export const NEW_LOOKUPS_PER_IP = { hour: 10, day: 10 } as const
 
 /**
- * Bulunamayan kullanıcı adı bu süre boyunca GitHub'a yeniden sorulmaz. Kısa tutulur: az önce açılan ya da
- * adı değişen bir hesap en geç bu süre sonra eklenebilir.
+ * A username that wasn't found isn't asked from GitHub again for this long. Kept short: an account that was just
+ * created or renamed can be added after this time at the latest.
  */
 export const NOT_FOUND_TTL_MS = 10 * 60_000
 
 /**
- * Otomatik yenileme: verisi `maxAgeDays` günden eski kartlar en eskiden başlayarak yenilenir. Her çalışma
- * `timeBudgetMs` dolana ya da `maxPerRun` karta ulaşana kadar sürer; böylece kart sayısı arttıkça çalışma
- * başına yenilenen kart da artar, eskimiş kart yoksa hiç iş yapılmaz. Sabit 3 kartla saatlik çalışma haftada
- * en fazla ~500 kart yenileyebiliyordu; fazlası sessizce haftalarca eski kalıyordu.
- * Kota: 30 kart × ~9 puan ≈ 270 puan/saat, yeni kart payının (~2700) yanında rahat sığar.
- * Süre sınırı yeni bir karta başlamadan önce kontrol edilir; son kart bu sürenin biraz üstüne taşabilir.
+ * Automatic refresh: cards whose data is older than `maxAgeDays` days are refreshed oldest first. Each run
+ * lasts until `timeBudgetMs` runs out or `maxPerRun` cards are reached; so the cards refreshed per run grow
+ * with the card count, and no work is done when nothing is stale. With a fixed 3 cards the hourly run could
+ * refresh at most ~500 cards a week; the rest silently stayed stale for weeks.
+ * Quota: 30 cards × ~9 points ≈ 270 points/hour, which fits comfortably next to the new-card share (~2700).
+ * The time limit is checked before starting a new card; the last card may run slightly over it.
  */
 export const REFRESH = {
   /**
@@ -110,30 +110,30 @@ export const STAT_WEIGHTS: Record<StatKey, number> = {
   exp: 0.15
 }
 
-/** Kartta statların sırası: ilk üçü sol sütun, son üçü sağ sütun. */
+/** Order of the stats on the card: the first three in the left column, the last three in the right. */
 export const STAT_ORDER: StatKey[] = ["act", "imp", "com", "rep", "con", "exp"]
 
 /**
- * Radar dizilimi (saat yönünde): İstikrar üstte, sonra Topluluk, Kıdem, Saygınlık (alt), Aktivite, Etki.
- * En uzun etiket (Consistency / İstikrar) yatayda yeri bol olan üst köşede durur.
+ * Radar layout (clockwise): Consistency on top, then Community, Seniority, Reputation (bottom), Activity, Impact.
+ * The longest label (Consistency / İstikrar) sits in the top corner, which has the most horizontal room.
  */
 export const RADAR_ORDER: StatKey[] = ["con", "com", "exp", "rep", "act", "imp"]
 
 /**
- * Her stat logaritmik ölçekte `fullAt` değerinde tavan yapar.
- * Tavanlar dünyanın en uç profillerine göre seçildi (ör. 300 bin takipçi, 500 bin yıldız):
- * 99 yalnızca gerçekten benzersiz değerlerde çıkar, güçlü profiller 85-95 bandına yayılır.
+ * Each stat caps out at `fullAt` on a logarithmic scale.
+ * Caps were chosen from the world's most extreme profiles (e.g. 300k followers, 500k stars):
+ * 99 only appears for truly unique values, and strong profiles spread across the 85-95 band.
  */
 
 /**
- * `soft`: logaritmanın ilk basamağı. 1 olunca birkaç katkı bile yüksek puan getirir;
- * büyüdükçe azalan getiri korunur ama küçük değerler hak ettiğinden fazla puan almaz.
+ * `soft`: the first step of the logarithm. At 1, even a few contributions earn a high score;
+ * diminishing returns are kept as values grow, but small values don't get more points than they deserve.
  */
 
 /**
- * Son 1 yıl, katkı takviminden. Bir günün katkısı `dailyCap` ile sınırlanır:
- * otomatik commit yağmuru (günde yüzlerce) aktiviteyi şişirmez.
- * Tek bir repoda yılda `repoYearCap` üstü commit (her gün ~14) bot işi sayılır; takvimin o payı düşülür.
+ * Last 1 year, from the contribution calendar. A day's contribution is limited by `dailyCap`:
+ * a burst of automated commits (hundreds a day) doesn't inflate activity.
+ * Commits above `repoYearCap` a year in a single repo (~14 every day) count as bot work; that share of the calendar is subtracted.
  */
 export const ACT = {
   contributions: { max: 100, fullAt: 10_000, soft: 25 },
@@ -142,16 +142,16 @@ export const ACT = {
 }
 
 /**
- * Kendi repoları tam, organizasyon repoları commit payı kadar. Pay, son bir yılın ve bütün geçmişin
- * payından büyüğüdür: projeyi kuran da bugün yürüten de payını alır. Yapay zekâ ajanı ve bot
- * commit'leri paydadan düşülür.
+ * Own repos count in full, organization repos by commit share. The share is the larger of the last year's
+ * and the all-time share: both the founder of a project and today's maintainer get their share. AI agent and bot
+ * commits are subtracted from the denominator.
  */
 export const IMP = {
   stars: { max: 75, fullAt: 500_000 },
   forks: { max: 25, fullAt: 100_000 },
-  /** Commit payının paydası en az bu kadar sayılır. */
+  /** The commit-share denominator counts as at least this much. */
   minShareBase: 20,
-  /** Bu commit payına ulaşılan organizasyon, Saygınlık'ta maintainer olunan organizasyon sayılır. */
+  /** An organization where this commit share is reached counts as one the player maintains, for Reputation. */
   maintainerShare: 0.25
 }
 
@@ -160,9 +160,9 @@ export const COM = {
 }
 
 /**
- * Başkasının kodunu kabul etmesi: kodu okumadan elde edilebilecek en güçlü güven sinyali.
- * PR ve review ikisi de ömür boyu. Maintainer olunan organizasyondaki PR'lar `ownOrgPrWeight` ile sayılır:
- * o repoların yıldızı zaten Etki'ye yazılıyor ve birleştiren çoğu zaman kişinin kendisi.
+ * Having others' code accepted: the strongest trust signal obtainable without reading the code.
+ * PRs and reviews are both lifetime. PRs in an organization the player maintains count with `ownOrgPrWeight`:
+ * those repos' stars already go into Impact, and the merger is often the person themselves.
  */
 /** A README at least this long counts as documentation, for the documenter badge and the repo checklist. */
 export const DOCUMENTED_README_BYTES = 1000
@@ -173,7 +173,7 @@ export const REP = {
   ownOrgPrWeight: 0.5
 }
 
-/** İçinde bulunulan yıl için `minContributions` yılın geçen kısmı oranında istenir. */
+/** For the current year, `minContributions` is required in proportion to the elapsed part of the year. */
 export const CON = {
   activeDays: { max: 50, fullAt: 365 },
   streak: { max: 25, fullAt: 365 },
@@ -181,19 +181,19 @@ export const CON = {
 }
 
 /**
- * Kıdem hesap yaşından değil, gerçekten üretilen yıllardan gelir: boş duran eski hesap kıdemli sayılmaz.
- * Toplam katkıda her yıl `yearCap` ile sınırlanır.
+ * Seniority comes not from account age but from years actually spent producing: an old idle account isn't senior.
+ * In total contributions each year is limited by `yearCap`.
  */
 export const EXP = {
   lifetime: { max: 60, fullAt: 100_000, soft: 10, yearCap: 10_000 },
   activeYears: { max: 40, fullAt: 15, minContributions: 50 }
 }
 
-/** Rozetler için commit örneklemi. */
+/** Commit sample for badges. */
 export const COMMIT_SAMPLE_SIZE = 300
 
 export const ACTIVE_REPOS = {
-  /** Son bir yılda en az bu kadar commit atılan başka sahipli repolar aktif sayılır. */
+  /** Other owners' repos with at least this many commits in the last year count as active. */
   contributedMinCommits: 10,
   max: 30
 }
@@ -201,9 +201,9 @@ export const ACTIVE_REPOS = {
 export const LANGUAGE_MIN_SHARE = 0.05
 
 /**
- * Ham puanı (0-100) FIFA ölçeğine yayan eğri: [ham, gösterilen] noktaları arasında doğrusal.
- * FIFA'da olduğu gibi aktif oyuncular 70-85 bandında toplanır, 90+ en iyilere kalır.
- * Ham sıralama değişmez; yalnızca gösterilen sayı değişir.
+ * Curve that spreads the raw score (0-100) onto the FIFA scale: linear between [raw, displayed] points.
+ * As in FIFA, active players cluster in the 70-85 band and 90+ is left to the best.
+ * The raw ranking doesn't change; only the displayed number does.
  */
 export const DISPLAY_CURVE: [number, number][] = [
   [0, 30],
@@ -222,7 +222,7 @@ export const RARITY_THRESHOLDS: { rarity: Rarity; min: number }[] = [
   { rarity: "bronze", min: 0 }
 ]
 
-/** Dil → mevki grubu. Listede olmayan diller mevki hesabına girmez. */
+/** Language → position group. Languages not in the list don't count toward the position. */
 export const LANGUAGE_GROUPS: Record<string, Exclude<Position, "Full Stack">> = {
   TypeScript: "Frontend",
   JavaScript: "Frontend",
@@ -269,10 +269,10 @@ export const LANGUAGE_GROUPS: Record<string, Exclude<Position, "Full Stack">> = 
   HLSL: "Game Dev"
 }
 
-/** Frontend ve Backend payları bu oranı geçerse Full Stack. */
+/** Full Stack when the Frontend and Backend shares both exceed this ratio. */
 export const FULL_STACK_MIN_SHARE = 0.3
 
-/** Football Manager tarzı renk kademeleri: değer bu eşiğe eşit ya da üstündeyse o kademe. */
+/** Football Manager-style color tiers: a value equal to or above the threshold gets that tier. */
 export const STAT_TIERS = [
   { tier: "elite", min: 90 },
   { tier: "great", min: 80 },

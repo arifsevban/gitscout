@@ -11,7 +11,7 @@ const stat = (key: string, value: number) => ({
   parts: [{ id: `${key}_a`, points: 10, max: 50 }]
 })
 
-// Yalnızca dönüştürmenin dokunduğu alanlar dolu; geri kalanı olduğu gibi taşınmalı.
+// Only the fields the conversion touches are filled; the rest should be carried over as is.
 const full = {
   login: "ada",
   name: "Ada",

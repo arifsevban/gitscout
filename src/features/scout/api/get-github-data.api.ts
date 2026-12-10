@@ -19,7 +19,7 @@ import {
 } from "@/features/scout/schemas/github.schema"
 import type { ProfileResponse } from "@/features/scout/schemas/github.schema"
 
-/** Büyük profillerde GraphQL yanıtı birkaç saniyeyi bulabiliyor. */
+/** A GraphQL response can take a few seconds on large profiles. */
 const GRAPHQL_TIMEOUT_MS = 45_000
 
 export class GithubError extends Error {
@@ -34,7 +34,7 @@ export class GithubError extends Error {
 }
 
 function toGithubError(error: unknown): GithubError {
-  // Sunucu logunda gerçek nedeni görmek için; ApiError token ya da header içermez.
+  // To see the real cause in the server log; ApiError contains no token or header.
   console.error(
     "[github]",
     error instanceof ApiError ? { kind: error.kind, status: error.status, data: error.data } : error
@@ -52,7 +52,7 @@ function toGithubError(error: unknown): GithubError {
   return new GithubError("GitHub'a ulaşılamadı", "request", { cause: error })
 }
 
-/** GitHub ara sıra 502 ya da boş gövde döndürüyor; bunlar kalıcı hata değil. */
+/** GitHub occasionally returns 502 or an empty body; these aren't permanent errors. */
 const MAX_RETRIES = 2
 
 function isTransient(error: unknown) {
@@ -91,7 +91,7 @@ async function graphql<T extends z.ZodType>(
   if (notFound && envelope.data == null) {
     throw new GithubError("Bu kullanıcı adıyla bir GitHub hesabı bulunamadı", "not-found")
   }
-  // Kısmi hatalar (erişilemeyen tek bir repo gibi) veriyi bozmuyorsa devam edilir.
+  // Partial errors (like a single inaccessible repo) are fine if they don't corrupt the data; continue.
   if (envelope.data == null) {
     const message = envelope.errors?.map((error) => error.message).join("; ") ?? "Boş yanıt"
     throw new GithubError(`GitHub sorgusu başarısız: ${message}`, "request")
@@ -217,7 +217,7 @@ const REPOS_QUERY = /* GraphQL */ `
   }
 `
 
-/** README kontrolü repo başına pahalı; 100 repo tek istekte GitHub'ın süre sınırını aşıyor. */
+/** The README check is expensive per repo; 100 repos in one request exceeds GitHub's time limit. */
 const REPOS_PAGE_SIZE = 25
 const MAX_REPO_PAGES = 4
 
@@ -262,15 +262,15 @@ const STARRED_QUERY = /* GraphQL */ `
 `
 
 /**
- * En çok yıldızlı 100 repo. Ayrıntılı repo listesi son push tarihine göre 100 repoda kesildiği için
- * eski ama popüler repolar orada görünmeyebiliyor; bu sorgu hafif olduğu için tek istekte gelir.
+ * Top 100 most-starred repos. The detailed repo list is cut at 100 repos by last push date, so
+ * old but popular repos may not appear there; this query is light, so it fits in one request.
  */
 export async function fetchStarredRepos(login: string) {
   const result = await graphql(STARRED_QUERY, { login }, starredPageSchema)
   return result.user.repositories.nodes
 }
 
-/** Organizasyon başına, kullanıcının o organizasyonda birleştirilen herkese açık PR sayısı. */
+/** Per organization, the number of public PRs the user has merged in that organization. */
 export async function fetchOrgPrCounts(login: string, orgs: string[]) {
   if (orgs.length === 0) return []
   const fields = orgs
@@ -385,11 +385,11 @@ const ACTIVE_REPO_FIELDS = /* GraphQL */ `
   }
 `
 
-/** GitHub GraphQL ~10 saniyede kesiyor; ağır repo alanları küçük parçalar halinde istenir. */
+/** GitHub GraphQL cuts off at ~10 seconds; heavy repo fields are requested in small chunks. */
 const ACTIVE_CHUNK_SIZE = 4
 const ACTIVE_CONCURRENCY = 2
 
-/** Aktif repoların test, CI ve commit verisini alias'larla çeker. Alias'lar `r{index}` olarak global sırayı korur. */
+/** Fetches test, CI and commit data of active repos with aliases. Aliases `r{index}` keep the global order. */
 export async function fetchActiveRepos(
   userId: string,
   repos: { owner: string; name: string }[],
@@ -412,8 +412,8 @@ export async function fetchActiveRepos(
     return graphql(query, { userId, since, agentEmails: AGENT_COMMIT_EMAILS }, activeResponseSchema)
   }
 
-  // Çok büyük bir repo parçayı zaman aşımına düşürürse repolar tek tek denenir;
-  // yine düşen repo skordan çıkar ama kartın tamamı başarısız olmaz.
+  // If a very large repo times out the chunk, repos are tried one by one;
+  // a repo that still fails drops out of the score but doesn't fail the whole card.
   const fetchChunkSafely = async (chunk: { index: number; owner: string; name: string }[]) => {
     try {
       return await fetchChunk(chunk)
@@ -444,11 +444,11 @@ export async function fetchActiveRepos(
   return result
 }
 
-/** Bir sorgudaki yıl sayısı; yoğun hesaplarda yıl başına ~3 saniye sürüyor, GitHub ~10 saniyede kesiyor. */
+/** Years per query; dense accounts take ~3 seconds per year and GitHub cuts off at ~10 seconds. */
 const YEARS_PER_QUERY = 2
 const YEARLY_CONCURRENCY = 3
 
-/** Takvim yılı başına toplam katkı ve review; GitHub bir sorguda en fazla bir yıllık aralık kabul ediyor. */
+/** Total contributions and reviews per calendar year; GitHub accepts at most a one-year range per query. */
 export async function fetchYearlyContributions(login: string, years: number[]) {
   const fetchYears = (chunk: number[]) => {
     const fields = chunk
@@ -461,7 +461,7 @@ export async function fetchYearlyContributions(login: string, years: number[]) {
     return graphql(query, { login }, yearlyResponseSchema)
   }
 
-  // Parça zaman aşımına düşerse yıllar tek tek istenir.
+  // If the chunk times out, years are requested one by one.
   const fetchSafely = async (chunk: number[]) => {
     try {
       return await fetchYears(chunk)
@@ -630,8 +630,8 @@ export async function fetchCalendars(
 const PATCH_DATE = /^Date: .* ([+-])(\d{2})(\d{2})$/m
 
 /**
- * GraphQL commit saatlerini UTC verir; yazarın yerel saat farkı yalnızca commit'in patch
- * hâlindeki Date satırında durur. Dakika cinsinden fark döner, bulunamazsa null.
+ * GraphQL gives commit times in UTC; the author's local offset appears only in the Date line of the commit's patch
+ * form. Returns the offset in minutes, or null if not found.
  */
 export async function fetchCommitUtcOffset(repo: string, sha: string): Promise<number | null> {
   try {
@@ -645,7 +645,7 @@ export async function fetchCommitUtcOffset(repo: string, sha: string): Promise<n
     const offset = Number(hours) * 60 + Number(minutes)
     return sign === "-" ? -offset : offset
   } catch (error) {
-    // Saat farkı yalnızca rozetler için; bulunamazsa kart yine çıkar.
+    // The offset is only for badges; if not found the card still renders.
     console.error(
       "[github] saat farkı okunamadı",
       repo,

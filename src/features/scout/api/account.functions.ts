@@ -16,14 +16,14 @@ import { ageOn } from "@/features/scout/helpers/birthday"
 import { isGithubStar } from "@/features/scout/helpers/github-star"
 import { profileDetailsSchema } from "@/features/scout/schemas/profile.schema"
 
-/** Aynı kişinin ülke değişiklikleri arasında en az bu kadar saniye geçer. */
+/** Country changes by the same person are at least this many seconds apart. */
 const COUNTRY_UPDATE_INTERVAL_SECONDS = 10
 
 const updateCountrySchema = z.object({ country: z.enum(COUNTRIES).nullable() })
 
 /**
- * Giriş yapmış ve onaylı kişinin ülkesini değiştirir; `null` seçimi kaldırır. Kim olduğu yalnızca sunucudaki
- * oturum çerezinden okunur: istekte kullanıcı adı ya da kimlik alınmaz, kişi yalnızca kendi kaydını değiştirebilir.
+ * Changes the country of the signed-in, verified person; selecting `null` clears it. Who they are is read only from the server's
+ * session cookie: no username or id is taken from the request, so a person can only change their own record.
  */
 export const updateProfileCountry = createServerFn({ method: "POST" })
   .validator(updateCountrySchema)
@@ -40,7 +40,7 @@ export const updateProfileCountry = createServerFn({ method: "POST" })
     await purgePlayerPages([viewer.login], "delete")
   })
 
-/** GitHub 13 yaş altına hesap açtırmaz; üst sınır yazım hatalarını yakalar. */
+/** GitHub doesn't allow accounts under 13; the upper bound catches typos. */
 const BIRTH_AGE_RANGE = { min: 13, max: 100 } as const
 
 const updateBirthDateSchema = z.object({
@@ -66,8 +66,8 @@ export const updateBirthDate = createServerFn({ method: "POST" })
   })
 
 /**
- * Giriş yapmış ve onaylı kişinin şehir, cinsiyet, rüya takımı ve favori takımını kaydeder; yalnızca gönderilen alanlar değişir.
- * Kişi oturum çerezinden okunur. Kendini kadrosuna ekleyemez; listede olmayan oyuncu seçilemez.
+ * Saves the signed-in, verified person's city, gender, dream team and favorite team; only the fields sent change.
+ * The person is read from the session cookie. They can't add themselves to their squad; a player not in the list can't be picked.
  */
 export const updateProfileDetails = createServerFn({ method: "POST" })
   .validator(profileDetailsSchema)
@@ -75,7 +75,7 @@ export const updateProfileDetails = createServerFn({ method: "POST" })
     const viewer = await requireEligibleViewer()
     if (data.dreamTeam?.includes(viewer.login.toLowerCase()))
       throw new Error("account:dream-team-self")
-    // Kalıcı kart yüzü: GitHub Star kartı yalnızca programdakilere, takım kartı favori takım seçiliyken.
+    // Persistent card face: the GitHub Star card only for those in the program, the team card while a favorite team is selected.
     if (data.cardFace === "github-star" && !isGithubStar(viewer.login))
       throw new Error("account:card-face-not-allowed")
     const team = data.favoriteTeam !== undefined ? data.favoriteTeam : viewer.favoriteTeam

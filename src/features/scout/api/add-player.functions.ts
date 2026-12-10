@@ -27,8 +27,8 @@ import { usesSampleData } from "@/env.server"
 const HOUR_MS = 60 * 60_000
 
 /**
- * GitHub hataları istemciye sabit bir kodla gider (`github:not-found`); mesaj arayüzde dile göre yazılır.
- * Sunucu tarafındaki ayrıntı `cause` içinde ve logda kalır.
+ * GitHub errors reach the client as a fixed code (`github:not-found`); the message is written in the UI per language.
+ * Server-side detail stays in `cause` and the log.
  */
 async function fetchFacts(login: string, onStage?: (stage: ScoutingStage) => void) {
   try {
@@ -40,12 +40,12 @@ async function fetchFacts(login: string, onStage?: (stage: ScoutingStage) => voi
 }
 
 /**
- * Sınır dolduğunda ya da token yokken GitHub'a gidilmez, kota harcanmaz. Diğer hatalarda sorgu GitHub'a
- * ulaşmıştır; bulunamayan ad ayrıca hatırlanır.
+ * When the limit is reached or there's no token, GitHub isn't called and no quota is spent. For other errors the lookup
+ * has reached GitHub; the name that wasn't found is also remembered.
  */
 function classifyLookupFailure(error: unknown): LookupFailure {
   if (!(error instanceof Error)) return "costly"
-  // Saatlik sınırın ve IP sınırının kendi hataları: nedeni yok, GitHub'a gidilmedi.
+  // Errors from the hourly limit and the IP limit themselves: no reason, GitHub wasn't called.
   if (error.message === "github:rate-limit" && error.cause === undefined) return "free"
   if (error.message === "limit:ip-lookups" || error.message === "bot:blocked") return "free"
   const { cause } = error
@@ -62,8 +62,8 @@ const lookups = createLookupGuard({
 })
 
 /**
- * İsteği yapanın IP kovası. Vercel X-Forwarded-For başlığını kendisi yazar; istemcinin gönderdiği değer
- * kullanılmaz. Akışlı yanıtta istek bağlamı sonradan kaybolabileceği için işleyicinin başında okunur.
+ * The requester's IP bucket. Vercel writes the X-Forwarded-For header itself; a client-sent value
+ * isn't used. Read at the start of the handler because the request context can be lost later in a streamed response.
  */
 function requestIpBucket(): string {
   return ipBucket(getRequestIP({ xForwardedFor: true }))
@@ -84,9 +84,9 @@ async function findPlayer(username: string): Promise<ScoredPlayer | null> {
 }
 
 /**
- * Oyuncu kayıtlıysa GitHub'a gitmeden döner. Değilse bir kez çekilip kaydedilir;
- * kayıtlı veri sonradan değiştirilemez. Saatlik sınıra başarısız sorgular da sayılır: yoksa var olmayan
- * adlarla GitHub kotası sınırsızca harcanabilir ve yeni kartlar da yenileme de durur.
+ * If the player is registered, returns without calling GitHub. Otherwise fetched once and saved;
+ * saved data can't be changed later. Failed lookups also count toward the hourly limit: otherwise the GitHub quota
+ * could be burned endlessly with nonexistent names, stopping new cards and refreshes.
  */
 async function createPlayer(
   username: string,
@@ -98,7 +98,7 @@ async function createPlayer(
   if (existing) return existing
   if (usesSampleData) throw new Error("sample:read-only")
 
-  // Aynı ad için süren sorguya katılan istek aşama bildirimi almaz; yalnızca sonucu bekler.
+  // A request joining an in-flight lookup for the same name gets no stage notifications; it only waits for the result.
   return lookups.run(username.toLowerCase(), async () => {
     // Opening a card that exists never needs the browser check; only a new GitHub lookup does, so a blocked
     // check script at worst stops someone adding a card, not reading one.
@@ -106,9 +106,9 @@ async function createPlayer(
     if ((await countRecentPlayers()) + lookups.recentFailures() >= NEW_PLAYERS_PER_HOUR) {
       throw new Error("github:rate-limit")
     }
-    // Hak yalnızca GitHub'a gerçekten gidilecekken harcanır: kayıtlı kart, süren sorgu ve az önce
-    // bulunamayan ad buraya hiç ulaşmaz.
-    // IP okunamazsa herkes aynı kovaya düşer ve site toptan kilitlenirdi; o durumda yalnızca ortak sınır geçerli.
+    // The allowance is spent only when GitHub will really be called: a registered card, an in-flight lookup and a name just
+    // not found never reach here.
+    // If the IP can't be read, everyone would fall into the same bucket and lock the whole site; then only the shared limit applies.
     if (lookupBucket === UNKNOWN_IP_BUCKET) {
       console.warn("[limit] istek IP'si okunamadı; kişi başı sınır atlandı")
     } else if (!(await takeLookup(lookupBucket, NEW_LOOKUPS_PER_IP))) {
@@ -136,15 +136,15 @@ export const addPlayer = createServerFn({ method: "POST" })
   )
 
 /**
- * `addPlayer` ile aynı işi yapar; GitHub'dan veri toplanırken biten her aşamayı akışla bildirir.
- * Kayıtlı oyuncuda aşama gelmez, doğrudan `done` döner. Hata, akış okunurken fırlatılır.
+ * Does the same job as `addPlayer`; reports each stage finished while collecting GitHub data through the stream.
+ * A registered player gets no stages, `done` returns directly. The error is thrown while the stream is read.
  */
 export const addPlayerStream = createServerFn({ method: "POST" })
   .validator(addPlayerSchema)
   .handler(async function* ({ data }): AsyncGenerator<AddPlayerEvent> {
-    // Aşamalar geri çağrıyla gelir; kuyruk onları sırayla akışa aktarır.
+    // Stages arrive via callback; the queue passes them to the stream in order.
     const queue: AddPlayerEvent[] = []
-    // Geri çağrılar bu nesneyi değiştirir; ayrı değişkenler döngüde hep ilk değeriyle görünürdü.
+    // Callbacks mutate this object; separate variables would always show their first value in the loop.
     const signal: { finished: boolean; wake?: () => void } = { finished: false }
     const push = (event: AddPlayerEvent) => {
       queue.push(event)
@@ -172,6 +172,6 @@ export const addPlayerStream = createServerFn({ method: "POST" })
       })
       signal.wake = undefined
     }
-    // Hata varsa burada yeniden fırlar ve istemcide akışı okuyan döngüye ulaşır.
+    // If there's an error it's rethrown here and reaches the loop reading the stream on the client.
     await task
   })

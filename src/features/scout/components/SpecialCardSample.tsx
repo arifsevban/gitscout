@@ -35,7 +35,7 @@ function SampleCard({ player, occasion, cardRef }: SampleCardProps) {
   return <PlayerCard player={player} occasion={occasion} ref={cardRef} />
 }
 
-/** Örnek kart ve altında indir / kopyala; görsel, profil sayfasındaki indirmeyle aynı biçimde üretilir. */
+/** Sample card with download / copy below; the image is generated the same way as the profile page download. */
 export function SampleCardWithActions({
   player,
   occasion,
@@ -43,7 +43,7 @@ export function SampleCardWithActions({
 }: {
   player: ListPlayer
   occasion: CardOccasion
-  /** Kartın adı; altı kartta aynı adlı butonlar ekran okuyucuda ayırt edilsin diye etikete eklenir. */
+  /** The card's name; added to the label so the same-named buttons across six cards are distinguishable for screen readers. */
   title: string
 }) {
   const { cardRef, download, isDownloading, isSaveReady, copy, isCopying } = useCardDownload(

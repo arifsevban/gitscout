@@ -1,4 +1,4 @@
-/** GitHub dil adı → `public/icons/languages/` altındaki svgl.app ikonu (koyu tema varyantı). */
+/** GitHub language name → svgl.app icon under `public/icons/languages/` (dark theme variant). */
 export const LANGUAGE_ICONS: Record<string, string> = {
   TypeScript: "typescript",
   JavaScript: "javascript",

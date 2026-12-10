@@ -1,6 +1,6 @@
 /**
- * Yapay zekâ ajanı ve bot hesaplarının commit e-postaları. Bu commit'ler commit payının paydasından
- * düşülür: işi bir insan yönetti ama commit kimin adına atıldığını kaydetmiyor.
+ * Commit emails of AI agents and bot accounts. These commits are subtracted from the commit-share
+ * denominator: a human directed the work, but the commit doesn't record on whose behalf it was made.
  */
 export const AGENT_COMMIT_EMAILS = [
   // Claude Code

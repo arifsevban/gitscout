@@ -3,7 +3,7 @@ import type { CommitSample, CommitSummary } from "@/features/scout/types/player.
 
 type LocalTime = { hour: number; weekday: number }
 
-/** Saatler ya bir IANA saat dilimiyle ya da commit'lerden çıkarılan sabit UTC farkıyla yerelleştirilir. */
+/** Hours are localized either with an IANA time zone or with a fixed UTC offset derived from the commits. */
 export type BadgeClock = { timeZone: string } | { offsetMinutes: number }
 
 function localTime(date: string, clock: BadgeClock): LocalTime {

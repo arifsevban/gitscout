@@ -9,8 +9,8 @@ import { storedPlayerSchema } from "@/features/scout/schemas/player.schema"
 import type { ScoredPlayer, StoredPlayer } from "@/features/scout/types/player.types"
 
 /**
- * IP kovası için bir yeni kart sorgusu hakkı harcar. Sınır doluysa hak harcanmaz ve `false` döner.
- * Sayım veritabanında tutulur; sunucu örnekleri arasında ortaktır ve eşzamanlı isteklerde aşılamaz.
+ * Spends one new-card lookup allowance for the IP bucket. If the limit is full, nothing is spent and `false` returns.
+ * The count is kept in the database; it's shared across server instances and can't be exceeded by concurrent requests.
  */
 export async function takeLookup(
   bucket: string,
@@ -24,8 +24,8 @@ export async function takeLookup(
 }
 
 /**
- * Yeni oyuncuyu kaydeder. Kayıt zaten varsa hiçbir şey değişmez ve var olan özet döner:
- * aynı anda gelen iki istekten ilki kazanır.
+ * Saves a new player. If the record already exists nothing changes and the existing summary returns:
+ * of two simultaneous requests, the first wins.
  */
 export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
   const stored = storedPlayerSchema.parse(input)
@@ -46,7 +46,7 @@ export async function insertPlayer(input: StoredPlayer): Promise<ScoredPlayer> {
   return (await getScoredPlayer(stored.facts.login)) ?? player
 }
 
-/* ---------- Haftalık yenileme (yalnızca gitscout_refresher rolüyle) ---------- */
+/* ---------- Weekly refresh (only with the gitscout_refresher role) ---------- */
 
 /**
  * Cards fetched before `before`, and verified owners' cards fetched before `verifiedBefore`, join the queue:
@@ -103,7 +103,7 @@ export async function rescorePlayers(logins: string[]): Promise<number> {
   return (await rescore(logins, getRefreshDb())).length
 }
 
-/** Kartın ham verisini ve puan özetini GitHub'dan yeni çekilen veriyle değiştirir. */
+/** Replaces the card's raw data and score summary with data newly fetched from GitHub. */
 export async function replacePlayerFacts(login: string, input: StoredPlayer): Promise<void> {
   const stored = storedPlayerSchema.parse(input)
   const player = scoreStored(stored)
@@ -119,15 +119,15 @@ export async function replacePlayerFacts(login: string, input: StoredPlayer): Pr
   `
 }
 
-/** GitHub'da artık bulunamayan hesap sıranın sonuna alınır; veri olduğu gibi kalır. */
+/** An account no longer found on GitHub goes to the end of the queue; its data stays as is. */
 export async function postponePlayer(login: string): Promise<void> {
   const sql = getRefreshDb()
   await sql`update players set fetched_at = now() where login = ${keyOf(login)}`
 }
 
-/* ---------- Puan ve sıra geçmişi (yalnızca gitscout_refresher rolüyle) ---------- */
+/* ---------- Score and rank history (only with the gitscout_refresher role) ---------- */
 
-/** Son turun anı ve formül sürümü; tablo boşsa `null`. */
+/** Time of the last round and formula version; `null` if the table is empty. */
 export async function getLatestSnapshot(): Promise<{ takenAt: Date; scoreVersion: number } | null> {
   const sql = getRefreshDb()
   const [row] = z
@@ -138,7 +138,7 @@ export async function getLatestSnapshot(): Promise<{ takenAt: Date; scoreVersion
   return row ? { takenAt: row.taken_at, scoreVersion: row.score_version } : null
 }
 
-/** Puanı bu kodun formül sürümünden farklı bir sürümle yazılmış oyuncu sayısı. */
+/** Number of players whose score was written with a formula version different from this code's. */
 export async function countUnsettledScores(): Promise<number> {
   const sql = getRefreshDb()
   const [row] = z
@@ -149,8 +149,8 @@ export async function countUnsettledScores(): Promise<number> {
 
 /**
  * Writes every player's score, rank and six stats in one round with the same moment; returns the rows written.
- * Sıra liderlik tablosuyla aynı: yuvarlanmamış puana, eşitlikte kullanıcı adına göre. Sayımdan sonra
- * puanı başka bir sürümle yazılan oyuncu çıkarsa tur yazılmaz (0 döner).
+ * Rank is the same as the leaderboard: by unrounded score, ties by username. If after counting
+ * a player appears whose score was written with another version, the round isn't written (returns 0).
  */
 export async function insertSnapshot(takenAt: Date): Promise<number> {
   const sql = getRefreshDb()

@@ -6,7 +6,7 @@ import { rarityRange } from "@/features/scout/helpers/rarity-range"
 import { RARITIES } from "@/features/scout/schemas/leaderboard-search.schema"
 import * as m from "@/paraglide/messages.js"
 
-/** Kart türleri ve puan aralıkları: her biri kendi renginde mini kartla. */
+/** Card types and score ranges: each with a mini card in its own color. */
 export function RarityLegend({ className }: { className?: string }) {
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>

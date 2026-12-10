@@ -36,8 +36,8 @@ type PlayerCardProps = {
   player: ListPlayer
   ref?: Ref<HTMLElement>
   /**
-   * Kutlama yüzü: kart türü etiketi yerine özel günün etiketi, kendi teması, süsleri ve unvan yerine
-   * kutlama satırı. Puanı değiştirmez; doğum günü kartının 100 puanını çağıran verir.
+   * Celebration face: the special day's label instead of the card type label, its own theme and ornaments, and
+   * a celebration line instead of the title. Does not change the score; the caller supplies the birthday card's 100.
    */
   occasion?: CardOccasion
   /**
@@ -47,7 +47,7 @@ type PlayerCardProps = {
   plain?: boolean
 }
 
-/** Kutlama kartlarının boş alanlarına serpiştirilen süsler. Takım kartlarında süs yerine arma filigranı var. */
+/** Ornaments scattered over the empty areas of celebration cards. Team cards have a crest watermark instead. */
 const DECORATIONS: Partial<Record<CardOccasion, () => ReactNode>> = {
   birthday: BirthdayDecorations,
   "womens-day": WomensDayDecorations,
@@ -58,7 +58,7 @@ const DECORATIONS: Partial<Record<CardOccasion, () => ReactNode>> = {
   "github-star": GithubStarDecorations
 }
 
-/** Takım kartının renkleri kartın CSS değişkenlerine yazılır; tema stil dosyasında `[data-team]` ile kurulur. */
+/** Team card colors are written to the card's CSS variables; the theme is set up with `[data-team]` in the stylesheet. */
 function teamStyle(team: Team): CSSProperties {
   const theme = TEAM_THEMES[team]
   return {
@@ -73,7 +73,7 @@ function teamStyle(team: Team): CSSProperties {
   }
 }
 
-/** Büyük harfe çevirirken i/İ doğru olsun: Türkçe karakter yoksa İngilizce kural. */
+/** Keep i/İ correct when uppercasing: English rules unless there are Turkish characters. */
 const TURKISH_CHARS = /[çğıöşüÇĞİÖŞÜ]/
 
 export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
@@ -111,7 +111,7 @@ export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
         className="scout-card-foil pointer-events-none absolute inset-0 rounded-[28px]"
       />
 
-      {/* İç çerçeve: dış radius = iç radius (20px) + padding (8px). */}
+      {/* Inner frame: outer radius = inner radius (20px) + padding (8px). */}
       <div className="scout-card-inner relative flex min-h-0 flex-1 flex-col rounded-[20px] px-5 pt-5 pb-4">
         <div
           aria-hidden
@@ -127,7 +127,7 @@ export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
         {team ? <TeamDecorations team={team} /> : null}
 
         <div className="relative flex items-start justify-between">
-          {/* Kart sabit yükseklikte: bayrak akışa girerse alt satır taşar. Avatarın kavisli köşesindeki boşluğa yerleşir. */}
+          {/* The card has a fixed height: if the flag joins the flow the bottom row overflows. It sits in the gap at the avatar's curved corner. */}
           <div className="relative flex flex-col">
             <span className="scout-card-accent font-mono text-6xl leading-none font-bold tracking-tighter tabular-nums">
               {player.ovr}
@@ -135,7 +135,7 @@ export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
             <span lang="en" className="mt-1.5 text-xs font-semibold tracking-widest uppercase">
               {player.position}
             </span>
-            {/* Cumhuriyet Bayramı kartı zaten bayrak renklerinde; ayrıca bayrak gösterilmez. */}
+            {/* The Republic Day card is already in the flag's colors; no separate flag is shown. */}
             {country && effectiveOccasion !== "republic-day" ? (
               // Eager: the card is also captured off screen, where a lazy flag may never load.
               <FlagImage
@@ -147,7 +147,7 @@ export function PlayerCard({ player, ref, occasion, plain }: PlayerCardProps) {
               />
             ) : null}
           </div>
-          {/* Takım kartında etiketin yerinde arma; kulübün adı ekran okuyucuya alt metinle gider. */}
+          {/* On a team card the crest replaces the label; the club name reaches screen readers as alt text. */}
           {team && special ? (
             <TeamCrest
               team={team}

@@ -14,7 +14,7 @@ import { getRecapLanding } from "@/features/scout/api/recap-landing.functions"
 import type { LeaderboardSearch } from "@/features/scout/schemas/leaderboard-search.schema"
 import type { Locale } from "@/paraglide/runtime.js"
 
-/** Oyuncu verisi bir kez çekilip değişmediği için istemci önbelleği bir gün taze sayılır. */
+/** Player data is fetched once and doesn't change, so the client cache treats it as fresh for a day. */
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export const playerQueryOptions = (username: string) =>

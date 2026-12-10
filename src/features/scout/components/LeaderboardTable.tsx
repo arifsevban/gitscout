@@ -110,8 +110,8 @@ const columns = helper.columns([
     sortFn: "text",
     cell: ({ row }) => <PlayerCell player={row.original} />
   }),
-  // İsmin hemen yanında: dar ekranda tablo yana kaymadan genel puan görünsün.
-  // Tam sayı puan gösterilir ama ondalıklı puana göre sıralanır; eşitlikte alfabe değil puan karar verir.
+  // Right next to the name: so the overall score is visible on narrow screens without scrolling the table sideways.
+  // The whole-number score is shown but sorting uses the decimal score; on a tie the score decides, not the alphabet.
   helper.accessor((player) => player.ovrExact, {
     id: "ovr",
     header: () => m.col_ovr(),
@@ -172,7 +172,7 @@ function AbbreviatedHeader({ short, label }: { short: string; label: string }) {
 
 type ColumnMeta = { align?: "center"; label?: string }
 
-/** Sütun etiketleri fonksiyon olarak saklanır; okunduğu anda geçerli dilde yazılır. */
+/** Column labels are stored as functions; they're written in the current language at the moment they're read. */
 function readMeta(meta: unknown): ColumnMeta {
   if (typeof meta !== "object" || meta === null) return {}
   const align = "align" in meta && meta.align === "center" ? "center" : undefined
@@ -186,8 +186,8 @@ function isSortKey(id: string): id is LeaderboardSearch["sort"] {
 }
 
 /**
- * İlk üç sıra madalya metaliyle durur: altın, gümüş, bronz. Renk yalnızca sıra rozetinde; satırdaki kart
- * türü (ör. İkon) aynen kalır, gümüş madalya bir İkon kartı gümüşe çevirmez.
+ * The top three ranks get medal metals: gold, silver, bronze. Color only on the rank badge; the card
+ * type in the row (e.g. Icon) stays as is, and a silver medal doesn't turn an Icon card silver.
  */
 const MEDALS = { 1: "gold", 2: "silver", 3: "bronze" } as const
 
@@ -200,7 +200,7 @@ type RankCellProps = {
 
 function RankCell({ rank, medals, change }: RankCellProps) {
   const medal = medals && (rank === 1 || rank === 2 || rank === 3) ? MEDALS[rank] : undefined
-  // Madalyasız sıralar da madalya genişliğinde bir kutuda ortalanır; rakamlar tek bir dikey eksende hizalanır.
+  // Ranks without a medal are also centered in a box of medal width; the digits line up on a single vertical axis.
   const place = medal ? (
     <RankMedal rank={rank} medal={medal} />
   ) : (
@@ -218,9 +218,9 @@ function RankCell({ rank, medals, change }: RankCellProps) {
   )
 }
 
-/** Kurdeleli, üzerinde sıra yazan madalya; renkler kartlarla aynı nadirlik değişkenlerinden gelir. */
+/** A ribboned medal with the rank on it; colors come from the same rarity variables as the cards. */
 function RankMedal({ rank, medal }: { rank: number; medal: (typeof MEDALS)[1 | 2 | 3] }) {
-  // Her madalyanın degradesi kendi kimliğiyle; aynı sayfadaki üç SVG birbirinin degradesini ezmez.
+  // Each medal's gradient uses its own id; the three SVGs on one page don't override each other's gradient.
   const gradientId = useId()
   return (
     <span data-rarity={medal} className="inline-grid size-7 place-items-center">
@@ -364,7 +364,7 @@ export function LeaderboardTable({
     data: players,
     state: { sorting, columnVisibility },
     manualSorting,
-    // Sıralama hiç kalkmasın: üçüncü tıklamada boş tablo yerine yön değişir.
+    // Sorting should never clear: on the third click the direction flips instead of an empty table.
     enableSortingRemoval: false,
     onSortingChange: (updater) => {
       const next = typeof updater === "function" ? updater(sorting) : updater
@@ -380,10 +380,10 @@ export function LeaderboardTable({
   })
 
   return (
-    // Dar ekranda tablo kendi kutusunda yana kayar. Geniş ekranda sığdığı için taşma kapatılır;
-    // `overflow` açıkken başlık sayfaya değil kutuya yapışır ve kaydırınca kaybolur.
-    // `relative`: içerideki `sr-only` metinler mutlak konumlu; kapsayıcı olmazsa kaydırma kutusundan
-    // taşıp mobilde sayfayı yana genişletir.
+    // On narrow screens the table scrolls sideways in its own box. On wide screens it fits, so overflow is turned off;
+    // with `overflow` on, the header sticks to the box rather than the page and disappears on scroll.
+    // `relative`: the `sr-only` texts inside are absolutely positioned; without a container they overflow the scroll box
+    // and widen the page sideways on mobile.
     <div className="surface relative overflow-x-auto lg:overflow-visible">
       <table className={cn("w-full text-sm", statsShown && "min-w-180")}>
         <caption className="sr-only">{m.table_caption()}</caption>
@@ -411,7 +411,7 @@ export function LeaderboardTable({
                       sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
                     }
                     className={cn(
-                      // Yapışan başlığın altından satırlar geçer; zemin opak olmalı. Köşeler kutuyla aynı yuvarlaklıkta.
+                      // Rows pass under the sticky header, so the background must be opaque. Corners match the box's rounding.
                       "border-b bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] first:rounded-tl-xl last:rounded-tr-xl",
                       align === "center"
                         ? cn("py-2 text-center font-medium last:pe-3", tight ? "px-0.5" : "px-1")
@@ -484,9 +484,9 @@ export function LeaderboardTable({
                                 tight ? "px-0.5" : "px-1"
                               )
                             : cn("py-3", tight ? "px-2" : "px-3"),
-                        // Uzun adlar kesilir; tablo yana kaydığında isim sütunu tüm alanı yutmaz. Linkin tıklama
-                        // alanı hücreye bağlı: eski WebKit `tr` üzerindeki `relative`i yok sayar, satıra bağlı alan
-                        // sayfaya taşıp ana sayfadaki input'u son satırın linkiyle kaplıyordu.
+                        // Long names are truncated so the name column doesn't swallow all the space when the table scrolls sideways. The link's click
+                        // area is tied to the cell: old WebKit ignores `relative` on `tr`, so an area tied to the row
+                        // overflowed onto the page and covered the home page's input with the last row's link.
                         // `isolate` keeps the name's `z-10` icons below the sticky header, which is `z-10` too.
                         // On phones the rating must fit beside the name before the table scrolls.
                         cell.column.id === "name" && "relative isolate max-w-72 max-sm:max-w-52",

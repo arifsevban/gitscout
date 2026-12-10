@@ -18,8 +18,8 @@ type FeaturedCardProps = {
 }
 
 /**
- * Ana sayfa vitrini: saatin kartı, Gold ve üstü kartlardan seçilir. "Başka kart" sıradaki
- * kartı yalnızca tarayıcıda açar; sunucuda çizilen ilk kart her zaman saatin kartıdır.
+ * Home page showcase: the hour's card, picked from Gold and above. "Another card" opens the next
+ * card in the browser only; the first card drawn on the server is always the hour's card.
  */
 export function FeaturedCard({ players }: FeaturedCardProps) {
   const [offset, setOffset] = useState(0)
@@ -35,7 +35,7 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
         aria-label={m.duel_open_card({ name: player.name })}
         className="card-lift rounded-[28px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
-        {/* `key` her değişimde animasyonu yeniden başlatır; ilk yüklemede animasyon yok, LCP etkilenmez. */}
+        {/* `key` restarts the animation on every change; no animation on first load, so LCP isn't affected. */}
         <div key={offset} className={offset > 0 ? "card-swap" : undefined}>
           <CardTilt idle>
             <PlayerCard player={player} />

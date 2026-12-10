@@ -54,7 +54,7 @@ export const POSITIONS = [
 
 export const RARITIES = ["icon", "gold", "silver", "bronze"] as const
 
-/** URL'de görünen kısa adlar: `?pos=frontend,fullstack`. */
+/** Short names shown in the URL: `?pos=frontend,fullstack`. */
 export const POSITION_SLUGS = {
   Frontend: "frontend",
   Backend: "backend",
@@ -66,7 +66,7 @@ export const POSITION_SLUGS = {
   "Game Dev": "gamedev"
 } as const satisfies Record<(typeof POSITIONS)[number], string>
 
-/** Liderlik tablosu bir seferde bu kadar satır çizer; "Daha fazla göster" bir o kadar ekler. */
+/** The leaderboard draws this many rows at a time; "Show more" adds that many again. */
 export const LEADERBOARD_PAGE_SIZE = 100
 
 export const leaderboardSearchDefaults = {
@@ -76,21 +76,21 @@ export const leaderboardSearchDefaults = {
 } as const
 
 /**
- * Liderlik tablosunun sıralaması ve filtreleri URL'de tutulur ki paylaşılan link aynı görünümü göstersin.
- * Filtreler virgülle ayrılmış düz metin; geçersiz parçalar okunurken atlanır.
+ * The leaderboard's sort and filters are kept in the URL so a shared link shows the same view.
+ * Filters are comma-separated plain text; invalid parts are skipped when read.
  */
 export const leaderboardSearchSchema = z.object({
-  // Router `?q=123` gibi değerleri sayı olarak okur; metne çevrilir.
+  // The router reads values like `?q=123` as numbers; converted to text.
   q: z.coerce.string().optional().catch(undefined),
   pos: z.string().optional().catch(undefined),
   rarity: z.string().optional().catch(undefined),
-  /** Tek ülke: `?country=tr`; ülkesi bilinmeyenler `?country=unknown`. */
+  /** A single country: `?country=tr`; those with unknown country: `?country=unknown`. */
   country: z.string().optional().catch(undefined),
   /** One programming language: `?language=typescript`. */
   language: z.string().optional().catch(undefined),
-  /** Yalnızca GitHub Stars programındakiler: `?program=star`. */
+  /** Only those in the GitHub Stars program: `?program=star`. */
   program: z.string().optional().catch(undefined),
-  /** Yalnızca onaylı hesaplar: `?verified=1`. Sayı tutulur ki router değeri tırnağa almasın. */
+  /** Only verified accounts: `?verified=1`. A number is kept so the router doesn't quote the value. */
   verified: z.literal(1).optional().catch(undefined),
   /** Only Hall of Fame creators: `?hof=1`. */
   hof: z.literal(1).optional().catch(undefined),
@@ -108,7 +108,7 @@ export const leaderboardSearchSchema = z.object({
     .enum(["asc", "desc"])
     .default(leaderboardSearchDefaults.dir)
     .catch(leaderboardSearchDefaults.dir),
-  /** Gösterilen satır sayısı; URL'de durur ki geri dönünce aynı yer açılsın. */
+  /** Number of rows shown; kept in the URL so going back opens the same place. */
   limit: z.coerce
     .number()
     .int()
@@ -124,8 +124,8 @@ export type LeaderboardSearch = z.infer<typeof leaderboardSearchSchema>
 const topViewSchema = z.enum(["tr", "world"]).optional().catch(undefined)
 
 /**
- * Ana sayfa aynı tabloyu kullanır; ek olarak Türkçe sayfada ilk 10'un hangi liste olduğunu seçer.
- * Türkçede varsayılan Türkiye'dir (`?top=tr` ile aynı), `?top=world` genel listeyi gösterir. İngilizcede bu parametre yok sayılır.
+ * The home page uses the same table; additionally on the Turkish page it selects which list the top 10 is from.
+ * In Turkish the default is Türkiye (same as `?top=tr`), `?top=world` shows the general list. In English this parameter is ignored.
  */
 export const homeSearchSchema = leaderboardSearchSchema.extend({ top: topViewSchema })
 

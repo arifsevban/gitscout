@@ -13,15 +13,15 @@ type DuelRound = {
 export type Duel = {
   rounds: DuelRound[]
   score: { left: number; right: number }
-  /** Altı statın toplamındaki pay; çubuğun ortadan kayması bunu gösterir. */
+  /** Share of the total of the six stats; the bar's shift from the center shows it. */
   winner: DuelSide | null
-  /** Kazananın nasıl belirlendiği: stat sayısı, eşitlikte ondalıklı genel puanla uzatma. */
+  /** How the winner was decided: stat count, with extra time by the decimal overall rating on a tie. */
   decidedBy: "rounds" | "ovr" | "draw"
 }
 
 /**
- * İki oyuncuyu stat stat karşılaştırır. Daha çok stat kazanan alır; eşitlikte uzatmaya gidilir ve
- * ondalıklı genel puan karar verir. Liderlik tablosu da bu puanla sıralar; tabloda üstte olan uzatmada kazanır.
+ * Compares two players stat by stat. The one who wins more stats takes it; a tie goes to extra time and
+ * the decimal overall rating decides. The leaderboard also ranks by this score; whoever is higher in the table wins extra time.
  */
 export function computeDuel(left: ListPlayer, right: ListPlayer): Duel {
   const rounds = STAT_ORDER.map((key): DuelRound => {

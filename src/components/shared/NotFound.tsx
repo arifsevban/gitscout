@@ -14,7 +14,7 @@ export function NotFound() {
       tabIndex={-1}
       className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-4 py-16 outline-none sm:px-6 md:grid-cols-[auto_1fr] md:gap-16 md:py-24"
     >
-      {/* React 19 bu etiketi <head> içine taşır; 404 sayfaları dizine girmez. */}
+      {/* React 19 hoists this tag into <head>; 404 pages stay out of the index. */}
       <meta name="robots" content="noindex" />
       <div className="flex justify-center">
         <LostCard name={m.lost_card_page_name()} subtitle={m.lost_card_page_subtitle()} />

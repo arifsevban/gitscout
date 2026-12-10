@@ -9,11 +9,11 @@ type RecentlyAddedProps = {
   /** Newest first; the server sends as many as the wide grid fits in one row. */
   entries: RecentEntry[]
   lastDayCount: number
-  /** Göreli zamanların hesaplandığı an; sunucu ile tarayıcı aynı metni üretsin diye veriyle gelir. */
+  /** The moment relative times are computed from; it comes with the data so server and browser render the same text. */
   generatedAt: string
 }
 
-/** Ana sayfada son eklenen kartlar ve sitenin ne kadar güncel olduğu. */
+/** Recently added cards on the home page and how fresh the site is. */
 export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAddedProps) {
   const locale = getLocale()
   if (entries.length === 0) return null
@@ -30,7 +30,7 @@ export function RecentlyAdded({ entries, lastDayCount, generatedAt }: RecentlyAd
           {m.recent_last_day({ count: number(lastDayCount) })}
         </p>
       </div>
-      {/* Dar ekranda şerit kendi içinde kayar; geniş ekranda sekiz kart tek satıra sığar. */}
+      {/* On narrow screens the strip scrolls on its own; on wide screens all eight cards fit one row. */}
       <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0 lg:pb-0">
         {entries.map(({ player, addedAt }) => (
           <li

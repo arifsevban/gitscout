@@ -6,15 +6,15 @@ import type { Rarity } from "@/features/scout/types/player.types"
 type RarityChipProps = {
   ovr: number
   rarity: Rarity
-  /** `sm`: arama listeleri gibi dar yerler. */
+  /** `sm`: tight places such as search lists. */
   size?: "sm" | "md"
-  /** Puan yerine yazılacak metin (ör. "75–89"); kart genişliği metne göre büyür. */
+  /** Text shown in place of the score (e.g. "75–89"); the card width grows with the text. */
   label?: string
 }
 
 /**
- * Genel puan, kartın en küçük hali olarak: kart türünün çerçevesi ve zemini, ortada puan.
- * Kart türünün adı ipucunda ve ekran okuyucuda.
+ * Overall score as the smallest form of the card: the card type's frame and background, score in the middle.
+ * The card type's name is in the tooltip and for screen readers.
  */
 export function RarityChip({ ovr, rarity, size = "md", label }: RarityChipProps) {
   return (
@@ -26,7 +26,7 @@ export function RarityChip({ ovr, rarity, size = "md", label }: RarityChipProps)
         size === "md" ? "rounded-md p-0.5" : "rounded p-px"
       )}
     >
-      {/* Liste öğeleri vurgulanınca bütün alt öğelerin rengini değiştirir; puan kart renginde kalmalı. */}
+      {/* Highlighting a list item changes the color of all its children; the score must stay in the card color. */}
       <span
         className={cn(
           "scout-card-inner flex items-center justify-center font-mono font-bold text-(--card-ink)! tabular-nums",

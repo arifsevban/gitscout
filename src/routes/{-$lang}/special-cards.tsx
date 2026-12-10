@@ -11,7 +11,7 @@ import { specialCardsSearchSchema } from "@/features/scout/schemas/special-cards
 import * as m from "@/paraglide/messages.js"
 
 export const Route = createFileRoute("/{-$lang}/special-cards")({
-  // Seçili takım kartı adreste durur: bağlantı doğrudan o takımın kartını açar.
+  // The selected team card stays in the address: the link opens that team's card directly.
   validateSearch: specialCardsSearchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(specialCardsSampleQueryOptions()),
   head: () => ({

@@ -9,9 +9,9 @@ type LanguageIconProps = {
   loading?: "lazy" | "eager"
 }
 
-/** svgl.app ikonu; ikonu olmayan diller baş harfle gösterilir. Dil adı yanında yazdığı için dekoratif. */
+/** svgl.app icon; languages without an icon show their initial. Decorative because the language name is written next to it. */
 export function LanguageIcon({ name, className, loading = "lazy" }: LanguageIconProps) {
-  // Dili olmayan depo (yalnızca belge, yapılandırma) için yer tutucu gösterilmez.
+  // No placeholder is shown for a repo without a language (only docs or config).
   if (!name) return null
   const icon = LANGUAGE_ICONS[name]
   if (icon) {

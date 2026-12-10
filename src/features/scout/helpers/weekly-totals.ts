@@ -1,11 +1,11 @@
-/** Grafikte gösterilen hafta sayısı; "Son 1 yıl" başlığıyla uyuşsun diye 52. */
+/** Number of weeks shown in the chart; 52 to match the "Last 1 year" heading. */
 const CHART_WEEKS = 52
 
 type Day = { date: string; count: number }
 
 /**
- * Takvimin son `weeks` haftasının toplam katkıları, eskiden yeniye. Haftalar GitHub'daki gibi
- * Pazar başlar; son hafta yalnızca bugüne kadarki günleri içerir.
+ * Total contributions of the calendar's last `weeks` weeks, oldest to newest. Weeks start on Sunday
+ * as on GitHub; the last week includes only the days up to today.
  */
 export function weeklyTotals(calendar: Day[], weeks = CHART_WEEKS): number[] {
   const last = calendar.at(-1)

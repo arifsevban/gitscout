@@ -6,8 +6,8 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale, setLocale } from "@/paraglide/runtime.js"
 
 /**
- * İki dil arasında geçiş. `setLocale` yerelleştirilmiş adresi yeni bir belge olarak açar,
- * böylece sunucunun ürettiği HTML ile URL hep aynı dilde olur.
+ * Switches between two languages. `setLocale` opens the localized address as a new document,
+ * so the server-rendered HTML and the URL are always in the same language.
  */
 export function LanguageSwitcher() {
   const next = getLocale() === "tr" ? "en" : "tr"

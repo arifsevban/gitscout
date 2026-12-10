@@ -1,6 +1,6 @@
 import * as m from "@/paraglide/messages.js"
 
-/** Klavye kullanıcıları her sayfada tekrar eden menüyü atlayıp doğrudan içeriğe geçebilsin. */
+/** Lets keyboard users skip the menu repeated on every page and go straight to the content. */
 export function SkipLink() {
   return (
     <a

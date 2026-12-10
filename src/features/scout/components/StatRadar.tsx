@@ -18,7 +18,7 @@ type StatRadarProps = {
   stats: ScoredPlayer["stats"]
 }
 
-/** Altı statın şekli: oyuncunun hangi yönde güçlü olduğunu tek bakışta gösterir. */
+/** Shape of the six stats: shows at a glance which way the player is strong. */
 export function StatRadar({ stats }: StatRadarProps) {
   // Labels are read during render so they follow the current language.
   const labels = RADAR_ORDER.map((key) => statLabel(key))
@@ -72,7 +72,7 @@ export function StatRadar({ stats }: StatRadarProps) {
 const oneDecimal = (value: number) =>
   new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(value)
 
-/** Puanın nereden geldiği: tek cümlelik özet ve her parçanın katkısı. */
+/** Where the score comes from: a one-sentence summary and each part's contribution. */
 function StatTooltip({ stat }: { stat: Stat }) {
   return (
     <div className="flex w-64 flex-col gap-2 rounded-lg border bg-popover px-3 py-2.5 text-xs text-popover-foreground shadow-md">

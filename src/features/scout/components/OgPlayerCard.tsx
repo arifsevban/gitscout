@@ -10,10 +10,10 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import type { Locale } from "@/paraglide/runtime.js"
 
 /**
- * Link önizlemelerindeki oyuncu kartı, sitedeki kartla aynı ölçüde (320×480). Oyuncu ve düello görselleri ile README'nin tam kart
- * rozeti ortak kullanır. Avatar ve aralıklar sitedeki kartla aynı orantıda: alt satır `marginTop: auto`
- * ile dibe itildiği için içerik küçük kalırsa artan boşluk statların altında birikir.
- * Satori ile çizilir: yalnızca flex düzen ve satır içi stil desteklenir.
+ * Player card in link previews, same size as the card on the site (320×480). Shared by the player and duel images and the
+ * README full-card badge. Avatar and spacing keep the site card's proportions: the bottom row is pushed down with `marginTop: auto`,
+ * so if the content is small the extra space collects below the stats.
+ * Rendered with Satori: only flex layout and inline styles are supported.
  */
 
 type OgPlayerCardProps = {
@@ -21,7 +21,7 @@ type OgPlayerCardProps = {
   avatar: string | null
   /** Written in the bottom-right corner; defaults to the site's address, as on every card. */
   signature?: string
-  /** Kart metinlerinin dili; verilmezse isteğin dili. Tarayıcıdaki README önizlemesi rozet dilini verir. */
+  /** Language of the card text; the request language if omitted. The in-browser README preview passes the badge language. */
   locale?: Locale
   /** Country flag image under the position, as on the site card; omitted when the country is unknown. */
   flag?: string

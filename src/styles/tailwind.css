@@ -7,7 +7,7 @@
 :root {
   --radius: 0.625rem;
 
-  /* Emil Kowalski: yerleşik easing'ler zayıf; etkileşimler için güçlü ease-out. */
+  /* Emil Kowalski: the built-in easings are weak; a strong ease-out for interactions. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --background: oklch(1 0 0);
@@ -45,14 +45,14 @@
   --github-tab: #fd8c73;
   --verified: oklch(0.6 0.15 240);
 
-  /* Football Manager tarzı stat renkleri: düşükten yükseğe kırmızı → yeşil. */
+  /* Football Manager-style stat colours: red → green from low to high. */
   --stat-poor: #b91c1c;
   --stat-fair: #c2410c;
   --stat-good: #a16207;
   --stat-great: #4d7c0f;
   --stat-elite: #15803d;
 
-  /* README Markdown satırının sözdizimi renkleri. */
+  /* Syntax colours of the README Markdown line. */
   --code-alt: #a16207;
   --code-image: #1d4ed8;
   --code-link: #15803d;
@@ -95,7 +95,7 @@
   --destructive-strong: oklch(0.577 0.245 27.325);
 
   --success: oklch(0.72 0.17 150);
-  /* Oyuncu renkleri: tek oyuncu ve ev sahibi mavi, deplasman turuncu. Renk körlüğünde de ayrışır (dataviz doğrulayıcısından geçti). Yeşil-kırmızı yalnızca puan kademeleri içindir. */
+  /* Player colours: a single player and the home side are blue, the away side orange. They stay distinguishable with colour blindness too (passed the dataviz validator). Green-red is for score tiers only. */
   --chart-home: #3f8fd8;
   --chart-away: #bf7c24;
   --warning: oklch(0.8 0.15 80);
@@ -287,7 +287,7 @@
   unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122;
 }
 
-/* ---------- Oyuncu kartı ---------- */
+/* ---------- Player card ---------- */
 
 /* Cards are pictures, not text: dragging across them selects nothing. */
 .scout-card {
@@ -295,13 +295,13 @@
   user-select: none;
 }
 
-/* Nadirlik renkleri kartın kendisine ait; tema değişse de kart aynı görünür. */
+/* Rarity colours belong to the card itself; the card looks the same whatever the theme. */
 [data-rarity] {
   --card-ink: #f6f1e4;
   --card-muted: rgb(246 241 228 / 0.66);
-  /* Kart içindeki çizgi, doku ve halka rengi; açık zeminli kartlarda koyu metale döner. */
+  /* Line, texture and ring colour inside the card; turns to dark metal on light-ground cards. */
   --card-line: var(--frame-1);
-  /* Metal parlaması: çapraz bir ışık şeridi. Koyu kartlarda kapalı. */
+  /* Metal sheen: a diagonal band of light. Off on dark cards. */
   --card-sheen: 0;
 }
 
@@ -319,7 +319,7 @@
   --glare-max: 0.3;
 }
 
-/* Bronz, gümüş ve altın FIFA'daki gibi açık, parlak metal zeminli; yazılar koyu. İkon siyah-altın. */
+/* Bronze, silver and gold have a light, shiny metal ground as in FIFA; text is dark. Icon is black-gold. */
 [data-rarity="silver"] {
   --frame-1: #f4f6f9;
   --frame-2: #7f8996;
@@ -345,7 +345,7 @@
   --card-sheen: 0.55;
 }
 
-/* İkon: siyah zemin, altın çerçeve ve altın puan; en üst seviye olduğu için tek koyu kart. */
+/* Icon: black ground, gold frame and gold score; the only dark card since it is the top tier. */
 [data-rarity="icon"] {
   --frame-1: #f6dc8c;
   --frame-2: #a8832a;
@@ -358,9 +358,9 @@
   --card-sheen: 0.09;
 }
 
-/* Doğum günü kartı: derin turkuaz zemin, mercan-şeftali çerçeve ve şeftali vurgu. GitHub Star'ın morundan,
-   ikon kartın siyah-altınından ve diğer özel kartlardan ayrışan kendi paleti; mavi-turuncu balonlar ve
-   sarı konfeti bu zeminde canlı durur. 100 puanın en üst seviye hissi kalır. */
+/* Birthday card: deep teal ground, coral-peach frame and peach accent. Its own palette, apart from the GitHub Star's purple,
+   the icon card's black-gold and the other special cards; blue-orange balloons and
+   yellow confetti stay vivid on this ground. A score of 100 keeps its top-tier feel. */
 .scout-card[data-occasion="birthday"] {
   --frame-1: #ffd3b6;
   --frame-2: #e8684a;
@@ -380,7 +380,7 @@
   );
 }
 
-/* Programcılar Günü kartı: nadirlikten bağımsız terminal yeşili, koyu zemin ve açık yazı. Puanlar gerçek kalır. */
+/* Programmers' Day card: terminal green regardless of rarity, dark ground and light text. Scores stay real. */
 .scout-card[data-occasion="programmers-day"] {
   --frame-1: #86efac;
   --frame-2: #15803d;
@@ -405,7 +405,7 @@
   );
 }
 
-/* Koyu zeminde rozet ve rol renkleri açık tonda kalır (nadirliğin açık zemin kuralını ezer). */
+/* On a dark ground badge and role colours stay in light tones (overrides the rarity's light-ground rule). */
 .scout-card[data-occasion="programmers-day"] .badge-tint,
 .scout-card[data-occasion="republic-day"] .badge-tint,
 .scout-card[data-occasion="halloween"] .badge-tint,
@@ -426,7 +426,7 @@
   --role-c: 0.13;
 }
 
-/* Cumhuriyet Bayramı kartı: bayrak kırmızısı zemin, beyaz yazı ve beyaz-gümüş çerçeve. Puanlar gerçek kalır. */
+/* Republic Day card: flag-red ground, white text and white-silver frame. Scores stay real. */
 .scout-card[data-occasion="republic-day"] {
   --frame-1: #ffffff;
   --frame-2: #b8bcc4;
@@ -437,7 +437,7 @@
   --card-muted: rgb(255 255 255 / 0.78);
   --card-line: #ffffff;
   --card-sheen: 0.12;
-  /* Kırmızı zeminde kırmızı-yeşil stat renkleri okunmaz; açık tonlara çekilir. */
+  /* Red-green stat colours are unreadable on a red ground; they are pulled to light tones. */
   --stat-poor: #ffd5d5;
   --stat-fair: #ffe4c4;
   --stat-good: #fff3b8;
@@ -452,7 +452,7 @@
   );
 }
 
-/* Cadılar Bayramı kartı: koyu kahve-siyah zemin, balkabağı turuncusu çerçeve ve puan. Puanlar gerçek kalır. */
+/* Halloween card: dark brown-black ground, pumpkin-orange frame and score. Scores stay real. */
 .scout-card[data-occasion="halloween"] {
   --frame-1: #fdba74;
   --frame-2: #c2410c;
@@ -477,7 +477,7 @@
   );
 }
 
-/* Yılbaşı kartı: kar beyazı zemin, şampanya altını çerçeve ve halka, gece mavisi yazı. Puanlar gerçek kalır. */
+/* New Year card: snow-white ground, champagne-gold frame and ring, night-blue text. Scores stay real. */
 .scout-card[data-occasion="new-year"] {
   --frame-1: #fffaf0;
   --frame-2: #c9a24f;
@@ -487,7 +487,7 @@
   --card-ink: #13233f;
   --card-muted: rgb(19 35 63 / 0.72);
   --card-line: #c9a24f;
-  /* Kar taneleri ve kardan adamın çizgisi: beyaz zeminde seçilen buz mavisi. */
+  /* Snowflakes and the snowman's line: ice blue chosen for the white ground. */
   --card-snow: #8fabcf;
   --card-sheen: 0.35;
   --stat-poor: #7f1d1d;
@@ -504,7 +504,7 @@
   );
 }
 
-/* Kadınlar Günü kartı: nadirlikten bağımsız gül pembesi zemin ve koyu yazı. Puanlar gerçek kalır. */
+/* Women's Day card: rose-pink ground regardless of rarity and dark text. Scores stay real. */
 .scout-card[data-occasion="womens-day"] {
   --frame-1: #ff9cc6;
   --frame-2: #d6246e;
@@ -529,8 +529,8 @@
   );
 }
 
-/* GitHub Star kartı: holografik gece. Altın (sarı) ve ikon (siyah-altın) kartlardan ayrışsın diye koyu
-   mor-lacivert uzay zemini, camgöbeği-lavanta-pembe yansımalı çerçeve ve lavanta vurgu. Puanlar gerçek kalır. */
+/* GitHub Star card: holographic night. To stand apart from the gold (yellow) and icon (black-gold) cards: a dark
+   purple-navy space ground, a frame with cyan-lavender-pink reflections and a lavender accent. Scores stay real. */
 .scout-card[data-occasion="github-star"] {
   --frame-1: #e9d5ff;
   --frame-2: #6d28d9;
@@ -557,10 +557,10 @@
   );
 }
 
-/* Takım kartları: kulüp renginde zemin, iki kulüp rengiyle çubuklu çerçeve. Her takımın renkleri
-   (`--bg-1`, `--bg-2`, `--team-1`, `--team-2`, `--card-accent`, `--card-line`) karta satır içi stil olarak
-   `TEAM_THEMES`'ten yazılır; burada yalnızca koyu ve açık zeminin yazı ve istatistik renkleri var.
-   Puanlar gerçek kalır. */
+/* Team cards: club-colour ground, a frame striped with the two club colours. Each team's colours
+   (`--bg-1`, `--bg-2`, `--team-1`, `--team-2`, `--card-accent`, `--card-line`) are written onto the card as inline style
+   from `TEAM_THEMES`; here there are only the text and stat colours for dark and light grounds.
+   Scores stay real. */
 .scout-card[data-team] {
   --card-ink: #ffffff;
   --card-muted: rgb(255 255 255 / 0.74);
@@ -577,7 +577,7 @@
   );
 }
 
-/* Açık zeminli takım kartı (beyaz formalı ya da arması koyu takımlar): koyu yazı ve koyu istatistik renkleri. */
+/* Light-ground team card (teams with a white kit or a dark crest): dark text and dark stat colours. */
 .scout-card[data-team-tone="light"] {
   --card-ink: #0f1a2e;
   --card-muted: rgb(15 26 46 / 0.72);
@@ -611,8 +611,8 @@
 }
 
 @layer components {
-  /* Dış kasa: nadirlik metalinin düz rengi, ince bir iç çizgiyle. */
-  /* Kartlar ve puan rozetleri sitenin kimliği olan mono yazıyla kalır; gövde metni Geist. */
+  /* Outer case: the rarity metal's plain colour, with a thin inner line. */
+  /* Cards and score badges keep the mono type that is the site's identity; body text is Geist. */
   .scout-card {
     font-family: var(--font-mono);
     color: var(--card-ink);
@@ -622,7 +622,7 @@
       0 24px 48px -16px color-mix(in oklab, var(--frame-2) 30%, transparent);
   }
 
-  /* İkon çerçevesi düz değil, ışık alan cilalı altın. */
+  /* The icon frame is not flat but polished gold catching the light. */
   .scout-card[data-rarity="icon"] {
     background-image: linear-gradient(
       135deg,
@@ -646,7 +646,7 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--frame-1) 30%, transparent);
   }
 
-  /* GitHub katkı grafiğinden esinlenen kare ızgara; üstte belirgin, altta kaybolur. */
+  /* A square grid inspired by the GitHub contribution graph; distinct at the top, fading out at the bottom. */
   .scout-card-texture {
     background-image: radial-gradient(
       color-mix(in oklab, var(--card-line) 22%, transparent) 1px,
@@ -679,7 +679,7 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--card-line) 35%, transparent);
   }
 
-  /* Varsayılan (koyu zemin) stat renkleri; metal zeminli kartlar aşağıda koyu tonlara geçer. */
+  /* Default (dark ground) stat colours; metal-ground cards switch to dark tones below. */
   .scout-card {
     --stat-poor: #f87171;
     --stat-fair: #fb923c;
@@ -688,7 +688,7 @@
     --stat-elite: #4ade80;
   }
 
-  /* Açık metal zeminli kartlarda statlar koyu tonlarda. */
+  /* On light metal-ground cards the stats are in dark tones. */
   .scout-card[data-rarity]:not([data-rarity="icon"]) {
     --stat-poor: #7f1d1d;
     --stat-fair: #7c2d12;
@@ -728,9 +728,9 @@
 }
 
 @layer components {
-  /* shadcn Card ile aynı yüzey: ring yapı, hafif gölge derinlik verir. */
+  /* Same surface as the shadcn Card: the ring gives structure, a light shadow gives depth. */
   .surface {
-    /* Yüksek kontrast modunda gölgeler kaybolur; şeffaf kenar orada çizgiye döner. */
+    /* Shadows disappear in high contrast mode; the transparent border turns into a line there. */
     border: 1px solid transparent;
     border-radius: var(--radius-xl);
     background-color: var(--card);
@@ -740,7 +740,7 @@
       0 1px 2px 0 rgb(0 0 0 / 0.05);
   }
 
-  /* Detay sayfasındaki kart: nadir görülen bir ekran, hafif bir yükselme hak ediyor. */
+  /* The card on the detail page: a rarely seen screen that deserves a slight lift. */
   .card-lift {
     transition: transform 300ms var(--ease-out);
   }
@@ -751,16 +751,16 @@
     }
   }
 
-  /* Filtre menüsünde kart türünün küçük renk örneği: kartın zemin geçişi ve çerçevesi. */
+  /* Small colour swatch of the card type in the filter menu: the card's ground gradient and frame. */
   .rarity-dot {
     background-image: linear-gradient(135deg, var(--bg-1), var(--bg-2));
     box-shadow: inset 0 0 0 1px var(--frame-1);
   }
 
   /*
-   * Kapışma girişi: kartlar yanlardan kısa bir mesafeyle gelir (sıfırdan büyümez), skor birer birer
-   * sayar, kazanan satırı sayım bitince belirir. Nadir görülen bir an olduğu için 300ms'den uzun.
-   * Hareketi azaltma tercihinde yalnızca opaklık kalır.
+   * Duel entrance: the cards come in from the sides over a short distance (they do not grow from zero), the score
+   * counts up one by one, and the winner row appears when counting ends. Longer than 300ms since it is a rarely seen moment.
+   * With reduced motion only opacity remains.
    */
   .duel-enter-left,
   .duel-enter-right {
@@ -790,20 +790,20 @@
       animation: score-tick 220ms var(--ease-out);
     }
 
-    /* Ana sayfa vitrininde "Başka kart": yeni kart hafif dönerek yerine oturur. */
+    /* "Another card" in the home showcase: the new card settles into place with a slight turn. */
     .card-swap {
       animation: card-swap 460ms var(--ease-out);
     }
   }
 
-  /* Hareketi azaltma tercihinde kart yalnızca belirir. */
+  /* With reduced motion the card only appears. */
   @media (prefers-reduced-motion: reduce) {
     .card-swap {
       animation: duel-fade 200ms ease;
     }
   }
 
-  /* Kartın arkasındaki nadirlik renginde ışıma. */
+  /* Glow in the rarity colour behind the card. */
   /*
    * Kept narrow at the sides and pushed down: cards sit at the edge of clipped page columns, so a glow
    * that spreads sideways gets cut into a hard line.
@@ -818,7 +818,7 @@
   }
 }
 
-/* Her rozetin kendi tonu; açık zeminde koyu, koyu zeminde (tema ya da kart) açık okunur. */
+/* Each badge's own tone; reads dark on a light ground and light on a dark ground (theme or card). */
 @layer components {
   .badge-tint {
     --badge-l: 0.5;
@@ -946,7 +946,7 @@
   }
 }
 
-/* Rol renkleri: her rolün kendi tonu; açık ve koyu temada aynı ton, farklı açıklık. */
+/* Role colours: each role's own hue; the same hue in light and dark themes, with different lightness. */
 @layer components {
   [data-role="Frontend"] {
     --role-h: 150;
@@ -984,7 +984,7 @@
     --role-l: 0.82;
     --role-c: 0.13;
   }
-  /* Açık metal zeminli kartlarda (Gold, Silver, Bronze) koyu tema tonu solar; açık tema tonuna döner. */
+  /* On light metal-ground cards (Gold, Silver, Bronze) the dark theme tone fades; it returns to the light theme tone. */
   .scout-card[data-rarity]:not([data-rarity="icon"]) .role-tint,
   .scout-card[data-occasion="womens-day"] .role-tint,
   .scout-card[data-occasion="new-year"] .role-tint {
@@ -1099,8 +1099,8 @@
 }
 
 /*
- * Kapışma seçiminden kapışma sayfasına geçiş: iki kart ortadan yerlerine kayar, maç özeti arkadan
- * belirir. Geçişle gelinen kapışma sayfası köşelerin kendi giriş animasyonunu oynatmaz (DuelView).
+ * Transition from the duel picker to the duel page: the two cards slide from the middle into place and the match summary
+ * appears behind them. A duel page reached by this transition does not play the corners' own entrance animation (DuelView).
  */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(duel-card-left),
@@ -1111,7 +1111,7 @@
     animation-timing-function: var(--ease-out);
   }
 
-  /* Kart ve arama kutusu iki sayfada aynı: eskisiyle yenisi karışmaz, yalnızca yenisi kayar. */
+  /* The card and search box are the same on both pages: old and new are not mixed up, only the new one slides. */
   ::view-transition-old(duel-card-left),
   ::view-transition-old(duel-card-right),
   ::view-transition-old(duel-picker-left),
@@ -1144,8 +1144,8 @@
   }
 }
 
-/* Doğum günü kartı: kartın içine işlenen sabit renkli şekerlemeler; indirilen görselde de görünür. */
-/* Sayfa açılınca bir kez yağan konfeti; hareketi azaltma tercihinde hiç görünmez. */
+/* Birthday card: fixed-colour candies worked into the card; they show in the downloaded image too. */
+/* Confetti that rains once when the page opens; never shown with reduced motion. */
 .birthday-confetti-piece {
   position: absolute;
   top: -1rem;
@@ -1208,16 +1208,16 @@
   }
 }
 
-/* Özel gün kartı açılınca süsler (balon, çiçek, kod işareti) biraz aşağıdan süzülüp yerine oturur. `translate` ayrı özellik:
-   balonun kendi eğimi (`rotate`) bozulmaz. Hareketi azaltma tercihinde balonlar doğrudan yerinde durur. */
+/* When a special-day card opens, the decorations (balloon, flower, code mark) float up from slightly below and settle. `translate` is a separate property,
+   so the balloon's own tilt (`rotate`) is not disturbed. With reduced motion the balloons stay in place. */
 @media (prefers-reduced-motion: no-preference) {
   .card-float-in {
     animation: card-float-in-rise 1.1s var(--ease-out) both;
   }
 }
 
-/* Aktif menü öğesi köşeli parantezle işaretlenir; boş alternatif metin parantezi ekran okuyucudan gizler.
-   Parantezler mutlak konumda metnin dışına taşar, böylece link genişliği değişmez ve menü kaymaz. */
+/* The active menu item is marked with square brackets; empty alternative text hides the brackets from screen readers.
+   The brackets sit absolutely positioned outside the text, so the link width does not change and the menu does not shift. */
 .site-nav-link,
 .site-nav-label {
   position: relative;
@@ -1255,7 +1255,7 @@
   }
 }
 
-/* Kart görseli alınırken süsler animasyonsuz, son hallerinde durur; `freezeForCapture` bu özniteliği koyar. */
+/* While the card image is captured the decorations have no animation and stay in their final state; `freezeForCapture` sets this attribute. */
 [data-capturing],
 [data-capturing] * {
   animation: none !important;

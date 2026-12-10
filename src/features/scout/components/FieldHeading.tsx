@@ -6,20 +6,20 @@ import { FieldInfo } from "@/features/scout/components/FieldInfo"
 import * as m from "@/paraglide/messages.js"
 
 type FieldHeadingProps = {
-  /** Etiketin kimliği; denetim `aria-labelledby` ile buna bağlanır. */
+  /** The label's id; the control is linked to it with `aria-labelledby`. */
   id: string
   label: string
-  /** Verilirse etiket bu denetime bağlı `<label>` olur. */
+  /** If given, the label becomes a `<label>` bound to this control. */
   htmlFor?: string
-  /** Bilgi simgesinin açtığı açıklama. */
+  /** The explanation the info icon opens. */
   info?: ReactNode
-  /** Profilde gösterilmeyen alan; etiketin yanında kilitli "Gizli" yazar. */
+  /** A field not shown on the profile; a locked "Private" text sits next to the label. */
   isPrivate?: boolean
-  /** Sağ uçtaki ek bilgi (örneğin seçili kişi sayısı). */
+  /** Extra info at the right end (e.g. the number of selected people). */
   aside?: ReactNode
 }
 
-/** Form alanının başlık satırı: etiket, gizlilik işareti, bilgi simgesi ve sağda ek bilgi. */
+/** Heading row of a form field: label, privacy marker, info icon and extra info on the right. */
 export function FieldHeading({ id, label, htmlFor, info, isPrivate, aside }: FieldHeadingProps) {
   const Tag = htmlFor ? "label" : "span"
   return (

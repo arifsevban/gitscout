@@ -1,6 +1,6 @@
 import { cn } from "cn"
 
-/** GitHub logosu: lucide-react marka ikonlarını kaldırdığı için elle çizildi. */
+/** GitHub logo: drawn by hand because lucide-react removed its brand icons. */
 export function GithubMark({ className }: { className?: string }) {
   return (
     <svg

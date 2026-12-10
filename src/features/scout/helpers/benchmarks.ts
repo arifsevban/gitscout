@@ -14,9 +14,9 @@ const METRICS: { key: BenchmarkKey; read: (player: ListPlayer) => number }[] = [
 ]
 
 /**
- * Oyuncuyu kayıtlı bütün geliştiricilerle kıyaslar. Ortalama yerine yüzdelik kullanılır:
- * dağılımlar çok çarpık, tek bir uç hesap ortalamayı herkesin üstüne çeker.
- * Eşit değerdekilerin yarısı "geride" sayılır, böylece herkes aynıysa sonuç %50 olur.
+ * Compares the player with all registered developers. Percentile is used instead of the average:
+ * distributions are very skewed, and a single extreme account pulls the average above everyone.
+ * Half of those with equal values count as "behind", so the result is 50% when everyone is the same.
  */
 export function computeBenchmarks(player: ListPlayer, all: ListPlayer[]): Benchmark[] {
   const others = all.filter((other) => other.login !== player.login)

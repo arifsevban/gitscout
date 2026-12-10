@@ -9,10 +9,10 @@ import { FIELD_TRIGGER_CLASS } from "@/features/scout/constants/form.constants"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Seçilebilen yaş aralığı; sunucu da aynı sınırı uygular. GitHub 13 yaş altına hesap açtırmaz. */
+/** Selectable age range; the server enforces the same limit. GitHub doesn't allow accounts under 13. */
 const AGE_RANGE = { min: 13, max: 100 } as const
 
-/** "YYYY-AA-GG" metnini yerel saatte gece yarısına çevirir; saat dilimi günü kaydırmasın. */
+/** Turns a "YYYY-MM-DD" string into local midnight so the time zone can't shift the day. */
 function parseDay(value: string): Date | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   if (!match) return undefined
@@ -21,12 +21,12 @@ function parseDay(value: string): Date | undefined {
 
 const pad = (part: number) => String(part).padStart(2, "0")
 
-/** Takvimde seçilen günü saklanacak "YYYY-AA-GG" biçimine çevirir. */
+/** Turns the day picked in the calendar into the "YYYY-MM-DD" format that gets stored. */
 const formatDay = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
 type BirthDateFieldProps = {
-  /** "YYYY-AA-GG" ya da boş metin. */
+  /** "YYYY-MM-DD" or an empty string. */
   value: string
   onChange: (value: string) => void
   disabled: boolean
@@ -35,8 +35,8 @@ type BirthDateFieldProps = {
 }
 
 /**
- * Doğum tarihi seçici: düğmeye basınca takvim açılır. Başlıktaki ay ve yıl listeleriyle yıllar arasında
- * tek tıkla geçilir; 13 yaşından küçük ve 100 yaşından büyük tarihler seçilemez.
+ * Birth date picker: the button opens a calendar. The month and year lists in the header jump between years
+ * in one click; dates under 13 years old and over 100 years old can't be picked.
  */
 export function BirthDateField({ value, onChange, disabled, describedBy }: BirthDateFieldProps) {
   const [open, setOpen] = useState(false)

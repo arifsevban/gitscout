@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 
 import { STAR_POINTS } from "@/features/scout/constants/star-shape.constants"
 
-/** Holografik paletin yıldız renkleri: lavanta (kartın vurgusu), beyaz, camgöbeği ve pembe. */
+/** Star colors of the holographic palette: lavender (the card's accent), white, cyan and pink. */
 const TONES = {
   accent: "var(--card-accent)",
   white: "#ffffff",
@@ -20,23 +20,23 @@ type StarSpec = {
   tone: Tone
   rotate?: number
   delay: number
-  /** Arka plandaki soluk yıldız; derinlik verir. */
+  /** Faint star in the background; adds depth. */
   faint?: boolean
 }
 
 /**
- * Yıldızların yeri: avatarın iki yanı, puan ile etiketin arası ve üst köşeler. Ad, slogan ve
- * istatistiklerin arkasına düşmez (kartın üst %60'ında kalır).
+ * Star positions: both sides of the avatar, between the score and the label, and the top corners. They don't fall behind the name, slogan and
+ * stats (they stay in the top 60% of the card).
  */
 const STARS: readonly StarSpec[] = [
-  // Sol şerit
+  // Left strip
   { size: 20, top: "31%", left: "4%", tone: "accent", rotate: -12, delay: 260 },
   { size: 8, top: "28%", left: "16%", tone: "white", delay: 520, faint: true },
   { size: 12, top: "40%", left: "13%", tone: "cyan", rotate: 8, delay: 380 },
   { size: 7, top: "46%", left: "4%", tone: "pink", delay: 600, faint: true },
   { size: 15, top: "52%", left: "6%", tone: "white", rotate: -6, delay: 440 },
   { size: 6, top: "58%", left: "15%", tone: "accent", delay: 680, faint: true },
-  // Sağ şerit
+  // Right strip
   { size: 9, top: "15%", right: "27%", tone: "white", delay: 560, faint: true },
   { size: 24, top: "24%", right: "4%", tone: "accent", rotate: 14, delay: 300 },
   { size: 8, top: "22%", right: "17%", tone: "pink", delay: 640 },
@@ -44,12 +44,12 @@ const STARS: readonly StarSpec[] = [
   { size: 7, top: "43%", right: "4%", tone: "white", delay: 700, faint: true },
   { size: 16, top: "49%", right: "6%", tone: "pink", rotate: 10, delay: 360 },
   { size: 6, top: "58%", right: "16%", tone: "accent", delay: 720, faint: true },
-  // Üst orta: puan ile etiketin arası
+  // Top middle: between the score and the label
   { size: 10, top: "8%", left: "40%", tone: "cyan", delay: 480 },
   { size: 6, top: "15%", left: "47%", tone: "white", delay: 660, faint: true },
   { size: 8, top: "19%", left: "36%", tone: "pink", delay: 580, faint: true },
   { size: 13, top: "13%", left: "55%", tone: "accent", rotate: 18, delay: 400 },
-  // Avatarın üst köşeleri
+  // Top corners of the avatar
   { size: 7, top: "24%", left: "27%", tone: "white", delay: 740, faint: true },
   { size: 9, top: "25%", right: "28%", tone: "cyan", delay: 760, faint: true }
 ]
@@ -79,8 +79,8 @@ function Star({ spec }: { spec: StarSpec }) {
 }
 
 /**
- * GitHub Star kartının yıldız gökyüzü: farklı boy ve renkte, bir kısmı soluk yıldızlar avatarın
- * çevresine dağılır. Diğer özel kartların süsleriyle aynı süzülmeyle gelir.
+ * Starry sky of the GitHub Star card: stars of different sizes and colors, some faint, scattered around the
+ * avatar. They float the same way as the decorations of the other special cards.
  */
 export function GithubStarDecorations() {
   return (

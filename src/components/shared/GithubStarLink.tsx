@@ -11,14 +11,14 @@ import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 type GithubStarLinkProps = {
-  /** Analitikte tıklanan yerleşim. */
+  /** Placement that was clicked, for analytics. */
   placement: "hero" | "recap" | "recap_cover" | "profile" | "duel"
   className?: string
 }
 
 /**
- * Sayfa içindeki sakin "GitHub'da Yıldızla ⭐ 55" çağrısı; asıl eylemle yarışmasın diye soluk renkte.
- * Sayı başlıktaki butonla aynı sorgudan gelir; gelene kadar yeri ayrılır, metin kaymaz.
+ * The calm in-page "Star on GitHub ⭐ 55" call; faint in colour so it does not compete with the main action.
+ * The count comes from the same query as the header button; its space is reserved until it arrives, so the text does not shift.
  */
 export function GithubStarLink({ placement, className }: GithubStarLinkProps) {
   const { data: stars } = useQuery(repoStarsQueryOptions())

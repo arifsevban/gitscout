@@ -58,7 +58,7 @@ export async function updateAccountCountry(
   return rows.length > 0
 }
 
-/** Profil bilgileri kayıtları arasında en az bu kadar saniye geçer; art arda yazmayı keser. */
+/** Profile details are saved at least this many seconds apart; throttles back-to-back writes. */
 const PROFILE_UPDATE_INTERVAL_SECONDS = 3
 
 /** Remembers that the owner closed the profile setup box; the first close is kept. */
@@ -108,16 +108,16 @@ export async function setAccountEmailPrefs(
 export type AccountProfileDetails = {
   city?: string | null
   gender?: Gender | null
-  /** Kullanıcı adları, seçilen sırayla; boş dizi kadroyu temizler. */
+  /** Usernames in the chosen order; an empty array clears the squad. */
   dreamTeam?: string[]
   favoriteTeam?: Team | null
   cardFace?: CardFace | null
 }
 
 /**
- * Onaylı hesabın isteğe bağlı profil bilgilerini tek işlemde yazar; yalnızca gönderilen alanlar değişir.
- * Kadro silinip yeniden yazılır. Hesap onaylı değilse ya da kadroda listede olmayan bir oyuncu varsa
- * hiçbir şey yazılmaz: denetimler yazmadan önce yapılır.
+ * Writes a verified account's optional profile details in one operation; only the fields sent change.
+ * The squad is deleted and rewritten. Nothing is written if the account isn't verified or the squad
+ * contains a player not in the list: checks run before any write.
  */
 export async function updateAccountProfileDetails(
   githubId: number,
@@ -125,7 +125,7 @@ export async function updateAccountProfileDetails(
 ): Promise<"ok" | "not-eligible" | "unknown-player" | "rate-limit"> {
   const sql = getDb()
   return sql.begin(async (tx) => {
-    // Satır kilitlenir: aynı anda gelen iki kayıt sırayla işlenir, sıklık sınırı atlanamaz.
+    // Row is locked: two simultaneous saves are processed in turn, so the rate limit can't be bypassed.
     const [account] = z.array(z.object({ recent: z.boolean() })).parse(
       await tx`
           select coalesce(profile_updated_at > now() - make_interval(secs => ${PROFILE_UPDATE_INTERVAL_SECONDS}), false) as recent

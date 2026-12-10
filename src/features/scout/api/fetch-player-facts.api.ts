@@ -16,8 +16,8 @@ import type { ScoutingStage } from "@/features/scout/types/add-player.types"
 import type { CommitSample, PlayerFacts } from "@/features/scout/types/player.types"
 
 /**
- * Bir oyuncunun bütün verisini toplar: profil, sayfalı repolar, aktif repolar ve hesabın açıldığı yıldan bu yana yıllık katkılar.
- * `onStage`, her aşama bittiğinde çağrılır; arayüz beklemeyi gerçek ilerlemeyle gösterir.
+ * Collects all of a player's data: profile, paginated repos, active repos and yearly contributions since the account's opening year.
+ * `onStage` is called as each stage finishes; the UI shows the wait as real progress.
  */
 export async function fetchPlayerFacts(
   login: string,
@@ -91,8 +91,8 @@ export async function fetchPlayerFacts(
 }
 
 /**
- * Yeterli commit payı olan organizasyonlar: Etki'de yıldızların büyük kısmı zaten kullanıcıya
- * yazılan, yani kullanıcının maintainer olduğu yerler. Pay, Etki'deki kuralla aynı hesaplanır.
+ * Organizations with a sufficient commit share: in Impact most stars are on repos the user
+ * wrote to, i.e. places where the user is a maintainer. The share is computed the same way as the rule in Impact.
  */
 function maintainedOrgs(nodes: Record<string, ActiveRepoNode>): string[] {
   const orgs = new Set<string>()
@@ -117,7 +117,7 @@ function maintainedOrgs(nodes: Record<string, ActiveRepoNode>): string[] {
 
 const OFFSET_SAMPLE = 10
 
-/** Son commit'lerin en sık görülen saat farkı; seyahat ya da tek bir sapma sonucu değiştirmez. */
+/** The most common time offset of recent commits; travel or a single outlier doesn't change the result. */
 async function detectUtcOffset(commits: readonly CommitSample[]): Promise<number | null> {
   const sample = commits.filter((commit) => commit.sha && !commit.isMerge).slice(0, OFFSET_SAMPLE)
   const offsets = (
@@ -125,8 +125,8 @@ async function detectUtcOffset(commits: readonly CommitSample[]): Promise<number
   ).filter((offset): offset is number => offset !== null)
   if (offsets.length === 0) return null
 
-  // GitHub arayüzünden yapılan birleştirme ve düzenlemeler her zaman +0000 kaydedilir;
-  // gerçek bir yerel fark görüldüyse o sıfırlar sonucu bozmamalı.
+  // Merges and edits made in the GitHub UI are always recorded as +0000;
+  // if a real local offset was seen, those zeros must not skew the result.
   const local = offsets.filter((offset) => offset !== 0)
   const candidates = local.length > 0 ? local : offsets
 

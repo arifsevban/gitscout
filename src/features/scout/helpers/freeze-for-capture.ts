@@ -1,13 +1,13 @@
-/** SVG parçalarının rengini veren özellikler; görselde çözülmüş değerleriyle yazılır. */
+/** Properties that give color to SVG parts; written with their resolved values in the image. */
 const SVG_PAINT = ["fill", "stroke"] as const
 
 /**
- * Görsel alınırken kartı ekrandaki son haliyle sabitler ve geri almak için bir fonksiyon döner.
- * - Süslerin süzülme animasyonu durdurulur; yoksa kopyada animasyon baştan başlar ve süsler ilk karede,
- *   yani görünmez yakalanır.
- * - SVG parçalarının `fill`/`stroke` değerleri `var(--card-accent)` gibi CSS değişkenleri. Görsel
- *   kütüphanesi SVG'nin iç parçalarına değişkenleri taşımadığı için renk çözülemez ve siyaha düşer;
- *   bu yüzden her parçaya hesaplanmış rengi satır içi yazılır.
+ * Freezes the card in its on-screen state while an image is captured and returns a function to undo it.
+ * - The floating animation of the decorations is stopped; otherwise the copy restarts the animation from the beginning
+ *   and the decorations are captured in the first frame, i.e. invisible.
+ * - The `fill`/`stroke` values of SVG parts are CSS variables like `var(--card-accent)`. The image
+ *   library doesn't carry variables into the inner parts of an SVG, so the color can't be resolved and falls to black;
+ *   that's why the computed color is written inline on each part.
  */
 export function freezeForCapture(node: HTMLElement): () => void {
   node.setAttribute("data-capturing", "")

@@ -22,18 +22,18 @@ const factsRowSchema = z.object({
 
 export const keyOf = (login: string) => login.toLowerCase()
 
-/** Ham veriden puanlar; veri çekildiği andaki haliyle puanlanır, böylece sonuç zamanla kaymaz. */
+/** Scores from raw data; scored as of the time the data was fetched, so results don't drift over time. */
 export function scoreStored(stored: StoredPlayer): ScoredPlayer {
   return scorePlayer(stored, new Date(stored.fetchedAt))
 }
 
 /**
- * Yerel geliştirme canlı veritabanına bağlı. Yereldeki bir formül denemesi canlı puanların üstüne
- * yazmasın diye yeniden puanlama yerelde yalnızca bellekte yapılır, veritabanına yazılmaz.
+ * Local development is connected to the live database. So a local formula experiment doesn't overwrite
+ * live scores, rescoring happens only in memory locally and is not written to the database.
  */
 export const PERSIST_RESCORE = !import.meta.env.DEV
 
-/** Eski formül sürümüyle yazılmış özetleri ham veriden yeniden hesaplar ve tek sorguyla günceller. */
+/** Recomputes summaries written with an old formula version from raw data and updates them in one query. */
 export async function rescore(logins: string[], sql: Sql = getDb()): Promise<ScoredPlayer[]> {
   if (logins.length === 0) return []
   const rows = z
@@ -48,7 +48,7 @@ export async function rescore(logins: string[], sql: Sql = getDb()): Promise<Sco
       facts: row.facts
     })
     if (!parsed.success) {
-      // Biçimi artık uymayan kayıt listeden çıkar; ham veri olduğu gibi saklanır.
+      // A record whose shape no longer fits is dropped from the list; the raw data is kept as is.
       console.error("[db] puanlanamayan kayıt", row.login)
       continue
     }
@@ -67,7 +67,7 @@ export async function rescore(logins: string[], sql: Sql = getDb()): Promise<Sco
   return scored.map(({ player }) => player)
 }
 
-/** Onay hesap tablosundan, ülke `players.country` sütunundan gelir. Puan özetine yazılmaz, her okumada eklenir. */
+/** Verification comes from the account table, country from the `players.country` column. Not written into the score summary; added on every read. */
 export const accountColumnsSchema = z.object({
   verified: z.boolean(),
   claimed_country: z.string().nullable(),
@@ -77,7 +77,7 @@ export const accountColumnsSchema = z.object({
 
 export type AccountColumns = z.infer<typeof accountColumnsSchema>
 
-/** Onay ve veritabanındaki ülke oyuncuya eklenir; yalnızca doluysa alan yazılır ki liste yükü büyümesin. */
+/** Verification and the database country are added to the player; the field is written only when set, so the list payload doesn't grow. */
 export function withAccount<T extends ListPlayer | ScoredPlayer>(
   player: T,
   account: AccountColumns

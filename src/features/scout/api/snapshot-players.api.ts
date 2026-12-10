@@ -20,9 +20,9 @@ type SnapshotResult =
   | { status: "failed" }
 
 /**
- * Zamanı geldiyse bütün oyuncuların puanını ve sırasını geçmişe yazar. Saatlik yenileme işinden çağrılır;
- * tablo boşken (ilk deploy) ve formül sürümü değişince süre beklenmez. Hata yenilemeyi bozmaz: loglanır ve
- * sonuçta bildirilir, bir sonraki çalışmada yeniden denenir.
+ * When due, writes all players' scores and ranks to history. Called from the hourly refresh job;
+ * no waiting when the table is empty (first deploy) and when the formula version changes. An error doesn't break the refresh: it's logged and
+ * reported in the result, and retried on the next run.
  */
 export async function snapshotPlayers(clock: () => number = Date.now): Promise<SnapshotResult> {
   try {

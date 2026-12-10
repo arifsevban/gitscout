@@ -1,17 +1,17 @@
 import { isBirthdayToday } from "@/features/scout/helpers/birthday"
 
-/** Türkiye saati (UTC+3, 2016'dan beri yaz saati yok). Cumhuriyet Bayramı Türkiye'nin gününe göre kutlanır. */
+/** Türkiye time (UTC+3, no daylight saving since 2016). Republic Day is celebrated by Türkiye's day. */
 const TURKEY_OFFSET_MS = 3 * 60 * 60 * 1000
 
 const isMonthDay = (date: Date, month: number, day: number) =>
   date.getUTCMonth() + 1 === month && date.getUTCDate() === day
 
-/** `now` anı Türkiye saatiyle 29 Ekim mi? */
+/** Is the moment `now` 29 October in Türkiye time? */
 export function isRepublicDay(now: Date): boolean {
   return isMonthDay(new Date(now.getTime() + TURKEY_OFFSET_MS), 10, 29)
 }
 
-/** `now` anı (UTC) 31 Ekim mi? Herkes için aynı gün. */
+/** Is the moment `now` (UTC) 31 October? The same day for everyone. */
 export function isHalloween(now: Date): boolean {
   return isMonthDay(now, 10, 31)
 }
@@ -28,7 +28,7 @@ export function isNewYear(now: Date): boolean {
   return (month === 12 && now.getUTCDate() >= NEW_YEAR_FROM_DAY) || isMonthDay(now, 1, 1)
 }
 
-/** `now` anı (UTC) 8 Mart mı? Kadınlar Günü kartı yalnızca cinsiyetini kadın seçenlerde çıkar. */
+/** Is the moment `now` (UTC) 8 March? The Women's Day card appears only for those who chose female as their gender. */
 export function isWomensDay(now: Date): boolean {
   return isMonthDay(now, 3, 8)
 }

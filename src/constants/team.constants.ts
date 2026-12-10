@@ -1,9 +1,9 @@
-/** Takım vitrininde sekme olan ülkeler, gösterilme sırasıyla. Lig adı yerine ülke kullanılır. */
+/** Countries that get a tab in the team showcase, in display order. The country is used instead of the league name. */
 export const TEAM_COUNTRIES = ["turkey", "england", "spain", "germany", "italy", "france"] as const
 
 export type TeamCountry = (typeof TEAM_COUNTRIES)[number]
 
-/** Her ülkenin takımları, vitrinde gösterilme sırasıyla. Kimlikler adreste ve veritabanında kullanılır. */
+/** Each country's teams, in showcase display order. The ids are used in the URL and in the database. */
 export const TEAMS_BY_COUNTRY = {
   turkey: ["galatasaray", "fenerbahce", "besiktas", "trabzonspor", "bursaspor", "goztepe"],
   england: ["arsenal", "chelsea", "liverpool", "manchester-city", "manchester-united", "tottenham"],
@@ -14,8 +14,8 @@ export const TEAMS_BY_COUNTRY = {
 } as const satisfies Record<TeamCountry, readonly string[]>
 
 /**
- * Ayarlarda seçilebilen favori takımlar; boş bırakmak da mümkün. Değerler veritabanı kısıtıyla aynı:
- * yeni takım eklenince kısıt da migration ile güncellenir.
+ * Favourite teams selectable in settings; leaving it empty is also possible. The values match the database constraint:
+ * when a team is added, the constraint is updated with a migration too.
  */
 export const TEAMS = [
   ...TEAMS_BY_COUNTRY.turkey,
@@ -28,7 +28,7 @@ export const TEAMS = [
 
 export type Team = (typeof TEAMS)[number]
 
-/** Kulüp adları her dilde aynı yazılır. */
+/** Club names are written the same in every language. */
 export const TEAM_NAMES = {
   galatasaray: "Galatasaray",
   fenerbahce: "Fenerbahçe",

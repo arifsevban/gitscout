@@ -11,9 +11,9 @@ import {
 describe("isRepublicDay", () => {
   it("Türkiye saatiyle 29 Ekim'dir", () => {
     expect(isRepublicDay(new Date("2026-10-29T12:00:00Z"))).toBe(true)
-    // UTC'de hâlâ 28 Ekim ama Türkiye'de gece yarısı geçti.
+    // Still 28 October in UTC, but midnight has passed in Türkiye.
     expect(isRepublicDay(new Date("2026-10-28T21:30:00Z"))).toBe(true)
-    // UTC'de hâlâ 29 Ekim ama Türkiye'de 30 Ekim oldu.
+    // Still 29 October in UTC, but it became 30 October in Türkiye.
     expect(isRepublicDay(new Date("2026-10-29T21:30:00Z"))).toBe(false)
   })
 })

@@ -3,9 +3,9 @@ import type { Team } from "@/constants/team.constants"
 import type { CreatorId } from "@/features/scout/constants/creator-cards.constants"
 
 /**
- * Kartın özel yüzleri: kutlama kartları belirli bir günde ya da kişiye özel bir günde çıkar; takım kartları
- * kulüp renklerinde, istenince seçilir. GitHub Star kartını herkes
- * önizleyebilir; kalıcı seçim yalnızca GitHub Stars programındakilere açık olacak.
+ * Special faces of the card: celebration cards appear on a specific day or on a day personal to the person; team cards
+ * are in club colors, chosen on request. Anyone can
+ * preview the GitHub Star card; a permanent choice will be open only to those in the GitHub Stars program.
  */
 export type CardOccasion =
   | "birthday"

@@ -56,7 +56,7 @@ export const Route = createFileRoute("/api/cron/refresh")({
         const startedAt = Date.now()
         const hourly = new Date(startedAt).getUTCMinutes() < HOURLY_WINDOW_MINUTES
         const rescore = hourly ? await rescoreOutdatedPlayers() : null
-        // Geçmiş kaydı kısa sürer; yenilemenin süre bütçesini kullanmasın diye önce yazılır.
+        // Saving the history is quick; it is written first so it does not use up the refresh's time budget.
         const snapshot = hourly ? await snapshotPlayers() : null
         // The year's cards are kept before the refresh can change any of them.
         const yearEnd = hourly ? await captureYearEndCards() : null

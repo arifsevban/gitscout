@@ -6,7 +6,7 @@ type LoginPageProps = {
   returnError?: "failed" | "cancelled"
 }
 
-/** Giriş isteğe bağlı: neyi sağladığı, neye gerek olmadığı ve neye erişildiği tek sayfada anlatılır. */
+/** Sign-in is optional: what it provides, what isn't required and what gets accessed are explained on one page. */
 export function LoginPage({ returnError }: LoginPageProps) {
   return (
     <main

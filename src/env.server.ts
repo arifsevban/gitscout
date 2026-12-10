@@ -1,8 +1,8 @@
 import { z } from "zod"
 
 /**
- * Yalnızca sunucuda okunan gizli değişkenler. Bu dosya istemci paketine girmesin diye ayrı tutulur:
- * yalnızca sunucu kodu (`lib/github.ts`, `lib/db.ts`, `lib/supabase-auth.ts`) içe aktarır.
+ * Secret variables read only on the server. This file is kept separate so it stays out of the client bundle:
+ * only server code (`lib/github.ts`, `lib/db.ts`, `lib/supabase-auth.ts`) imports it.
  */
 const serverSecretsSchema = z.object({
   GITHUB_TOKEN: z.string().optional(),
@@ -11,7 +11,7 @@ const serverSecretsSchema = z.object({
   CRON_SECRET: z.string().min(24).optional(),
   // Set by Vercel: production, preview or development.
   VERCEL_ENV: z.string().optional(),
-  // GitHub ile giriş yalnızca Supabase Auth'u OAuth aracısı olarak kullanır; ikisi de yoksa giriş kapalıdır.
+  // GitHub sign-in uses Supabase Auth only as an OAuth broker; if both are missing, sign-in is disabled.
   SUPABASE_URL: z.url().optional(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional()
 })
@@ -27,7 +27,7 @@ const parsed = serverSecretsSchema.safeParse({
 })
 
 if (!parsed.success) {
-  // Değerler loglanmaz; yalnızca hangi alanın hatalı olduğu yazılır.
+  // Values are not logged; only which field is invalid is written.
   console.error("❌ Invalid server env:", Object.keys(z.flattenError(parsed.error).fieldErrors))
   throw new Error("Invalid server environment variables. Check src/env.server.ts")
 }

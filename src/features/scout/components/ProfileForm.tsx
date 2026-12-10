@@ -62,7 +62,7 @@ import type { CardOccasion } from "@/features/scout/types/card-preview.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-/** Radyo gruplarında "seçim yok" değeri: ülkede otomatik, cinsiyette belirtmemek. */
+/** The "no choice" value in radio groups: automatic for country, unspecified for gender. */
 const NONE = "none"
 
 const GENDER_LABELS = {
@@ -75,7 +75,7 @@ const formatDate = (value: string) =>
     new Date(`${value}T00:00:00Z`)
   )
 
-/** Tek istekte kaydedilen isteğe bağlı alanlar. */
+/** Optional fields saved in a single request. */
 const DETAIL_FIELDS = ["city", "gender", "dreamTeam", "favoriteTeam", "cardFace"] as const
 
 /** Each form field's name in the profile analytics. */
@@ -94,7 +94,7 @@ const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringi
 /** The country listed first, above the alphabetical list. */
 const PINNED_COUNTRY: CountryCode = "TR"
 
-/** Yan yana iki alan: dar ekranda alt alta, genişte iki eşit sütun. */
+/** Two fields side by side: stacked on narrow screens, two equal columns on wide ones. */
 const PAIR_CLASS = "grid items-start gap-x-6 gap-y-5 sm:grid-cols-2"
 
 /** The steps, in the order the profile setup asks too: the team first, as it changes the card at once. */
@@ -122,15 +122,15 @@ const STEP_TITLES = {
 
 type ProfileFormProps = {
   form: UseFormReturn<ProfileFormInput, unknown, ProfileFormValues>
-  /** Kişinin kendi kullanıcı adı; rüya takımına kendini ekleyemez. */
+  /** The person's own username; they cannot add themselves to their dream team. */
   login: string
   /** The country the saved card shows, read from the GitHub location when none was chosen. */
   cardCountry?: CountryCode
-  /** Kart önizlemesinin gösterdiği özel kart; `null` gerçek kart. */
+  /** The special card the card preview shows; `null` is the real card. */
   cardPreview?: CardOccasion | null
-  /** Kadın seçimi kalkınca Kadınlar Günü önizlemesinden gerçek karta dönmek için. */
+  /** To switch from the Women's Day preview back to the real card when the female selection is cleared. */
   onCardPreviewChange?: (occasion: CardOccasion | null) => void
-  /** Buton çubuğunun soluna gelen içerik; dar ekranda kart önizlemesini açan buton. */
+  /** Content placed left of the button bar; on narrow screens the button that opens the card preview. */
   footerStart?: ReactNode
 }
 
@@ -152,7 +152,7 @@ export function ProfileForm({
   const updateDetails = useUpdateProfileDetails()
   const masks = useViraMask(form, PROFILE_MASKS)
   const { isDirty, isSubmitting, errors, defaultValues } = useFormState({ control: form.control })
-  // Kalıcı kart seçimi formdaki (henüz kaydedilmemiş) favori takımı bilir.
+  // The permanent card choice knows the form's (not yet saved) favorite team.
   const draft = useWatch({ control: form.control })
 
   // The meter and the ticks follow what is saved, so an unsaved pick never reads as done.
@@ -178,7 +178,7 @@ export function ProfileForm({
   // A dirty form with every step closed still needs a way to save: the bar.
   const barSaves = isDirty && openSteps.length === 0
 
-  /** Değişen alanları sırayla kaydeder; başarısız adımda durur. `true` hepsi kaydedildiyse. */
+  /** Saves the changed fields in order and stops at a failed step. `true` if all were saved. */
   const persist = async (values: ProfileFormValues): Promise<boolean> => {
     const defaults = form.formState.defaultValues ?? {}
     const changed = <TKey extends keyof ProfileFormValues>(key: TKey) =>
@@ -225,7 +225,7 @@ export function ProfileForm({
         await withRateLimitRetry(step.run)
       } catch (error) {
         reportError(error, "Could not save the profile")
-        // Hata formda gösterilir. Ondan önce kaydedilen adımlar artık "değişmemiş" sayılır.
+        // The error is shown in the form. Steps saved before it now count as "unchanged".
         form.setError("root.server", { message: step.error })
         return false
       }
@@ -298,11 +298,11 @@ export function ProfileForm({
                 value={field.value}
                 onChange={(next) => {
                   field.onChange(next)
-                  // Takım kartı önizleniyorsa yeni takımın kartına geçilir; takım kalkınca gerçek karta dönülür.
+                  // If a team card is being previewed, it switches to the new team's card; when the team is cleared it returns to the real card.
                   if (cardPreview && TEAMS.some((team) => team === cardPreview)) {
                     onCardPreviewChange?.(next)
                   }
-                  // Takım kaldırılınca kalıcı takım kartı seçimi de gerçek karta döner.
+                  // When the team is removed, the permanent team card choice also reverts to the real card.
                   if (!next && form.getValues("cardFace") === "team") {
                     form.setValue("cardFace", null, { shouldDirty: true })
                   }
@@ -329,7 +329,7 @@ export function ProfileForm({
                 githubStar={isGithubStar(login)}
                 onChange={(next) => {
                   field.onChange(next)
-                  // Seçilen kalıcı yüz soldaki önizlemede hemen görünür.
+                  // The chosen permanent face shows right away in the preview on the left.
                   const preview = next === "team" ? (draft.favoriteTeam ?? null) : next
                   onCardPreviewChange?.(preview)
                 }}
@@ -396,7 +396,7 @@ export function ProfileForm({
                 onValueChange={(value) => {
                   const next = GENDERS.find((gender) => gender === value) ?? null
                   field.onChange(next)
-                  // Kadınlar Günü kartı yalnızca kadın seçiliyken önizlenir; seçim değişince gerçek karta dönülür.
+                  // The Women's Day card is previewed only while female is selected; it returns to the real card when the selection changes.
                   if (next !== "female" && cardPreview === "womens-day") {
                     onCardPreviewChange?.(null)
                   }
@@ -471,7 +471,7 @@ export function ProfileForm({
       noValidate
       onSubmit={onSubmit}
       aria-labelledby="profile-heading"
-      // Dar ekranda alt boşluğu yapışık çubuk verir; form da verirse butonların altı üstünden geniş kalır.
+      // On narrow screens the sticky bar supplies the bottom spacing; if the form adds it too, the space below the buttons ends up larger than above.
       className="surface flex flex-col"
     >
       <div className="flex flex-col gap-3 p-4">
