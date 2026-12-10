@@ -4,7 +4,9 @@ import { ogImageMeta, pageMeta } from "@/config/seo.config"
 import { siteConfig } from "@/config/site.config"
 
 import { leagueQueryOptions } from "@/features/scout/api/league.queries"
+import { LeagueNotFound } from "@/features/scout/components/LeagueNotFound"
 import { LeaguePage } from "@/features/scout/components/LeaguePage"
+import { LeaguePageSkeleton } from "@/features/scout/components/LeaguePageSkeleton"
 import { dayStamp, ogVersion } from "@/features/scout/helpers/og-version"
 import * as m from "@/paraglide/messages.js"
 
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/{-$lang}/league/$code")({
       { name: "referrer", content: "same-origin" }
     ]
   }),
+  pendingComponent: LeaguePageSkeleton,
+  notFoundComponent: LeagueNotFound,
   component: LeagueRoute
 })
 

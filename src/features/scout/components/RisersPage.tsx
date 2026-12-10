@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { getRouteApi, Link } from "@tanstack/react-router"
-import { BadgeCheck } from "lucide-react"
+import { getRouteApi, Link, useRouterState } from "@tanstack/react-router"
+import { BadgeCheck, LoaderCircle } from "lucide-react"
+import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -41,6 +42,8 @@ export function RisersPage() {
   const { week } = routeApi.useSearch()
   const navigate = routeApi.useNavigate()
   const { data } = useSuspenseQuery(risersQueryOptions(week))
+  // The old month stays on screen while the picked one loads, so it fades and the picker shows it is working.
+  const switching = useRouterState({ select: (state) => state.status === "pending" })
   const locale = getLocale()
   const items = data.weeks.map((option) => ({ value: option.id, label: weekLabel(option, locale) }))
   const [newest] = data.weeks
@@ -82,112 +85,130 @@ export function RisersPage() {
           ) : null}
         </div>
         {showPicker ? (
-          <Select
-            items={items}
-            value={data.week}
-            onValueChange={(value) => {
-              if (typeof value !== "string") return
-              // The newest month is the page's own address, so it has no parameter.
-              void navigate({
-                search: { week: value === newest?.id ? undefined : value },
-                resetScroll: false
-              })
-            }}
-          >
-            <SelectTrigger aria-label={m.risers_week_label()} className="min-w-56">
-              <SelectValue />
-            </SelectTrigger>
-            {/* Opens below the trigger like a menu, instead of laying the chosen month over it. */}
-            <SelectContent alignItemWithTrigger={false} align="start">
-              {upcoming ? (
-                <SelectItem value="upcoming" disabled>
-                  {upcoming}
-                </SelectItem>
-              ) : null}
-              {items.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-3">
+            <Select
+              items={items}
+              value={data.week}
+              onValueChange={(value) => {
+                if (typeof value !== "string") return
+                // The newest month is the page's own address, so it has no parameter.
+                void navigate({
+                  search: { week: value === newest?.id ? undefined : value },
+                  resetScroll: false
+                })
+              }}
+            >
+              <SelectTrigger aria-label={m.risers_week_label()} className="min-w-56">
+                <SelectValue />
+              </SelectTrigger>
+              {/* Opens below the trigger like a menu, instead of laying the chosen month over it. */}
+              <SelectContent alignItemWithTrigger={false} align="start">
+                {upcoming ? (
+                  <SelectItem value="upcoming" disabled>
+                    {upcoming}
+                  </SelectItem>
+                ) : null}
+                {items.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {switching ? (
+              <>
+                <LoaderCircle
+                  aria-hidden
+                  className="size-4 text-muted-foreground motion-safe:animate-spin"
+                />
+                <span role="status" className="sr-only">
+                  {m.page_loading()}
+                </span>
+              </>
+            ) : null}
+          </div>
         ) : null}
         {data.fallback ? (
           <p className="text-sm text-muted-foreground">{m.risers_fallback()}</p>
         ) : null}
       </PageHeader>
 
-      {liveSince ? (
-        // A side note to the monthly list, not a list of its own: the monthly list counts everyone.
-        <section
-          className="flex flex-col gap-4 rounded-xl border bg-muted/40 p-4"
-          aria-labelledby="risers-live"
-        >
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <BadgeCheck aria-hidden className="size-4 shrink-0 text-verified" />
-              <h2 id="risers-live" className="text-sm font-semibold">
-                {m.risers_live_title()}
-              </h2>
-              {data.live.entries.length > 0 ? (
-                <span className="text-sm text-muted-foreground">
-                  {m.risers_group_count({ count: number(data.live.entries.length) })}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-sm text-balance text-muted-foreground">
-              {m.risers_live_lead({ date: snapshotDate(liveSince, locale) })}{" "}
-              <Link
-                to="/{-$lang}/login"
-                params={{ lang: getLangParam() }}
-                className="font-medium text-foreground underline underline-offset-4"
-              >
-                {m.risers_live_cta()}
-              </Link>
-            </p>
-          </div>
-          {data.live.entries.length > 0 ? (
-            <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
-              {data.live.entries.map((entry) => (
-                <li key={entry.player.login} className="flex flex-col gap-1.5">
-                  <RiserItem {...entry} />
-                </li>
-              ))}
-            </ol>
-          ) : null}
-        </section>
-      ) : null}
-
-      {data.entries.length === 0 ? (
-        <p className="text-muted-foreground">{m.risers_empty()}</p>
-      ) : (
-        groupRisers(data.entries).map((group) => (
+      <div
+        aria-busy={switching}
+        className={cn("flex flex-col gap-10 transition-opacity", switching && "opacity-50")}
+      >
+        {liveSince ? (
+          // A side note to the monthly list, not a list of its own: the monthly list counts everyone.
           <section
-            key={group.min}
-            className="flex flex-col gap-4"
-            aria-labelledby={`risers-${group.min}`}
+            className="flex flex-col gap-4 rounded-xl border bg-muted/40 p-4"
+            aria-labelledby="risers-live"
           >
-            <div className="flex items-baseline gap-3">
-              <h2
-                id={`risers-${group.min}`}
-                className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400"
-              >
-                {groupTitle(group)}
-              </h2>
-              <span className="text-sm text-muted-foreground">
-                {m.risers_group_count({ count: number(group.entries.length) })}
-              </span>
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2">
+                <BadgeCheck aria-hidden className="size-4 shrink-0 text-verified" />
+                <h2 id="risers-live" className="text-sm font-semibold">
+                  {m.risers_live_title()}
+                </h2>
+                {data.live.entries.length > 0 ? (
+                  <span className="text-sm text-muted-foreground">
+                    {m.risers_group_count({ count: number(data.live.entries.length) })}
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-sm text-balance text-muted-foreground">
+                {m.risers_live_lead({ date: snapshotDate(liveSince, locale) })}{" "}
+                <Link
+                  to="/{-$lang}/login"
+                  params={{ lang: getLangParam() }}
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  {m.risers_live_cta()}
+                </Link>
+              </p>
             </div>
-            <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
-              {group.entries.map((entry) => (
-                <li key={entry.player.login} className="flex flex-col gap-1.5">
-                  <RiserItem {...entry} />
-                </li>
-              ))}
-            </ol>
+            {data.live.entries.length > 0 ? (
+              <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
+                {data.live.entries.map((entry) => (
+                  <li key={entry.player.login} className="flex flex-col gap-1.5">
+                    <RiserItem {...entry} />
+                  </li>
+                ))}
+              </ol>
+            ) : null}
           </section>
-        ))
-      )}
+        ) : null}
+
+        {data.entries.length === 0 ? (
+          <p className="text-muted-foreground">{m.risers_empty()}</p>
+        ) : (
+          groupRisers(data.entries).map((group) => (
+            <section
+              key={group.min}
+              className="flex flex-col gap-4"
+              aria-labelledby={`risers-${group.min}`}
+            >
+              <div className="flex items-baseline gap-3">
+                <h2
+                  id={`risers-${group.min}`}
+                  className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400"
+                >
+                  {groupTitle(group)}
+                </h2>
+                <span className="text-sm text-muted-foreground">
+                  {m.risers_group_count({ count: number(group.entries.length) })}
+                </span>
+              </div>
+              <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7">
+                {group.entries.map((entry) => (
+                  <li key={entry.player.login} className="flex flex-col gap-1.5">
+                    <RiserItem {...entry} />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        )}
+      </div>
     </main>
   )
 }
