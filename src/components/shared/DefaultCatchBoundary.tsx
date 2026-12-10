@@ -1,5 +1,5 @@
 import type { ErrorComponentProps } from "@tanstack/react-router"
-import { Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router"
+import { Link, rootRouteId, useHydrated, useMatch, useRouter } from "@tanstack/react-router"
 
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -12,6 +12,10 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
     strict: false,
     select: (state) => state.id === rootRouteId
   })
+  // A page opened from a link elsewhere has nowhere on the site to go back to; the server can't tell, so the
+  // first render shows the home link and the browser switches it after hydration.
+  const hydrated = useHydrated()
+  const canGoBack = hydrated && !isRoot && router.history.canGoBack()
 
   console.error(error)
 
@@ -29,17 +33,17 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
       </p>
       <div className="flex gap-3">
         <Button onClick={() => router.invalidate()}>{m.error_retry()}</Button>
-        {isRoot ? (
+        {canGoBack ? (
+          <Button variant="outline" onClick={() => router.history.back()}>
+            {m.error_go_back()}
+          </Button>
+        ) : (
           <Button
             variant="outline"
             nativeButton={false}
             render={<Link to="/{-$lang}" params={{ lang: getLangParam() }} />}
           >
             {m.go_home()}
-          </Button>
-        ) : (
-          <Button variant="outline" onClick={() => window.history.back()}>
-            {m.error_go_back()}
           </Button>
         )}
       </div>
