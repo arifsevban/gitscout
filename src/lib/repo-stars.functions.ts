@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { siteConfig } from "@/config/site.config"
 
+import { cacheServerFnAnswer } from "@/lib/cdn-cache"
 import { githubApi } from "@/lib/github"
 
 /** Yıldız sayısı yavaş değişir; her ziyarette GitHub'a gitmemek için sunucu örneği bu süre önbellekte tutar. */
@@ -19,6 +20,8 @@ let starsCache: { at: number; stars: number } | null = null
  * buton sayısız da çalışır, hata sayfayı bozmamalı.
  */
 export const getRepoStars = createServerFn({ method: "GET" }).handler(async () => {
+  // One answer per CDN region every ten minutes instead of one per visit; the header asks on every page.
+  cacheServerFnAnswer({ maxAgeSeconds: STARS_CACHE_MS / 1000 })
   if (starsCache && Date.now() - starsCache.at < STARS_CACHE_MS) return starsCache.stars
 
   try {

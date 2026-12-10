@@ -2,6 +2,8 @@ import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { z } from "zod"
 
+import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/lib/cdn-cache"
+
 import {
   cachedList,
   cachedPlayers,
@@ -85,6 +87,7 @@ export const getHome = createServerFn({ method: "GET" }).handler(async (): Promi
     world: featuredOrder(players, recentSet, seed).slice(0, HOME_FEATURED_LIMIT),
     tr: featuredOrder(players, recentSet, seed, "TR").slice(0, HOME_FEATURED_LIMIT)
   }
+  cacheServerFnAnswer({ maxAgeSeconds: LIST_ANSWER_SECONDS })
   return {
     top: { world: ranked(players, trends), tr: ranked(turkish, trends) },
     totals: { world: players.length, tr: turkish.length },
@@ -197,6 +200,7 @@ export const getTopHub = createServerFn({ method: "GET" }).handler(async (): Pro
       .sort((a, b) => b.players.length - a.players.length)
       .slice(0, UPCOMING_LIMIT)
       .map(({ players: group, ...rest }) => ({ ...rest, total: group.length }))
+  cacheServerFnAnswer({ maxAgeSeconds: LIST_ANSWER_SECONDS })
   return {
     countries: topEntries(countries),
     languages: topEntries(languages),
