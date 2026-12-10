@@ -62,7 +62,7 @@ export function LeagueRow({ member, max, isViewer }: LeagueRowProps) {
               ) : (
                 <>
                   {points}
-                  <span className="sr-only"> {m.league_points()}</span>
+                  <span className="sr-only"> {m.league_points_label()}</span>
                 </>
               )}
             </span>

@@ -8,7 +8,6 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { SampleCardWithActions } from "@/features/scout/components/SpecialCardSample"
 import { TeamCardShowcase } from "@/features/scout/components/TeamCardShowcase"
@@ -26,8 +25,6 @@ type OccasionInfo = {
   occasion: CardOccasion
   when: string
   who: ReactNode
-  /** A card that does not appear on profiles yet; it can only be previewed in settings. */
-  soon?: boolean
 }
 
 /** Personal card first, then from the ones likely to draw the most interest worldwide and in Türkiye down to the least. Messages are read during render, so they update when the language changes. */
@@ -83,8 +80,7 @@ function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionI
         <>
           {m.special_womens_who()} {settingsLink}
         </>
-      ),
-      soon: true
+      )
     }
   ]
 }
@@ -182,7 +178,7 @@ type OccasionItemProps = {
 }
 
 /** A single special card in the showcase: the sample card, its name, when and to whom it appears. */
-function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionItemProps) {
+function OccasionItem({ info: { occasion, when, who }, sample }: OccasionItemProps) {
   const { icon: Icon, card } = CARD_OCCASIONS[occasion]
   const title = card()
   return (
@@ -192,7 +188,6 @@ function OccasionItem({ info: { occasion, when, who, soon }, sample }: OccasionI
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
           <Icon aria-hidden className="size-4 text-muted-foreground" />
           {title}
-          {soon ? <Badge variant="secondary">{m.special_cards_soon()}</Badge> : null}
         </h2>
         {/* Rows with icons instead of a label column: labels do not break in a narrow column. */}
         <dl className="flex flex-col gap-2 text-sm">
