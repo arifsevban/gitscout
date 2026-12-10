@@ -59,7 +59,7 @@ describe("RecapShareButton", () => {
     const shareUrl = new URL(String(url))
     expect(shareUrl.origin + shareUrl.pathname).toBe("https://wa.me/")
     expect(shareUrl.searchParams.get("text")).toContain("/u/octocat/recap")
-    expect(shareUrl.searchParams.get("text")).toContain("*78 overall*")
+    expect(shareUrl.searchParams.get("text")).toContain("*78 rating*")
     expect([target, features]).toEqual(["_blank", "noopener,noreferrer"])
     expect(trackRecapEventOnce).toHaveBeenCalledWith(
       season.year,

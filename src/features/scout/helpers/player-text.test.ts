@@ -60,7 +60,7 @@ describe("stat & part labels", () => {
     expect(statSummary(SAMPLE_STATS.con.summary)).toContain("200")
     expect(statSummary(SAMPLE_STATS.exp.summary)).toContain("25,000")
 
-    expect(partLabel("act_contributions")).toBe("Contributions (last 12 months)")
+    expect(partLabel("act_contributions")).toBe("Contributions (past year)")
     expect(partLabel("exp_lifetime")).toBe("Total contributions")
   })
 })
