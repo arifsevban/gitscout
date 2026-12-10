@@ -101,11 +101,11 @@ export const CARD_OCCASIONS = {
     wish: m.pixel_wish,
     card: m.pixel_card
   },
-  brick: {
+  lego: {
     icon: Blocks,
-    chip: m.brick_chip,
-    wish: m.brick_wish,
-    card: m.brick_card
+    chip: m.lego_chip,
+    wish: m.lego_wish,
+    card: m.lego_card
   },
   galatasaray: teamCard("galatasaray", m.team_wish_galatasaray),
   fenerbahce: teamCard("fenerbahce", m.team_wish_fenerbahce),

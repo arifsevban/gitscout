@@ -22,7 +22,7 @@ type CardFaceFieldProps = {
 
 /**
  * The permanent card shown by default on the profile: the real card, the team card, (only for GitHub Stars) the
- * GitHub Star card, or the pixel or brick card. Rankings and duels always use the real card.
+ * GitHub Star card, or the pixel or LEGO card. Rankings and duels always use the real card.
  */
 export function CardFaceField({ value, onChange, team, githubStar, disabled }: CardFaceFieldProps) {
   return (
@@ -55,8 +55,8 @@ export function CardFaceField({ value, onChange, team, githubStar, disabled }: C
         {m.card_face_pixel()}
       </Label>
       <Label className="flex items-center gap-2 text-sm font-normal">
-        <RadioGroupItem value="brick" />
-        {m.card_face_brick()}
+        <RadioGroupItem value="lego" />
+        {m.card_face_lego()}
       </Label>
     </RadioGroup>
   )

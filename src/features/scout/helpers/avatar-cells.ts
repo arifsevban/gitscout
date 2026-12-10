@@ -1,5 +1,5 @@
 /**
- * Turns a profile photo into a few big flat cells for the pixel and brick cards. Runs in the browser only: it reads
+ * Turns a profile photo into a few big flat cells for the pixel and LEGO cards. Runs in the browser only: it reads
  * the photo through a canvas, so the server never renders an image.
  */
 

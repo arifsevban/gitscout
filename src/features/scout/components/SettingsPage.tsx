@@ -168,7 +168,7 @@ function SettingsContent({
       ? favoriteTeam
       : eligible && cardFace === "github-star" && isGithubStar(login)
         ? "github-star"
-        : eligible && (cardFace === "pixel" || cardFace === "brick")
+        : eligible && (cardFace === "pixel" || cardFace === "lego")
           ? cardFace
           : "real"
   const [flip, setFlip] = useState<{ turns: number; faces: [CardFace, CardFace] }>({
@@ -190,7 +190,7 @@ function SettingsContent({
     "programmers-day",
     "halloween",
     "pixel",
-    "brick",
+    "lego",
     ...(previewPlayer && playerCountry(previewPlayer) === "TR" ? (["republic-day"] as const) : []),
     ...(eligible && genderDraft === "female" ? (["womens-day"] as const) : []),
     ...(eligible && teamDraft ? [teamDraft] : [])

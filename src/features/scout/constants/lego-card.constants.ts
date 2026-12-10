@@ -1,5 +1,5 @@
-/** Colors of the brick card: the classic toy-brick colors on a pale sky. */
-export const BRICK_COLORS = {
+/** Colors of the LEGO card: the classic brick colors on a pale sky. */
+export const LEGO_COLORS = {
   sky: "#dcecf9",
   red: "#c8302b",
   blue: "#2152b5",
@@ -13,12 +13,12 @@ export const BRICK_COLORS = {
 } as const
 
 /** Colors a portrait may be built from; each card keeps only the seven it uses most. */
-export const BRICK_PALETTE = [
-  BRICK_COLORS.white,
-  BRICK_COLORS.red,
-  BRICK_COLORS.blue,
-  BRICK_COLORS.yellow,
-  BRICK_COLORS.green,
+export const LEGO_PALETTE = [
+  LEGO_COLORS.white,
+  LEGO_COLORS.red,
+  LEGO_COLORS.blue,
+  LEGO_COLORS.yellow,
+  LEGO_COLORS.green,
   "#2b2b2b",
   "#454a52",
   "#8a9099",
@@ -35,7 +35,7 @@ export const STUD_W = 10
 export const STUD_H = 5
 
 /** Cells across the portrait, and each cell's size in px. */
-export const BRICK_GRID = 20
+export const LEGO_GRID = 20
 export const MOSAIC_CELL = 12
 
 /** Bricks are at most this many studs long. */

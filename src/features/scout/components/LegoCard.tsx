@@ -3,15 +3,15 @@ import type { CSSProperties, ReactNode, Ref } from "react"
 import { cn } from "cn"
 
 import {
-  BRICK_COLORS,
-  BRICK_GRID,
-  BRICK_PALETTE,
+  LEGO_COLORS,
+  LEGO_GRID,
+  LEGO_PALETTE,
   MAX_BRICK_STUDS,
   MOSAIC_CELL,
   STUD,
   STUD_H,
   STUD_W
-} from "@/features/scout/constants/brick-card.constants"
+} from "@/features/scout/constants/lego-card.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { flatten } from "@/features/scout/helpers/avatar-cells"
 import { rarityLabel, statShort, titleText } from "@/features/scout/helpers/player-text"
@@ -20,7 +20,7 @@ import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
-const C = BRICK_COLORS
+const C = LEGO_COLORS
 
 /** Bold uppercase print, the way bricks are printed. */
 const PRINT = "font-black uppercase"
@@ -109,19 +109,19 @@ function brickRows(colors: (string | null)[], size: number) {
   return rows
 }
 
-type BrickCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
+type LegoCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 
 /**
- * The player built from toy bricks: the photo as a brick mosaic standing on the name brick, stats on small
+ * The player built from LEGO bricks: the photo as a brick mosaic standing on the name brick, stats on small
  * bricks, all on a green baseplate. Drawn only in the browser and only on the profile; previews and badges keep
  * the real card.
  */
-export function BrickCard({ player, ref }: BrickCardProps) {
+export function LegoCard({ player, ref }: LegoCardProps) {
   const locale = getLocale()
-  const avatar = useAvatarCells(player.avatarUrl, BRICK_GRID)
-  const colors = flatten(avatar, BRICK_PALETTE, 7)
+  const avatar = useAvatarCells(player.avatarUrl, LEGO_GRID)
+  const colors = flatten(avatar, LEGO_PALETTE, 7)
   // Lower rows first, so each row above covers the studs underneath it.
-  const rows = brickRows(colors, BRICK_GRID).reverse()
+  const rows = brickRows(colors, LEGO_GRID).reverse()
   const title = titleText(player.title)
 
   return (
@@ -163,7 +163,7 @@ export function BrickCard({ player, ref }: BrickCardProps) {
 
         <div
           className="absolute top-21.5 left-10"
-          style={{ width: BRICK_GRID * MOSAIC_CELL, height: BRICK_GRID * MOSAIC_CELL }}
+          style={{ width: LEGO_GRID * MOSAIC_CELL, height: LEGO_GRID * MOSAIC_CELL }}
         >
           {rows.map((row) =>
             row.runs.map((run) => (

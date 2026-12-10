@@ -25,8 +25,8 @@ describe("style cards", () => {
     expect(container.querySelector('svg[aria-label="@omergulcicek"]')).not.toBeNull()
   })
 
-  it("draws the brick card with the name and stats as text", () => {
-    const { container } = renderWithProviders(<PlayerCard player={player} occasion="brick" />)
+  it("draws the LEGO card with the name and stats as text", () => {
+    const { container } = renderWithProviders(<PlayerCard player={player} occasion="lego" />)
     expect(container.querySelector(".scout-card")).toBeNull()
     expect(container).toHaveTextContent("Ömer Gülçiçek")
     expect(container).toHaveTextContent("@omergulcicek")
