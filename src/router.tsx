@@ -7,6 +7,8 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import type { CardFromState, RecapLandingEntry, RecapStorySource } from "@/schemas/analytics.schema"
 
+import { DefaultCatchBoundary } from "@/components/shared/DefaultCatchBoundary"
+
 import { getContext } from "./providers/root-provider"
 import { routeTree } from "./routeTree.gen"
 
@@ -17,6 +19,8 @@ export function getRouter() {
     routeTree,
     context,
     scrollRestoration: true,
+    // A page's error stays inside the page: without it the error climbs to the root and takes the header and footer.
+    defaultErrorComponent: DefaultCatchBoundary,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     // Virgül sorgu dizesinde güvenli; kodlanmasın ki filtreler `?pos=frontend,backend` diye okunsun.
