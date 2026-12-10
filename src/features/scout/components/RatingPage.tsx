@@ -26,7 +26,7 @@ export function RatingPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.about_stats_title()} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">{m.rating_lead()}</p>
+        <p className="font-mono text-balance text-muted-foreground">{m.rating_lead()}</p>
       </PageHeader>
 
       <div className="flex max-w-3xl flex-col gap-3">

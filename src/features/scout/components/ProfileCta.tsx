@@ -52,7 +52,7 @@ export function ProfileCta({ player }: ProfileCtaProps) {
             {m.cta_title()}
           </h2>
         </div>
-        <p className="-mt-1 text-sm text-pretty text-muted-foreground">
+        <p className="-mt-1 text-sm text-balance text-muted-foreground">
           {m.prompt_your_card_lead()}
         </p>
         <Link

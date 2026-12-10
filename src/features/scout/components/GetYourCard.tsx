@@ -45,7 +45,7 @@ export function GetYourCard({ source, total, rarity, className }: GetYourCardPro
             {m.cta_title()}
           </h2>
         </div>
-        <p className="-mt-1 text-sm text-pretty text-muted-foreground">{m.cta_lead()}</p>
+        <p className="-mt-1 text-sm text-balance text-muted-foreground">{m.cta_lead()}</p>
         <AddPlayerForm source={source} compact />
       </div>
       {/* On a phone the fan sits small in the corner, as on the profile; wider, it gets its own column. */}

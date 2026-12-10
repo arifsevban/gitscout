@@ -41,7 +41,7 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
         <h2 id="mentors-heading" className="text-xl font-semibold">
           {m.profile_mentors_title()}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">
+        <p className="text-sm text-balance text-muted-foreground">
           {mentors.gaps.length > 0
             ? m.profile_mentors_gaps_text({ gaps: gapScores })
             : m.profile_mentors_text()}

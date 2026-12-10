@@ -65,7 +65,7 @@ export function RecapLanding({ entry }: { entry: SeasonEntry }) {
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {own ? m.recap_landing_title_own({ year: SEASON_YEAR }) : m.recap_landing_title()}
           </h1>
-          <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
+          <p className="max-w-xl font-mono text-balance text-muted-foreground sm:text-lg">
             {m.recap_landing_lead()}
           </p>
 

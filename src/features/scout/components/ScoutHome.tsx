@@ -70,7 +70,7 @@ export function ScoutHome() {
           <h1 className="season-share-headline text-5xl text-balance sm:text-6xl lg:text-7xl">
             {m.home_title()}
           </h1>
-          <p className="max-w-xl font-mono text-pretty text-muted-foreground sm:text-lg">
+          <p className="max-w-xl font-mono text-balance text-muted-foreground sm:text-lg">
             {m.home_lead()}
           </p>
           <AddPlayerForm source={cardSource} variant="command" />

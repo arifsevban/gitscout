@@ -47,7 +47,7 @@ export function LeaguesPage() {
     >
       <PageBackdrop />
       <PageHeader title={m.league_board_title()}>
-        <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+        <p className="max-w-prose font-mono text-balance text-muted-foreground">
           {m.league_board_lead()}
         </p>
       </PageHeader>

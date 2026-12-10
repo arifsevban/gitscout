@@ -112,7 +112,7 @@ export function ThanksPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.thanks_title()} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">{m.thanks_lead()}</p>
+        <p className="font-mono text-balance text-muted-foreground">{m.thanks_lead()}</p>
       </PageHeader>
 
       <Section

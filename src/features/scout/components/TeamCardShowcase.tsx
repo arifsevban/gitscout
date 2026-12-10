@@ -92,7 +92,7 @@ export function TeamCardShowcase({ sample, settingsLink }: TeamCardShowcaseProps
         <h2 id="team-cards-heading" className="text-xl font-semibold">
           {m.special_teams_title()}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{m.special_teams_lead()}</p>
+        <p className="text-sm text-balance text-muted-foreground">{m.special_teams_lead()}</p>
       </div>
 
       <div className="grid items-start gap-10 md:grid-cols-[20rem_1fr] xl:grid-cols-[19rem_1fr]">

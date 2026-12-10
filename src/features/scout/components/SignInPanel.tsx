@@ -195,7 +195,7 @@ export function SignInPanel({
 
       <div className="flex flex-col gap-8 self-start">
         <div className="flex flex-col gap-4">
-          <p className="font-mono text-pretty text-muted-foreground">{lead}</p>
+          <p className="font-mono text-balance text-muted-foreground">{lead}</p>
 
           {showError ? (
             <p role="alert" className="text-sm text-destructive">

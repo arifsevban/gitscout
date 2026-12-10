@@ -51,7 +51,7 @@ export function LeaderboardPage() {
       <PageBackdrop />
       <PageHeader title={m.leaderboard_title()}>
         {facets.total > 0 ? (
-          <p className="max-w-prose font-mono text-pretty text-muted-foreground">
+          <p className="max-w-prose font-mono text-balance text-muted-foreground">
             {m.leaderboard_lead({ total: number(facets.total) })}
           </p>
         ) : null}

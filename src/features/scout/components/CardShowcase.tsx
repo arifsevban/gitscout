@@ -50,7 +50,7 @@ export function CardShowcase({ title, lead, links, cards }: CardShowcaseProps) {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={title} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">{lead}</p>
+        <p className="font-mono text-balance text-muted-foreground">{lead}</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">{links}</div>
       </PageHeader>
 
