@@ -91,9 +91,11 @@ describe("playerBadgeResponse", () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8")
-    expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600")
+    expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(
+      "max-age=604800, stale-while-revalidate=86400"
     )
+    expect(response.headers.get("Vercel-Cache-Tag")).toBe("player-octocat")
     const svg = await response.text()
     expect(svg).toContain("88")
   })

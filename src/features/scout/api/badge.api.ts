@@ -1,3 +1,4 @@
+import { badgeCacheHeaders } from "@/features/scout/api/badge-cache"
 import { redirectTo } from "@/features/scout/api/og-image.api"
 import { getBadgePlayer } from "@/features/scout/api/players.functions"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
@@ -32,7 +33,7 @@ export async function playerBadgeResponse(
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
+      ...badgeCacheHeaders(login, entry?.player ?? null)
     }
   })
 }

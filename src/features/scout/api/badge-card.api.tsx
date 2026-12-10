@@ -1,6 +1,7 @@
 import { runWithLocale } from "@/lib/locale-scope"
 import { OG_FONT_FAMILY, renderOgPng } from "@/lib/og-image"
 
+import { badgeCacheHeaders } from "@/features/scout/api/badge-cache"
 import {
   cachedImage,
   drawnCard,
@@ -94,9 +95,9 @@ export async function playerBadgeCardResponse(
     headers: {
       "Content-Type": "image/png",
       "Content-Length": String(png.byteLength),
-      "Cache-Control": complete
-        ? "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
-        : INCOMPLETE_IMAGE_CACHE_CONTROL,
+      ...(complete
+        ? badgeCacheHeaders(login, entry?.player ?? null)
+        : { "Cache-Control": INCOMPLETE_IMAGE_CACHE_CONTROL }),
       ...imageCacheHeader(hit)
     }
   })
