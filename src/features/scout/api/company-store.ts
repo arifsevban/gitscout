@@ -1,7 +1,5 @@
 import { z } from "zod"
 
-import { LEAGUE_DAILY_CAP } from "@/constants/league.constants"
-
 import { getDb } from "@/lib/db"
 
 import { usesSampleData } from "@/env.server"
@@ -25,22 +23,18 @@ export type FriendLeagueRow = {
   members: { githubId: number; login: string; points: number }[]
 }
 
-const pointsSql = (month: string, next: string) => getDb()`
-  coalesce((
-    select sum(least((d ->> 'count')::int, ${LEAGUE_DAILY_CAP}::int))
-    from jsonb_array_elements(p.facts -> 'calendar') d
-    where d ->> 'date' >= ${month} and d ->> 'date' < ${next}
-  ), 0)::int
-`
+/**
+ * This month's points from the calendar saved with the card, read from the `month_points` column the database
+ * keeps from it (capped per day like the league itself), so the boards never open the large `facts`.
+ */
+const pointsSql = (month: string) =>
+  getDb()`coalesce((p.month_points ->> ${month.slice(0, 7)})::int, 0)`
 
 /**
  * Every player whose GitHub profile names a company. Points come from the calendar saved with the card (a week
  * old at most, a day for verified owners), so ranking a whole company costs GitHub nothing.
  */
-export async function getCompanyPlayerRows(
-  month: string,
-  next: string
-): Promise<CompanyPlayerRow[]> {
+export async function getCompanyPlayerRows(month: string): Promise<CompanyPlayerRow[]> {
   if (usesSampleData) return []
   const sql = getDb()
   const rows = z
@@ -54,9 +48,9 @@ export async function getCompanyPlayerRows(
     )
     .parse(
       await sql`
-        select p.github_id, p.login, p.facts ->> 'company' as company, ${pointsSql(month, next)} as points
+        select p.github_id, p.login, p.company, ${pointsSql(month)} as points
         from players p
-        where coalesce(btrim(p.facts ->> 'company'), '') <> ''
+        where coalesce(btrim(p.company), '') <> ''
       `
     )
   return rows.map((row) => ({
@@ -70,7 +64,6 @@ export async function getCompanyPlayerRows(
 /** Friend leagues with at least `minMembers`, scored the same way as companies. */
 export async function getFriendLeagueRows(
   month: string,
-  next: string,
   minMembers: number
 ): Promise<FriendLeagueRow[]> {
   if (usesSampleData) return []
@@ -91,7 +84,7 @@ export async function getFriendLeagueRows(
           jsonb_agg(jsonb_build_object(
             'github_id', m.github_id, 'login', p.login,
             -- The league's own page scores from account_months, refreshed hourly; the calendar only fills gaps.
-            'points', coalesce(am.points, ${pointsSql(month, next)})
+            'points', coalesce(am.points, ${pointsSql(month)})
           )) as members
         from leagues l
         join league_members m on m.code = l.code

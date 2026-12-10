@@ -74,14 +74,11 @@ const dataSchema = z.object({
 
 type CompanyData = z.infer<typeof dataSchema>
 
-const nextMonth = (month: string) => monthStart(new Date(`${month}T00:00:00Z`), 1)
-
 /** Every company league's people this month, small companies kept for their profiles, and the friend leagues. */
 async function loadData(month: string): Promise<CompanyData> {
-  const next = nextMonth(month)
   // One after the other: the pooler connection can't take overlapping queries.
-  const players = await getCompanyPlayerRows(month, next)
-  const friends = await getFriendLeagueRows(month, next, FRIEND_LEAGUE_PUBLIC_MIN)
+  const players = await getCompanyPlayerRows(month)
+  const friends = await getFriendLeagueRows(month, FRIEND_LEAGUE_PUBLIC_MIN)
   const people = Object.fromEntries(
     players.map((player) => [player.login.toLowerCase(), player.company])
   )
@@ -97,19 +94,34 @@ async function loadData(month: string): Promise<CompanyData> {
 let local: CompanyData | null = null
 let loading: Promise<CompanyData> | null = null
 
-const isUsable = (data: CompanyData | null, month: string): data is CompanyData =>
-  data !== null && data.month === month && Date.now() - data.at < DATA_MS
+/** The shared copy outlives its freshness, so a failed read can still fall back to it. */
+const SHARED_TTL_S = 24 * 60 * 60
+const RETRY_MS = 60_000
 
-/** This server's copy, then the shared one, then the database; a new month always reads again. */
+const isUsable = (data: CompanyData, month: string) =>
+  data.month === month && Date.now() - data.at < DATA_MS
+
+/**
+ * This server's copy, then the shared one, then the database; a new month always reads again. When the database
+ * fails, an older copy of the same month is served instead of an error page.
+ */
 const cachedData = createServerOnlyFn(async (): Promise<CompanyData> => {
   const month = monthStart(new Date())
-  if (isUsable(local, month)) return local
+  if (local && isUsable(local, month)) return local
   loading ??= (async () => {
     const shared = usesSampleData ? null : await readShared(SHARED_KEY, dataSchema)
-    if (isUsable(shared, month)) return shared
-    const fresh = await loadData(month)
-    if (!usesSampleData) await writeShared(SHARED_KEY, fresh, DATA_MS / 1000)
-    return fresh
+    if (shared && isUsable(shared, month)) return shared
+    try {
+      const fresh = await loadData(month)
+      if (!usesSampleData) await writeShared(SHARED_KEY, fresh, SHARED_TTL_S)
+      return fresh
+    } catch (error) {
+      const stale = [local, shared].find((data) => data?.month === month)
+      if (!stale) throw new Error("Could not load the company leagues", { cause: error })
+      console.error("[company-leagues] load failed, serving an older copy", error)
+      // Fresh for one more minute on this server only, so a struggling database isn't asked on every request.
+      return { ...stale, at: Date.now() - DATA_MS + RETRY_MS }
+    }
   })().finally(() => {
     loading = null
   })

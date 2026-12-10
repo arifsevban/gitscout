@@ -9,7 +9,10 @@ export const LEAGUE_LIMITS = { members: 20, perAccount: 3 } as const
 /** Members whose avatars stand next to a league in the person's own list. */
 export const LEAGUE_FACES = 5
 
-/** Contributions counted per day: a burst of empty commits can't win a month. */
+/**
+ * Contributions counted per day: a burst of empty commits can't win a month. The database's
+ * `gitscout.calendar_month_points` applies the same cap; change both together.
+ */
 export const LEAGUE_DAILY_CAP = 10
 
 /** A company gets a league once this many people name it on GitHub. */
