@@ -98,7 +98,7 @@ function TopSection({
         <h2 id={headingId} className="text-2xl font-semibold">
           {title}
         </h2>
-        <p className="max-w-2xl text-sm text-pretty text-muted-foreground">{lead}</p>
+        <p className="max-w-2xl text-sm text-balance text-muted-foreground">{lead}</p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (

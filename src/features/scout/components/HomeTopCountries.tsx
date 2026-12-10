@@ -57,7 +57,7 @@ export function HomeTopCountries({ countries, languages }: HomeTopCountriesProps
               </div>
             ) : null}
           </div>
-          <p className="text-sm text-pretty text-muted-foreground">
+          <p className="text-sm text-balance text-muted-foreground">
             {shown === "countries" ? m.home_countries_lead() : m.home_languages_lead()}
           </p>
         </div>

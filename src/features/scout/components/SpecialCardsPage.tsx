@@ -130,7 +130,7 @@ export function SpecialCardsPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.special_cards_title()} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">{m.special_cards_lead()}</p>
+        <p className="font-mono text-balance text-muted-foreground">{m.special_cards_lead()}</p>
         {sample ? (
           <p className="text-sm text-balance text-muted-foreground">
             {own ? m.special_cards_sample_own() : m.special_cards_sample({ name: sample.name })}
@@ -236,7 +236,7 @@ function ShowcaseLink({ to, icon: Icon, title, lead }: ShowcaseLinkProps) {
         <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <span className="flex flex-1 flex-col gap-1">
           <span className="font-medium">{title}</span>
-          <span className="text-sm text-pretty text-muted-foreground">{lead}</span>
+          <span className="text-sm text-balance text-muted-foreground">{lead}</span>
         </span>
         <ArrowRight
           aria-hidden

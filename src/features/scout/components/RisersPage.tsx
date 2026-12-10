@@ -64,7 +64,9 @@ export function RisersPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 overflow-x-clip px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.risers_title()} className="max-w-3xl">
-        <p className="max-w-prose font-mono text-pretty text-muted-foreground">{m.risers_lead()}</p>
+        <p className="max-w-prose font-mono text-balance text-muted-foreground">
+          {m.risers_lead()}
+        </p>
         {/* The shown month on its own line, then the schedule balanced so it doesn't leave one word behind. */}
         <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
           {!showPicker && data.previousAt && data.takenAt ? (

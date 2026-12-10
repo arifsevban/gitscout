@@ -26,7 +26,7 @@ export function DreamTeamSection({ owner, players }: DreamTeamSectionProps) {
         <h2 id="dream-team-heading" className="text-xl font-semibold">
           {m.dream_team_title()}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">
+        <p className="text-sm text-balance text-muted-foreground">
           {m.dream_team_lead({ name: owner.name })}
         </p>
       </div>

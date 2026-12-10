@@ -86,7 +86,7 @@ export function AboutPage() {
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
       <PageHeader title={m.about_title()} className="max-w-3xl">
-        <p className="font-mono text-pretty text-muted-foreground">
+        <p className="font-mono text-balance text-muted-foreground">
           <RichInlineText text={m.about_lead()} />
         </p>
       </PageHeader>

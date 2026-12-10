@@ -159,7 +159,7 @@ export function RecapCover({ report, onWatch, shareInput }: RecapCoverProps) {
           <h2 id="recap-cover-download" className="season-share-headline text-3xl sm:text-5xl">
             {m.recap_cover_download_title()}
           </h2>
-          <p className="text-pretty text-muted-foreground sm:text-lg">
+          <p className="text-balance text-muted-foreground sm:text-lg">
             {m.recap_cover_download_lead()}
           </p>
         </header>

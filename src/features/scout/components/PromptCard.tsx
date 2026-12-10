@@ -61,7 +61,7 @@ export function PromptCard({
           </span>
           {title}
         </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{text}</p>
+        <p className="text-sm text-balance text-muted-foreground">{text}</p>
       </div>
       <div className="mt-auto flex">{children}</div>
     </section>

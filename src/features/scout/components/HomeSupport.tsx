@@ -25,7 +25,7 @@ export function HomeSupport() {
         <h2 id="home-support-heading" className="text-xl font-semibold">
           {m.home_support_title()}
         </h2>
-        <p className="text-pretty text-muted-foreground">{m.home_support_lead()}</p>
+        <p className="text-balance text-muted-foreground">{m.home_support_lead()}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
           <BuyMeACoffeeButton placement="home" />
           <Link
