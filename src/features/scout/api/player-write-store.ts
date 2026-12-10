@@ -134,7 +134,7 @@ export async function getLastRefreshAt(): Promise<Date | null> {
   return row?.at ?? null
 }
 
-/* ---------- Puan ve sıra geçmişi (yalnızca gitscout_refresher rolüyle) ---------- */
+/* ---------- Score and rank history (only with the gitscout_refresher role) ---------- */
 
 /** Son turun anı ve formül sürümü; tablo boşsa `null`. */
 export async function getLatestSnapshot(): Promise<{ takenAt: Date; scoreVersion: number } | null> {
