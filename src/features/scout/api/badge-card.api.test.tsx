@@ -105,9 +105,11 @@ describe("playerBadgeCardResponse", () => {
     expect(requestedSize).toBe("280")
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
-    expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400"
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=3600")
+    expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(
+      "max-age=604800, stale-while-revalidate=86400"
     )
+    expect(response.headers.get("Vercel-Cache-Tag")).toBe("player-octocat")
     expect(renderOgPng).toHaveBeenCalledWith(expect.anything(), {
       ...BADGE_CARD_SIZES.full,
       scale: 2
