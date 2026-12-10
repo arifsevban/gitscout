@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { siteConfig } from "@/config/site.config"
 
+import { cacheServerFnAnswer } from "@/lib/cdn-cache"
 import { githubApi } from "@/lib/github"
 
 /** The star count changes slowly; the server instance caches it for this long to avoid calling GitHub on every visit. */
@@ -19,6 +20,8 @@ let starsCache: { at: number; stars: number } | null = null
  * the button works without a count, and an error must not break the page.
  */
 export const getRepoStars = createServerFn({ method: "GET" }).handler(async () => {
+  // One answer per CDN region every ten minutes instead of one per visit; the header asks on every page.
+  cacheServerFnAnswer({ maxAgeSeconds: STARS_CACHE_MS / 1000 })
   if (starsCache && Date.now() - starsCache.at < STARS_CACHE_MS) return starsCache.stars
 
   try {

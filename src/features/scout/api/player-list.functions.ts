@@ -1,6 +1,8 @@
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { z } from "zod"
 
+import { cacheServerFnAnswer, LIST_ANSWER_SECONDS } from "@/lib/cdn-cache"
+
 import {
   cachedList,
   cachedPlayers,
@@ -81,6 +83,7 @@ export const getLeaderboardSlice = createServerFn({ method: "GET" })
             await cachedRankBaseline()
           )
         : null
+      cacheServerFnAnswer({ maxAgeSeconds: LIST_ANSWER_SECONDS })
       return {
         slice: {
           ...slice,
@@ -129,6 +132,7 @@ export const searchPlayers = createServerFn({ method: "GET" })
       if (excluded.has(player.login.toLowerCase())) continue
       if (matchesPlayer(player, data.q, data.locale)) results.push(player)
     }
+    cacheServerFnAnswer({ maxAgeSeconds: LIST_ANSWER_SECONDS })
     return results
   })
 

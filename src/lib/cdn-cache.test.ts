@@ -1,7 +1,13 @@
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server"
 import { dangerouslyDeleteByTag, invalidateByTag } from "@vercel/functions"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { playerCacheTag, purgePlayerPages } from "@/lib/cdn-cache"
+import { cacheServerFnAnswer, playerCacheTag, purgePlayerPages } from "@/lib/cdn-cache"
+
+vi.mock("@tanstack/react-start/server", () => ({
+  getRequest: vi.fn(),
+  setResponseHeader: vi.fn()
+}))
 
 vi.mock("@vercel/functions", () => ({
   dangerouslyDeleteByTag: vi.fn(async () => {}),
@@ -50,5 +56,34 @@ describe("purgePlayerPages", () => {
     await expect(purgePlayerPages(["ada"], "refresh")).resolves.toBeUndefined()
     expect(error).toHaveBeenCalledOnce()
     error.mockRestore()
+  })
+})
+
+describe("cacheServerFnAnswer", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  const requestWith = (headers: Record<string, string>) =>
+    vi
+      .mocked(getRequest)
+      .mockReturnValue(new Request("https://gitscout.io/_serverFn/x", { headers }))
+
+  it("lets the CDN keep the app's own RPC answer, with its tags", () => {
+    requestWith({ "x-tsr-serverfn": "true" })
+
+    cacheServerFnAnswer({ maxAgeSeconds: 600, tags: ["player-ada"] })
+
+    expect(setResponseHeader).toHaveBeenCalledWith(
+      "Vercel-CDN-Cache-Control",
+      "max-age=600, stale-while-revalidate=86400"
+    )
+    expect(setResponseHeader).toHaveBeenCalledWith("Vercel-Cache-Tag", "player-ada")
+  })
+
+  it("leaves server rendering and other callers alone", () => {
+    requestWith({})
+
+    cacheServerFnAnswer({ maxAgeSeconds: 600 })
+
+    expect(setResponseHeader).not.toHaveBeenCalled()
   })
 })

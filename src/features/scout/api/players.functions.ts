@@ -2,6 +2,9 @@ import { notFound } from "@tanstack/react-router"
 import { createServerFn, createServerOnlyFn } from "@tanstack/react-start"
 import { z } from "zod"
 
+import { cacheServerFnAnswer } from "@/lib/cdn-cache"
+import { pageCachePolicy } from "@/helpers/cacheable-page"
+
 import {
   cachedLanguageMixes,
   cachedList,
@@ -88,6 +91,9 @@ export const getPlayer = createServerFn({ method: "GET" })
     const card = entry ?? toListPlayer(player)
     const mentors = seasonMentors(card, all, mixes)
     const pool = benchmarkPool(player, all)
+    // Kept and purged with the profile page itself: a refresh or an owner's edit takes both out by tag.
+    const policy = pageCachePolicy(`/u/${username.data}`)
+    if (policy) cacheServerFnAnswer(policy)
     return {
       ...player,
       ranking: computeRanking(player, all),
