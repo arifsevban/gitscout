@@ -1,4 +1,10 @@
 import { BADGE_SIGNATURE, CODE_BADGE_WIDTHS } from "@/features/scout/constants/badge.constants"
+import {
+  CODE_DIALECTS,
+  CODE_THEME,
+  DEFAULT_CODE_DIALECT
+} from "@/features/scout/constants/code-badge.constants"
+import type { CodeDialect, CodeToken } from "@/features/scout/constants/code-badge.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { escapeXml } from "@/features/scout/helpers/badge-svg"
 import { statShort, titleText } from "@/features/scout/helpers/player-text"
@@ -6,21 +12,7 @@ import type { BadgeLocale, CodeBadgeSize } from "@/features/scout/schemas/badge.
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
-/** Dracula, the editor theme the badge is drawn in. */
-const THEME = {
-  bg: "#282a36",
-  bar: "#21222c",
-  line: "#44475a",
-  comment: "#6272a4",
-  fg: "#f8f8f2",
-  cyan: "#8be9fd",
-  green: "#50fa7b",
-  pink: "#ff79c6",
-  purple: "#bd93f9",
-  yellow: "#f1fa8c",
-  red: "#ff5555",
-  orange: "#ffb86c"
-} as const
+const THEME = CODE_THEME
 
 const TIER_NAMES = {
   icon: m.badge_tier_icon,
@@ -45,11 +37,10 @@ const CODE_X = 40
  */
 const LINE_CHARS = Math.floor((WIDTH - CODE_X - 14) / (FONT_SIZE * 0.6))
 
-type Token = readonly [text: string, color: string]
+type Token = CodeToken
 type Line = { tokens: Token[]; current?: boolean }
 
 const plain = (text: string): Token => [text, THEME.fg]
-const key = (text: string): Token => [text, THEME.green]
 const num = (value: number): Token => [String(value), THEME.purple]
 const comment = (text: string): Token => [text, THEME.comment]
 
@@ -59,51 +50,69 @@ function fit(text: string, max: number): string {
   return chars.length > max ? `${chars.slice(0, Math.max(0, max - 1)).join("")}…` : text
 }
 
-/** A quoted string value and its trailing comma, keeping the whole line inside `LINE_CHARS`. */
-function str(text: string, used: number): Token[] {
-  return [[`"${fit(text, LINE_CHARS - used - 3)}"`, THEME.yellow], plain(",")]
-}
+const textLength = (tokens: Token[]) =>
+  tokens.reduce((sum, [text]) => sum + Array.from(text).length, 0)
 
 type CodeBadgePlayer = Pick<
   ListPlayer,
-  "login" | "name" | "position" | "ovr" | "rarity" | "stats" | "title"
+  "login" | "name" | "position" | "ovr" | "rarity" | "stats" | "title" | "languages" | "topLanguage"
 >
 
-function playerLines(player: CodeBadgePlayer, locale: BadgeLocale): Line[] {
+/** The player's main language decides how the snippet is written; TypeScript when it is unknown or not drawn. */
+export function codeDialect(player: Pick<ListPlayer, "languages" | "topLanguage">): CodeDialect {
+  const language = player.languages?.[0] ?? player.topLanguage
+  return (language ? CODE_DIALECTS[language] : undefined) ?? DEFAULT_CODE_DIALECT
+}
+
+function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: BadgeLocale): Line[] {
   const options = { locale }
+  const { quote } = dialect
+  const key = (name: string) => dialect.key(name, locale)
+  // A string field keeps the whole line inside `LINE_CHARS`; the empty value measures what surrounds it.
+  const text = (name: string, value: string): Token[] => {
+    const room = LINE_CHARS - textLength(dialect.field(key(name), [])) - 2
+    return dialect.field(key(name), [[`${quote}${fit(value, room)}${quote}`, THEME.yellow]])
+  }
   // Stat names become keys, so they are lowercase in the badge's own language.
-  const stat = (index: number): Token[] => {
-    const statKey = STAT_ORDER[index]
-    if (!statKey) return []
-    return [
-      key(statShort(statKey, locale).toLocaleLowerCase(locale)),
-      plain(": "),
-      num(player.stats[statKey].value),
-      plain(index % 3 === 2 ? "," : ", ")
-    ]
+  const stats = STAT_ORDER.map((statKey) =>
+    dialect.stat(key(statShort(statKey, locale).toLocaleLowerCase(locale)), [
+      num(player.stats[statKey].value)
+    ])
+  )
+  const rows: Line[] = []
+  for (let index = 0; index < stats.length; index += dialect.statsPerRow) {
+    const row = stats.slice(index, index + dialect.statsPerRow)
+    const tokens: Token[] = [plain(dialect.statIndent)]
+    row.forEach((stat, position) => {
+      tokens.push(...stat)
+      if (dialect.statSeparator) {
+        tokens.push(plain(position === row.length - 1 ? "," : dialect.statSeparator))
+      }
+    })
+    rows.push({ tokens })
   }
   return [
-    { tokens: [["const ", THEME.pink], plain("dev = {")] },
-    { tokens: [plain("  "), key("name"), plain(": "), ...str(player.name, 9)] },
-    { tokens: [plain("  "), key("login"), plain(": "), ...str(player.login, 10)] },
-    { tokens: [plain("  "), key("role"), plain(": "), ...str(player.position, 9)] },
+    { tokens: dialect.open },
+    { tokens: text("name", player.name) },
+    { tokens: text("login", player.login) },
+    { tokens: text("role", player.position) },
     {
       tokens: [
-        plain("  "),
-        key("ovr"),
-        plain(": "),
-        num(player.ovr),
-        plain(", "),
-        comment(`// ${TIER_NAMES[player.rarity]({}, options)}`)
+        ...dialect.field(key("ovr"), [num(player.ovr)]),
+        plain(" "),
+        comment(`${dialect.comment} ${TIER_NAMES[player.rarity]({}, options)}`)
       ],
       current: true
     },
-    { tokens: [plain("  "), key("stats"), plain(": {")] },
-    { tokens: [plain("    "), ...stat(0), ...stat(1), ...stat(2)] },
-    { tokens: [plain("    "), ...stat(3), ...stat(4), ...stat(5)] },
-    { tokens: [plain("  },")] },
-    { tokens: [plain("}")] },
-    { tokens: [comment(`// ${fit(titleText(player.title, locale), LINE_CHARS - 3)}`)] }
+    ...(dialect.statsOpen ? [{ tokens: dialect.statsOpen }] : []),
+    ...rows,
+    ...(dialect.statsClose ? [{ tokens: dialect.statsClose }] : []),
+    { tokens: dialect.close },
+    {
+      tokens: [
+        comment(`${dialect.comment} ${fit(titleText(player.title, locale), LINE_CHARS - 3)}`)
+      ]
+    }
   ]
 }
 
@@ -117,11 +126,13 @@ function unrankedLines(locale: BadgeLocale): Line[] {
 function renderCodeSvg({
   lines,
   file,
+  dialect,
   title,
   size
 }: {
   lines: Line[]
   file: string
+  dialect: CodeDialect
   title: string
   size: CodeBadgeSize
 }): string {
@@ -152,7 +163,7 @@ function renderCodeSvg({
     )
     .join("")
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${THEME.cyan}" font-weight="700">TS</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><text x="12" y="${statusY + 15}" font-size="11" font-weight="700" fill="${THEME.bar}">main</text><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">TypeScript · ${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${dialect.tagColor}" font-weight="700">${escapeXml(dialect.tag)}</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><text x="12" y="${statusY + 15}" font-size="11" font-weight="700" fill="${THEME.bar}">main</text><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">${escapeXml(dialect.label)} · ${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
 }
 
 type CodeBadgeOptions = { size?: CodeBadgeSize; locale?: BadgeLocale }
@@ -166,9 +177,11 @@ export function codeBadgeSvg(
   { size = "medium", locale = "en" }: CodeBadgeOptions = {}
 ): string {
   const options = { locale }
+  const dialect = codeDialect(player)
   return renderCodeSvg({
-    lines: playerLines(player, locale),
-    file: `${fit(player.login, 30)}.ts`,
+    lines: playerLines(player, dialect, locale),
+    file: `${fit(player.login, 30)}.${dialect.ext}`,
+    dialect,
     title: `${m.badge_label({}, options)}: ${m.badge_value({ ovr: player.ovr, tier: TIER_NAMES[player.rarity]({}, options) }, options)}`,
     size
   })
@@ -183,6 +196,7 @@ export function unrankedCodeBadgeSvg({
   return renderCodeSvg({
     lines: unrankedLines(locale),
     file: "dev.ts",
+    dialect: DEFAULT_CODE_DIALECT,
     title: `${m.badge_label({}, options)}: ${m.badge_not_ranked({}, options)}`,
     size
   })

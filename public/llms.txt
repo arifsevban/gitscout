@@ -34,7 +34,7 @@ Full:
 
 ### Code badge
 
-The badge also comes as a code snippet: the player drawn as a TypeScript object in a dark editor (SVG). Use it only when the user asks for the code badge (`type: code`). Use the snippet exactly as written, as Markdown:
+The badge also comes as a code snippet: the player drawn as an object in a dark editor (SVG), written in the language they use most (TypeScript when it is unknown). Use it only when the user asks for the code badge (`type: code`). Use the snippet exactly as written, as Markdown:
 
 ```md
 [![Gitscout](https://gitscout.io/badge/<username>.svg?type=code)](https://gitscout.io/u/<username>)

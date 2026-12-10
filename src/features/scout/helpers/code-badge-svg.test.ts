@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { codeBadgeSvg, unrankedCodeBadgeSvg } from "@/features/scout/helpers/code-badge-svg"
+import {
+  codeBadgeSvg,
+  codeDialect,
+  unrankedCodeBadgeSvg
+} from "@/features/scout/helpers/code-badge-svg"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 const stat = (key: string, value: number) => ({ key, value })
@@ -50,5 +54,30 @@ describe("codeBadgeSvg", () => {
 
   it("kartı olmayan kullanıcı için null yazar", () => {
     expect(unrankedCodeBadgeSvg({ locale: "tr" })).toContain("puan yok")
+  })
+
+  it("en çok kullanılan dile göre yazar, bilinmeyen dilde TypeScript'e döner", () => {
+    const ruby = codeBadgeSvg({ ...PLAYER, languages: ["Ruby"] })
+    expect(ruby).toContain("octocat.rb")
+    expect(ruby).toContain("freeze")
+    expect(ruby).toContain("# gold")
+
+    const go = codeBadgeSvg({ ...PLAYER, topLanguage: "Go" })
+    expect(go).toContain(">Name<")
+    expect(go).toContain(">Act<")
+
+    expect(codeDialect({ languages: ["Haskell"] }).ext).toBe("ts")
+    expect(codeDialect({}).ext).toBe("ts")
+    expect(codeDialect({ topLanguage: "Jupyter Notebook" }).ext).toBe("py")
+  })
+
+  it("her dilde satırlar çizim genişliğine sığar", () => {
+    for (const language of ["Java", "PHP", "C#", "Kotlin", "Swift", "Dart", "C++", "Python"]) {
+      const svg = codeBadgeSvg({ ...PLAYER, name: "N".repeat(80), languages: [language] })
+      const lines = [...svg.matchAll(/xml:space="preserve"[^>]*>(.*?)<\/text>/g)].map((match) =>
+        (match[1] ?? "").replace(/<[^>]+>/g, "").replace(/&#\d+;/g, "x")
+      )
+      for (const line of lines) expect(Array.from(line).length).toBeLessThanOrEqual(42)
+    }
   })
 })
