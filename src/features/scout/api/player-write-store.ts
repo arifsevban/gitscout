@@ -125,15 +125,6 @@ export async function postponePlayer(login: string): Promise<void> {
   await sql`update players set fetched_at = now() where login = ${keyOf(login)}`
 }
 
-/** When a card was last fetched from GitHub; the health check reads it to tell whether the refresh runs. */
-export async function getLastRefreshAt(): Promise<Date | null> {
-  const sql = getRefreshDb()
-  const [row] = z
-    .array(z.object({ at: z.date().nullable() }))
-    .parse(await sql`select max(fetched_at) as at from players`)
-  return row?.at ?? null
-}
-
 /* ---------- Score and rank history (only with the gitscout_refresher role) ---------- */
 
 /** Son turun anı ve formül sürümü; tablo boşsa `null`. */
@@ -188,4 +179,13 @@ export async function insertSnapshot(takenAt: Date): Promise<number> {
   `
     return result.count
   })
+}
+
+/** When a card was last fetched from GitHub; the health check reads it to tell whether the refresh runs. */
+export async function getLastRefreshAt(): Promise<Date | null> {
+  const sql = getRefreshDb()
+  const [row] = z
+    .array(z.object({ at: z.date().nullable() }))
+    .parse(await sql`select max(fetched_at) as at from players`)
+  return row?.at ?? null
 }
