@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest"
+
+import { codeBadgeSvg, unrankedCodeBadgeSvg } from "@/features/scout/helpers/code-badge-svg"
+import type { ListPlayer } from "@/features/scout/types/player.types"
+
+const stat = (key: string, value: number) => ({ key, value })
+
+const PLAYER = {
+  login: "octocat",
+  name: 'The <Octo> & "Cat"',
+  position: "Backend",
+  ovr: 88,
+  rarity: "gold",
+  title: { stat: "act", rarity: "gold", variant: 0 },
+  stats: {
+    act: stat("act", 91),
+    imp: stat("imp", 85),
+    com: stat("com", 82),
+    rep: stat("rep", 84),
+    con: stat("con", 86),
+    exp: stat("exp", 80)
+  }
+} as unknown as ListPlayer
+
+describe("codeBadgeSvg", () => {
+  it("adı XML için kaçırır ve puanları yazar", () => {
+    const svg = codeBadgeSvg(PLAYER)
+    expect(svg).not.toContain("<Octo>")
+    expect(svg).toContain("&#60;Octo&#62; &#38; &#34;Cat&#34;")
+    expect(svg).toContain(">88<")
+    expect(svg).toContain(">91<")
+    expect(svg).toContain(">act<")
+  })
+
+  it("istatistik adlarını rozet dilinde küçük harfle yazar", () => {
+    expect(codeBadgeSvg(PLAYER, { locale: "en" })).toContain(">imp<")
+    expect(codeBadgeSvg(PLAYER, { locale: "tr" })).toContain(">ist<")
+  })
+
+  it("uzun adı üç noktayla kısaltır", () => {
+    const svg = codeBadgeSvg({ ...PLAYER, name: "A".repeat(80) })
+    expect(svg).toContain("A…")
+    expect(svg).not.toContain("A".repeat(40))
+  })
+
+  it("full boyda aynı çizimi büyütür", () => {
+    expect(codeBadgeSvg(PLAYER)).toMatch(/^<svg [^>]*width="360"/)
+    expect(codeBadgeSvg(PLAYER, { size: "full" })).toMatch(/^<svg [^>]*width="480"/)
+  })
+
+  it("kartı olmayan kullanıcı için null yazar", () => {
+    expect(unrankedCodeBadgeSvg({ locale: "tr" })).toContain("puan yok")
+  })
+})
