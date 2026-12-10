@@ -74,7 +74,7 @@ describe("ScoutNote", () => {
     )
 
     expect(screen.getByRole("heading", { name: "Goals" })).toBeInTheDocument()
-    expect(screen.getAllByText(/more active days in the last 365$/)).toHaveLength(1)
+    expect(screen.getAllByText(/more active days in the past year$/)).toHaveLength(1)
   })
 
   it("only praises a top card", () => {

@@ -69,7 +69,7 @@ describe("StatRadar", () => {
 
     const activity = screen.getByRole("button", { name: "Activity: 80" })
     expect(activity).toHaveAccessibleDescription(
-      /640 contributions in the last 12 months.*Contributions \(last 12 months\) 80\/100/
+      /640 contributions in the past year.*Contributions \(past year\) 80\/100/
     )
   })
 
@@ -81,12 +81,12 @@ describe("StatRadar", () => {
     expect(screen.getByRole("button", { name: "Consistency: 70" })).toHaveFocus()
     // The description holds the same words in one span, so an exact match is the tooltip.
     expect(
-      screen.getByText("Active on 200 of the last 365 days, longest streak 30 days")
+      screen.getByText("Active on 200 days in the past year, longest streak 30 days")
     ).toBeInTheDocument()
 
     await user.keyboard("{Escape}")
     expect(
-      screen.queryByText("Active on 200 of the last 365 days, longest streak 30 days")
+      screen.queryByText("Active on 200 days in the past year, longest streak 30 days")
     ).not.toBeInTheDocument()
 
     await user.tab()

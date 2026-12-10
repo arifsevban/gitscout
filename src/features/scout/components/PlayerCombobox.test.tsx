@@ -113,7 +113,7 @@ describe("PlayerCombobox", () => {
     )
 
     const createButton = await screen.findByRole("button", {
-      name: "Get a card for @gracehopper and duel"
+      name: "Create a card for @gracehopper and duel"
     })
     await user.click(createButton)
 

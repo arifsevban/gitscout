@@ -18,6 +18,6 @@ it("draws a flat baseline for a year without contributions", () => {
   renderWithProviders(<WeeklyLine totals={[0, 0, 0]} />)
 
   expect(
-    screen.getByRole("img", { name: /no contributions in the last year/i })
+    screen.getByRole("img", { name: /no contributions in the past year/i })
   ).toBeInTheDocument()
 })

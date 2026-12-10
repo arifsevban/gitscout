@@ -13,7 +13,7 @@ describe("LeaderboardTable headers", () => {
   it("speak the full name of abbreviated columns once", () => {
     render(<LeaderboardTable players={[]} extraColumns={["stars", "trend"]} />)
 
-    expect(screen.getByRole("button", { name: "OVR Overall" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "RATING Rating" })).toBeInTheDocument()
     // The short and full names match, so it isn't read twice.
     expect(screen.getByRole("button", { name: "Stars" })).toBeInTheDocument()
     expect(
