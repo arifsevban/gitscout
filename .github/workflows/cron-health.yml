@@ -1,0 +1,23 @@
+# Checks once a day that the refresh and the monthly snapshot still run. A failed run makes GitHub email the
+# repository owner, which is the whole alert: no paid monitoring service needed.
+name: Cron health
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ask the site
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://gitscout.io/api/cron/health
