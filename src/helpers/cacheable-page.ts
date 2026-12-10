@@ -58,6 +58,20 @@ const SEARCH_KEYS: ReadonlyArray<{ path: RegExp; keys: readonly string[] }> = [
   { path: /^(?:\/tr)?\/u\/[^/]+\/recap\/?$/, keys: ["year", "s"] }
 ]
 
+/** Must match `LEADERBOARD_PAGE_SIZE` and `LEADERBOARD_MAX_LIMIT`; a schema test checks both. */
+export const LIMIT_STEP = 100
+export const LIMIT_MAX = 5000
+
+/**
+ * The `limit` the leaderboard would read from `raw`, written the way the site writes it, or `null` when the page
+ * would fall back to its default. Mirrors `leaderboardSearchSchema` so a hand-edited value can't open a CDN entry.
+ */
+function canonicalLimit(raw: string): string | null {
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < LIMIT_STEP) return null
+  return String(Math.min(Math.ceil(value / LIMIT_STEP) * LIMIT_STEP, LIMIT_MAX))
+}
+
 /** Must match `playerCacheTag` in `@/lib/cdn-cache`: helpers don't import from `lib`. */
 const playerTag = (login: string) => `player-${login.toLowerCase()}`
 
@@ -91,20 +105,25 @@ const searchKey = (part: string) => {
 }
 
 /**
- * The same address without the query keys its page doesn't read (`?utm_source=`, `?fbclid=`, `?x=1`), or `null`
- * when nothing needs dropping. Each distinct query is its own CDN entry, so a random one would otherwise reach
- * the server every time. The kept part is copied as written, so it matches the links the site makes itself.
+ * The same address without the query keys its page doesn't read (`?utm_source=`, `?fbclid=`, `?x=1`), with a
+ * leaderboard `limit` moved to the value the page reads, or `null` when nothing changes. Each distinct query is
+ * its own CDN entry, so a random one would otherwise reach the server every time. The other kept parts are
+ * copied as written, so they match the links the site makes itself.
  */
 export function withoutUnknownSearch(url: URL): URL | null {
   if (!url.search) return null
   const keys = pageSearchKeys(url.pathname)
   if (!keys) return null
   const parts = url.search.slice(1).split("&")
-  const kept = parts.filter((part) => {
+  const kept = parts.flatMap((part) => {
     const key = searchKey(part)
-    return key !== null && keys.includes(key)
+    if (key === null || !keys.includes(key)) return []
+    if (key !== "limit") return [part]
+    const limit = canonicalLimit(part.slice(part.indexOf("=") + 1))
+    return limit ? [`limit=${limit}`] : []
   })
-  if (kept.length === parts.length) return null
+  if (kept.length === parts.length && kept.every((part, index) => part === parts[index]))
+    return null
   const clean = new URL(url)
   clean.search = kept.length > 0 ? `?${kept.join("&")}` : ""
   return clean

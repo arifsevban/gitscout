@@ -69,6 +69,9 @@ export const POSITION_SLUGS = {
 /** The leaderboard draws this many rows at a time; "Show more" adds that many again. */
 export const LEADERBOARD_PAGE_SIZE = 100
 
+/** Most rows a link can ask for. Every distinct `limit` is its own CDN entry, so the values stay few. */
+export const LEADERBOARD_MAX_LIMIT = 5000
+
 export const leaderboardSearchDefaults = {
   sort: "ovr",
   dir: "desc",
@@ -113,7 +116,14 @@ export const leaderboardSearchSchema = z.object({
     .number()
     .int()
     .min(LEADERBOARD_PAGE_SIZE)
-    .max(100_000)
+    // Rounded up to a whole page and capped, so odd values in a hand-edited URL land on a few shared entries.
+    .transform(
+      (limit) =>
+        Math.min(
+          Math.ceil(limit / LEADERBOARD_PAGE_SIZE),
+          LEADERBOARD_MAX_LIMIT / LEADERBOARD_PAGE_SIZE
+        ) * LEADERBOARD_PAGE_SIZE
+    )
     .default(leaderboardSearchDefaults.limit)
     .catch(leaderboardSearchDefaults.limit)
 })

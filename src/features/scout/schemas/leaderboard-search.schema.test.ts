@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 
+import { LIMIT_MAX, LIMIT_STEP } from "@/helpers/cacheable-page"
+
 import {
   homeSearchSchema,
+  LEADERBOARD_MAX_LIMIT,
   LEADERBOARD_PAGE_SIZE,
   leaderboardPageSearchSchema,
   leaderboardSearchDefaults,
@@ -55,8 +58,23 @@ describe("leaderboardSearchSchema", () => {
     })
   })
 
-  it("falls back when limit exceeds max bound", () => {
-    expect(leaderboardSearchSchema.parse({ limit: 100_001 }).limit).toBe(LEADERBOARD_PAGE_SIZE)
+  it("caps a limit above the maximum", () => {
+    expect(leaderboardSearchSchema.parse({ limit: 100_001 }).limit).toBe(LEADERBOARD_MAX_LIMIT)
+  })
+
+  it("rounds a limit up to a whole page", () => {
+    expect(leaderboardSearchSchema.parse({ limit: 101 }).limit).toBe(200)
+    expect(leaderboardSearchSchema.parse({ limit: "250" }).limit).toBe(300)
+    expect(leaderboardSearchSchema.parse({ limit: 300 }).limit).toBe(300)
+  })
+
+  it("matches the limit the CDN redirect writes", () => {
+    expect(LIMIT_STEP).toBe(LEADERBOARD_PAGE_SIZE)
+    expect(LIMIT_MAX).toBe(LEADERBOARD_MAX_LIMIT)
+  })
+
+  it("falls back when limit is below one page", () => {
+    expect(leaderboardSearchSchema.parse({ limit: 5 }).limit).toBe(LEADERBOARD_PAGE_SIZE)
   })
 })
 

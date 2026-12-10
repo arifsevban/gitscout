@@ -74,6 +74,7 @@ describe("withoutUnknownSearch", () => {
     "/u/torvalds",
     "/leaderboard?sort=ovr&pos=frontend,backend",
     "/vs?left=a&challenge=1",
+    "/leaderboard?limit=300",
     "/settings?x=1"
   ])("leaves %s alone", (address) => {
     expect(clean(address)).toBeNull()
@@ -85,7 +86,11 @@ describe("withoutUnknownSearch", () => {
     ["/leaderboard?pos=frontend,backend&x=1", "/leaderboard?pos=frontend,backend"],
     ["/vs/a/b?ref=readme", "/vs/a/b"],
     ["/about?%E0=1", "/about"],
-    ["/tr/u/torvalds/recap?s=languages&v=2", "/tr/u/torvalds/recap?s=languages"]
+    ["/tr/u/torvalds/recap?s=languages&v=2", "/tr/u/torvalds/recap?s=languages"],
+    ["/leaderboard?sort=act&limit=250", "/leaderboard?sort=act&limit=300"],
+    ["/tr?limit=100000", "/tr?limit=5000"],
+    ["/leaderboard?limit=5&sort=act", "/leaderboard?sort=act"],
+    ["/leaderboard?limit=abc", "/leaderboard"]
   ])("moves %s to %s", (address, expected) => {
     const url = clean(address)
     expect(url && `${url.pathname}${url.search}`).toBe(expected)
