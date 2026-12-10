@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { toast } from "sonner"
 
 import { trackEvent } from "@/lib/analytics"
+import { reportAndToast } from "@/lib/report-error"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
@@ -131,7 +132,9 @@ export function DuelView({ left: leftLogin, right: rightLogin }: DuelViewProps) 
     navigator.clipboard
       .writeText(window.location.href)
       .then(() => toast.success(m.duel_link_copied()))
-      .catch(() => toast.error(m.duel_link_failed()))
+      .catch((error: unknown) =>
+        reportAndToast(error, m.duel_link_failed(), "Could not copy the duel link")
+      )
   }
 
   const shareOnX = () => {
