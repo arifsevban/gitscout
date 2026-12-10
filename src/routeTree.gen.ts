@@ -32,6 +32,7 @@ import { Route as Char123LangChar125SeasonRouteImport } from './routes/{-$lang}/
 import { Route as Char123LangChar125SettingsRouteImport } from './routes/{-$lang}/settings'
 import { Route as Char123LangChar125SpecialCardsRouteImport } from './routes/{-$lang}/special-cards'
 import { Route as Char123LangChar125ThanksRouteImport } from './routes/{-$lang}/thanks'
+import { Route as ApiCronHealthRouteImport } from './routes/api/cron/health'
 import { Route as ApiCronRefreshRouteImport } from './routes/api/cron/refresh'
 import { Route as Char123LangChar125LeagueIndexRouteImport } from './routes/{-$lang}/league/index'
 import { Route as Char123LangChar125LeagueCodeRouteImport } from './routes/{-$lang}/league/$code'
@@ -178,6 +179,11 @@ const Char123LangChar125ThanksRoute =
     path: '/thanks',
     getParentRoute: () => Char123LangChar125Route,
   } as any)
+const ApiCronHealthRoute = ApiCronHealthRouteImport.update({
+  id: '/api/cron/health',
+  path: '/api/cron/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronRefreshRoute = ApiCronRefreshRouteImport.update({
   id: '/api/cron/refresh',
   path: '/api/cron/refresh',
@@ -304,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
   '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/api/cron/health': typeof ApiCronHealthRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
   '/{-$lang}/og/$username': typeof Char123LangChar125OgUsernameRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByTo {
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
   '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
+  '/api/cron/health': typeof ApiCronHealthRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
   '/{-$lang}/og/$username': typeof Char123LangChar125OgUsernameRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/{-$lang}/special-cards': typeof Char123LangChar125SpecialCardsRoute
   '/{-$lang}/thanks': typeof Char123LangChar125ThanksRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/api/cron/health': typeof ApiCronHealthRoute
   '/api/cron/refresh': typeof ApiCronRefreshRoute
   '/{-$lang}/league/$code': typeof Char123LangChar125LeagueCodeRoute
   '/{-$lang}/og/$username': typeof Char123LangChar125OgUsernameRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/special-cards'
     | '/{-$lang}/thanks'
     | '/{-$lang}/'
+    | '/api/cron/health'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
     | '/{-$lang}/og/$username'
@@ -473,6 +483,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/special-cards'
     | '/{-$lang}/thanks'
     | '/{-$lang}'
+    | '/api/cron/health'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
     | '/{-$lang}/og/$username'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/special-cards'
     | '/{-$lang}/thanks'
     | '/{-$lang}/'
+    | '/api/cron/health'
     | '/api/cron/refresh'
     | '/{-$lang}/league/$code'
     | '/{-$lang}/og/$username'
@@ -543,6 +555,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   BadgeChar123usernameChar125DotpngRoute: typeof BadgeChar123usernameChar125DotpngRoute
   BadgeChar123usernameChar125DotsvgRoute: typeof BadgeChar123usernameChar125DotsvgRoute
+  ApiCronHealthRoute: typeof ApiCronHealthRoute
   ApiCronRefreshRoute: typeof ApiCronRefreshRoute
 }
 
@@ -708,6 +721,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$lang}/thanks'
       preLoaderRoute: typeof Char123LangChar125ThanksRouteImport
       parentRoute: typeof Char123LangChar125Route
+    }
+    '/api/cron/health': {
+      id: '/api/cron/health'
+      path: '/api/cron/health'
+      fullPath: '/api/cron/health'
+      preLoaderRoute: typeof ApiCronHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/cron/refresh': {
       id: '/api/cron/refresh'
@@ -927,6 +947,7 @@ const rootRouteChildren: RootRouteChildren = {
     BadgeChar123usernameChar125DotpngRoute,
   BadgeChar123usernameChar125DotsvgRoute:
     BadgeChar123usernameChar125DotsvgRoute,
+  ApiCronHealthRoute: ApiCronHealthRoute,
   ApiCronRefreshRoute: ApiCronRefreshRoute,
 }
 export const routeTree = rootRouteImport

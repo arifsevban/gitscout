@@ -72,9 +72,12 @@ export const Route = createFileRoute("/api/cron/refresh")({
         )
         // Pages kept until their card changes: a refreshed card or a frozen season brings them back once.
         await purgePlayerPages([...refresh.refreshed, ...seasons.frozen], "refresh")
+        // A failed hourly step answers 500 so it shows in Vercel's cron log; the refresh above still ran.
+        const failed = [rescore, snapshot, yearEnd].some((step) => step?.status === "failed")
         return Response.json(
           { ...refresh, rescore, snapshot, yearEnd, seasons },
           {
+            status: failed ? 500 : 200,
             headers: { "Cache-Control": "no-store" }
           }
         )

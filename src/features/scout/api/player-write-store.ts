@@ -125,6 +125,15 @@ export async function postponePlayer(login: string): Promise<void> {
   await sql`update players set fetched_at = now() where login = ${keyOf(login)}`
 }
 
+/** When a card was last fetched from GitHub; the health check reads it to tell whether the refresh runs. */
+export async function getLastRefreshAt(): Promise<Date | null> {
+  const sql = getRefreshDb()
+  const [row] = z
+    .array(z.object({ at: z.date().nullable() }))
+    .parse(await sql`select max(fetched_at) as at from players`)
+  return row?.at ?? null
+}
+
 /* ---------- Puan ve sıra geçmişi (yalnızca gitscout_refresher rolüyle) ---------- */
 
 /** Son turun anı ve formül sürümü; tablo boşsa `null`. */
@@ -154,7 +163,12 @@ export async function countUnsettledScores(): Promise<number> {
  */
 export async function insertSnapshot(takenAt: Date): Promise<number> {
   const sql = getRefreshDb()
-  const result = await sql`
+  // Two overlapping cron runs could both decide a snapshot is due. The transaction lock makes the second wait,
+  // and the recent-round check then finds the first one's rows and writes nothing. A transaction lock, not a
+  // session one, because the pooler hands each transaction its own connection.
+  return sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext('gitscout.snapshot'))`
+    const result = await tx`
     insert into player_snapshots (login, taken_at, ovr, rank, score_version, act, imp, com, rep, con, exp)
     select login, ${takenAt}, ovr,
       row_number() over (order by coalesce((scored ->> 'ovrExact')::float8, ovr) desc, login),
@@ -168,6 +182,10 @@ export async function insertSnapshot(takenAt: Date): Promise<number> {
       (scored #>> '{stats,exp,value}')::smallint
     from players
     where not exists (select 1 from players where score_version <> ${SCORE_VERSION})
+      and not exists (
+        select 1 from player_snapshots where taken_at > ${takenAt}::timestamptz - interval '10 minutes'
+      )
   `
-  return result.count
+    return result.count
+  })
 }
