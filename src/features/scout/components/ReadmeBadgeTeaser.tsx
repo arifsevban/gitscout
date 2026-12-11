@@ -1,18 +1,12 @@
 import { useState } from "react"
 
-import { Bot } from "lucide-react"
-import { toast } from "sonner"
-
-import { siteConfig } from "@/config/site.config"
-
-import { trackEvent } from "@/lib/analytics"
-import { reportAndToast } from "@/lib/report-error"
+import { Bot, Code } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ReadmeBadgeLocaleTabs } from "@/features/scout/components/ReadmeBadgeLocaleTabs"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
 import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
-import { badgeEventStyle, readmeBadgePrompt } from "@/features/scout/helpers/readme-badge"
+import { useReadmeBadgeCopy } from "@/features/scout/hooks/use-readme-badge-copy"
 import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -24,7 +18,7 @@ type ReadmeBadgeTeaserProps = {
 
 /**
  * The settings page's short pitch for the README badge: the owner's own badge on a drawn GitHub profile, a size
- * and language picker that redraws it at once, and one button that copies the AI prompt for that size.
+ * and language picker that redraws it at once, and the profile's two copy buttons (the AI prompt and the code).
  */
 export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
   const { login } = player
@@ -33,21 +27,7 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
   // Starts in the page's language, as the profile's badge section does; the tabs switch it.
   const [locale, setLocale] = useState<BadgeLocale>(getLocale())
 
-  const copyPrompt = () => {
-    trackEvent({
-      name: "readme_badge_copied",
-      login,
-      via: "prompt",
-      ...badgeEventStyle(style),
-      locale
-    })
-    navigator.clipboard
-      .writeText(readmeBadgePrompt(siteConfig.url, login, style, locale))
-      .then(() => toast.success(m.readme_prompt_copied()))
-      .catch((error: unknown) =>
-        reportAndToast(error, m.readme_copy_failed(), "Could not copy the README prompt")
-      )
-  }
+  const { copyLabel, copy } = useReadmeBadgeCopy(login, style, locale)
 
   return (
     <section
@@ -67,10 +47,16 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       </div>
       <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
-      <Button size="sm" onClick={copyPrompt} className="w-full @sm:w-fit">
-        <Bot aria-hidden />
-        {m.readme_copy_prompt()}
-      </Button>
+      <div className="grid gap-2 @sm:grid-cols-2">
+        <Button onClick={() => copy("prompt")}>
+          <Bot aria-hidden />
+          {m.readme_copy_prompt()}
+        </Button>
+        <Button variant="secondary" onClick={() => copy("markdown")}>
+          <Code aria-hidden />
+          {copyLabel}
+        </Button>
+      </div>
       <p className="text-xs text-balance text-muted-foreground">{m.readme_how_prompt()}</p>
     </section>
   )
