@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from "react"
 
 import { FlagImage } from "@/features/scout/components/FlagImage"
+import { SMALL_ROWS } from "@/features/scout/constants/bitmap-font.constants"
 import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LEGO_COLORS,
@@ -88,6 +89,44 @@ const RING = [
   ...Array.from({ length: STUDS_X }, (_, x) => ({ x, y: STUDS_Y - 1 })),
   ...Array.from({ length: STUDS_Y - 2 }, (_, y) => ({ x: 0, y: y + 1 }))
 ]
+
+/** One stud of a printed digit, in px. */
+const DIGIT_STUD = 3.5
+
+/**
+ * A number laid out in tiny studs on the tile, three wide and five tall per digit, the way a LEGO mosaic writes
+ * it; the screen reader gets the plain number.
+ */
+function StudNumber({ value, color }: { value: number; color: string }) {
+  return (
+    <span role="img" aria-label={String(value)} className="flex" style={{ gap: DIGIT_STUD }}>
+      {Array.from(String(value)).map((digit, digitIndex) => (
+        <span
+          key={`${digitIndex}-${digit}`}
+          className="grid"
+          style={{ gridTemplateColumns: `repeat(3, ${DIGIT_STUD}px)`, gridAutoRows: DIGIT_STUD }}
+        >
+          {Array.from(SMALL_ROWS[digit] ?? "").map((bit, index) => (
+            <span
+              key={index}
+              style={
+                bit === "1"
+                  ? {
+                      background: color,
+                      borderRadius: 1,
+                      // A dot of light on each plate: the digit still reads as built from pieces.
+                      backgroundImage:
+                        "radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.35) 0 0.6px, transparent 1.2px)"
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </span>
+      ))}
+    </span>
+  )
+}
 
 type LegoCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 
@@ -257,12 +296,12 @@ export function LegoCard({ player, ref }: LegoCardProps) {
 
         <div className="absolute inset-x-6 top-[372px] grid grid-cols-6 gap-1">
           {STAT_ORDER.map((key) => (
-            <span key={key} className="flex flex-col items-center py-1" style={tile(colors.tile)}>
+            <span key={key} className="flex flex-col items-center py-1.5" style={tile(colors.tile)}>
               <span lang={locale} className="text-[10px] leading-none font-black uppercase">
                 {statShort(key)}
               </span>
-              <span className="mt-0.5 text-lg leading-none font-black tabular-nums">
-                {player.stats[key].value}
+              <span className="mt-1">
+                <StudNumber value={player.stats[key].value} color={C.number} />
               </span>
             </span>
           ))}
