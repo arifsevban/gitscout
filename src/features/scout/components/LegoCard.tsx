@@ -75,6 +75,20 @@ function portraitCells(colors: (string | null)[], ring: string): Cell[] {
   return cells
 }
 
+/** The card's size in studs. */
+const STUDS_X = 20
+const STUDS_Y = 30
+/** How far the flat edge sits inside the outer studs, in px: the studs bulge past it into a scalloped rim. */
+const RIM = 5
+
+/** Centres of the outer ring of studs, clockwise from the top left. */
+const RING = [
+  ...Array.from({ length: STUDS_X }, (_, x) => ({ x, y: 0 })),
+  ...Array.from({ length: STUDS_Y - 2 }, (_, y) => ({ x: STUDS_X - 1, y: y + 1 })),
+  ...Array.from({ length: STUDS_X }, (_, x) => ({ x, y: STUDS_Y - 1 })),
+  ...Array.from({ length: STUDS_Y - 2 }, (_, y) => ({ x: 0, y: y + 1 }))
+]
+
 type LegoCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 
 /**
@@ -96,12 +110,37 @@ export function LegoCard({ player, ref }: LegoCardProps) {
     <figure
       ref={ref}
       data-rarity={player.rarity}
-      className="relative h-120 w-80 shrink-0 overflow-hidden rounded-[18px] max-[351px]:[zoom:0.9]"
+      className="relative h-120 w-80 shrink-0 max-[351px]:[zoom:0.9]"
+      // The shadow follows the scalloped rim, which a box shadow can't.
       style={{
-        ...studs(colors.frame, STUD),
-        boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 10px 24px rgb(0 0 0 / 0.25)"
+        filter: "drop-shadow(0 1px 0 rgb(0 0 0 / 0.25)) drop-shadow(0 8px 12px rgb(0 0 0 / 0.3))"
       }}
     >
+      {/* The frame: a flat plate a little inside the edge, with each outer stud a round bump on its rim. */}
+      <div
+        aria-hidden
+        className="absolute rounded-sm"
+        style={{
+          inset: RIM,
+          ...studs(colors.frame, STUD),
+          backgroundPosition: `-${RIM}px -${RIM}px`
+        }}
+      />
+      {RING.map((cell) => (
+        <span
+          key={`${cell.x}-${cell.y}`}
+          aria-hidden
+          className="absolute rounded-full"
+          style={{
+            left: cell.x * STUD,
+            top: cell.y * STUD,
+            width: STUD,
+            height: STUD,
+            ...studs(colors.frame, STUD),
+            boxShadow: "inset 0 -1.5px 0 rgb(0 0 0 / 0.12)"
+          }}
+        />
+      ))}
       <figcaption className="sr-only">
         {m.card_caption({
           name: player.name,
