@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { DuelSwordsIcon } from "@/features/scout/components/DuelSwordsIcon"
@@ -52,6 +53,7 @@ export function SimilarPlayers({ login, players }: SimilarPlayersProps) {
                   to="/{-$lang}/vs/$left/$right"
                   params={{ lang, left: login, right: player.login }}
                   aria-label={m.similar_duel({ name: player.name })}
+                  onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_similar" })}
                   className={cn(
                     SUGGESTION_BUTTON,
                     "duel-trigger",

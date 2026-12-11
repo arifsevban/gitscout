@@ -1,9 +1,10 @@
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 
 import { Link, useHydrated } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { cn } from "cn"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import { useViewer } from "@/hooks/use-viewer"
@@ -136,6 +137,11 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
   const isViewerPending = !hydrated || viewerQuery.isPending
   // A card just created counts as the viewer's own too, so unverified owners see the challenge at the best moment.
   const isOwner = revealing || sameLogin(viewer?.login, player.login)
+  const ownVisit = !revealing && sameLogin(viewer?.login, player.login)
+  useEffect(() => {
+    // Analytics is outside React: counted once a session, so owners coming back show apart from other visits.
+    if (ownVisit) trackFeatureOnce("own_profile_view")
+  }, [ownVisit])
   const revealOvr = useEasedCount(revealing ? cardPlayer.ovr : 0, { delay: REVEAL_COUNT_DELAY_MS })
   // Confetti waits for the real score to land, after the flip and the count.
   const revealDone = revealing && revealOvr === cardPlayer.ovr

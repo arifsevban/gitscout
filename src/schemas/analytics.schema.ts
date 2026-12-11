@@ -165,6 +165,8 @@ export const PROFILE_FIELDS = [
 
 export type ProfileField = (typeof PROFILE_FIELDS)[number]
 
+const EMAIL_PREF_CHANGES = ["weekly_on", "weekly_off", "news_on", "news_off"] as const
+
 /** The profile setup box's steps; `done` is its closing screen. */
 const PROFILE_SETUP_STEPS = ["team", "place", "personal", "email", "done"] as const
 
@@ -224,7 +226,8 @@ export const CTA_PLACEMENTS = [
   "home_thanks",
   "home_supporter",
   "profile_get_card",
-  "profile_my_card",
+  "profile_similar",
+  "profile_mentor",
   "profile_dream_team",
   "profile_league",
   "profile_company_league",
@@ -250,6 +253,8 @@ export const FEATURES = [
   "leaderboard_filter",
   "leaderboard_columns",
   "leaderboard_more",
+  "leaderboard_row_open",
+  "own_profile_view",
   "language_switch",
   "sign_out",
   "home_top_switch",
@@ -259,7 +264,6 @@ export const FEATURES = [
   "duel_presets_view",
   "duel_presets_shuffle",
   "badges_expand",
-  "scout_note_expand",
   "card_occasion",
   "team_card_pick",
   "snow_toggle",
@@ -367,7 +371,9 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
   z.object({
     name: z.literal("profile_updated"),
     field: z.enum(PROFILE_FIELDS),
-    from: z.enum(["settings", "setup"])
+    from: z.enum(["settings", "setup"]),
+    // For the email field: which choice was turned on or off, so a new subscriber shows apart from one leaving.
+    change: z.enum(EMAIL_PREF_CHANGES).optional()
   }),
   z.object({
     name: z.literal("profile_setup"),

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 
+import { trackEvent } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
 import {
@@ -59,6 +60,7 @@ export function ProfileMentors({ stats, mentors }: ProfileMentorsProps) {
                   to="/{-$lang}/u/$username"
                   params={{ lang, username: mentor.player.login }}
                   aria-label={m.profile_mentors_view({ login: mentor.player.login })}
+                  onClick={() => trackEvent({ name: "cta_clicked", placement: "profile_mentor" })}
                   className={cn(SUGGESTION_BUTTON, "min-w-0 flex-1", SUGGESTION_FOCUS_RING)}
                 >
                   <span className="truncate">@{mentor.player.login}</span>
