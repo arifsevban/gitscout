@@ -172,13 +172,13 @@ describe("SeasonPage", () => {
       "src"
     )
     // A button, so phones can hand the server's PNG to the share sheet and save it to Photos.
-    expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
 
     await user.click(screen.getByRole("tab", { name: /Portrait/ }))
     expect(await screen.findByText("LinkedIn")).toBeInTheDocument()
     expect(screen.getAllByRole("button", { name: /^Download: / })).toHaveLength(4)
     // The link preview's picture stays whatever format is open.
-    expect(screen.getByRole("button", { name: "Download image" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Embed it anywhere" })).toBeInTheDocument()
   })
 

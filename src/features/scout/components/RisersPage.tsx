@@ -5,6 +5,7 @@ import { cn } from "cn"
 
 import { getLangParam } from "@/helpers/localized-url"
 
+import { buttonVariants } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -181,7 +182,16 @@ export function RisersPage() {
         ) : null}
 
         {data.entries.length === 0 ? (
-          <p className="text-muted-foreground">{m.risers_empty()}</p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-balance text-muted-foreground">{m.risers_empty()}</p>
+            <Link
+              to="/{-$lang}/leaderboard"
+              params={{ lang: getLangParam() }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              {m.risers_empty_link()}
+            </Link>
+          </div>
         ) : (
           groupRisers(data.entries).map((group) => (
             <section
