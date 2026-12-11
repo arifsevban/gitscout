@@ -6,10 +6,10 @@ import { getLangParam } from "@/helpers/localized-url"
 
 import { GithubStarLink } from "@/components/shared/GithubStarLink"
 import { buttonVariants } from "@/components/ui/button"
-import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
 import { ExamplePlayers } from "@/features/scout/components/ExamplePlayers"
 import { FeaturedCard } from "@/features/scout/components/FeaturedCard"
+import { HeroCardEntry } from "@/features/scout/components/HeroCardEntry"
 import { HeroDotField } from "@/features/scout/components/HeroDotField"
 import { HeroProof } from "@/features/scout/components/HeroProof"
 import { HeroRecapPill } from "@/features/scout/components/HeroRecapPill"
@@ -73,7 +73,7 @@ export function ScoutHome() {
           <p className="max-w-xl font-mono text-balance text-muted-foreground sm:text-lg">
             {m.home_lead()}
           </p>
-          <AddPlayerForm source={cardSource} variant="command" />
+          <HeroCardEntry source={cardSource} />
           <ExamplePlayers players={data.examples} />
           <HeroProof
             countries={data.countries}
