@@ -45,7 +45,7 @@ describe("playerBadgeResponse", () => {
     const response = await playerBadgeResponse(
       "bad--name",
       new URL("https://gitscout.io/badge/bad--name.svg"),
-      undefined
+      {}
     )
 
     expect(getBadgePlayer).not.toHaveBeenCalled()
@@ -60,7 +60,7 @@ describe("playerBadgeResponse", () => {
     const response = await playerBadgeResponse(
       "GhostUser",
       new URL("https://gitscout.io/badge/GhostUser.svg?lang=en&foo=bar"),
-      "en"
+      { locale: "en" }
     )
 
     expect(response.status).toBe(308)
@@ -73,7 +73,7 @@ describe("playerBadgeResponse", () => {
     const response = await playerBadgeResponse(
       "octocat",
       new URL("https://gitscout.io/badge/octocat.svg?lang=tr"),
-      "tr"
+      { locale: "tr" }
     )
 
     expect(response.status).toBe(308)
@@ -86,7 +86,7 @@ describe("playerBadgeResponse", () => {
     const response = await playerBadgeResponse(
       "Octocat",
       new URL("https://gitscout.io/badge/Octocat.svg?lang=tr"),
-      "tr"
+      { locale: "tr" }
     )
 
     expect(response.status).toBe(200)
@@ -98,5 +98,57 @@ describe("playerBadgeResponse", () => {
     expect(response.headers.get("Vercel-Cache-Tag")).toBe("player-octocat")
     const svg = await response.text()
     expect(svg).toContain("88")
+  })
+  it("serves the code badge at its canonical address without a redirect", async () => {
+    vi.mocked(getBadgePlayer).mockResolvedValue({ player: PLAYER, rank: 1 })
+
+    for (const [search, options] of [
+      ["?type=code", { type: "code" }],
+      ["?type=code&size=full", { type: "code", size: "full" }],
+      ["?type=code&lang=tr", { type: "code", locale: "tr" }]
+    ] as const) {
+      const response = await playerBadgeResponse(
+        "Octocat",
+        new URL(`https://gitscout.io/badge/Octocat.svg${search}`),
+        options
+      )
+      expect(response.status).toBe(200)
+      const svg = await response.text()
+      expect(svg).toContain("The Octocat")
+      expect(svg).toContain(">88<")
+    }
+  })
+
+  it("drops default and card-only parameters from the address", async () => {
+    vi.mocked(getBadgePlayer).mockResolvedValue({ player: PLAYER, rank: 1 })
+
+    const medium = await playerBadgeResponse(
+      "Octocat",
+      new URL("https://gitscout.io/badge/Octocat.svg?size=medium&type=code"),
+      { type: "code", size: "medium" }
+    )
+    expect(medium.headers.get("Location")).toBe("/badge/Octocat.svg?type=code")
+
+    const card = await playerBadgeResponse(
+      "Octocat",
+      new URL("https://gitscout.io/badge/Octocat.svg?type=card&size=full"),
+      { type: "card", size: "full" }
+    )
+    expect(card.headers.get("Location")).toBe("/badge/Octocat.svg")
+  })
+
+  it("returns the unranked code badge for an unknown login", async () => {
+    vi.mocked(getBadgePlayer).mockResolvedValue(null)
+
+    const response = await playerBadgeResponse(
+      "ghostuser",
+      new URL("https://gitscout.io/badge/ghostuser.svg?type=code"),
+      { type: "code" }
+    )
+
+    expect(response.status).toBe(200)
+    const svg = await response.text()
+    expect(svg).toContain("null")
+    expect(svg).toContain("no rating")
   })
 })

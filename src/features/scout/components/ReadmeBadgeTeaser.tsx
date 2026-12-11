@@ -10,11 +10,12 @@ import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
-import { ReadmeBadgeSizeTabs } from "@/features/scout/components/ReadmeBadgeSizeTabs"
-import { readmeBadgePrompt } from "@/features/scout/helpers/readme-badge"
-import type { BadgeSize } from "@/features/scout/schemas/badge.schema"
+import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
+import { badgeEventStyle, readmeBadgePrompt } from "@/features/scout/helpers/readme-badge"
+import type { BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type ReadmeBadgeTeaserProps = {
   player: ListPlayer
@@ -27,12 +28,20 @@ type ReadmeBadgeTeaserProps = {
 export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
   const { login } = player
   // Most READMEs use the medium card.
-  const [size, setSize] = useState<BadgeSize>("medium")
+  const [style, setStyle] = useState<BadgeStyle>("medium")
+  // The page's language, as the profile's badge section starts with.
+  const locale = getLocale()
 
   const copyPrompt = () => {
-    trackEvent({ name: "readme_badge_copied", login, via: "prompt", size, locale: "en" })
+    trackEvent({
+      name: "readme_badge_copied",
+      login,
+      via: "prompt",
+      ...badgeEventStyle(style),
+      locale
+    })
     navigator.clipboard
-      .writeText(readmeBadgePrompt(siteConfig.url, login, size))
+      .writeText(readmeBadgePrompt(siteConfig.url, login, style, locale))
       .then(() => toast.success(m.readme_prompt_copied()))
       .catch((error: unknown) =>
         reportAndToast(error, m.readme_copy_failed(), "Could not copy the README prompt")
@@ -51,8 +60,8 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
         <p className="text-sm text-balance text-muted-foreground">{m.readme_teaser_body()}</p>
       </div>
 
-      <ReadmeBadgeSizeTabs value={size} onChange={setSize} />
-      <ReadmeBadgePreview player={player} size={size} />
+      <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
+      <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
       <Button size="sm" onClick={copyPrompt} className="w-full @sm:w-fit">
         <Bot aria-hidden />

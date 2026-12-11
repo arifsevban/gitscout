@@ -1,8 +1,9 @@
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
 import { GithubProfileMock } from "@/features/scout/components/GithubProfileMock"
 import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
+import { codeBadgeSvg } from "@/features/scout/helpers/code-badge-svg"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
-import type { BadgeLocale, BadgeSize } from "@/features/scout/schemas/badge.schema"
+import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -16,7 +17,7 @@ const BADGE_HEIGHT = Math.round(
 
 type ReadmeBadgePreviewProps = {
   player: ListPlayer
-  size: BadgeSize
+  style: BadgeStyle
   locale?: BadgeLocale
 }
 
@@ -24,7 +25,7 @@ type ReadmeBadgePreviewProps = {
  * The README badge as it will sit on the person's GitHub profile: a drawn profile page with the badge at the
  * top of the README, drawn from the data at hand without waiting for the server's image.
  */
-export function ReadmeBadgePreview({ player, size, locale = "en" }: ReadmeBadgePreviewProps) {
+export function ReadmeBadgePreview({ player, style, locale = "en" }: ReadmeBadgePreviewProps) {
   const { login, ovr, rarity } = player
 
   return (
@@ -32,19 +33,26 @@ export function ReadmeBadgePreview({ player, size, locale = "en" }: ReadmeBadgeP
       <figcaption className="sr-only">{m.readme_teaser_mock()}</figcaption>
       <GithubProfileMock player={player}>
         <div className="flex max-w-full items-start" style={{ height: BADGE_HEIGHT }}>
-          {size === "mini" ? (
+          {style === "mini" ? (
             <img
               src={svgDataUri(playerBadgeSvg({ ovr, rarity, locale }))}
               alt={m.readme_badge_preview({ username: login })}
               {...playerBadgeSize({ ovr, rarity, locale })}
               className="h-5 w-fit max-w-full"
             />
+          ) : style === "code" ? (
+            // The same SVG the server sends, so the preview can't drift from the README.
+            <img
+              src={svgDataUri(codeBadgeSvg(player, { locale }))}
+              alt={m.readme_badge_preview({ username: login })}
+              className="h-auto w-full max-w-90"
+            />
           ) : (
             <BadgeCardPreview
               player={player}
-              size={size}
+              size={style}
               locale={locale}
-              width={CARD_WIDTH[size]}
+              width={CARD_WIDTH[style]}
             />
           )}
         </div>

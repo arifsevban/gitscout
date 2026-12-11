@@ -22,7 +22,8 @@ const PADDING_X = 7
  */
 const CHAR_WIDTH = FONT_SIZE * 0.6
 
-const escapeXml = (text: string) => text.replace(/[<>&"']/g, (char) => `&#${char.charCodeAt(0)};`)
+export const escapeXml = (text: string) =>
+  text.replace(/[<>&"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
 const partWidth = (text: string) => Math.ceil(text.length * CHAR_WIDTH + PADDING_X * 2)
 
