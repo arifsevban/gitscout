@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { AiToolsPrefsSection } from "@/features/scout/components/AiToolsPrefsSection"
 import { CardOccasionPicker } from "@/features/scout/components/CardOccasionPicker"
+import { CreateMyCardButton } from "@/features/scout/components/CreateMyCardButton"
 import { EmailPrefsSection } from "@/features/scout/components/EmailPrefsSection"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PrivateContributionsTip } from "@/features/scout/components/PrivateContributionsTip"
@@ -65,6 +66,7 @@ export function SettingsPage() {
         <div className="pt-8">
           <SignInPanel
             placement="settings"
+            returnTo="settings"
             title={m.settings_signed_out_title()}
             lead={m.settings_signed_out()}
           />
@@ -267,7 +269,8 @@ function SettingsContent({
           ) : (
             <div className="flex h-120 w-80 max-w-full flex-col items-center justify-center gap-2 rounded-[28px] border border-dashed p-6 text-center">
               <IdCard aria-hidden className="size-6 text-muted-foreground" />
-              <p className="text-sm text-pretty text-muted-foreground">{m.settings_no_card()}</p>
+              <p className="text-sm text-balance text-muted-foreground">{m.settings_no_card()}</p>
+              <CreateMyCardButton login={login} />
             </div>
           ))}
       </aside>

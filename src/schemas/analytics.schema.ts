@@ -63,7 +63,8 @@ export const CARD_REQUEST_SOURCES = [
   "not_found",
   "duel_picker",
   "duel_swap",
-  "recap"
+  "recap",
+  "settings"
 ] as const
 
 export type CardRequestSource = (typeof CARD_REQUEST_SOURCES)[number]
@@ -84,7 +85,8 @@ export const SIGN_IN_PLACEMENTS = [
   "league",
   "league_invite",
   "card_reveal",
-  "company_league"
+  "company_league",
+  "history"
 ] as const
 
 export type SignInPlacement = (typeof SIGN_IN_PLACEMENTS)[number]

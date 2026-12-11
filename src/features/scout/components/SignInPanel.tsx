@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight, BadgeCheck, Lock, ShieldHalf } from "lucide-react"
 import { cn } from "cn"
 
+import type { LoginReturn } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
@@ -164,6 +165,8 @@ type SignInPanelProps = {
   lead: string
   /** How the way back from GitHub ended: a failure, or the person's own Cancel on GitHub's screen. */
   returnError?: "failed" | "cancelled"
+  /** The page to come back to after sign-in; the person's profile without one. */
+  returnTo?: LoginReturn
 }
 
 /**
@@ -175,13 +178,14 @@ export function SignInPanel({
   title,
   headingLevel = "h2",
   lead,
-  returnError
+  returnError,
+  returnTo
 }: SignInPanelProps) {
   const Heading = headingLevel
   const lang = getLangParam()
   const { data: viewer } = useViewer()
   const { data: sample } = useSpecialCardsSample()
-  const start = useStartGithubLogin(placement)
+  const start = useStartGithubLogin(placement, returnTo)
   const showError = returnError === "failed" || start.isError
   // A Cancel is the person's own choice, so it reads as a note rather than an error.
   const showCancelled = returnError === "cancelled" && !start.isError

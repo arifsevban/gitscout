@@ -1,18 +1,17 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { History } from "lucide-react"
 import { cn } from "cn"
 
-import { getLangParam } from "@/helpers/localized-url"
 import { historyYears, yearCardPending } from "@/helpers/year-end"
 
-import { useViewer } from "@/hooks/use-viewer"
+import { useStartGithubLogin, useViewer } from "@/hooks/use-viewer"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { errorText } from "@/features/scout/helpers/error-text"
 import { useMyYearCards } from "@/features/scout/hooks/use-year-cards"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import type { YearCard } from "@/features/scout/types/year-card.types"
@@ -46,13 +45,19 @@ export function CardHistoryPage() {
 }
 
 function SignedOut() {
-  const lang = getLangParam()
+  // Comes back to this page after GitHub, not to the profile.
+  const signIn = useStartGithubLogin("history", "history")
   return (
     <section className="surface flex max-w-md flex-col items-start gap-4 p-6">
       <p className="text-sm text-balance text-muted-foreground">{m.history_signed_out()}</p>
-      <Link to="/{-$lang}/login" params={{ lang }} className={buttonVariants()}>
+      <Button onClick={() => signIn.mutate()} disabled={signIn.isPending}>
         {m.account_login()}
-      </Link>
+      </Button>
+      {signIn.isError ? (
+        <p role="alert" className="text-sm text-balance text-destructive">
+          {errorText(signIn.error)}
+        </p>
+      ) : null}
     </section>
   )
 }
