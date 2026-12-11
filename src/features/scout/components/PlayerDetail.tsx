@@ -241,7 +241,7 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
-          {showScoreNotes ? <NextRarityProgress ovr={player.ovr} always={isOwner} /> : null}
+          {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
           {isOwner && !revealing ? (
             <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
           ) : null}

@@ -1,24 +1,15 @@
-import { nextRarity, rarityFloor } from "@/features/scout/helpers/next-rarity"
+import { nextRarity } from "@/features/scout/helpers/next-rarity"
 import { rarityLabel } from "@/features/scout/helpers/player-text"
 import * as m from "@/paraglide/messages.js"
 
 /** Steps drawn in the bar: the last three points before the next tier and the one that reaches it. */
 const STEPS = 4
 
-type NextRarityProgressProps = {
-  ovr: number
-  /** The owner sees the goal however far it is; a visitor only when it's close. */
-  always?: boolean
-}
-
-/** "2 points to Silver" under the card; nothing when there is no next tier, or for visitors while it's far. */
-export function NextRarityProgress({ ovr, always = false }: NextRarityProgressProps) {
-  const next = nextRarity(ovr, { always })
+/** "2 points to Silver" under the card; nothing when the next tier is far or there is none. */
+export function NextRarityProgress({ ovr }: { ovr: number }) {
+  const next = nextRarity(ovr)
   if (!next) return null
   const done = STEPS - next.left
-  const floor = rarityFloor(ovr)
-  // A far goal fills one bar by how much of the tier is behind; a near one counts the last points in steps.
-  const share = Math.round(((ovr - floor) / (next.min - floor)) * 100)
 
   return (
     <div
@@ -33,24 +24,15 @@ export function NextRarityProgress({ ovr, always = false }: NextRarityProgressPr
           {ovr} / {next.min}
         </span>
       </div>
-      {next.left > STEPS ? (
-        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+      <div aria-hidden className="grid grid-cols-4 gap-1">
+        {Array.from({ length: STEPS }, (_, index) => (
           <span
-            className="block h-full rounded-full"
-            style={{ width: `${share}%`, background: "var(--frame-2)" }}
+            key={index}
+            className="h-1.5 rounded-full bg-muted"
+            style={index < done ? { background: "var(--frame-2)" } : undefined}
           />
-        </div>
-      ) : (
-        <div aria-hidden className="grid grid-cols-4 gap-1">
-          {Array.from({ length: STEPS }, (_, index) => (
-            <span
-              key={index}
-              className="h-1.5 rounded-full bg-muted"
-              style={index < done ? { background: "var(--frame-2)" } : undefined}
-            />
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </div>
   )
 }
