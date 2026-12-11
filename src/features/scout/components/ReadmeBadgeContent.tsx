@@ -18,14 +18,15 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
-import { ReadmeBadgeSizeTabs } from "@/features/scout/components/ReadmeBadgeSizeTabs"
+import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
 import {
+  badgeEventStyle,
   readmeBadgeParts,
   readmeBadgePrompt,
   readmeBadgeSnippet
 } from "@/features/scout/helpers/readme-badge"
 import { badgeLocaleSchema } from "@/features/scout/schemas/badge.schema"
-import type { BadgeLocale, BadgeSize } from "@/features/scout/schemas/badge.schema"
+import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { locales } from "@/paraglide/runtime.js"
@@ -42,22 +43,22 @@ type ReadmeBadgeContentProps = { player: ListPlayer }
  */
 export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
   const { login } = player
-  const [size, setSize] = useState<BadgeSize>("medium")
+  const [style, setStyle] = useState<BadgeStyle>("medium")
   // The badge's language is independent of the page's: English by default, for the README's readers.
   const [locale, setLocale] = useState<BadgeLocale>("en")
   const [copied, setCopied] = useState(false)
   // The body shows both on the page and in a dialog, so its label needs an id of its own.
   const codeLabelId = useId()
-  const parts = readmeBadgeParts(siteConfig.url, login, size, locale)
+  const parts = readmeBadgeParts(siteConfig.url, login, style, locale)
   const isCard = parts.width !== null
   const copyLabel = isCard ? m.readme_copy_html() : m.readme_copy_markdown()
 
   const copy = (via: "prompt" | "markdown") => {
-    trackEvent({ name: "readme_badge_copied", login, via, size, locale })
+    trackEvent({ name: "readme_badge_copied", login, via, ...badgeEventStyle(style), locale })
     const text =
       via === "prompt"
-        ? readmeBadgePrompt(siteConfig.url, login, size, locale)
-        : readmeBadgeSnippet(siteConfig.url, login, size, locale)
+        ? readmeBadgePrompt(siteConfig.url, login, style, locale)
+        : readmeBadgeSnippet(siteConfig.url, login, style, locale)
     navigator.clipboard
       .writeText(text)
       .then(() => {
@@ -81,7 +82,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
   return (
     <div className="@container flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ReadmeBadgeSizeTabs value={size} onChange={setSize} />
+        <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
         <Tabs
           value={locale}
           onValueChange={(value) => {
@@ -99,7 +100,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
         </Tabs>
       </div>
 
-      <ReadmeBadgePreview player={player} size={size} locale={locale} />
+      <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
       <div className="flex flex-col gap-2">
         <div className="grid gap-2 @sm:grid-cols-2">

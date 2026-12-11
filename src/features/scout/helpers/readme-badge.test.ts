@@ -32,7 +32,16 @@ describe("readmeBadgeSnippet", () => {
     )
   })
 
-  it.each(["mini", "medium", "full"] as const)(
+  it("kod rozetini type=code ile SVG Markdown olarak verir, dili sona ekler", () => {
+    expect(readmeBadgeSnippet("https://gitscout.io", "octocat", "code")).toBe(
+      "[![Gitscout](https://gitscout.io/badge/octocat.svg?type=code)](https://gitscout.io/u/octocat)"
+    )
+    expect(readmeBadgeSnippet("https://gitscout.io", "octocat", "code", "tr")).toContain(
+      "https://gitscout.io/badge/octocat.svg?type=code&lang=tr"
+    )
+  })
+
+  it.each(["mini", "medium", "full", "code"] as const)(
     "llms.txt içindeki %s örneğiyle aynı biçimde",
     (size) => {
       const llms = readFileSync("public/llms.txt", "utf8")
