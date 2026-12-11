@@ -9,3 +9,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - knip@6.44.1
   - lucide-react@1.66.0
+overrides:
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: Windows command/argument
+  # injection in cross-spawn <7.1.1, pulled in by eslint and the shadcn CLI (dev tooling only).
+  cross-spawn: ">=7.1.1 <8"
