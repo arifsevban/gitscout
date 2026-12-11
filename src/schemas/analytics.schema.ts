@@ -216,6 +216,7 @@ export type OutboundPlacement = (typeof OUTBOUND_PLACEMENTS)[number]
  */
 export const CTA_PLACEMENTS = [
   "home_leaderboard",
+  "home_my_card",
   "home_duel",
   "home_duel_preset",
   "home_league",
