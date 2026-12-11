@@ -107,7 +107,7 @@ function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: Badg
     { tokens: text("role", player.position) },
     {
       tokens: [
-        ...dialect.field(key("ovr"), [num(player.ovr)]),
+        ...dialect.field(key("rating"), [num(player.ovr)]),
         plain(" "),
         comment(`${dialect.comment} ${TIER_NAMES[player.rarity]({}, options)}`)
       ],
