@@ -36,9 +36,11 @@ describe("codeBadgeSvg", () => {
     expect(svg).toContain(">act<")
   })
 
-  it("istatistik adlarını rozet dilinde küçük harfle yazar", () => {
-    expect(codeBadgeSvg(PLAYER, { locale: "en" })).toContain(">imp<")
-    expect(codeBadgeSvg(PLAYER, { locale: "tr" })).toContain(">ist<")
+  it("istatistik adlarını her dilde İngilizce kısaltmayla yazar, yorumları rozet diliyle", () => {
+    const svg = codeBadgeSvg(PLAYER, { locale: "tr" })
+    expect(svg).toContain(">imp<")
+    expect(svg).not.toContain(">ist<")
+    expect(svg).toContain("altın")
   })
 
   it("uzun adı üç noktayla kısaltır", () => {

@@ -73,9 +73,9 @@ function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: Badg
     const room = LINE_CHARS - textLength(dialect.field(key(name), [])) - 2
     return dialect.field(key(name), [[`${quote}${fit(value, room)}${quote}`, THEME.yellow]])
   }
-  // Stat names become keys, so they are lowercase in the badge's own language.
+  // Stat names become keys, and keys stay English like the rest of the code; only the comments follow the language.
   const stats = STAT_ORDER.map((statKey) =>
-    dialect.stat(key(statShort(statKey, locale).toLocaleLowerCase(locale)), [
+    dialect.stat(key(statShort(statKey, "en").toLocaleLowerCase("en")), [
       num(player.stats[statKey].value)
     ])
   )
