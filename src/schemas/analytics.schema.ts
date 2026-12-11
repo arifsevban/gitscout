@@ -63,7 +63,8 @@ export const CARD_REQUEST_SOURCES = [
   "not_found",
   "duel_picker",
   "duel_swap",
-  "recap"
+  "recap",
+  "leaderboard"
 ] as const
 
 export type CardRequestSource = (typeof CARD_REQUEST_SOURCES)[number]
@@ -250,6 +251,7 @@ export const FEATURES = [
   "leaderboard_filter",
   "leaderboard_columns",
   "leaderboard_more",
+  "leaderboard_my_rank",
   "language_switch",
   "sign_out",
   "home_top_switch",
