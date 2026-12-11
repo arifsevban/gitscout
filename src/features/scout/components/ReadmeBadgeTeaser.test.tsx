@@ -76,4 +76,12 @@ describe("ReadmeBadgeTeaser", () => {
     await user.click(screen.getByRole("button", { name: "Copy AI prompt" }))
     await waitFor(async () => expect(await navigator.clipboard.readText()).toContain("lang=tr"))
   })
+
+  it("kart kodunu HTML olarak kopyalar", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
+
+    await user.click(await screen.findByRole("button", { name: "Copy HTML" }))
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toContain('<img src="'))
+  })
 })

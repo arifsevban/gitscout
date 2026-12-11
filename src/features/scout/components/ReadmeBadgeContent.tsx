@@ -1,12 +1,6 @@
 import { useId, useState } from "react"
 
 import { Bot, Code } from "lucide-react"
-import { toast } from "sonner"
-
-import { siteConfig } from "@/config/site.config"
-
-import { trackEvent } from "@/lib/analytics"
-import { reportAndToast } from "@/lib/report-error"
 
 import {
   Accordion,
@@ -19,19 +13,11 @@ import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
 import { ReadmeBadgeLocaleTabs } from "@/features/scout/components/ReadmeBadgeLocaleTabs"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
 import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
-import {
-  badgeEventStyle,
-  readmeBadgeParts,
-  readmeBadgePrompt,
-  readmeBadgeSnippet
-} from "@/features/scout/helpers/readme-badge"
+import { useReadmeBadgeCopy } from "@/features/scout/hooks/use-readme-badge-copy"
 import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
-
-/** How long the copied tick stays on the copy button. */
-const COPIED_MS = 2000
 
 type ReadmeBadgeContentProps = { player: ListPlayer }
 
@@ -45,38 +31,9 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
   const [style, setStyle] = useState<BadgeStyle>("medium")
   // Starts in the page's language, so the title on the badge reads as the visitor's card does; the tabs switch it.
   const [locale, setLocale] = useState<BadgeLocale>(getLocale())
-  const [copied, setCopied] = useState(false)
   // The body shows both on the page and in a dialog, so its label needs an id of its own.
   const codeLabelId = useId()
-  const parts = readmeBadgeParts(siteConfig.url, login, style, locale)
-  const isCard = parts.width !== null
-  const copyLabel = isCard ? m.readme_copy_html() : m.readme_copy_markdown()
-
-  const copy = (via: "prompt" | "markdown") => {
-    trackEvent({ name: "readme_badge_copied", login, via, ...badgeEventStyle(style), locale })
-    const text =
-      via === "prompt"
-        ? readmeBadgePrompt(siteConfig.url, login, style, locale)
-        : readmeBadgeSnippet(siteConfig.url, login, style, locale)
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        if (via === "markdown") {
-          setCopied(true)
-          setTimeout(() => setCopied(false), COPIED_MS)
-        }
-        toast.success(
-          via === "prompt"
-            ? m.readme_prompt_copied()
-            : isCard
-              ? m.readme_html_copied()
-              : m.readme_markdown_copied()
-        )
-      })
-      .catch((error: unknown) =>
-        reportAndToast(error, m.readme_copy_failed(), "Could not copy the README badge")
-      )
-  }
+  const { parts, isCard, copyLabel, copied, copy } = useReadmeBadgeCopy(login, style, locale)
 
   return (
     <div className="@container flex flex-col gap-4">
