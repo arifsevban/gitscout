@@ -131,7 +131,7 @@ function MyLeagues() {
                 <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
                 <LeagueFaces league={league} />
                 <span className="text-sm text-muted-foreground max-sm:sr-only">
-                  {m.league_members({ count: league.members })}
+                  {m.league_board_people({ count: league.members })}
                 </span>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               </Link>

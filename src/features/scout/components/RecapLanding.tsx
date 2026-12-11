@@ -5,6 +5,8 @@ import { Link } from "@tanstack/react-router"
 import { Play, Shuffle } from "lucide-react"
 import { cn } from "cn"
 
+import { RECAP_YEAR } from "@/constants/recap.constants"
+
 import { trackFeatureOnce } from "@/lib/analytics"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -129,7 +131,7 @@ function Proof({ data }: { data: RecapLandingData }) {
         </ul>
       ) : null}
       <p>
-        {m.recap_landing_proof({ count: number(data.total) })}
+        {m.recap_landing_proof({ count: number(data.total), year: String(RECAP_YEAR) })}
         {data.countries.total > 0 ? (
           <span className="whitespace-nowrap">
             {" "}

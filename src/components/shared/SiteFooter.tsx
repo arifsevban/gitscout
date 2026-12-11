@@ -66,7 +66,7 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link to="/{-$lang}/league" params={{ lang }} className={navLinkClass}>
-                    {m.league_title()}
+                    {m.leagues_title()}
                   </Link>
                 </li>
               </ul>

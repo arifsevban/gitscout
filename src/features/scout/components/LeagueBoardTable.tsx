@@ -196,7 +196,7 @@ function BoardRow({ entry, code }: { entry: LeagueBoardEntry; code: string | und
           </span>
           <span className={cn(SCORE_CLASS, "font-mono text-sm font-semibold tabular-nums")}>
             {entry.score}
-            <span className="sr-only"> {m.league_points()}</span>
+            <span className="sr-only"> {m.league_points_label()}</span>
           </span>
           {end}
         </>
@@ -241,11 +241,9 @@ function WaitingCard({ entry, code }: { entry: LeagueBoardEntry; code: string | 
   )
 }
 
-/** People for a company, as its own page counts them; members for a friend league, who joined it. */
+/** People in a company league, members who joined a friend league: one wording for both. */
 function MemberCount({ entry }: { entry: LeagueBoardEntry }) {
-  return entry.kind === "company"
-    ? m.league_board_people({ count: entry.members })
-    : m.league_members({ count: entry.members })
+  return m.league_board_people({ count: entry.members })
 }
 
 /** Verified members; a friend league below the active line still shows its count, only without the mark. */
