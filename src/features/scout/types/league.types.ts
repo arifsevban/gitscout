@@ -37,6 +37,10 @@ export type MyLeague = {
   members: number
   /** The first members to join, oldest first; at most `LEAGUE_FACES`. */
   faces: LeagueFace[]
+  /** The viewer's place and points this month, as last fetched; `null` until their points are in. */
+  standing: { place: number; points: number } | null
+  /** Days left in the month, today included. */
+  daysLeft: number
 }
 
 /** One row of the public league ranking. */
