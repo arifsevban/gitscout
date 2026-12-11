@@ -7,6 +7,7 @@ import { hreflangLinks } from "@/helpers/localized-url"
 
 import { topQueryOptions } from "@/features/scout/api/players.queries"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
+import { TopNotFound } from "@/features/scout/components/TopNotFound"
 import { TopPage } from "@/features/scout/components/TopPage"
 import { ogVersion, weekStamp } from "@/features/scout/helpers/og-version"
 import { topMeta } from "@/features/scout/helpers/top-text"
@@ -29,5 +30,6 @@ export const Route = createFileRoute("/{-$lang}/top/$country")({
     return { meta, links: hreflangLinks(`/top/${loaderData.slug}`) }
   },
   pendingComponent: LeaderboardSkeleton,
+  notFoundComponent: TopNotFound,
   component: TopPage
 })
