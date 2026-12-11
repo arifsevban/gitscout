@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowRight, Coffee, ListOrdered, Snowflake, TrendingUp, Trophy } from "lucide-react"
 
-import { RECAP_YEAR } from "@/constants/recap.constants"
 import { siteConfig } from "@/config/site.config"
 
 import { trackEvent } from "@/lib/analytics"
@@ -37,7 +36,7 @@ export function DuelMore({ total, rarity }: DuelMoreProps) {
       <PromptCard
         tone="recap"
         icon={Snowflake}
-        title={m.nav_season({ year: String(RECAP_YEAR) })}
+        title={m.nav_season()}
         text={m.duel_more_recap_lead()}
       >
         <Link

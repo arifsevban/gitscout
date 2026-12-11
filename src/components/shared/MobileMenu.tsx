@@ -15,8 +15,6 @@ import {
   Trophy
 } from "lucide-react"
 
-import { RECAP_YEAR } from "@/constants/recap.constants"
-
 import { getLangParam } from "@/helpers/localized-url"
 
 import { SeasonNavLink } from "@/components/shared/SeasonNavLink"
@@ -74,7 +72,7 @@ export function MobileMenu() {
             </Link>
             <SeasonNavLink onClick={close} className={linkClass}>
               <Snowflake aria-hidden />
-              <span className="site-nav-label">{m.nav_season({ year: String(RECAP_YEAR) })}</span>
+              <span className="site-nav-label">{m.nav_season()}</span>
             </SeasonNavLink>
             <Link
               to="/{-$lang}/leaderboard"
