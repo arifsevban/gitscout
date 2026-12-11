@@ -73,6 +73,20 @@ describe("codeBadgeSvg", () => {
     expect(codeDialect({ topLanguage: "Jupyter Notebook" }).ext).toBe("py")
   })
 
+  it("profil kartında dili dil dağılımından okur", () => {
+    const svg = codeBadgeSvg({
+      ...PLAYER,
+      languages: undefined,
+      positionBreakdown: {
+        repoCount: 3,
+        pythonAsData: false,
+        roles: [],
+        languages: [{ name: "Ruby", group: "Backend", share: 0.7, repos: 3 }]
+      }
+    })
+    expect(svg).toContain(">RB<")
+  })
+
   it("her dilde satırlar çizim genişliğine sığar", () => {
     for (const language of ["Java", "PHP", "C#", "Kotlin", "Swift", "Dart", "C++", "Python"]) {
       const svg = codeBadgeSvg({ ...PLAYER, name: "N".repeat(80), languages: [language] })

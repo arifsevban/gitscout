@@ -9,7 +9,7 @@ import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { escapeXml } from "@/features/scout/helpers/badge-svg"
 import { statShort, titleText } from "@/features/scout/helpers/player-text"
 import type { BadgeLocale, CodeBadgeSize } from "@/features/scout/schemas/badge.schema"
-import type { ListPlayer } from "@/features/scout/types/player.types"
+import type { ListPlayer, ScoredPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
 const THEME = CODE_THEME
@@ -53,14 +53,23 @@ function fit(text: string, max: number): string {
 const textLength = (tokens: Token[]) =>
   tokens.reduce((sum, [text]) => sum + Array.from(text).length, 0)
 
+/** The profile page's card has no list fields, only the breakdown they come from. */
+type LanguageSource = Pick<ListPlayer, "languages" | "topLanguage"> &
+  Partial<Pick<ScoredPlayer, "positionBreakdown">>
+
 type CodeBadgePlayer = Pick<
   ListPlayer,
-  "login" | "name" | "position" | "ovr" | "rarity" | "stats" | "title" | "languages" | "topLanguage"
->
+  "login" | "name" | "position" | "ovr" | "rarity" | "stats" | "title"
+> &
+  LanguageSource
 
-/** The player's main language decides how the snippet is written; TypeScript when it is unknown or not drawn. */
-export function codeDialect(player: Pick<ListPlayer, "languages" | "topLanguage">): CodeDialect {
-  const language = player.languages?.[0] ?? player.topLanguage
+/**
+ * The player's main language decides how the snippet is written; TypeScript when it is unknown or not drawn.
+ * A list card names it; the profile's card (the README preview) only has the breakdown, biggest share first.
+ */
+export function codeDialect(player: LanguageSource): CodeDialect {
+  const language =
+    player.languages?.[0] ?? player.topLanguage ?? player.positionBreakdown?.languages[0]?.name
   return (language ? CODE_DIALECTS[language] : undefined) ?? DEFAULT_CODE_DIALECT
 }
 
