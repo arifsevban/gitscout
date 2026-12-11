@@ -730,7 +730,7 @@
   "meta_login": "Sign in · Gitscout",
   "meta_login_description": "Sign in with GitHub to claim your profile and get the verified check. Signing in is optional.",
   "login_title": "Sign in and verify your card",
-  "login_optional": "One GitHub click gets you the verified check, your country and special cards.",
+  "login_optional": "One GitHub click gets you the verified check, your country and team card.",
   "login_benefit_verified": "Shows next to your name",
   "login_benefit_country": "You pick your own flag",
   "login_privacy": "Only your public profile and email address are shared, and your email is never shown. Your repos and code aren't accessed, and nothing is done on your behalf.",
