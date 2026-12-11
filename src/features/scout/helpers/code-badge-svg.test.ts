@@ -43,6 +43,12 @@ describe("codeBadgeSvg", () => {
     expect(svg).toContain("altın")
   })
 
+  it("genel puanı rating anahtarıyla yazar", () => {
+    const svg = codeBadgeSvg(PLAYER)
+    expect(svg).toContain(">rating<")
+    expect(svg).not.toContain(">ovr<")
+  })
+
   it("uzun adı üç noktayla kısaltır", () => {
     const svg = codeBadgeSvg({ ...PLAYER, name: "A".repeat(80) })
     expect(svg).toContain("A…")
