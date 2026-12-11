@@ -5,6 +5,7 @@ import { pageMeta } from "@/config/seo.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 
 import { companyLeagueQueryOptions } from "@/features/scout/api/league.queries"
+import { CompanyLeagueNotFound } from "@/features/scout/components/CompanyLeagueNotFound"
 import { CompanyLeaguePage } from "@/features/scout/components/CompanyLeaguePage"
 import { LeagueBoardSkeleton } from "@/features/scout/components/LeagueBoardSkeleton"
 import * as m from "@/paraglide/messages.js"
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/{-$lang}/league/c/$slug")({
     links: hreflangLinks(`/league/c/${params.slug}`)
   }),
   pendingComponent: () => <LeagueBoardSkeleton ranked={false} />,
+  notFoundComponent: CompanyLeagueNotFound,
   component: CompanyLeagueRoute
 })
 

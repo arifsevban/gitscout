@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site.config"
 import { hreflangLinks } from "@/helpers/localized-url"
 
 import { seasonQueryOptions } from "@/features/scout/api/players.queries"
+import { RecapNotFound } from "@/features/scout/components/RecapNotFound"
 import { SeasonPage } from "@/features/scout/components/SeasonPage"
 import { SeasonPageSkeleton } from "@/features/scout/components/SeasonPageSkeleton"
 import { recapOgPath, recapOgVersion } from "@/features/scout/helpers/og-version"
@@ -59,6 +60,7 @@ export const Route = createFileRoute("/{-$lang}/u/$username_/recap")({
     }
   },
   pendingComponent: SeasonPageSkeleton,
+  notFoundComponent: RecapNotFoundPage,
   component: SeasonRoute
 })
 
@@ -66,4 +68,9 @@ function SeasonRoute() {
   const { username } = Route.useParams()
   const { year, s } = Route.useSearch()
   return <SeasonPage username={username} year={year} screen={s} />
+}
+
+function RecapNotFoundPage() {
+  const { username } = Route.useParams()
+  return <RecapNotFound username={username} />
 }
