@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router"
 import { Snowflake } from "lucide-react"
 import { cn } from "cn"
 
-import { RECAP_YEAR } from "@/constants/recap.constants"
-
 import { getLangParam } from "@/helpers/localized-url"
 
 import { AccountButton } from "@/components/shared/AccountButton"
@@ -46,7 +44,7 @@ export function SiteHeader() {
             {/* The season leads while it runs, in the same colour as the rest. */}
             <SeasonNavLink className={cn(navLinkClass, "gap-1.5")}>
               <Snowflake aria-hidden className="size-4 shrink-0" />
-              {m.nav_season({ year: String(RECAP_YEAR) })}
+              {m.nav_season()}
             </SeasonNavLink>
             <Link to="/{-$lang}/leaderboard" params={{ lang }} className={navLinkClass}>
               {m.nav_leaderboard()}
