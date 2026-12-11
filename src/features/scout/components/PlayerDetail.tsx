@@ -22,6 +22,7 @@ import { GithubStarBadge } from "@/features/scout/components/GithubStarBadge"
 import { HallOfFameBadge } from "@/features/scout/components/HallOfFameBadge"
 import { NextRarityProgress } from "@/features/scout/components/NextRarityProgress"
 import { OwnerNudge } from "@/features/scout/components/OwnerNudge"
+import { OwnerProgress } from "@/features/scout/components/OwnerProgress"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
 import { PlayerRank } from "@/features/scout/components/PlayerRank"
 import { PositionBreakdown } from "@/features/scout/components/PositionBreakdown"
@@ -240,7 +241,10 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <PlayerRank ranking={player.ranking} position={player.position} />
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
-          {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
+          {showScoreNotes ? <NextRarityProgress ovr={player.ovr} always={isOwner} /> : null}
+          {isOwner && !revealing ? (
+            <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
+          ) : null}
           {isGithubStar(player.login) || creatorCard ? (
             <div className="flex flex-wrap justify-center gap-2">
               {isGithubStar(player.login) ? <GithubStarBadge /> : null}

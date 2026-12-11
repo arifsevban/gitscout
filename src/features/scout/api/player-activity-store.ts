@@ -256,3 +256,55 @@ export async function getRisesBetween({
     `
   )
 }
+
+/** One person's last stored standing and how often their profile was opened; for their own profile only. */
+export type OwnerActivity = {
+  /**
+   * The newest snapshot scored by this formula, with how many cards it ranked; `null` before the first one.
+   * The list grows between snapshots, so a rank only compares as a share of that count.
+   */
+  snapshot: { takenAt: Date; rank: number; total: number } | null
+  /** Profile views over the last 30 UTC days. */
+  views: number
+}
+
+/** Small indexed reads by login and snapshot time, so the owner's panel costs almost nothing per visit. */
+export async function getOwnerActivity(login: string): Promise<OwnerActivity> {
+  if (usesSampleData) return { snapshot: null, views: 0 }
+  const sql = getDb()
+  const [snapshot] = z
+    .array(
+      z.object({
+        taken_at: z.date(),
+        rank: z.number(),
+        total: z.coerce.number()
+      })
+    )
+    .parse(
+      await sql`
+        select own.taken_at, own.rank,
+          (select count(*) from player_snapshots all_ where all_.taken_at = own.taken_at) as total
+        from player_snapshots own
+        where own.login = ${keyOf(login)} and own.score_version = ${SCORE_VERSION}
+        order by own.taken_at desc
+        limit 1
+      `
+    )
+  const [views] = z.array(z.object({ views: z.coerce.number() })).parse(
+    await sql`
+      select coalesce(sum(views), 0) as views
+      from profile_views
+      where login = ${keyOf(login)} and day > (now() at time zone 'utc')::date - 30
+    `
+  )
+  return {
+    snapshot: snapshot
+      ? {
+          takenAt: snapshot.taken_at,
+          rank: snapshot.rank,
+          total: snapshot.total
+        }
+      : null,
+    views: views?.views ?? 0
+  }
+}
