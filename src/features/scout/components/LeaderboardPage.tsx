@@ -12,6 +12,7 @@ import { LanguageFilterMenu } from "@/features/scout/components/LanguageFilterMe
 import { LeaderboardColumnsMenu } from "@/features/scout/components/LeaderboardColumnsMenu"
 import { LeaderboardFilters } from "@/features/scout/components/LeaderboardFilters"
 import { LeaderboardResultStatus } from "@/features/scout/components/LeaderboardResultStatus"
+import { LeaderboardSearchEmpty } from "@/features/scout/components/LeaderboardSearchEmpty"
 import { LeaderboardSkeleton } from "@/features/scout/components/LeaderboardSkeleton"
 import { LeaderboardTable } from "@/features/scout/components/LeaderboardTable"
 import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
@@ -132,26 +133,11 @@ export function LeaderboardPage() {
         </EmptyLeaderboard>
       ) : slice.matched === 0 && query !== "" && !hasFilters ? (
         // Nothing matched the name alone: the person may not have a card yet, so offer to make it here.
-        <div className="surface flex flex-col items-center gap-4 px-4 py-8 text-center">
-          <div className="flex flex-col gap-1">
-            <p className="font-medium text-balance">{m.leaderboard_search_empty({ query })}</p>
-            <p className="text-sm text-balance text-muted-foreground">
-              {m.leaderboard_search_empty_hint()}
-            </p>
-          </div>
-          <div className="w-full max-w-sm text-start">
-            <AddPlayerForm
-              key={query}
-              source="leaderboard"
-              defaultUsername={query}
-              submitLabel={m.leaderboard_search_submit()}
-              compact
-            />
-          </div>
-          <Button variant="link" size="sm" onClick={() => update({ q: undefined })}>
-            {m.leaderboard_search_clear()}
-          </Button>
-        </div>
+        <LeaderboardSearchEmpty
+          query={query}
+          total={facets.total}
+          onClear={() => update({ q: undefined })}
+        />
       ) : slice.matched === 0 ? (
         <div className="surface flex flex-col items-center gap-2 px-4 py-8 text-center">
           <p className="text-sm text-balance text-muted-foreground">{m.filter_empty()}</p>
