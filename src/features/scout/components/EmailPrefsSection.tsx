@@ -6,6 +6,7 @@ import { trackEvent } from "@/lib/analytics"
 import { EmailPrefsFields } from "@/features/scout/components/EmailPrefsFields"
 import { useEmailPrefs } from "@/features/scout/hooks/use-email-prefs"
 import { useUpdateEmailPrefs } from "@/features/scout/hooks/use-update-email-prefs"
+import type { EmailPrefsInput } from "@/features/scout/schemas/email-prefs.schema"
 import * as m from "@/paraglide/messages.js"
 
 /** Settings section for the email choices; each tick saves at once. */
@@ -37,7 +38,12 @@ export function EmailPrefsSection() {
         onChange={(change) =>
           update.mutate(change, {
             onSuccess: () => {
-              trackEvent({ name: "profile_updated", field: "email", from: "settings" })
+              trackEvent({
+                name: "profile_updated",
+                field: "email",
+                from: "settings",
+                change: emailChange(change)
+              })
               toast.success(m.settings_email_saved())
             },
             onError: () => toast.error(m.profile_save_failed())
@@ -46,4 +52,11 @@ export function EmailPrefsSection() {
       />
     </section>
   )
+}
+
+/** The one choice a toggle changed, for the analytics event. */
+function emailChange(change: EmailPrefsInput) {
+  if (change.weekly !== undefined) return change.weekly ? "weekly_on" : "weekly_off"
+  if (change.news !== undefined) return change.news ? "news_on" : "news_off"
+  return undefined
 }

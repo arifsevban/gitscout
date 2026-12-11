@@ -14,6 +14,7 @@ import type { ColumnVisibilityState, SortingState } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { cn } from "cn"
 
+import { trackFeatureOnce } from "@/lib/analytics"
 import { avatarSrc } from "@/helpers/avatar-src"
 import { getLangParam } from "@/helpers/localized-url"
 
@@ -274,6 +275,7 @@ function PlayerCell({ player }: { player: ListPlayer }) {
     <Link
       to="/{-$lang}/u/$username"
       params={{ lang: getLangParam(), username: player.login }}
+      onClick={() => trackFeatureOnce("leaderboard_row_open")}
       className="flex items-center gap-3 rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <span className="relative shrink-0">
