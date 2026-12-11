@@ -42,8 +42,9 @@ export type Gender = (typeof GENDERS)[number]
 /**
  * Permanent card faces a verified account can show by default on its profile; leaving it empty means the real card.
  * The team card needs a favourite team to be selected; the GitHub Star card is open only to people in the GitHub Stars program.
+ * The pixel and LEGO cards are open to every verified account; they are drawn only on the profile page.
  */
-export const CARD_FACES = ["team", "github-star"] as const
+export const CARD_FACES = ["team", "github-star", "pixel", "lego"] as const
 
 export type CardFace = (typeof CARD_FACES)[number]
 

@@ -1,6 +1,16 @@
 import type { ComponentType, SVGProps } from "react"
 
-import { Cake, Flower2, Ghost, PartyPopper, ShieldHalf, Star, Terminal } from "lucide-react"
+import {
+  Blocks,
+  Cake,
+  Flower2,
+  Gamepad2,
+  Ghost,
+  PartyPopper,
+  ShieldHalf,
+  Star,
+  Terminal
+} from "lucide-react"
 
 import { TEAM_NAMES } from "@/constants/team.constants"
 import type { Team } from "@/constants/team.constants"
@@ -84,6 +94,18 @@ export const CARD_OCCASIONS = {
     chip: m.github_star_chip,
     wish: m.github_star_wish,
     card: m.github_star_card
+  },
+  pixel: {
+    icon: Gamepad2,
+    chip: m.pixel_chip,
+    wish: m.pixel_wish,
+    card: m.pixel_card
+  },
+  lego: {
+    icon: Blocks,
+    chip: m.lego_chip,
+    wish: m.lego_wish,
+    card: m.lego_card
   },
   galatasaray: teamCard("galatasaray", m.team_wish_galatasaray),
   fenerbahce: teamCard("fenerbahce", m.team_wish_fenerbahce),

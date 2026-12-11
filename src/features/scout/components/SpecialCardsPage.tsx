@@ -56,6 +56,16 @@ function occasionInfos(settingsLink: ReactNode, starsLink: ReactNode): OccasionI
         </>
       )
     },
+    // Style cards: the whole card redrawn, chosen in settings, shown only on the profile.
+    ...(["pixel", "lego"] as const).map((occasion) => ({
+      occasion,
+      when: m.special_style_when(),
+      who: (
+        <>
+          {m.special_style_who()} {settingsLink}
+        </>
+      )
+    })),
     {
       occasion: "new-year",
       when: m.special_new_year_when(),
