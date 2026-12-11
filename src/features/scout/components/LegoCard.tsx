@@ -1,135 +1,106 @@
-import type { CSSProperties, ReactNode, Ref } from "react"
+import type { CSSProperties, Ref } from "react"
 
-import { cn } from "cn"
-
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   LEGO_COLORS,
   LEGO_GRID,
   LEGO_PALETTE,
-  MAX_BRICK_STUDS,
+  LEGO_PORTRAIT_COLORS,
+  LEGO_RARITY,
   MOSAIC_CELL,
-  STUD,
-  STUD_H,
-  STUD_W
+  STUD
 } from "@/features/scout/constants/lego-card.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { flatten } from "@/features/scout/helpers/avatar-cells"
+import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel, statShort, titleText } from "@/features/scout/helpers/player-text"
 import { useAvatarCells } from "@/features/scout/hooks/use-avatar-cells"
+import { VerifiedMark } from "@/features/scout/icons/VerifiedMark"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
 
 const C = LEGO_COLORS
 
-/** Bold uppercase print, the way bricks are printed. */
-const PRINT = "font-black uppercase"
-
-const STAT_BRICKS = [C.red, C.blue, C.yellow, C.green, C.red, C.blue] as const
-
-/** Flat brick face: a darker band at the bottom gives it depth without a gradient. */
-function brickFace(color: string, band: number): CSSProperties {
+/**
+ * Studs seen from above, one per `size` square: a lighter round top, a small shine and a soft shadow below it.
+ * `strength` fades them for the baseplate, where they sit behind the tiles.
+ */
+function studs(color: string, size: number, strength = 1): CSSProperties {
+  const r = size * 0.31
   return {
     backgroundColor: color,
-    boxShadow: `inset 0 -${band}px 0 rgb(0 0 0 / 0.14)`,
-    borderRadius: 3
+    backgroundImage: [
+      `radial-gradient(circle at 42% 36%, rgb(255 255 255 / ${0.55 * strength}) 0 ${r * 0.32}px, transparent ${r * 0.62}px)`,
+      `radial-gradient(circle at 50% 50%, color-mix(in oklab, ${color} ${100 - 12 * strength}%, white) 0 ${r}px, transparent ${r + 0.6}px)`,
+      `radial-gradient(circle at 50% 60%, rgb(0 0 0 / ${0.24 * strength}) 0 ${r + 0.5}px, transparent ${r + 1.6}px)`
+    ].join(", "),
+    backgroundSize: `${size}px ${size}px`
   }
 }
 
-/** The studs on a brick's top edge; they poke above the brick so the row above can cover them. */
-function Studs({ count, color, cell = STUD }: { count: number; color: string; cell?: number }) {
-  const width = Math.round((cell * STUD_W) / STUD)
-  const height = Math.round((cell * STUD_H) / STUD)
-  return (
-    <div className="absolute inset-x-0 flex" style={{ top: -height }}>
-      {Array.from({ length: count }, (_, index) => (
-        <span key={index} className="flex justify-center" style={{ width: cell }}>
-          <span
-            style={{
-              width,
-              height: height + 1,
-              backgroundColor: color,
-              backgroundImage: "linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18))",
-              borderRadius: "2px 2px 0 0"
-            }}
-          />
-        </span>
-      ))}
-    </div>
-  )
+/** A smooth tile laid on the plate: flat top, a light upper edge and a shadow where it stands on the studs. */
+function tile(color: string): CSSProperties {
+  return {
+    backgroundColor: color,
+    borderRadius: 4,
+    boxShadow: [
+      "0 2px 0 rgb(0 0 0 / 0.13)",
+      "0 3px 5px rgb(0 0 0 / 0.1)",
+      "inset 0 1px 0 rgb(255 255 255 / 0.7)",
+      "inset 0 -1px 0 rgb(0 0 0 / 0.06)"
+    ].join(", ")
+  }
 }
 
-type BrickProps = {
-  color: string
-  studs: number
-  height: number
-  className?: string
-  style?: CSSProperties
-  children?: ReactNode
-}
+type Cell = { x: number; y: number; color: string }
 
-function Brick({ color, studs, height, className, style, children }: BrickProps) {
-  return (
-    <div className={cn("absolute", className)} style={{ width: studs * STUD, height, ...style }}>
-      <Studs count={studs} color={color} />
-      <div
-        className="relative flex size-full flex-col items-center justify-center"
-        style={brickFace(color, Math.round(height / 6))}
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
-type BrickRun = { x: number; length: number; color: string }
-
-/** Same-colored neighbours in a row join into one longer brick, the way a builder would. */
-function brickRows(colors: (string | null)[], size: number) {
-  const rows: { y: number; runs: BrickRun[] }[] = []
-  for (let y = 0; y < size; y++) {
-    const runs: BrickRun[] = []
-    for (let x = 0; x < size; x++) {
-      const color = colors[y * size + x]
-      if (!color) continue
-      const last = runs.at(-1)
-      if (
-        last &&
-        last.color === color &&
-        last.x + last.length === x &&
-        last.length < MAX_BRICK_STUDS
-      ) {
-        last.length++
-      } else {
-        runs.push({ x, length: 1, color })
-      }
+/**
+ * The round portrait: the photo's cells inside the circle (its background turned to sky), a two-cell ring in
+ * the frame's color around it, nothing outside.
+ */
+function portraitCells(colors: (string | null)[], ring: string): Cell[] {
+  const center = (LEGO_GRID - 1) / 2
+  const outer = LEGO_GRID / 2
+  const cells: Cell[] = []
+  for (let y = 0; y < LEGO_GRID; y++) {
+    for (let x = 0; x < LEGO_GRID; x++) {
+      const distance = Math.hypot(x - center, y - center)
+      if (distance >= outer) continue
+      const color = distance >= outer - 1.6 ? ring : (colors[y * LEGO_GRID + x] ?? C.sky)
+      cells.push({ x, y, color })
     }
-    rows.push({ y, runs })
   }
-  return rows
+  return cells
 }
 
 type LegoCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 
 /**
- * The player built from LEGO bricks: the photo as a brick mosaic standing on the name brick, stats on small
- * bricks, all on a green baseplate. Drawn only in the browser and only on the profile; previews and badges keep
- * the real card.
+ * The card rebuilt in LEGO, seen from above: a studded frame in the rarity's color around a pale baseplate,
+ * smooth printed tiles for the text and the photo as a round brick mosaic. Drawn only in the browser and only on
+ * the profile; previews and badges keep the real card.
  */
 export function LegoCard({ player, ref }: LegoCardProps) {
   const locale = getLocale()
+  const colors = LEGO_RARITY[player.rarity]
   const avatar = useAvatarCells(player.avatarUrl, LEGO_GRID)
-  const colors = flatten(avatar, LEGO_PALETTE, 7)
-  // Lower rows first, so each row above covers the studs underneath it.
-  const rows = brickRows(colors, LEGO_GRID).reverse()
+  const cells = portraitCells(flatten(avatar, LEGO_PALETTE, LEGO_PORTRAIT_COLORS), colors.frame)
+  const country = playerCountry(player)
   const title = titleText(player.title)
+  const size = LEGO_GRID * MOSAIC_CELL
+  const plate = studs(colors.plate, STUD, 0.45)
 
   return (
     <figure
       ref={ref}
       data-rarity={player.rarity}
       className="relative h-120 w-80 shrink-0 overflow-hidden rounded-[18px] max-[351px]:[zoom:0.9]"
-      style={{ background: C.sky, boxShadow: `inset 0 0 0 6px ${C.yellow}` }}
+      style={{
+        ...studs(colors.frame, STUD),
+        boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 10px 24px rgb(0 0 0 / 0.25)"
+      }}
     >
       <figcaption className="sr-only">
         {m.card_caption({
@@ -139,106 +110,133 @@ export function LegoCard({ player, ref }: LegoCardProps) {
           title
         })}
       </figcaption>
-      <div aria-hidden>
-        <Brick color={C.yellow} studs={4} height={56} className="top-5 left-5">
-          <span
-            className={cn("text-4xl leading-none tabular-nums", PRINT)}
-            style={{ color: C.yellowInk }}
-          >
-            {player.ovr}
-          </span>
-          <span
-            lang="en"
-            className={cn("text-[10px] tracking-widest opacity-80", PRINT)}
-            style={{ color: C.yellowInk }}
-          >
-            {player.position}
-          </span>
-        </Brick>
-        <Brick color={C.red} studs={4} height={26} className="top-5 right-5">
-          <span lang={locale} className={cn("text-xs tracking-wider text-white", PRINT)}>
-            {rarityLabel(player.rarity)}
-          </span>
-        </Brick>
 
-        <div
-          className="absolute top-21.5 left-10"
-          style={{ width: LEGO_GRID * MOSAIC_CELL, height: LEGO_GRID * MOSAIC_CELL }}
+      {/* The baseplate inside the frame: faint studs and the seams of the 2×1 plates it is laid from. */}
+      <div
+        aria-hidden
+        className="absolute inset-4 rounded-lg"
+        style={{
+          ...plate,
+          backgroundImage: `linear-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(0 0 0 / 0.045) 1px, transparent 1px), ${plate.backgroundImage}`,
+          backgroundSize: `${STUD * 2}px ${STUD}px, ${STUD * 2}px ${STUD}px, ${STUD}px ${STUD}px`,
+          boxShadow: "inset 0 2px 4px rgb(0 0 0 / 0.18)"
+        }}
+      />
+
+      <div aria-hidden className="absolute inset-0" style={{ color: C.ink }}>
+        <span
+          className="absolute top-5 left-6 font-display text-[64px] leading-none font-black tracking-tight tabular-nums"
+          style={{
+            color: C.number,
+            textShadow: "0 3px 0 rgb(0 0 0 / 0.35), 0 5px 6px rgb(0 0 0 / 0.2)"
+          }}
         >
-          {rows.map((row) =>
-            row.runs.map((run) => (
-              <div
-                key={`${row.y}-${run.x}`}
-                className="absolute"
-                style={{
-                  left: run.x * MOSAIC_CELL,
-                  top: row.y * MOSAIC_CELL,
-                  width: run.length * MOSAIC_CELL,
-                  height: MOSAIC_CELL
-                }}
-              >
-                <Studs count={run.length} color={run.color} cell={MOSAIC_CELL} />
-                <div className="relative size-full" style={brickFace(run.color, 3)} />
-              </div>
-            ))
-          )}
+          {player.ovr}
+        </span>
+        <span
+          lang="en"
+          className="absolute top-[88px] left-6 px-2 py-0.5 text-[11px] font-black tracking-widest uppercase"
+          style={tile(colors.tile)}
+        >
+          {player.position}
+        </span>
+        {country ? (
+          // Eager: the card is also captured off screen, where a lazy flag may never load.
+          <span className="absolute top-[116px] left-6 p-0.5" style={tile(colors.tile)}>
+            <FlagImage
+              src={COUNTRY_FLAG_URLS[country]}
+              label={countryName(country)}
+              title={countryName(country)}
+              loading="eager"
+              className="block h-5 w-auto rounded-[2px]"
+            />
+          </span>
+        ) : null}
+
+        <span
+          lang={locale}
+          className="absolute top-6 right-6 rounded-lg px-3 py-1.5 text-xs font-black tracking-wider uppercase"
+          style={{
+            ...tile(colors.frame),
+            boxShadow: `${tile(colors.frame).boxShadow}, inset 0 0 0 1px rgb(0 0 0 / 0.08)`
+          }}
+        >
+          {rarityLabel(player.rarity)}
+        </span>
+
+        {/* The portrait: one stud per cell, bricks seen from above. */}
+        <div
+          className="absolute left-1/2 -translate-x-1/2"
+          style={{
+            top: 104,
+            width: size,
+            height: size,
+            filter: "drop-shadow(0 2px 2px rgb(0 0 0 / 0.25))"
+          }}
+        >
+          {cells.map((cell) => (
+            <span
+              key={`${cell.x}-${cell.y}`}
+              className="absolute"
+              style={{
+                left: cell.x * MOSAIC_CELL,
+                top: cell.y * MOSAIC_CELL,
+                width: MOSAIC_CELL,
+                height: MOSAIC_CELL,
+                ...studs(cell.color, MOSAIC_CELL),
+                boxShadow: "inset 0 0 0 0.5px rgb(0 0 0 / 0.12)"
+              }}
+            />
+          ))}
         </div>
 
-        {/* The figure stands on the name brick. */}
-        <Brick color={C.white} studs={14} height={40} className="top-82.5 left-5">
+        <div className="absolute inset-x-6 top-[304px] flex flex-col items-center gap-1.5">
           <span
-            lang={/[çğıöşüÇĞİÖŞÜ]/.test(player.name) ? "tr" : "en"}
-            className={cn("max-w-full truncate px-3 text-base leading-tight", PRINT)}
-            style={{ color: C.darkInk }}
+            className="flex max-w-full items-center gap-1.5 px-3 py-0.5 text-lg leading-tight font-black"
+            style={tile(colors.tile)}
           >
-            {player.name}
+            <span lang={/[çğıöşüÇĞİÖŞÜ]/.test(player.name) ? "tr" : "en"} className="truncate">
+              {player.name}
+            </span>
+            {player.verified ? (
+              <VerifiedMark size={16} color="#1d9bf0" label={m.verified_label()} />
+            ) : null}
           </span>
           <span
-            className="max-w-full truncate px-3 font-mono text-[10px] font-semibold opacity-70"
-            style={{ color: C.darkInk }}
+            className="max-w-full truncate px-2 py-px font-mono text-[11px] font-bold"
+            style={tile(colors.tile)}
           >
             @{player.login}
           </span>
-        </Brick>
+        </div>
 
-        {STAT_ORDER.map((key, index) => {
-          const color = STAT_BRICKS[index] ?? C.red
-          const ink = color === C.yellow ? C.yellowInk : "#ffffff"
-          return (
-            <Brick
-              key={key}
-              color={color}
-              studs={2}
-              height={38}
-              className="top-96"
-              style={{ left: 20 + index * 48 }}
-            >
-              <span
-                lang={locale}
-                className={cn("text-[9px] leading-none", PRINT)}
-                style={{ color: ink }}
-              >
+        {/* A row of thin bricks in the frame's color between the name and the stats. */}
+        <div
+          className="absolute inset-x-6 top-[362px] h-1 rounded-full"
+          style={tile(colors.frame)}
+        />
+
+        <div className="absolute inset-x-6 top-[372px] grid grid-cols-6 gap-1">
+          {STAT_ORDER.map((key) => (
+            <span key={key} className="flex flex-col items-center py-1" style={tile(colors.tile)}>
+              <span lang={locale} className="text-[10px] leading-none font-black uppercase">
                 {statShort(key)}
               </span>
-              <span
-                className={cn("text-base leading-none tabular-nums", PRINT)}
-                style={{ color: ink }}
-              >
+              <span className="mt-0.5 text-lg leading-none font-black tabular-nums">
                 {player.stats[key].value}
               </span>
-            </Brick>
-          )
-        })}
-
-        {/* Baseplate */}
-        <Brick color={C.green} studs={14} height={34} className="top-108.5 left-5">
-          <div className="flex w-full items-center justify-between gap-2 px-3 text-[10px] font-bold text-white">
-            <span lang={locale} className="truncate uppercase">
-              {title}
             </span>
-            <span className="shrink-0">gitscout.io</span>
-          </div>
-        </Brick>
+          ))}
+        </div>
+
+        <div className="absolute inset-x-6 top-[428px] flex items-center justify-between gap-2 text-[11px] font-black">
+          <span lang={locale} className="min-w-0 truncate px-2 py-1" style={tile(colors.tile)}>
+            {title}
+          </span>
+          <span className="shrink-0 px-2 py-1" style={tile(colors.tile)}>
+            gitscout.io
+          </span>
+        </div>
       </div>
     </figure>
   )
