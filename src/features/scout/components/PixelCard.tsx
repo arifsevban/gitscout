@@ -1,7 +1,10 @@
 import type { CSSProperties, Ref } from "react"
 
 import { BitmapText } from "@/features/scout/components/BitmapText"
+import { FlagImage } from "@/features/scout/components/FlagImage"
+import { PixelScenery } from "@/features/scout/components/PixelScenery"
 import { SMALL_ROWS } from "@/features/scout/constants/bitmap-font.constants"
+import { COUNTRY_FLAG_URLS } from "@/features/scout/constants/country-flag.constants"
 import {
   PIXEL_CELL,
   PIXEL_COLORS,
@@ -12,6 +15,7 @@ import {
 } from "@/features/scout/constants/pixel-card.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
 import { flatten } from "@/features/scout/helpers/avatar-cells"
+import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel, statShort, titleText } from "@/features/scout/helpers/player-text"
 import { useAvatarCells } from "@/features/scout/hooks/use-avatar-cells"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -103,17 +107,7 @@ export function PixelCard({ player, ref }: PixelCardProps) {
     return around.some(Boolean) ? C.white : null
   })
 
-  const seed = hash(player.login)
-  // Stars only where nothing else is drawn: the sides of the portrait window.
-  const stars = Array.from({ length: 14 }, (_, index) => {
-    const value = Math.imul(seed ^ (index * 2654435761), 2246822519) >>> 0
-    const left = index % 2 === 0
-    return {
-      key: index,
-      left: left ? 8 + (value % 6) * 8 : 248 + (value % 6) * 8,
-      top: 80 + ((value >>> 8) % 20) * 8
-    }
-  })
+  const country = playerCountry(player)
   const name = fitName(player.name)
   const title = titleText(player.title)
 
@@ -137,13 +131,22 @@ export function PixelCard({ player, ref }: PixelCardProps) {
         className="relative size-full overflow-hidden"
         style={{ clipPath: stepped(8), background: rarity.sky }}
       >
-        {stars.map((star) => (
+        <PixelScenery sky={rarity.sky} seed={hash(player.login)} />
+        {country ? (
+          // Eager: the card is also captured off screen, where a lazy flag may never load.
           <span
-            key={star.key}
-            className="absolute size-1"
-            style={{ left: star.left, top: star.top, background: C.white }}
-          />
-        ))}
+            className="absolute top-20 left-4 p-0.5"
+            style={{ background: rarity.frame, clipPath: stepped(2) }}
+          >
+            <FlagImage
+              src={COUNTRY_FLAG_URLS[country]}
+              label={countryName(country)}
+              title={countryName(country)}
+              loading="eager"
+              className="block h-5 w-auto [image-rendering:pixelated]"
+            />
+          </span>
+        ) : null}
 
         <div className="absolute top-4 left-4 flex items-end gap-2">
           <BlockNumber value={player.ovr} cell={8} color={C.yellow} />

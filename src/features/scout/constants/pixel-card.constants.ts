@@ -47,3 +47,16 @@ export const PIXEL_RARITY = {
 /** Cells across the portrait, and each cell's size in px. */
 export const PIXEL_GRID = 20
 export const PIXEL_CELL = 8
+
+/**
+ * The evening scene behind the card. Each band mixes `glow` into the rarity's sky by its share, warming toward
+ * the horizon.
+ */
+export const PIXEL_DUSK = {
+  glow: "#e0788f",
+  hillFar: "#4b4a9c",
+  hillNear: "#100f26",
+  cloud: "#e8d9f0",
+  star: "#fff3c4",
+  bands: [8, 18, 30, 46, 66]
+} as const
