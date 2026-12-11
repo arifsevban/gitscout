@@ -37,6 +37,11 @@ const CODE_X = 40
  */
 const LINE_CHARS = Math.floor((WIDTH - CODE_X - 14) / (FONT_SIZE * 0.6))
 
+/** Characters of the title that fit in the status bar beside the icon and the site's name. */
+const BRANCH_CHARS = Math.floor(
+  (WIDTH - 26 - 12 - BADGE_SIGNATURE.length * 11 * 0.6 - 16) / (11 * 0.6)
+)
+
 type Token = CodeToken
 type Line = { tokens: Token[]; current?: boolean }
 
@@ -116,12 +121,7 @@ function playerLines(player: CodeBadgePlayer, dialect: CodeDialect, locale: Badg
     ...(dialect.statsOpen ? [{ tokens: dialect.statsOpen }] : []),
     ...rows,
     ...(dialect.statsClose ? [{ tokens: dialect.statsClose }] : []),
-    { tokens: dialect.close },
-    {
-      tokens: [
-        comment(`${dialect.comment} ${fit(titleText(player.title, locale), LINE_CHARS - 3)}`)
-      ]
-    }
+    { tokens: dialect.close }
   ]
 }
 
@@ -137,9 +137,12 @@ function renderCodeSvg({
   file,
   dialect,
   title,
+  branch,
   size
 }: {
   lines: Line[]
+  /** The status bar's left side, where an editor names the branch: the player's title. */
+  branch: string
   file: string
   dialect: CodeDialect
   title: string
@@ -172,7 +175,7 @@ function renderCodeSvg({
     )
     .join("")
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${dialect.tagColor}" font-weight="700">${escapeXml(dialect.tag)}</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><text x="12" y="${statusY + 15}" font-size="11" font-weight="700" fill="${THEME.bar}">main</text><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">${escapeXml(dialect.label)} · ${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shownHeight}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${safeTitle}"><title>${safeTitle}</title><clipPath id="r"><rect width="${WIDTH}" height="${height}" rx="8"/></clipPath><g clip-path="url(#r)"><rect width="${WIDTH}" height="${height}" fill="${THEME.bg}"/><rect width="${WIDTH}" height="${TAB_HEIGHT}" fill="${THEME.bar}"/>${dots}<rect x="58" y="4" width="${WIDTH - 58}" height="${TAB_HEIGHT - 4}" fill="${THEME.bg}"/><rect x="58" y="4" width="${WIDTH - 58}" height="2" fill="${THEME.pink}"/><g font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="${FONT_SIZE}"><text x="70" y="${TAB_HEIGHT / 2 + 6}" font-size="11"><tspan fill="${dialect.tagColor}" font-weight="700">${escapeXml(dialect.tag)}</tspan><tspan fill="${THEME.fg}" dx="7">${escapeXml(file)}</tspan></text>${body}<rect y="${statusY}" width="${WIDTH}" height="${STATUS_HEIGHT}" fill="${THEME.purple}"/><g transform="translate(10 ${statusY + 5}) scale(0.5)" fill="none" stroke="${THEME.bar}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g><text x="26" y="${statusY + 15}" font-size="11" font-weight="700" fill="${THEME.bar}">${escapeXml(branch)}</text><text x="${WIDTH - 12}" y="${statusY + 15}" font-size="11" text-anchor="end" fill="${THEME.bar}">${BADGE_SIGNATURE}</text></g></g><rect x="0.5" y="0.5" width="${WIDTH - 1}" height="${height - 1}" rx="7.5" fill="none" stroke="#ffffff" stroke-opacity="0.14"/></svg>`
 }
 
 type CodeBadgeOptions = { size?: CodeBadgeSize; locale?: BadgeLocale }
@@ -191,6 +194,7 @@ export function codeBadgeSvg(
     lines: playerLines(player, dialect, locale),
     file: `${fit(player.login, 30)}.${dialect.ext}`,
     dialect,
+    branch: fit(titleText(player.title, locale), BRANCH_CHARS),
     title: `${m.badge_label({}, options)}: ${m.badge_value({ ovr: player.ovr, tier: TIER_NAMES[player.rarity]({}, options) }, options)}`,
     size
   })
@@ -206,6 +210,7 @@ export function unrankedCodeBadgeSvg({
     lines: unrankedLines(locale),
     file: "dev.ts",
     dialect: DEFAULT_CODE_DIALECT,
+    branch: "main",
     title: `${m.badge_label({}, options)}: ${m.badge_not_ranked({}, options)}`,
     size
   })
