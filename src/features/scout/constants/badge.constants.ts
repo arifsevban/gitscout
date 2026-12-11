@@ -8,8 +8,13 @@ import type {
 /** Order of the options in settings: smallest to largest. */
 export const BADGE_SIZES = ["mini", "medium", "full"] as const satisfies readonly BadgeSize[]
 
-/** The README picker's options: the card sizes, then the code badge. */
-export const BADGE_STYLES = [...BADGE_SIZES, "code"] as const satisfies readonly BadgeStyle[]
+/** The README picker's options: the card sizes, then the code badge and the pixel art and LEGO cards. */
+export const BADGE_STYLES = [
+  ...BADGE_SIZES,
+  "code",
+  "pixel",
+  "lego"
+] as const satisfies readonly BadgeStyle[]
 
 /**
  * Drawing sizes of the card badges (CSS px). The PNG is rendered at double resolution and the README HTML
@@ -35,3 +40,6 @@ export const CODE_BADGE_WIDTHS = {
   medium: 360,
   full: 480
 } as const satisfies Record<CodeBadgeSize, number>
+
+/** Size of the pixel art and LEGO card badges in the README: drawn at the page's 320×480, shown smaller. */
+export const STYLE_BADGE_SIZE = { width: 240, height: 360 } as const

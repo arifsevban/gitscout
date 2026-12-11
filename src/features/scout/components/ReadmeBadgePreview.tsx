@@ -1,6 +1,6 @@
 import { BadgeCardPreview } from "@/features/scout/components/BadgeCardPreview"
 import { GithubProfileMock } from "@/features/scout/components/GithubProfileMock"
-import { BADGE_CARD_SIZES } from "@/features/scout/constants/badge.constants"
+import { BADGE_CARD_SIZES, STYLE_BADGE_SIZE } from "@/features/scout/constants/badge.constants"
 import { codeBadgeSvg } from "@/features/scout/helpers/code-badge-svg"
 import { playerBadgeSize, playerBadgeSvg, svgDataUri } from "@/features/scout/helpers/player-badge"
 import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
@@ -39,6 +39,16 @@ export function ReadmeBadgePreview({ player, style, locale = "en" }: ReadmeBadge
               alt={m.readme_badge_preview({ username: login })}
               {...playerBadgeSize({ ovr, rarity, locale })}
               className="h-5 w-fit max-w-full"
+            />
+          ) : style === "pixel" || style === "lego" ? (
+            // Drawn by the server from the photo, as the README will show it; same-origin, so it works locally too.
+            <img
+              src={`/badge/${login}.svg?type=${style}${locale === "en" ? "" : `&lang=${locale}`}`}
+              alt={m.readme_badge_preview({ username: login })}
+              width={STYLE_BADGE_SIZE.width}
+              height={STYLE_BADGE_SIZE.height}
+              className="h-auto"
+              style={{ width: CARD_WIDTH.full }}
             />
           ) : style === "code" ? (
             // The same SVG the server sends, so the preview can't drift from the README.

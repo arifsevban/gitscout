@@ -6,7 +6,8 @@ import * as m from "@/paraglide/messages.js"
  * Parts of the badge code; the settings page row colors it with them. Since English is the default,
  * the language appears in the address only when another language is chosen; existing README addresses don't change.
  * The parameters keep the badge routes' canonical order (type, size, lang), so a pasted address is never redirected.
- * The mini strip and the code badge are SVGs with their own size, so they need no `width` and stay Markdown.
+ * The mini strip, the code badge and the pixel art and LEGO cards are SVGs with their own size, so they need no
+ * `width` and stay Markdown.
  */
 export function readmeBadgeParts(
   siteUrl: string,
@@ -15,7 +16,7 @@ export function readmeBadgeParts(
   locale: BadgeLocale = "en"
 ) {
   const params = new URLSearchParams()
-  if (style === "code") params.set("type", "code")
+  if (style === "code" || style === "pixel" || style === "lego") params.set("type", style)
   else if (style !== "mini") params.set("size", style)
   if (locale !== "en") params.set("lang", locale)
   const query = params.size > 0 ? `?${params.toString()}` : ""
@@ -61,11 +62,15 @@ export function readmeBadgePrompt(
       ? m.readme_prompt({ url, username: login })
       : style === "code"
         ? m.readme_prompt_code({ url, username: login })
-        : m.readme_prompt_card({ url, username: login, size: style })
+        : style === "pixel" || style === "lego"
+          ? m.readme_prompt_style({ url, username: login, type: style })
+          : m.readme_prompt_card({ url, username: login, size: style })
   return locale === "en" ? prompt : `${prompt} ${m.readme_prompt_lang({ lang: locale })}`
 }
 
-/** The picked option as the analytics event records it: a card size, or the code type. */
+/** The picked option as the analytics event records it: a card size, or the badge type. */
 export function badgeEventStyle(style: BadgeStyle) {
-  return style === "code" ? { type: "code" as const } : { size: style }
+  return style === "code" || style === "pixel" || style === "lego"
+    ? { type: style }
+    : { size: style }
 }

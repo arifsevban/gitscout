@@ -48,4 +48,13 @@ describe("readmeBadgeSnippet", () => {
       expect(llms).toContain(readmeBadgeSnippet("https://gitscout.io", "<username>", size))
     }
   )
+
+  it("pixel ve LEGO rozetlerini type ile SVG Markdown olarak verir", () => {
+    expect(readmeBadgeSnippet("https://gitscout.io", "torvalds", "pixel")).toBe(
+      "[![Gitscout](https://gitscout.io/badge/torvalds.svg?type=pixel)](https://gitscout.io/u/torvalds)"
+    )
+    expect(readmeBadgeSnippet("https://gitscout.io", "torvalds", "lego", "tr")).toBe(
+      "[![Gitscout](https://gitscout.io/badge/torvalds.svg?type=lego&lang=tr)](https://gitscout.io/u/torvalds)"
+    )
+  })
 })

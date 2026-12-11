@@ -1,6 +1,6 @@
 /**
- * Turns a profile photo into a few big flat cells for the pixel and LEGO cards. Runs in the browser only: it reads
- * the photo through a canvas, so the server never renders an image.
+ * Turns a profile photo into a few big flat cells for the pixel and LEGO cards. The browser reads the photo through a
+ * canvas; the server's README badges pass their own reader, so both draw the same portrait.
  */
 
 export type Rgb = [number, number, number]
@@ -8,7 +8,10 @@ export type Rgb = [number, number, number]
 /** One entry per cell, row by row; `null` where the cell is background. */
 export type AvatarCells = { size: number; colors: (Rgb | null)[] }
 
-type Rect = { x: number; y: number; w: number; h: number }
+export type Rect = { x: number; y: number; w: number; h: number }
+
+/** Reads `rect` of the photo scaled to `size`×`size` RGBA pixels; `null` when it can't. */
+export type PixelReader = (rect: Rect, size: number) => Uint8ClampedArray | null
 
 function readPixels(image: HTMLImageElement, size: number, rect: Rect): Uint8ClampedArray | null {
   const canvas = document.createElement("canvas")
@@ -70,11 +73,24 @@ function backgroundMask(data: Uint8ClampedArray, size: number): Uint8Array {
  * reliable, and looked up for each cell of the crop.
  */
 export function sampleAvatar(image: HTMLImageElement, size: number): AvatarCells | null {
-  const w = image.naturalWidth
-  const h = image.naturalHeight
+  return sampleAvatarWith(
+    (rect, cells) => readPixels(image, cells, rect),
+    image.naturalWidth,
+    image.naturalHeight,
+    size
+  )
+}
+
+/** `sampleAvatar` for any pixel source: the photo is `w`×`h`, read through `read`. */
+export function sampleAvatarWith(
+  read: PixelReader,
+  w: number,
+  h: number,
+  size: number
+): AvatarCells | null {
   // Centre 80%, nudged up so the head gets the room.
   const base = { x: w * 0.1, y: h * 0.04, w: w * 0.8, h: h * 0.8 }
-  const baseData = readPixels(image, BASE, base)
+  const baseData = read(base, BASE)
   if (!baseData) return null
   const mask = backgroundMask(baseData, BASE)
   const hasMask = mask.some((bit) => bit === 1)
@@ -108,12 +124,10 @@ export function sampleAvatar(image: HTMLImageElement, size: number): AvatarCells
     y0 = Math.min(BASE - side, Math.max(0, top - side * 0.08))
   }
   const unit = base.w / BASE
-  const data = readPixels(image, size, {
-    x: base.x + x0 * unit,
-    y: base.y + y0 * unit,
-    w: side * unit,
-    h: side * unit
-  })
+  const data = read(
+    { x: base.x + x0 * unit, y: base.y + y0 * unit, w: side * unit, h: side * unit },
+    size
+  )
   if (!data) return null
 
   const boost = (value: number) => Math.min(255, Math.max(0, (value - 128) * 1.2 + 128))
