@@ -147,7 +147,10 @@ export async function removeLeague(
   })
 }
 
-export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
+export async function getLeaguesOf(
+  githubId: number,
+  month: string
+): Promise<Omit<MyLeague, "daysLeft">[]> {
   const sql = getDb()
   const rows = z
     .array(
@@ -156,7 +159,9 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
         board_key: z.string(),
         name: z.string(),
         members: z.coerce.number(),
-        faces: z.array(z.object({ login: z.string(), avatar_url: z.string() }))
+        faces: z.array(z.object({ login: z.string(), avatar_url: z.string() })),
+        points: z.number().nullable(),
+        place: z.coerce.number()
       })
     )
     .parse(
@@ -173,15 +178,25 @@ export async function getLeaguesOf(githubId: number): Promise<MyLeague[]> {
               order by x.joined_at
               limit ${LEAGUE_FACES}
             ) f
-          ), '[]') as faces
+          ), '[]') as faces,
+          own.points,
+          -- Members ahead on points; ties are settled on the league page, so this is the best place they can share.
+          1 + (
+            select count(*)
+            from league_members x
+            join account_months am on am.github_id = x.github_id and am.month = ${month}::date
+            where x.code = l.code and am.points > coalesce(own.points, -1)
+          ) as place
         from league_members m join leagues l on l.code = m.code
+        left join account_months own on own.github_id = m.github_id and own.month = ${month}::date
         where m.github_id = ${githubId}
         order by m.joined_at
       `
     )
-  return rows.map(({ faces, board_key, ...league }) => ({
+  return rows.map(({ faces, board_key, points, place, ...league }) => ({
     ...league,
     boardKey: board_key,
+    standing: points === null ? null : { place, points },
     faces: faces.map((face) => ({ login: face.login, avatarUrl: face.avatar_url }))
   }))
 }

@@ -201,7 +201,11 @@ export const getMyLeagues = createServerFn({ method: "GET" }).handler(
   async (): Promise<MyLeague[]> => {
     setResponseHeader("Cache-Control", "private, no-store")
     const viewer = await getCurrentViewer()
-    return viewer ? getLeaguesOf(viewer.githubId) : []
+    if (!viewer) return []
+    const now = new Date()
+    const month = monthStart(now)
+    const leagues = await getLeaguesOf(viewer.githubId, month)
+    return leagues.map((league) => ({ ...league, daysLeft: daysLeft(month, now) }))
   }
 )
 

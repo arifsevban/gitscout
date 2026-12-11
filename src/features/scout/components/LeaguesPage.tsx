@@ -21,6 +21,7 @@ import { LeagueDraftRow } from "@/features/scout/components/LeagueDraftRow"
 import { PageBackdrop } from "@/features/scout/components/PageBackdrop"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { errorText } from "@/features/scout/helpers/error-text"
+import { number } from "@/features/scout/helpers/player-text"
 import { useMyLeagues } from "@/features/scout/hooks/use-league"
 import type { MyLeague } from "@/features/scout/types/league.types"
 import * as m from "@/paraglide/messages.js"
@@ -128,10 +129,26 @@ function MyLeagues() {
                 className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
               >
                 <Trophy aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 truncate font-medium">{league.name}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium">{league.name}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    {league.standing
+                      ? m.my_league_standing({
+                          place: league.standing.place,
+                          count: league.members,
+                          points: number(league.standing.points)
+                        })
+                      : m.my_league_waiting({ count: league.members })}
+                    {/* Wider screens show the days at the end of the row. */}
+                    <span aria-hidden className="sm:hidden">
+                      {" · "}
+                      {m.my_league_days({ days: league.daysLeft })}
+                    </span>
+                  </span>
+                </span>
                 <LeagueFaces league={league} />
-                <span className="text-sm text-muted-foreground max-sm:sr-only">
-                  {m.league_members({ count: league.members })}
+                <span className="shrink-0 text-sm text-muted-foreground max-sm:sr-only">
+                  {m.my_league_days({ days: league.daysLeft })}
                 </span>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               </Link>

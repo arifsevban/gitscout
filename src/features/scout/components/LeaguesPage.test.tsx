@@ -40,7 +40,9 @@ const league: MyLeague = {
   boardKey: "k0d5eve11e12",
   name: "Kod Sevenler",
   members: 8,
-  faces: ["ada", "linus", "grace", "ken", "dennis"].map(face)
+  faces: ["ada", "linus", "grace", "ken", "dennis"].map(face),
+  standing: { place: 2, points: 94 },
+  daysLeft: 20
 }
 
 const board: LeagueBoard = {
