@@ -15,8 +15,8 @@ import {
   AccordionTrigger
 } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CopyStateIcon } from "@/features/scout/components/CopyStateIcon"
+import { ReadmeBadgeLocaleTabs } from "@/features/scout/components/ReadmeBadgeLocaleTabs"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
 import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
 import {
@@ -25,11 +25,10 @@ import {
   readmeBadgePrompt,
   readmeBadgeSnippet
 } from "@/features/scout/helpers/readme-badge"
-import { badgeLocaleSchema } from "@/features/scout/schemas/badge.schema"
 import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { getLocale, locales } from "@/paraglide/runtime.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 /** How long the copied tick stays on the copy button. */
 const COPIED_MS = 2000
@@ -83,21 +82,7 @@ export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
     <div className="@container flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
-        <Tabs
-          value={locale}
-          onValueChange={(value) => {
-            const parsed = badgeLocaleSchema.safeParse(value)
-            if (parsed.success) setLocale(parsed.data)
-          }}
-        >
-          <TabsList aria-label={m.readme_lang_label()} className="h-8">
-            {locales.map((item) => (
-              <TabsTrigger key={item} value={item} lang={item} className="px-2.5 font-mono text-xs">
-                {item.toLocaleUpperCase("en")}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <ReadmeBadgeLocaleTabs value={locale} onChange={setLocale} />
       </div>
 
       <ReadmeBadgePreview player={player} style={style} locale={locale} />
