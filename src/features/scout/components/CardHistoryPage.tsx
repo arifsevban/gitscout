@@ -1,18 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { History } from "lucide-react"
 import { cn } from "cn"
 
-import { getLangParam } from "@/helpers/localized-url"
 import { historyYears, yearCardPending } from "@/helpers/year-end"
 
 import { useViewer } from "@/hooks/use-viewer"
 
-import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { playerQueryOptions } from "@/features/scout/api/players.queries"
 import { PageHeader } from "@/features/scout/components/PageHeader"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { SignInPanel } from "@/features/scout/components/SignInPanel"
 import { useMyYearCards } from "@/features/scout/hooks/use-year-cards"
 import type { PlayerDetail } from "@/features/scout/types/player.types"
 import type { YearCard } from "@/features/scout/types/year-card.types"
@@ -31,29 +29,29 @@ export function CardHistoryPage() {
       tabIndex={-1}
       className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-20 outline-none sm:px-6"
     >
-      <PageHeader title={m.history_title()}>
-        <p className="max-w-md text-balance text-muted-foreground">{m.history_lead()}</p>
-      </PageHeader>
       {isPending ? (
-        <Skeleton className="h-120 w-80 rounded-[28px]" />
+        <>
+          <PageHeader title={m.history_title()} />
+          <Skeleton className="h-120 w-80 rounded-[28px]" />
+        </>
       ) : viewer ? (
-        <Shelf login={viewer.login} />
+        <>
+          <PageHeader title={m.history_title()}>
+            <p className="max-w-md text-balance text-muted-foreground">{m.history_lead()}</p>
+          </PageHeader>
+          <Shelf login={viewer.login} />
+        </>
       ) : (
-        <SignedOut />
+        // The sign-in page's panel, coming back here after GitHub rather than to the profile.
+        <SignInPanel
+          placement="history"
+          returnTo="history"
+          headingLevel="h1"
+          title={m.history_signed_out_title()}
+          lead={m.history_signed_out_lead()}
+        />
       )}
     </main>
-  )
-}
-
-function SignedOut() {
-  const lang = getLangParam()
-  return (
-    <section className="surface flex max-w-md flex-col items-start gap-4 p-6">
-      <p className="text-sm text-balance text-muted-foreground">{m.history_signed_out()}</p>
-      <Link to="/{-$lang}/login" params={{ lang }} className={buttonVariants()}>
-        {m.account_login()}
-      </Link>
-    </section>
   )
 }
 

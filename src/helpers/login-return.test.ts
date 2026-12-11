@@ -5,6 +5,8 @@ import { loginReturnPath } from "@/helpers/login-return"
 describe("loginReturnPath", () => {
   it("resolves a known page", () => {
     expect(loginReturnPath("season")).toBe("/recap")
+    expect(loginReturnPath("settings")).toBe("/settings")
+    expect(loginReturnPath("history")).toBe("/history")
   })
 
   it("resolves a league invite by its code", () => {

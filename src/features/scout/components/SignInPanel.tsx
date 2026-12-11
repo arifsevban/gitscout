@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router"
 import { ArrowRight, BadgeCheck, Lock, ShieldHalf } from "lucide-react"
 import { cn } from "cn"
 
+import type { LoginReturn } from "@/constants/account.constants"
 import { TEAMS } from "@/constants/team.constants"
 import type { SignInPlacement } from "@/schemas/analytics.schema"
 
@@ -157,17 +158,19 @@ function VerifiedProof() {
 }
 
 type SignInPanelProps = {
-  placement: Extract<SignInPlacement, "login" | "settings">
+  placement: Extract<SignInPlacement, "login" | "settings" | "history">
   title: string
   /** `h1` if it is the page's main heading; `h2` if the page has its own heading. */
   headingLevel?: "h1" | "h2"
   lead: string
   /** How the way back from GitHub ended: a failure, or the person's own Cancel on GitHub's screen. */
   returnError?: "failed" | "cancelled"
+  /** The page to come back to after sign-in; the person's profile without one. */
+  returnTo?: LoginReturn
 }
 
 /**
- * Area showing a signed-out person what signing in gives them: used by the sign-in page and the signed-out settings page.
+ * Area showing a signed-out person what signing in gives them: used by the sign-in page and the signed-out settings and card history pages.
  * The route must prefetch the sample card and the verified count.
  */
 export function SignInPanel({
@@ -175,13 +178,14 @@ export function SignInPanel({
   title,
   headingLevel = "h2",
   lead,
-  returnError
+  returnError,
+  returnTo
 }: SignInPanelProps) {
   const Heading = headingLevel
   const lang = getLangParam()
   const { data: viewer } = useViewer()
   const { data: sample } = useSpecialCardsSample()
-  const start = useStartGithubLogin(placement)
+  const start = useStartGithubLogin(placement, returnTo)
   const showError = returnError === "failed" || start.isError
   // A Cancel is the person's own choice, so it reads as a note rather than an error.
   const showCancelled = returnError === "cancelled" && !start.isError
