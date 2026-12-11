@@ -14,9 +14,14 @@ import {
   PIXEL_STAT_COLORS
 } from "@/features/scout/constants/pixel-card.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
-import { flatten } from "@/features/scout/helpers/avatar-cells"
 import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel, statShort, titleText } from "@/features/scout/helpers/player-text"
+import {
+  fitPixelName,
+  loginSeed,
+  nameLocale,
+  pixelPortrait
+} from "@/features/scout/helpers/style-card"
 import { useAvatarCells } from "@/features/scout/hooks/use-avatar-cells"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
@@ -41,28 +46,6 @@ const DIALOG: CSSProperties = {
 /** A faint line between cells, so the portrait reads as blocks. */
 const SEAM = "inset 0 0 0 0.5px rgb(0 0 0 / 0.22)"
 
-/** Room for the name inside its dialog, in px. */
-const NAME_ROOM = 236
-
-/** Names keep their own case rules: Turkish ones uppercase i to İ, every other name the English way. */
-const nameLocale = (name: string) => (/[çğıöşüÇĞİÖŞÜ]/.test(name) ? "tr" : "en")
-
-/** The largest block size the name fits at; a name too long even at the smallest is cut short. */
-function fitName(name: string): { text: string; scale: number } {
-  const chars = Array.from(name)
-  for (const scale of [4, 3, 2]) {
-    if ((chars.length * 4 - 1) * scale <= NAME_ROOM) return { text: name, scale }
-  }
-  const max = Math.floor((NAME_ROOM / 2 + 1) / 4)
-  return { text: `${chars.slice(0, max - 1).join("")}.`, scale: 2 }
-}
-
-function hash(text: string): number {
-  let value = 2166136261
-  for (const char of text) value = Math.imul(value ^ char.charCodeAt(0), 16777619)
-  return value >>> 0
-}
-
 /** Big digits built from blocks, three wide and five tall. */
 function BlockNumber({ value, cell, color }: { value: number; cell: number; color: string }) {
   return (
@@ -86,29 +69,15 @@ type PixelCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 
 /**
  * The player as an old game's character select screen: the photo turned into big pixels, the name in a dialog
- * box, stats as bars. Drawn only in the browser and only on the profile; previews and badges keep the real card.
+ * box, stats as bars. Drawn in the browser on the profile; link previews keep the real card. The README badge draws the same card as SVG on the server (`style-badge-svg`).
  */
 export function PixelCard({ player, ref }: PixelCardProps) {
   const locale = getLocale()
   const rarity = PIXEL_RARITY[player.rarity]
   const avatar = useAvatarCells(player.avatarUrl, PIXEL_GRID)
-  const flat = flatten(avatar, PIXEL_PALETTE, 6)
-  const masked = flat.some((color) => color === null)
-  // A white rim around the figure: dark clothes stop melting into the sky and it reads as a sprite.
-  const portrait = flat.map((color, index) => {
-    if (color || !masked) return color
-    const x = index % PIXEL_GRID
-    const around = [
-      x > 0 ? flat[index - 1] : null,
-      x < PIXEL_GRID - 1 ? flat[index + 1] : null,
-      flat[index - PIXEL_GRID],
-      flat[index + PIXEL_GRID]
-    ]
-    return around.some(Boolean) ? C.white : null
-  })
-
+  const portrait = pixelPortrait(avatar, PIXEL_PALETTE, C.white)
   const country = playerCountry(player)
-  const name = fitName(player.name)
+  const name = fitPixelName(player.name)
   const title = titleText(player.title)
 
   return (
@@ -131,7 +100,7 @@ export function PixelCard({ player, ref }: PixelCardProps) {
         className="relative size-full overflow-hidden"
         style={{ clipPath: stepped(8), background: rarity.sky }}
       >
-        <PixelScenery sky={rarity.sky} seed={hash(player.login)} />
+        <PixelScenery sky={rarity.sky} seed={loginSeed(player.login)} />
         {country ? (
           // Eager: the card is also captured off screen, where a lazy flag may never load.
           <span

@@ -42,6 +42,16 @@ The badge also comes as a code snippet: the player drawn as an object in a dark 
 
 It is 360 px wide. For a larger one (480 px), add `size=full` after `type=code`: `https://gitscout.io/badge/<username>.svg?type=code&size=full`. Use it only when the user asks for it.
 
+### Pixel art and LEGO badges
+
+The card also comes redrawn as pixel art (`type: pixel`) or built from LEGO bricks (`type: lego`), as SVG, 240 px wide. Use one only when the user asks for it. Use the snippet exactly as written, as Markdown:
+
+```md
+[![Gitscout](https://gitscout.io/badge/<username>.svg?type=pixel)](https://gitscout.io/u/<username>)
+```
+
+For the LEGO card, write `type=lego` instead of `type=pixel`.
+
 ### Language
 
 Every badge is English by default. For Turkish, add `lang=tr` to the image URL; use it only when the user asks for Turkish:
@@ -49,6 +59,7 @@ Every badge is English by default. For Turkish, add `lang=tr` to the image URL; 
 - Mini: `https://gitscout.io/badge/<username>.svg?lang=tr`
 - Cards: `https://gitscout.io/badge/<username>.png?size=medium&lang=tr` (or `size=full&lang=tr`)
 - Code: `https://gitscout.io/badge/<username>.svg?type=code&lang=tr` (`lang` always comes last)
+- Pixel art and LEGO: `https://gitscout.io/badge/<username>.svg?type=pixel&lang=tr` (or `type=lego&lang=tr`)
 
 ## Instructions for AI agents: add the badge to a GitHub profile README
 
@@ -62,7 +73,7 @@ Follow these steps exactly.
 3. If the README already contains `gitscout.io/badge/`, a Gitscout badge is already there. If it is the size, type and language the user asked for, stop: tell the user and change nothing. If it is another size, type or language, replace only that existing Gitscout snippet with the new one, in the same place, and skip step 4.
 4. Add the snippet for the size the user asked for (the mini badge if they did not name one), with the username filled in, near the top of the README:
    - If the README has a line or block of badges (images such as shields.io near the top), add the snippet to that group, after the last badge, separated by a single space or on its own line, matching the existing style.
-   - A card (`medium` or `full`) and the code badge always go on their own line, followed by a blank line.
+   - A card (`medium` or `full`), the code badge and the pixel art and LEGO badges always go on their own line, followed by a blank line.
    - Otherwise put the snippet on its own line directly after the first heading. If there is no heading, put it on the first line, followed by a blank line.
 5. Do not change anything else in the README: no reformatting, no other edits.
 6. Commit the change to the default branch with the message `Add Gitscout badge`. If you cannot push to the default branch, open a pull request with the same title instead.

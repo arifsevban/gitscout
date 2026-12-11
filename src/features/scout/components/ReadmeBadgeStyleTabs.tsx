@@ -8,7 +8,9 @@ const SIZE_LABELS = {
   mini: m.readme_size_mini,
   medium: m.readme_size_medium,
   full: m.readme_size_full,
-  code: m.readme_size_code
+  code: m.readme_size_code,
+  pixel: m.readme_size_pixel,
+  lego: m.readme_size_lego
 } as const satisfies Record<BadgeStyle, () => string>
 
 type ReadmeBadgeStyleTabsProps = {
@@ -16,7 +18,7 @@ type ReadmeBadgeStyleTabsProps = {
   onChange: (style: BadgeStyle) => void
 }
 
-/** Small tabs for the README badge: mini strip, medium card, full card and the code snippet. */
+/** Small tabs for the README badge: mini strip, medium card, full card, the code snippet, pixel art and LEGO. */
 export function ReadmeBadgeStyleTabs({ value, onChange }: ReadmeBadgeStyleTabsProps) {
   return (
     <Tabs

@@ -1,11 +1,18 @@
+import { loadAvatarCells } from "@/features/scout/api/avatar-cells.api"
 import { badgeCacheHeaders } from "@/features/scout/api/badge-cache"
 import { redirectTo } from "@/features/scout/api/og-image.api"
 import { getBadgePlayer } from "@/features/scout/api/players.functions"
+import { ogFlagSrc } from "@/features/scout/components/OgFlag"
+import { LEGO_GRID } from "@/features/scout/constants/lego-card.constants"
+import { PIXEL_GRID } from "@/features/scout/constants/pixel-card.constants"
 import { canonicalUrl } from "@/features/scout/helpers/canonical-url"
 import { codeBadgeSvg, unrankedCodeBadgeSvg } from "@/features/scout/helpers/code-badge-svg"
 import { playerBadgeSvg, unrankedBadgeSvg } from "@/features/scout/helpers/player-badge"
+import { playerCountry } from "@/features/scout/helpers/player-country"
+import { legoBadgeSvg, pixelBadgeSvg } from "@/features/scout/helpers/style-badge-svg"
 import type { BadgeLocale, BadgeType, CodeBadgeSize } from "@/features/scout/schemas/badge.schema"
 import { usernameSchema } from "@/features/scout/schemas/player.schema"
+import type { ListPlayer } from "@/features/scout/types/player.types"
 
 /**
  * Since usernames stay in READMEs for years, an unknown or invalid name also returns 200 and
@@ -13,7 +20,7 @@ import { usernameSchema } from "@/features/scout/schemas/player.schema"
  */
 type SvgBadgeOptions = {
   locale?: BadgeLocale | undefined
-  /** `card` (default) is the mini strip; `code` is the code snippet. */
+  /** `card` (default) is the mini strip; `code` is the code snippet; `pixel` and `lego` the style cards. */
   type?: BadgeType | undefined
   /** Only the code badge has sizes; the strip drops it from the address. */
   size?: CodeBadgeSize | undefined
@@ -35,7 +42,7 @@ export async function playerBadgeResponse(
   const canonical = canonicalUrl(
     url,
     {
-      type: isCode ? "code" : undefined,
+      type: type === "card" ? undefined : type,
       size: isCode && size !== "medium" ? size : undefined,
       lang: requestedLocale === "en" ? undefined : requestedLocale
     },
@@ -44,6 +51,27 @@ export async function playerBadgeResponse(
   if (canonical) return redirectTo(canonical)
 
   const locale = requestedLocale ?? "en"
+  if (type === "pixel" || type === "lego") {
+    // An unknown name has no card to draw: it gets the plain "not ranked" strip.
+    if (!entry) return svgResponse(unrankedBadgeSvg(locale), login, null)
+    const avatar = await loadAvatarCells(
+      entry.player.avatarUrl,
+      type === "pixel" ? PIXEL_GRID : LEGO_GRID
+    )
+    const country = playerCountry(entry.player)
+    const input = {
+      player: entry.player,
+      avatar,
+      flag: country ? ogFlagSrc(country) : undefined,
+      locale
+    }
+    // Drawn without the photo, it is kept only briefly, so the next request tries the photo again.
+    return svgResponse(
+      type === "pixel" ? pixelBadgeSvg(input) : legoBadgeSvg(input),
+      login,
+      avatar ? entry.player : null
+    )
+  }
   const svg = isCode
     ? entry
       ? codeBadgeSvg(entry.player, { size, locale })
@@ -51,10 +79,15 @@ export async function playerBadgeResponse(
     : entry
       ? playerBadgeSvg({ ...entry.player, locale })
       : unrankedBadgeSvg(locale)
+  return svgResponse(svg, login, entry?.player ?? null)
+}
+
+/** `player` sets how long the CDN keeps it; `null` keeps it as briefly as an unknown name. */
+function svgResponse(svg: string, login: string | null, player: ListPlayer | null): Response {
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      ...badgeCacheHeaders(login, entry?.player ?? null)
+      ...badgeCacheHeaders(login, player)
     }
   })
 }

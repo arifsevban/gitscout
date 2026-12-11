@@ -405,8 +405,8 @@ export const analyticsEventSchema = z.discriminatedUnion("name", [
     via: z.enum(["prompt", "markdown"]),
     // The size choice came later; events from older tabs may have no size.
     size: z.enum(["mini", "medium", "full"]).optional(),
-    // The code badge came later still; it has no card size.
-    type: z.enum(["card", "code"]).optional(),
+    // The code badge came later still, then the pixel art and LEGO cards; none of them has a card size.
+    type: z.enum(["card", "code", "pixel", "lego"]).optional(),
     locale: z.enum(["en", "tr"]).optional()
   })
 ])

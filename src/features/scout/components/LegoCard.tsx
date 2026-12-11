@@ -13,9 +13,9 @@ import {
   STUD
 } from "@/features/scout/constants/lego-card.constants"
 import { STAT_ORDER } from "@/features/scout/constants/scoring.constants"
-import { flatten } from "@/features/scout/helpers/avatar-cells"
 import { countryName, playerCountry } from "@/features/scout/helpers/player-country"
 import { rarityLabel, statShort, titleText } from "@/features/scout/helpers/player-text"
+import { legoPortrait, nameLocale } from "@/features/scout/helpers/style-card"
 import { useAvatarCells } from "@/features/scout/hooks/use-avatar-cells"
 import { VerifiedMark } from "@/features/scout/icons/VerifiedMark"
 import type { ListPlayer } from "@/features/scout/types/player.types"
@@ -53,27 +53,6 @@ function tile(color: string): CSSProperties {
       "inset 0 -1px 0 rgb(0 0 0 / 0.06)"
     ].join(", ")
   }
-}
-
-type Cell = { x: number; y: number; color: string }
-
-/**
- * The round portrait: the photo's cells inside the circle (its background turned to sky), a two-cell ring in
- * the frame's color around it, nothing outside.
- */
-function portraitCells(colors: (string | null)[], ring: string): Cell[] {
-  const center = (LEGO_GRID - 1) / 2
-  const outer = LEGO_GRID / 2
-  const cells: Cell[] = []
-  for (let y = 0; y < LEGO_GRID; y++) {
-    for (let x = 0; x < LEGO_GRID; x++) {
-      const distance = Math.hypot(x - center, y - center)
-      if (distance >= outer) continue
-      const color = distance >= outer - 1.6 ? ring : (colors[y * LEGO_GRID + x] ?? C.sky)
-      cells.push({ x, y, color })
-    }
-  }
-  return cells
 }
 
 /** The card's size in studs. */
@@ -142,13 +121,20 @@ type LegoCardProps = { player: ListPlayer; ref?: Ref<HTMLElement> }
 /**
  * The card rebuilt in LEGO, seen from above: a studded frame in the rarity's color around a pale baseplate,
  * smooth printed tiles for the text and the photo as a round brick mosaic. Drawn only in the browser and only on
- * the profile; previews and badges keep the real card.
+ * the profile; link previews keep the real card. The README badge draws the same card as SVG on the server
+ * (`style-badge-svg`).
  */
 export function LegoCard({ player, ref }: LegoCardProps) {
   const locale = getLocale()
   const colors = LEGO_RARITY[player.rarity]
   const avatar = useAvatarCells(player.avatarUrl, LEGO_GRID)
-  const cells = portraitCells(flatten(avatar, LEGO_PALETTE, LEGO_PORTRAIT_COLORS), colors.frame)
+  const cells = legoPortrait(avatar, {
+    grid: LEGO_GRID,
+    palette: LEGO_PALETTE,
+    colors: LEGO_PORTRAIT_COLORS,
+    ring: colors.frame,
+    sky: C.sky
+  })
   const country = playerCountry(player)
   const title = titleText(player.title)
   const size = LEGO_GRID * MOSAIC_CELL
@@ -279,7 +265,7 @@ export function LegoCard({ player, ref }: LegoCardProps) {
             className="flex max-w-full items-center gap-1.5 px-3 py-0.5 text-lg leading-tight font-black"
             style={tile(colors.tile)}
           >
-            <span lang={/[çğıöşüÇĞİÖŞÜ]/.test(player.name) ? "tr" : "en"} className="truncate">
+            <span lang={nameLocale(player.name)} className="truncate">
               {player.name}
             </span>
             {player.verified ? (
