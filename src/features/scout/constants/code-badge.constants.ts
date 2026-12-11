@@ -26,8 +26,6 @@ export type CodeDialect = {
   /** Short tag before the file name, in the language's color. */
   tag: string
   tagColor: string
-  /** Language name in the status bar. */
-  label: string
   /** Line comment marker. */
   comment: "//" | "#"
   quote: '"' | "'"
@@ -91,7 +89,6 @@ const typescript: CodeDialect = {
   ext: "ts",
   tag: "TS",
   tagColor: "#5aa7f0",
-  label: "TypeScript",
   comment: "//",
   quote: '"',
   open: [kw("const "), fg("dev = {")],
@@ -107,7 +104,6 @@ const javascript: CodeDialect = {
   ext: "js",
   tag: "JS",
   tagColor: "#f1e05a",
-  label: "JavaScript",
   open: [kw("export default "), fg("{")]
 }
 
@@ -115,7 +111,6 @@ const python: CodeDialect = {
   ext: "py",
   tag: "PY",
   tagColor: "#5a9fd4",
-  label: "Python",
   comment: "#",
   quote: '"',
   open: [fg("dev = {")],
@@ -130,7 +125,6 @@ const ruby: CodeDialect = {
   ext: "rb",
   tag: "RB",
   tagColor: T.red,
-  label: "Ruby",
   comment: "#",
   quote: '"',
   open: [fg("dev = {")],
@@ -145,7 +139,6 @@ const go: CodeDialect = {
   ext: "go",
   tag: "GO",
   tagColor: "#00add8",
-  label: "Go",
   comment: "//",
   quote: '"',
   open: [fg("dev := "), typ("Dev"), fg("{")],
@@ -160,7 +153,6 @@ const rust: CodeDialect = {
   ext: "rs",
   tag: "RS",
   tagColor: "#dea584",
-  label: "Rust",
   comment: "//",
   quote: '"',
   open: [kw("let "), fg("dev = "), typ("Dev"), fg(" {")],
@@ -175,7 +167,6 @@ const java: CodeDialect = {
   ext: "java",
   tag: "JV",
   tagColor: "#e76f00",
-  label: "Java",
   comment: "//",
   quote: '"',
   open: [kw("var "), fg("dev = "), typ("Dev"), fg("."), ["builder", T.green], fg("()")],
@@ -202,7 +193,6 @@ const kotlin: CodeDialect = {
   ext: "kt",
   tag: "KT",
   tagColor: "#a97bff",
-  label: "Kotlin",
   comment: "//",
   quote: '"',
   open: [kw("val "), fg("dev = "), typ("Dev"), fg("(")],
@@ -218,7 +208,6 @@ const swift: CodeDialect = {
   ext: "swift",
   tag: "SW",
   tagColor: "#f05138",
-  label: "Swift",
   comment: "//",
   quote: '"',
   open: [kw("let "), fg("dev = "), typ("Dev"), fg("(")],
@@ -234,7 +223,6 @@ const dart: CodeDialect = {
   ext: "dart",
   tag: "DT",
   tagColor: "#00b4ab",
-  label: "Dart",
   comment: "//",
   quote: "'",
   open: [kw("final "), fg("dev = "), typ("Dev"), fg("(")],
@@ -250,7 +238,6 @@ const csharp: CodeDialect = {
   ext: "cs",
   tag: "C#",
   tagColor: "#68b723",
-  label: "C#",
   comment: "//",
   quote: '"',
   open: [kw("var "), fg("dev = "), kw("new "), typ("Dev"), fg(" {")],
@@ -265,7 +252,6 @@ const php: CodeDialect = {
   ext: "php",
   tag: "PHP",
   tagColor: "#8892bf",
-  label: "PHP",
   comment: "//",
   quote: "'",
   open: [["$dev", T.purple], fg(" = [")],
@@ -282,7 +268,6 @@ const c: CodeDialect = {
   ext: "c",
   tag: "C",
   tagColor: "#a8b9cc",
-  label: "C",
   comment: "//",
   quote: '"',
   open: [kw("struct "), typ("dev"), fg(" dev = {")],
@@ -298,7 +283,6 @@ const cpp: CodeDialect = {
   ext: "cpp",
   tag: "C++",
   tagColor: "#f34b7d",
-  label: "C++",
   open: [kw("auto "), fg("dev = "), typ("Dev"), fg("{")]
 }
 

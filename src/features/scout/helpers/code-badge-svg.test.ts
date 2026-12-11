@@ -5,6 +5,7 @@ import {
   codeDialect,
   unrankedCodeBadgeSvg
 } from "@/features/scout/helpers/code-badge-svg"
+import { titleText } from "@/features/scout/helpers/player-text"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 
 const stat = (key: string, value: number) => ({ key, value })
@@ -41,6 +42,15 @@ describe("codeBadgeSvg", () => {
     expect(svg).toContain(">imp<")
     expect(svg).not.toContain(">ist<")
     expect(svg).toContain("altın")
+  })
+
+  it("unvanı alt çubukta dal adının yerine yazar, sağda yalnızca site kalır", () => {
+    const svg = codeBadgeSvg(PLAYER, { locale: "tr" })
+    const title = titleText(PLAYER.title, "tr")
+    expect(svg).toContain(`>${title}</text>`)
+    expect(svg).not.toContain(`// ${title}`)
+    expect(svg).not.toContain(">main<")
+    expect(svg).toContain(">gitscout.io</text>")
   })
 
   it("genel puanı rating anahtarıyla yazar", () => {
