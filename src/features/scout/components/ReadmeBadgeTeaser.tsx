@@ -15,6 +15,7 @@ import { badgeEventStyle, readmeBadgePrompt } from "@/features/scout/helpers/rea
 import type { BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
+import { getLocale } from "@/paraglide/runtime.js"
 
 type ReadmeBadgeTeaserProps = {
   player: ListPlayer
@@ -28,6 +29,8 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
   const { login } = player
   // Most READMEs use the medium card.
   const [style, setStyle] = useState<BadgeStyle>("medium")
+  // The page's language, as the profile's badge section starts with.
+  const locale = getLocale()
 
   const copyPrompt = () => {
     trackEvent({
@@ -35,10 +38,10 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       login,
       via: "prompt",
       ...badgeEventStyle(style),
-      locale: "en"
+      locale
     })
     navigator.clipboard
-      .writeText(readmeBadgePrompt(siteConfig.url, login, style))
+      .writeText(readmeBadgePrompt(siteConfig.url, login, style, locale))
       .then(() => toast.success(m.readme_prompt_copied()))
       .catch((error: unknown) =>
         reportAndToast(error, m.readme_copy_failed(), "Could not copy the README prompt")
@@ -58,7 +61,7 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
       </div>
 
       <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
-      <ReadmeBadgePreview player={player} style={style} />
+      <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
       <Button size="sm" onClick={copyPrompt} className="w-full @sm:w-fit">
         <Bot aria-hidden />

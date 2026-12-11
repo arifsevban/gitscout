@@ -29,7 +29,7 @@ import { badgeLocaleSchema } from "@/features/scout/schemas/badge.schema"
 import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
-import { locales } from "@/paraglide/runtime.js"
+import { getLocale, locales } from "@/paraglide/runtime.js"
 
 /** How long the copied tick stays on the copy button. */
 const COPIED_MS = 2000
@@ -44,8 +44,8 @@ type ReadmeBadgeContentProps = { player: ListPlayer }
 export function ReadmeBadgeContent({ player }: ReadmeBadgeContentProps) {
   const { login } = player
   const [style, setStyle] = useState<BadgeStyle>("medium")
-  // The badge's language is independent of the page's: English by default, for the README's readers.
-  const [locale, setLocale] = useState<BadgeLocale>("en")
+  // Starts in the page's language, so the title on the badge reads as the visitor's card does; the tabs switch it.
+  const [locale, setLocale] = useState<BadgeLocale>(getLocale())
   const [copied, setCopied] = useState(false)
   // The body shows both on the page and in a dialog, so its label needs an id of its own.
   const codeLabelId = useId()
