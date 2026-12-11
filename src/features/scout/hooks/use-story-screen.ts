@@ -2,6 +2,8 @@ import { useRef, useState } from "react"
 
 import { flushSync } from "react-dom"
 
+import { reportAndToast } from "@/lib/report-error"
+
 import { freezeForCapture } from "@/features/scout/helpers/freeze-for-capture"
 import { isWebKit } from "@/features/scout/helpers/is-webkit"
 import { saveImage, shareImage } from "@/features/scout/helpers/save-image"
@@ -13,6 +15,7 @@ import {
   STORY_IMAGE_SIZE,
   storyScreenFileName
 } from "@/features/scout/helpers/story-frame"
+import * as m from "@/paraglide/messages.js"
 
 /** Thrown when a capture can't run because the tab is in the background, where drawing stops. */
 class StoryHidden extends Error {}
@@ -116,8 +119,8 @@ export function useStoryScreen({
 
   const fail = (index: number, error: unknown) => {
     setFailedAt(index)
-    // Reported, not swallowed: the button says it failed, the console keeps the cause.
-    console.error(new Error("The story screen could not be saved", { cause: error }))
+    // The button says it failed; the toast says so where the eye is, like the card's own download.
+    reportAndToast(error, m.recap_download_failed_toast(), "The story screen could not be saved")
   }
 
   /** Shared or downloaded counts as saved; a sheet that needs a fresh tap keeps the file for it. */
