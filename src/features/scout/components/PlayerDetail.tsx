@@ -248,9 +248,6 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           {player.weeklyRise ? <WeeklyRiseBadge rise={player.weeklyRise} /> : null}
           {/* Uses the real score: a birthday card shows 100, and during the reveal it would give it away. */}
           {showScoreNotes ? <NextRarityProgress ovr={player.ovr} /> : null}
-          {isOwner && !revealing ? (
-            <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
-          ) : null}
           {isGithubStar(player.login) || creatorCard ? (
             <div className="flex flex-wrap justify-center gap-2">
               {isGithubStar(player.login) ? <GithubStarBadge /> : null}
@@ -271,6 +268,10 @@ export function PlayerDetail({ username }: PlayerDetailProps) {
           <SeasonLinks login={player.login} seasons={player.seasons} />
           {/* Most visits land on a profile, and none of them saw a way to star the project before. */}
           <GithubStarLink placement="profile" className="self-center" />
+          {/* Loads after the page, so it sits last: nothing above it moves when it arrives. */}
+          {isOwner && !revealing ? (
+            <OwnerProgress rank={player.ranking.overall} total={player.ranking.total} />
+          ) : null}
         </aside>
 
         <div className="flex min-w-0 flex-col gap-6">
