@@ -62,8 +62,8 @@ export function SettingsPage() {
           <SettingsSkeleton />
         </>
       ) : !viewer ? (
-        // The page's top padding shrank for the card row; the sign-in panel keeps the room it had.
-        <div className="pt-8">
+        // The page's top padding shrank for the card row; this puts the heading where the sign-in page has it.
+        <div className="pt-4">
           <SignInPanel
             placement="settings"
             returnTo="settings"

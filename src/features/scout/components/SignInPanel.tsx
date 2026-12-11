@@ -158,7 +158,7 @@ function VerifiedProof() {
 }
 
 type SignInPanelProps = {
-  placement: Extract<SignInPlacement, "login" | "settings">
+  placement: Extract<SignInPlacement, "login" | "settings" | "history">
   title: string
   /** `h1` if it is the page's main heading; `h2` if the page has its own heading. */
   headingLevel?: "h1" | "h2"
@@ -170,7 +170,7 @@ type SignInPanelProps = {
 }
 
 /**
- * Area showing a signed-out person what signing in gives them: used by the sign-in page and the signed-out settings page.
+ * Area showing a signed-out person what signing in gives them: used by the sign-in page and the signed-out settings and card history pages.
  * The route must prefetch the sample card and the verified count.
  */
 export function SignInPanel({

@@ -1257,7 +1257,7 @@
   "history_lead": "Her yıl biterken kartın o anki hâliyle burada saklanır ve bir daha değişmez. Yıllar geçtikçe kartların yan yana dizilir.",
   "history_slot_pending": "Kartının {year} hâli 31 Aralık gece yarısı burada saklanacak.",
   "history_rank": "#{rank}",
-  "history_signed_out": "Kart geçmişini görmek için giriş yap.",
+  "history_signed_out_title": "Kart geçmişin için giriş yap",
   "meta_history": "Kart geçmişi · Gitscout",
   "meta_history_description": "Her yılın sonunda saklanan Gitscout kartların.",
   "history_live": "Şu an",
