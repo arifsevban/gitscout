@@ -1,7 +1,10 @@
-import { Search } from "lucide-react"
+import { LocateFixed, Search } from "lucide-react"
+
+import { useViewer } from "@/hooks/use-viewer"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { AddPlayerForm } from "@/features/scout/components/AddPlayerForm"
 import { CountryFilterMenu } from "@/features/scout/components/CountryFilterMenu"
 import { DailyBest } from "@/features/scout/components/DailyBest"
 import { EmptyLeaderboard } from "@/features/scout/components/EmptyLeaderboard"
@@ -24,8 +27,9 @@ import * as m from "@/paraglide/messages.js"
 
 export function LeaderboardPage() {
   const { data, isPlaceholderData } = useLeaderboardSlice()
-  const { search, filters, extraColumns, hiddenColumns, update, setFilters } =
+  const { search, filters, extraColumns, hiddenColumns, update, clearFilters } =
     useLeaderboardSearch()
+  const { data: viewer } = useViewer()
   // The route loader fills the cache before the first render, so this only shows on an unexpected miss.
   if (!data) return <LeaderboardSkeleton />
 
@@ -41,6 +45,8 @@ export function LeaderboardPage() {
     filters.verified ||
     filters.hallOfFame ||
     filters.team
+  // The search keeps the overall rank, so searching one's own name shows where one stands.
+  const showMyRank = viewer && query === "" && !hasFilters
 
   return (
     <main
@@ -82,23 +88,12 @@ export function LeaderboardPage() {
               <CountryFilterMenu facets={facets} />
               <LanguageFilterMenu facets={facets} />
               <LeaderboardFilters facets={facets} />
-              {hasFilters ? (
+              {hasFilters || query !== "" ? (
                 <Button
                   variant="link"
                   size="sm"
                   className="px-1 text-muted-foreground hover:text-foreground"
-                  onClick={() =>
-                    setFilters({
-                      positions: [],
-                      rarities: [],
-                      country: undefined,
-                      language: undefined,
-                      star: false,
-                      verified: false,
-                      hallOfFame: false,
-                      team: false
-                    })
-                  }
+                  onClick={clearFilters}
                 >
                   {m.filter_clear()}
                 </Button>
@@ -111,18 +106,59 @@ export function LeaderboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <RarityFilterChips counts={facets.rarityCounts} />
-            <LeaderboardResultStatus matched={slice.matched} total={facets.total} />
+            <div className="flex items-center gap-3">
+              {showMyRank ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => update({ q: viewer.login }, "leaderboard_my_rank")}
+                >
+                  <LocateFixed aria-hidden />
+                  {m.leaderboard_my_rank()}
+                </Button>
+              ) : null}
+              <LeaderboardResultStatus matched={slice.matched} total={facets.total} />
+            </div>
           </div>
           {filters.team ? <TeamCardHint /> : null}
         </div>
       ) : null}
 
       {facets.total === 0 ? (
-        <EmptyLeaderboard />
+        <EmptyLeaderboard>
+          <div className="mt-2 w-full max-w-sm text-start">
+            <AddPlayerForm source="leaderboard" compact />
+          </div>
+        </EmptyLeaderboard>
+      ) : slice.matched === 0 && query !== "" && !hasFilters ? (
+        // Nothing matched the name alone: the person may not have a card yet, so offer to make it here.
+        <div className="surface flex flex-col items-center gap-4 px-4 py-8 text-center">
+          <div className="flex flex-col gap-1">
+            <p className="font-medium text-balance">{m.leaderboard_search_empty({ query })}</p>
+            <p className="text-sm text-balance text-muted-foreground">
+              {m.leaderboard_search_empty_hint()}
+            </p>
+          </div>
+          <div className="w-full max-w-sm text-start">
+            <AddPlayerForm
+              key={query}
+              source="leaderboard"
+              defaultUsername={query}
+              submitLabel={m.leaderboard_search_submit()}
+              compact
+            />
+          </div>
+          <Button variant="link" size="sm" onClick={() => update({ q: undefined })}>
+            {m.leaderboard_search_clear()}
+          </Button>
+        </div>
       ) : slice.matched === 0 ? (
-        <p className="surface px-4 py-8 text-center text-sm text-balance text-muted-foreground">
-          {m.filter_empty()}
-        </p>
+        <div className="surface flex flex-col items-center gap-2 px-4 py-8 text-center">
+          <p className="text-sm text-balance text-muted-foreground">{m.filter_empty()}</p>
+          <Button variant="link" size="sm" onClick={clearFilters}>
+            {m.filter_clear()}
+          </Button>
+        </div>
       ) : (
         <>
           {/* Dimmed while the next page loads; the previous rows stay so the table doesn't jump. */}

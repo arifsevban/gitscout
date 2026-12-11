@@ -107,6 +107,24 @@ export function useLeaderboardSearch() {
     )
   }
 
+  /** Clears every filter and the search in one navigation, so neither change overwrites the other. */
+  const clearFilters = () => {
+    update(
+      {
+        q: undefined,
+        pos: serializePositions([]),
+        rarity: serializeRarities([]),
+        country: serializeCountry(undefined),
+        language: serializeLanguage(undefined),
+        program: serializeStar(false),
+        verified: serializeVerified(false),
+        hof: serializeHallOfFame(false),
+        team: serializeTeam(false)
+      },
+      "leaderboard_filter"
+    )
+  }
+
   /** Removing the sorted column also returns the table to its default sort. */
   const toggleColumn = (column: ExtraColumn, shown: boolean) => {
     const others = extraColumns.filter((item) => item !== column)
@@ -142,6 +160,7 @@ export function useLeaderboardSearch() {
     hiddenColumns,
     update,
     setFilters,
+    clearFilters,
     toggleColumn,
     toggleHidden
   }
