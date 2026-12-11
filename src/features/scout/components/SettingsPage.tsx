@@ -162,8 +162,6 @@ function SettingsContent({
   // The chosen country is reflected on the card only for a verified account; otherwise the card stays as is.
   const previewPlayer =
     player && eligible ? { ...player, claimedCountry: draft ?? undefined } : player
-  // The card turns another half turn on every change; the hidden face holds the previous card, so
-  // the flip plays fully on every transition such as real → birthday → Women's Day.
   // On first open the saved permanent card shows; the real card if its condition no longer holds.
   const savedFace: CardFace =
     eligible && cardFace === "team" && favoriteTeam
@@ -173,12 +171,14 @@ function SettingsContent({
         : eligible && (cardFace === "pixel" || cardFace === "lego")
           ? cardFace
           : "real"
-  const [flip, setFlip] = useState<{ turns: number; faces: [CardFace, CardFace] }>({
-    turns: 0,
-    faces: [savedFace, savedFace]
+  // Every change draws the new card at once and slides it in from the side the arrow points to; a quick second
+  // click restarts it, so nobody waits for an animation.
+  const [preview, setPreview] = useState<{ face: CardFace; step: number; back: boolean }>({
+    face: savedFace,
+    step: 0,
+    back: false
   })
-  const visibleIndex = flip.turns % 2
-  const shown = flip.faces[visibleIndex] ?? "real"
+  const shown = preview.face
 
   const genderDraft = useWatch({ control: form.control, name: "gender" })
   const teamDraft = useWatch({ control: form.control, name: "favoriteTeam" })
@@ -198,14 +198,13 @@ function SettingsContent({
     ...(eligible && teamDraft ? [teamDraft] : [])
   ]
 
-  const changePreview = (next: CardOccasion | null) => {
+  const changePreview = (next: CardOccasion | null, direction?: 1 | -1) => {
     const target: CardFace = next ?? "real"
     if (target === shown) return
-    setFlip(({ turns, faces }) => {
-      const nextFaces: [CardFace, CardFace] = [faces[0], faces[1]]
-      nextFaces[(turns + 1) % 2] = target
-      return { turns: turns + 1, faces: nextFaces }
-    })
+    // A radio in the form has no arrow: the card's place in the picker's order decides the side.
+    const order: CardFace[] = ["real", ...occasionOptions]
+    const back = direction ? direction < 0 : order.indexOf(target) < order.indexOf(shown)
+    setPreview(({ step }) => ({ face: target, step: step + 1, back }))
   }
 
   // Card, card type picker and preview note: on the left when wide, opened in a dialog on narrow screens.
@@ -213,30 +212,20 @@ function SettingsContent({
     <>
       <div
         data-rarity={shown === "birthday" ? "icon" : previewPlayer.rarity}
-        className="relative flex w-full justify-center perspective-distant"
+        className="relative flex w-full justify-center"
       >
         <div
           aria-hidden
           className="scout-card-glow pointer-events-none absolute inset-x-3 -top-2 -bottom-10"
         />
-        {/* Two-faced card, preview only: the real, birthday or Women's Day card. */}
+        {/* Rebuilt on every change, so the slide starts over; no slide on first open. */}
         <div
-          className="relative transition-transform duration-700 ease-out transform-3d motion-reduce:transition-none"
-          style={{ transform: `rotateY(${flip.turns * 180}deg)` }}
+          key={preview.step}
+          data-back={preview.back || undefined}
+          className={cn("relative", preview.step > 0 && "card-step")}
         >
-          <div aria-hidden={visibleIndex !== 0} className="backface-hidden">
-            {/* Rebuilt on every flip: the ornaments glide in from below. */}
-            <div key={`${flip.faces[0]}-${flip.turns}`} className="card-lift">
-              <PreviewCard player={previewPlayer} face={flip.faces[0]} />
-            </div>
-          </div>
-          <div
-            aria-hidden={visibleIndex !== 1}
-            className="absolute inset-0 rotate-y-180 backface-hidden"
-          >
-            <div key={`${flip.faces[1]}-${flip.turns}`} className="card-lift">
-              <PreviewCard player={previewPlayer} face={flip.faces[1]} />
-            </div>
+          <div className="card-lift">
+            <PreviewCard player={previewPlayer} face={shown} />
           </div>
         </div>
       </div>

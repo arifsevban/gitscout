@@ -19,7 +19,8 @@ type CardOccasionPickerProps = {
   value: CardOccasion | null
   /** Special cards that fit the person; options that don't fit are never shown. */
   options: readonly CardOccasion[]
-  onChange: (occasion: CardOccasion | null) => void
+  /** The arrow's direction comes along, so the card slides the way the arrow points. */
+  onChange: (occasion: CardOccasion | null, direction?: 1 | -1) => void
 }
 
 /** Picker under the card preview: arrows cycle between the real card and the special days that fit the person. Preview only. */
@@ -48,7 +49,7 @@ export function CardOccasionPicker({ value, options, onChange }: CardOccasionPic
     const next = items[(index + direction + items.length) % items.length]
     if (!next) return
     trackFeatureOnce("card_occasion")
-    onChange(next.occasion)
+    onChange(next.occasion, direction)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {

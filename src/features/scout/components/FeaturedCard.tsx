@@ -9,6 +9,7 @@ import { getLangParam } from "@/helpers/localized-url"
 import { Button } from "@/components/ui/button"
 import { CardTilt } from "@/features/scout/components/CardTilt"
 import { PlayerCard } from "@/features/scout/components/PlayerCard"
+import { listCardFace } from "@/features/scout/helpers/list-card-face"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 
@@ -18,7 +19,7 @@ type FeaturedCardProps = {
 }
 
 /**
- * Home page showcase: the hour's card, picked from Gold and above. "Another card" opens the next
+ * Home page showcase: the hour's card, picked from Gold and above, shown as its owner shows it on the profile. "Another card" opens the next
  * card in the browser only; the first card drawn on the server is always the hour's card.
  */
 export function FeaturedCard({ players }: FeaturedCardProps) {
@@ -38,7 +39,7 @@ export function FeaturedCard({ players }: FeaturedCardProps) {
         {/* `key` restarts the animation on every change; no animation on first load, so LCP isn't affected. */}
         <div key={offset} className={offset > 0 ? "card-swap" : undefined}>
           <CardTilt idle>
-            <PlayerCard player={player} />
+            <PlayerCard player={player} occasion={listCardFace(player)} />
           </CardTilt>
         </div>
       </Link>

@@ -375,6 +375,8 @@ export type ScoredPlayer = {
   cardFace?: Team | "github-star" | "pixel" | "lego"
   /** The verified owner's team when they chose the team card; only on list reads, shown beside the avatar. */
   cardTeam?: Team
+  /** The pixel or LEGO card when the verified owner chose it as their card; only on list reads, for the home page's card. */
+  cardStyle?: "pixel" | "lego"
   /** Only on profile reads; never stored in the score summary. */
   socialLinks?: SocialLinks
   /** The GitHub profile's company field as written; only on profile reads, never stored in the score summary. */

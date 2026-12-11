@@ -795,6 +795,15 @@
       animation: card-swap 460ms var(--ease-out);
     }
 
+    /* Settings card preview: the next card slides in a little from the arrow's side. */
+    .card-step {
+      animation: card-step 180ms var(--ease-out);
+    }
+
+    .card-step[data-back] {
+      animation-name: card-step-back;
+    }
+
     /* The pixel card's text cursor, blinking like an old game's dialog. */
     .pixel-cursor {
       animation: pixel-blink 1s steps(1) infinite;
@@ -933,6 +942,20 @@
   from {
     opacity: 0;
     transform: translateX(24px) scale(0.97);
+  }
+}
+
+@keyframes card-step {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes card-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
   }
 }
 

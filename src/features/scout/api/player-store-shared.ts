@@ -72,7 +72,8 @@ export const accountColumnsSchema = z.object({
   verified: z.boolean(),
   claimed_country: z.string().nullable(),
   // Only the list read selects it; the other reads leave it out and get null.
-  card_team: z.enum(TEAMS).nullable().catch(null)
+  card_team: z.enum(TEAMS).nullable().catch(null),
+  card_style: z.enum(["pixel", "lego"]).nullable().catch(null)
 })
 
 export type AccountColumns = z.infer<typeof accountColumnsSchema>
@@ -91,6 +92,7 @@ export function withAccount<T extends ListPlayer | ScoredPlayer>(
     // Gitscout's own badges lead so they also make the card's four badge slots.
     badges: [...gitscoutBadges(player.login), ...player.badges],
     ...(claimedCountry ? { claimedCountry } : {}),
-    ...(account.card_team ? { cardTeam: account.card_team } : {})
+    ...(account.card_team ? { cardTeam: account.card_team } : {}),
+    ...(account.card_style ? { cardStyle: account.card_style } : {})
   }
 }
