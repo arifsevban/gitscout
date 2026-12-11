@@ -48,7 +48,7 @@ export function CardHistoryPage() {
           returnTo="history"
           headingLevel="h1"
           title={m.history_signed_out_title()}
-          lead={m.history_lead()}
+          lead={m.history_signed_out_lead()}
         />
       )}
     </main>
