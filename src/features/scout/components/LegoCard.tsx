@@ -97,30 +97,39 @@ const DIGIT_STUD = 3.5
  * A number laid out in tiny studs on the tile, three wide and five tall per digit, the way a LEGO mosaic writes
  * it; the screen reader gets the plain number.
  */
-function StudNumber({ value, color }: { value: number; color: string }) {
+function StudNumber({
+  value,
+  color,
+  cell = DIGIT_STUD
+}: {
+  value: number
+  color: string
+  cell?: number
+}) {
+  // Big enough to show a stud on each piece; small ones only catch a dot of light.
+  const piece = (): CSSProperties =>
+    cell >= 8
+      ? {
+          ...studs(color, cell),
+          borderRadius: 2,
+          boxShadow: "inset 0 -2px 0 rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.12)"
+        }
+      : {
+          background: color,
+          borderRadius: 1,
+          backgroundImage:
+            "radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.35) 0 0.6px, transparent 1.2px)"
+        }
   return (
-    <span role="img" aria-label={String(value)} className="flex" style={{ gap: DIGIT_STUD }}>
+    <span role="img" aria-label={String(value)} className="flex" style={{ gap: cell }}>
       {Array.from(String(value)).map((digit, digitIndex) => (
         <span
           key={`${digitIndex}-${digit}`}
           className="grid"
-          style={{ gridTemplateColumns: `repeat(3, ${DIGIT_STUD}px)`, gridAutoRows: DIGIT_STUD }}
+          style={{ gridTemplateColumns: `repeat(3, ${cell}px)`, gridAutoRows: cell }}
         >
           {Array.from(SMALL_ROWS[digit] ?? "").map((bit, index) => (
-            <span
-              key={index}
-              style={
-                bit === "1"
-                  ? {
-                      background: color,
-                      borderRadius: 1,
-                      // A dot of light on each plate: the digit still reads as built from pieces.
-                      backgroundImage:
-                        "radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.35) 0 0.6px, transparent 1.2px)"
-                    }
-                  : undefined
-              }
-            />
+            <span key={index} style={bit === "1" ? piece() : undefined} />
           ))}
         </span>
       ))}
@@ -203,13 +212,10 @@ export function LegoCard({ player, ref }: LegoCardProps) {
 
       <div aria-hidden className="absolute inset-0" style={{ color: C.ink }}>
         <span
-          className="absolute top-5 left-6 font-display text-[64px] leading-none font-black tracking-tight tabular-nums"
-          style={{
-            color: C.number,
-            textShadow: "0 3px 0 rgb(0 0 0 / 0.35), 0 5px 6px rgb(0 0 0 / 0.2)"
-          }}
+          className="absolute top-6 left-6"
+          style={{ filter: "drop-shadow(0 3px 3px rgb(0 0 0 / 0.25))" }}
         >
-          {player.ovr}
+          <StudNumber value={player.ovr} color={C.number} cell={11} />
         </span>
         <span
           lang="en"
