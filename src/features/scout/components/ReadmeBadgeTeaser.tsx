@@ -9,10 +9,11 @@ import { trackEvent } from "@/lib/analytics"
 import { reportAndToast } from "@/lib/report-error"
 
 import { Button } from "@/components/ui/button"
+import { ReadmeBadgeLocaleTabs } from "@/features/scout/components/ReadmeBadgeLocaleTabs"
 import { ReadmeBadgePreview } from "@/features/scout/components/ReadmeBadgePreview"
 import { ReadmeBadgeStyleTabs } from "@/features/scout/components/ReadmeBadgeStyleTabs"
 import { badgeEventStyle, readmeBadgePrompt } from "@/features/scout/helpers/readme-badge"
-import type { BadgeStyle } from "@/features/scout/schemas/badge.schema"
+import type { BadgeLocale, BadgeStyle } from "@/features/scout/schemas/badge.schema"
 import type { ListPlayer } from "@/features/scout/types/player.types"
 import * as m from "@/paraglide/messages.js"
 import { getLocale } from "@/paraglide/runtime.js"
@@ -23,14 +24,14 @@ type ReadmeBadgeTeaserProps = {
 
 /**
  * The settings page's short pitch for the README badge: the owner's own badge on a drawn GitHub profile, a size
- * picker that redraws it at once, and one button that copies the AI prompt for that size.
+ * and language picker that redraws it at once, and one button that copies the AI prompt for that size.
  */
 export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
   const { login } = player
   // Most READMEs use the medium card.
   const [style, setStyle] = useState<BadgeStyle>("medium")
-  // The page's language, as the profile's badge section starts with.
-  const locale = getLocale()
+  // Starts in the page's language, as the profile's badge section does; the tabs switch it.
+  const [locale, setLocale] = useState<BadgeLocale>(getLocale())
 
   const copyPrompt = () => {
     trackEvent({
@@ -60,7 +61,10 @@ export function ReadmeBadgeTeaser({ player }: ReadmeBadgeTeaserProps) {
         <p className="text-sm text-balance text-muted-foreground">{m.readme_teaser_body()}</p>
       </div>
 
-      <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ReadmeBadgeStyleTabs value={style} onChange={setStyle} />
+        <ReadmeBadgeLocaleTabs value={locale} onChange={setLocale} />
+      </div>
       <ReadmeBadgePreview player={player} style={style} locale={locale} />
 
       <Button size="sm" onClick={copyPrompt} className="w-full @sm:w-fit">

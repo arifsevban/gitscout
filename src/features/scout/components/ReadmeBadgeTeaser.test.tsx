@@ -67,4 +67,13 @@ describe("ReadmeBadgeTeaser", () => {
     )
     expect(screen.queryByRole("link", { name: /Sizes and languages/ })).not.toBeInTheDocument()
   })
+
+  it("dil seçilince komutu o dilde kopyalar", async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ReadmeBadgeTeaser player={player} />, { route: { path: "/" } })
+
+    await user.click(await screen.findByRole("tab", { name: "TR" }))
+    await user.click(screen.getByRole("button", { name: "Copy AI prompt" }))
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toContain("lang=tr"))
+  })
 })
