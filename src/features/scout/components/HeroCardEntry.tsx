@@ -32,7 +32,14 @@ export function HeroCardEntry({ source }: { source: CardRequestSource }) {
   const own = players?.[0]
 
   if (own && !lookingUp) return <MyCardBar player={own} onLookUp={() => setLookingUp(true)} />
-  return <AddPlayerForm source={source} variant="command" />
+  // Someone who has their card and opened the search is looking up another person, not themselves.
+  return (
+    <AddPlayerForm
+      source={source}
+      variant="command"
+      submitLabel={own ? m.home_other_card_submit() : undefined}
+    />
+  )
 }
 
 function MyCardBar({ player, onLookUp }: { player: ListPlayer; onLookUp: () => void }) {
